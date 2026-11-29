@@ -2,7 +2,7 @@
 """Daily country indicators for the Eklektik World country card.
 
 Fetches the most recent non-empty value per country from the World Bank API
-(population, men, women, life expectancy, GDP nominal and per capita, mobile
+(population, men, women, life expectancy total/male/female, GDP nominal and per capita, mobile
 subscriptions and per 100, surface area) and ITU DataHub via World Bank Data360
 (individuals using a computer, households with a computer).
 Writes a/ind.json. Values carry their real data year. The file is only rewritten
@@ -13,7 +13,7 @@ import json, os, sys, time, urllib.request, urllib.parse, datetime
 UA = {"User-Agent": "EklektikWorld/1.0 (https://eklektikchange-a11y.github.io/)"}
 WB = {
     "pop": "SP.POP.TOTL", "m": "SP.POP.TOTL.MA.IN", "f": "SP.POP.TOTL.FE.IN",
-    "life": "SP.DYN.LE00.IN", "gdpT": "NY.GDP.MKTP.CD", "gdp": "NY.GDP.PCAP.CD",
+    "life": "SP.DYN.LE00.IN", "lifeM": "SP.DYN.LE00.MA.IN", "lifeF": "SP.DYN.LE00.FE.IN", "gdpT": "NY.GDP.MKTP.CD", "gdp": "NY.GDP.PCAP.CD",
     "mob": "IT.CEL.SETS", "mob100": "IT.CEL.SETS.P2", "area": "AG.SRF.TOTL.K2",
 }
 D360 = {"pcu": "IT_INV_COMP", "pch": "IT_HH_COMP"}
