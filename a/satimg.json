@@ -1,0 +1,246 @@
+{
+  "v": 1,
+  "dir": "a/satimg/",
+  "img": {
+    "iss": {
+      "f": "iss.webp",
+      "sm": "iss-sm.webp",
+      "src": "International Space Station after undocking of STS-132.jpg",
+      "a": "NASA/Crew of STS-132",
+      "l": "Public domain",
+      "w": 1280,
+      "h": 816,
+      "bytes": 219036
+    },
+    "css": {
+      "f": "css.webp",
+      "sm": "css-sm.webp",
+      "src": "Rear view of Tiangong Space Station.jpg",
+      "a": "China Manned Space Engineering Office",
+      "l": "CC BY 4.0",
+      "w": 1000,
+      "h": 751,
+      "bytes": 25612
+    },
+    "hst": {
+      "f": "hst.webp",
+      "sm": "hst-sm.webp",
+      "src": "Hubble 2009 close-up.jpg",
+      "a": "NASA",
+      "l": "Public domain",
+      "w": 1280,
+      "h": 850,
+      "bytes": 123422
+    },
+    "jwst": {
+      "f": "jwst.webp",
+      "sm": "jwst-sm.webp",
+      "src": "Legacy Image- The James Webb Space Telescope.jpg",
+      "a": "Northrop Grumman",
+      "l": "CC BY 2.0",
+      "w": 1280,
+      "h": 823,
+      "bytes": 41590
+    },
+    "starlink": {
+      "f": "starlink.webp",
+      "sm": "starlink-sm.webp",
+      "src": "Starlink 01.webp",
+      "a": "Wikideas1",
+      "l": "CC BY 4.0",
+      "w": 1280,
+      "h": 640,
+      "bytes": 44322
+    },
+    "oneweb": {
+      "f": "oneweb.webp",
+      "sm": "oneweb-sm.webp",
+      "src": "OneWeb satellite manufacturing facility, Merritt Island, Florida, 2019 01.jpg",
+      "a": "N2e",
+      "l": "CC BY-SA 4.0",
+      "w": 1280,
+      "h": 315,
+      "bytes": 81308
+    },
+    "gps": {
+      "f": "gps.webp",
+      "sm": "gps-sm.webp",
+      "src": "GPS-IIRM.jpg",
+      "a": "US Government",
+      "l": "Public domain",
+      "w": 1280,
+      "h": 765,
+      "bytes": 50914
+    },
+    "glonass": {
+      "f": "glonass.webp",
+      "sm": "glonass-sm.webp",
+      "src": "Glonass K Navigation Spacecraft model at Cebit 2011 Satellite, general view from the right.jpg",
+      "a": "MKonair",
+      "l": "CC BY-SA 2.0",
+      "w": 800,
+      "h": 620,
+      "bytes": 78146
+    },
+    "galileo": {
+      "f": "galileo.webp",
+      "sm": "galileo-sm.webp",
+      "src": "Galileo satellite in LEAF for acoustic testing ESA295941.jpg",
+      "a": "European Space Agency",
+      "l": "CC BY-SA 3.0 igo",
+      "w": 1280,
+      "h": 853,
+      "bytes": 84826
+    },
+    "beidou": {
+      "f": "beidou.webp",
+      "sm": "beidou-sm.webp",
+      "src": "Beidou-3 Satellite Mockup.jpg",
+      "a": "AKAMGO yalms",
+      "l": "CC BY-SA 4.0",
+      "w": 1280,
+      "h": 961,
+      "bytes": 476254
+    },
+    "iridium": {
+      "f": "iridium.webp",
+      "sm": "iridium-sm.webp",
+      "src": "Iridium satellite.jpg",
+      "a": "Flickr user ideonexus",
+      "l": "CC BY-SA 2.0",
+      "w": 1280,
+      "h": 853,
+      "bytes": 50596
+    },
+    "o3b": {
+      "f": "o3b.webp",
+      "sm": "o3b-sm.webp",
+      "src": "O3b mPower Satellite Model.jpg",
+      "a": "Blervis",
+      "l": "CC0",
+      "w": 1280,
+      "h": 960,
+      "bytes": 91710
+    },
+    "landsat": {
+      "f": "landsat.webp",
+      "sm": "landsat-sm.webp",
+      "src": "Landsat 9 Still – 5.png",
+      "a": "NASA/Ross Walter",
+      "l": "Public domain",
+      "w": 1280,
+      "h": 720,
+      "bytes": 26670
+    },
+    "cubesat": {
+      "f": "cubesat.webp",
+      "sm": "cubesat-sm.webp",
+      "src": "Two 3U CubeSats.jpg",
+      "a": "NASA",
+      "l": "Public domain",
+      "w": 1280,
+      "h": 960,
+      "bytes": 25926
+    },
+    "dove": {
+      "f": "dove.webp",
+      "sm": "dove-sm.webp",
+      "src": "ISS-47 CubeSat deployment - Dove satellites (3).jpg",
+      "a": "NASA",
+      "l": "Public domain",
+      "w": 1280,
+      "h": 1923,
+      "bytes": 229000
+    },
+    "comsat": {
+      "f": "comsat.webp",
+      "sm": "comsat-sm.webp",
+      "src": "41D-36-019 - STS-41D - Deployment of the SBS-D communications satellite - DPLA - 50d86269a1b4a53d124815fd07ff3919.jpg",
+      "a": "National Aeronautics and Space Administration. Lyndon B. Johnson Space Center. 2/17/1973",
+      "l": "Public domain",
+      "w": 1280,
+      "h": 1326,
+      "bytes": 63632
+    },
+    "generic": {
+      "f": "generic.webp",
+      "sm": "generic-sm.webp",
+      "src": "41D-32-077 - STS-41D - Syncom IV-1 satellite in Earth's orbit after deployment - DPLA - b9791d717f21c9ebda6b362da2196ffa.jpg",
+      "a": "National Aeronautics and Space Administration. Lyndon B. Johnson Space Center. 2/17/1973",
+      "l": "Public domain",
+      "w": 1280,
+      "h": 1326,
+      "bytes": 43298
+    },
+    "weather": {
+      "f": "weather.webp",
+      "sm": "weather-sm.webp",
+      "src": "GOES-R SPACECRAFT.jpg",
+      "a": "NASA/NOAA",
+      "l": "Public domain",
+      "w": 872,
+      "h": 697,
+      "bytes": 66296
+    },
+    "progress": {
+      "f": "progress.webp",
+      "sm": "progress-sm.webp",
+      "src": "ISS Progress cargo spacecraft.jpg",
+      "a": "NASA",
+      "l": "Public domain",
+      "w": 1280,
+      "h": 1682,
+      "bytes": 81700
+    },
+    "soyuz": {
+      "f": "soyuz.webp",
+      "sm": "soyuz-sm.webp",
+      "src": "Soyuz Spacecraft in Orbit - GPN-2002-000155.jpg",
+      "a": "NASA",
+      "l": "Public domain",
+      "w": 1280,
+      "h": 1305,
+      "bytes": 74386
+    },
+    "shenzhou": {
+      "f": "shenzhou.webp",
+      "sm": "shenzhou-sm.webp",
+      "src": "Post S-7 Shenzhou spacecraft.png",
+      "a": "Shenzhou_spacecraft_diagram_by_Bo.png : BWFrank derivative work: Craigboy ( talk )",
+      "l": "CC BY-SA 3.0",
+      "w": 772,
+      "h": 785,
+      "bytes": 44678
+    },
+    "tianzhou": {
+      "f": "tianzhou.webp",
+      "sm": "tianzhou-sm.webp",
+      "src": "Tianzhou Rendering no background.png",
+      "a": "Shujianyang",
+      "l": "CC BY-SA 4.0",
+      "w": 1280,
+      "h": 720,
+      "bytes": 15406
+    },
+    "xmm": {
+      "f": "xmm.webp",
+      "sm": "xmm-sm.webp",
+      "src": "XMM-Newton.jpg",
+      "a": "Poppy",
+      "l": "CC BY-SA 3.0",
+      "w": 1280,
+      "h": 559,
+      "bytes": 83214
+    },
+    "debris": {
+      "f": "debris.webp",
+      "sm": "debris-sm.webp",
+      "src": "A piece of unidentified space debris is pictured from the International Space Station (iss074e0540224).jpg",
+      "a": "NASA Johnson Space Center",
+      "l": "Public domain",
+      "w": 1280,
+      "h": 853,
+      "bytes": 22486
+    }
+  }
+}
