@@ -31,6 +31,24 @@ button{-webkit-appearance:none;appearance:none}
 .gm-label{position:absolute;left:11px;top:-27px;white-space:nowrap;font:600 12.5px/18px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#fff;text-shadow:0 0 2px #000,0 0 4px #000,0 0 8px rgba(0,0,0,.9);transition:opacity .2s}
 .gm-nolabel .gm-label{opacity:0}
 .gm-hidden{display:none!important}
+
+/* T-42: frosted glass rail buttons (collapse / show keep current style) */
+.rail>button:not(.rail-hide):not(.rail-show){
+  border-radius:12px!important;
+  background:rgba(255,255,255,.16)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(1.35)!important;
+  backdrop-filter:blur(18px) saturate(1.35)!important;
+  border:1px solid rgba(255,255,255,.55)!important;
+  box-shadow:0 6px 16px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.42)!important;
+  color:#fff!important;
+}
+.rail>.sats23-pwr[aria-pressed=true]{
+  box-shadow:0 0 0 1.5px #22c55e,0 0 14px 2px rgba(34,197,94,.55),inset 0 1px 0 rgba(255,255,255,.42)!important;
+}
+.rail>.sats23-pwr[aria-pressed=false]{
+  box-shadow:0 0 0 1.5px #ef4444,0 0 14px 2px rgba(239,68,68,.5),inset 0 1px 0 rgba(255,255,255,.42)!important;
+}
+.rail-home svg{display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
 .visit-off .gm{display:none!important;pointer-events:none!important}
 .maplibregl-marker[style*="opacity: 0"]{pointer-events:none}
 .gm-home{z-index:6}.gm-home::before{content:"";position:absolute;left:-17px;top:-43px;width:34px;height:44px}
@@ -123,9 +141,9 @@ function late(){pf("music-b64");setTimeout(grb,1500);window.__loadTR();setTimeou
 fetch("a/cur-img.json").then(function(r){return r.text()}).then(function(t){var e=document.createElement("script");e.type="application/json";e.id="cur-img";e.text=t;document.body.appendChild(e);window.dispatchEvent(new Event("asset:cur-img"))}).catch(function(){})},400)}
 var TRL=0;window.__loadTR=function(){if(TRL)return;TRL=1;var e=document.createElement("script");e.src="a/tr.js";e.async=true;document.body.appendChild(e)};
 var lg="ru";try{lg=localStorage.getItem("ew_lang")||"ru"}catch(e){}
-var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).concat(["app.js"]);if(lg!="ru")TRL=1;L.forEach(function(f,i){var e=document.createElement("script");e.src="a/"+f+(f==="app.js"||f==="tr.js"?"?v=visitfix1":"");e.async=false;if(i==L.length-1)e.onload=after;document.body.appendChild(e)});
+var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).concat(["app.js"]);if(lg!="ru")TRL=1;L.forEach(function(f,i){var e=document.createElement("script");e.src="a/"+f+(f==="app.js"||f==="tr.js"?"?v=front1":"");e.async=false;if(i==L.length-1)e.onload=after;document.body.appendChild(e)});
 })();</script>
-<script>window.__ewBuild='visitfix1';
+<script>window.__ewBuild='front1';
 if('serviceWorker' in navigator){
   var __ewReloading=false;
   navigator.serviceWorker.addEventListener('controllerchange',function(){
