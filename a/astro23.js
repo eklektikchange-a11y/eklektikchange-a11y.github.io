@@ -1,7 +1,7 @@
 /*! Eklektik World T-53 astronaut mode — visor, exit bar, helmet sounds. Lazy-loaded on enter. */
 (function () {
   if (window.__astro23) return;
-  var VER = "t53";
+  var VER = "t53b";
   var on = false, visorOn = true, root = null, backEl = null, visorEl = null, btn = null;
   var ctx = null, bufIn = null, bufEx = null, audioQueued = false, decIn = null, decEx = null;
 
