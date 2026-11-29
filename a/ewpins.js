@@ -1,4 +1,4 @@
-/* t429u–t479u: 3D visited-place pins. Fishing-float motion (bob + precessing wobble + pulse). UA emerald/teal; world lighter volumetric green. Home unchanged. */
+/* t429u–t496u: 3D visited-place pins. t496u: real 3D (SDF ray-marched once into sprite frames with studio env reflections) — UA glossy emerald sphere in a chrome ring on a chrome needle cone; world thick glossy green teardrop with a see-through hole. Fishing-float motion (bob + precessing tilt + pulse). Home unchanged. 2D fallback without WebGL. */
 (function (root) {
   "use strict";
   var UA_BB = [[22.13, 44.38], [40.23, 52.38]];
@@ -448,7 +448,201 @@
     x.restore();
   }
 
+  /* ---------- t496u: real 3D pins (SDF ray-marched once into sprite atlases, env-map reflections) ---------- */
+  var W_FR = 64, UA_FR = 60, UA_LOOP_MS = 4400;
+  var GL3D = false;
+  var VIEW = { ylo: -0.04, yhi: 1.06 };
+  var FS3D = [
+    "precision highp float;",
+    "uniform vec2 uRes, uTile; uniform float uCols, uN, uMode, uHalfW, uYlo, uYhi;",
+    "const float TILT = 0.13; const float ELEV = 0.26;",
+    "vec3 rotA(vec3 v, vec3 k, float a){ float c=cos(a), s=sin(a); return v*c + cross(k,v)*s + k*dot(k,v)*(1.0-c); }",
+    "float sdRC(vec3 p, float r1, float r2, float h){ vec2 q=vec2(length(p.xz),p.y); float b=(r1-r2)/h; float a=sqrt(1.0-b*b); float k=dot(q,vec2(-b,a));",
+    "  if(k<0.0) return length(q)-r1; if(k>a*h) return length(q-vec2(0.0,h))-r2; return dot(q,vec2(a,b))-r1; }",
+    "float smax(float a,float b,float k){ float h=clamp(0.5-0.5*(b-a)/k,0.0,1.0); return mix(b,a,h)+k*h*(1.0-h); }",
+    "float sdTorus(vec3 p, vec2 t){ vec2 q=vec2(length(p.xz)-t.x,p.y); return length(q)-t.y; }",
+    "float gYaw, gAz; vec3 gK;",
+    "vec3 toObj(vec3 P){ vec3 p = rotA(P, gK, -TILT); float c=cos(-gYaw), s=sin(-gYaw); return vec3(c*p.x+s*p.z, p.y, -s*p.x+c*p.z); }",
+    "vec2 mapO(vec3 p){",
+    "  if(uMode<0.5){ vec3 q=p; q.z/=0.80; float d=sdRC(q,0.014,0.262,0.655)*0.80;",
+    "    float dh=length(p.xy-vec2(0.0,0.67))-0.098; d=smax(d,-dh,0.05); return vec2(d,0.0); }",
+    "  float ds=length(p-vec3(0.0,0.70,0.0))-0.200;",
+    "  float dr=sdTorus(p-vec3(0.0,0.56,0.0),vec2(0.134,0.034));",
+    "  float dc=sdRC(p,0.005,0.044,0.545);",
+    "  float dk=sdTorus(p-vec3(0.0,0.515,0.0),vec2(0.048,0.017));",
+    "  float dm=min(min(dr,dc),dk);",
+    "  return ds<dm ? vec2(ds,1.0) : vec2(dm,2.0); }",
+    "vec2 map(vec3 P){ return mapO(toObj(P)); }",
+    "vec3 nrm(vec3 p){ const vec2 e=vec2(1.0,-1.0)*0.0006; return normalize(e.xyy*map(p+e.xyy).x+e.yyx*map(p+e.yyx).x+e.yxy*map(p+e.yxy).x+e.xxx*map(p+e.xxx).x); }",
+    "float ao(vec3 p, vec3 n){ float o=0.0, w=1.0; for(int i=1;i<=5;i++){ float h=0.012*float(i)*float(i); o+=w*(h-map(p+n*h).x); w*=0.6; } return clamp(1.0-2.2*o,0.0,1.0); }",
+    "vec3 KEY = normalize(vec3(-0.55,0.68,0.55));",
+    "vec3 env(vec3 r){ float y=r.y;",
+    "  vec3 c=mix(vec3(0.16,0.19,0.21),vec3(0.50,0.56,0.66),smoothstep(-0.30,0.90,y));",
+    "  c+=vec3(0.95,0.95,0.92)*0.75*exp(-pow((y-0.04)*7.0,2.0));",
+    "  c+=vec3(7.0)*smoothstep(0.935,0.985,dot(r,KEY));",
+    "  c+=vec3(1.7,1.8,1.9)*smoothstep(0.88,0.955,dot(r,normalize(vec3(0.75,0.22,0.62))));",
+    "  c+=vec3(2.6,2.7,2.8)*smoothstep(0.84,0.95,dot(r,normalize(vec3(0.35,0.45,-0.82))));",
+    "  c+=vec3(1.2)*smoothstep(0.80,0.93,dot(r,normalize(vec3(-0.9,0.1,-0.3))));",
+    "  return c; }",
+    "vec3 lin(vec3 c){ return pow(c,vec3(2.2)); }",
+    "void main(){",
+    "  vec2 fc=gl_FragCoord.xy; float top=uRes.y-fc.y;",
+    "  float cx=floor(fc.x/uTile.x), ry=floor(top/uTile.y); float idx=ry*uCols+cx;",
+    "  if(idx>=uN){ gl_FragColor=vec4(0.0); return; }",
+    "  vec2 lp=vec2(fc.x-cx*uTile.x, top-ry*uTile.y);",
+    "  float sx=(lp.x/uTile.x*2.0-1.0)*uHalfW; float sy=mix(uYhi,uYlo,lp.y/uTile.y);",
+    "  float u=idx/uN;",
+    "  if(uMode<0.5){ gYaw=6.2831853*u; gAz=12.5663706*u+0.6; } else { gYaw=0.0; gAz=6.2831853*u+0.85; }",
+    "  gK=normalize(vec3(sin(gAz),0.0,-cos(gAz)));",
+    "  vec3 rd=normalize(vec3(0.0,-sin(ELEV),-cos(ELEV))); vec3 up=vec3(0.0,cos(ELEV),-sin(ELEV));",
+    "  vec3 ro=vec3(sx,0.0,0.0)+up*sy-rd*3.0;",
+    "  float t=0.0; vec2 h=vec2(1.0); bool hit=false;",
+    "  for(int i=0;i<110;i++){ h=map(ro+rd*t); if(h.x<0.0005){hit=true;break;} t+=h.x*0.85; if(t>6.0) break; }",
+    "  if(!hit){ gl_FragColor=vec4(0.0); return; }",
+    "  vec3 p=ro+rd*t; vec3 n=nrm(p); vec3 V=-rd; float ndv=clamp(dot(n,V),0.0,1.0);",
+    "  vec3 R=reflect(rd,n); float occ=ao(p,n); vec3 col;",
+    "  float fr=pow(1.0-ndv,5.0);",
+    "  if(h.y>1.5){",
+    "    vec3 F0=vec3(0.90,0.91,0.93); vec3 F=F0+(1.0-F0)*fr;",
+    "    col=env(R)*F*(0.55+0.45*occ);",
+    "    col+=vec3(9.0)*pow(max(dot(R,KEY),0.0),220.0);",
+    "  } else {",
+    "    vec3 alb = uMode<0.5 ? lin(vec3(0.30,0.80,0.40)) : lin(vec3(0.161,0.498,0.467));",
+    "    float wrap=max((dot(n,KEY)+0.35)/1.35,0.0);",
+    "    vec3 amb=mix(vec3(0.05,0.06,0.07),vec3(0.42,0.47,0.55),n.y*0.5+0.5);",
+    "    vec3 dif=alb*(wrap*1.15+amb*0.9)*occ;",
+    "    float back=pow(clamp(dot(n,-KEY)*0.5+0.5,0.0,1.0),3.0);",
+    "    vec3 glow=alb*(0.55*pow(1.0-ndv,1.5)+0.25*back)*(uMode<0.5?1.0:0.8);",
+    "    float F=0.045+0.955*fr;",
+    "    vec3 spec=env(R)*F*(0.6+0.4*occ);",
+    "    float hs=pow(max(dot(R,KEY),0.0),uMode<0.5?160.0:260.0)*(uMode<0.5?7.0:10.0);",
+    "    float rim=pow(1.0-ndv,3.0)*0.35;",
+    "    col=dif+glow+spec+vec3(hs)+vec3(0.6,0.9,0.85)*rim*alb*2.0;",
+    "  }",
+    "  col=1.0-exp(-col*1.15); col=pow(col,vec3(1.0/2.2));",
+    "  gl_FragColor=vec4(col,1.0);",
+    "}"
+  ].join("\n");
+
+  var GLC = null;
+  function render3D(mode, n, cssW, cssH, px) {
+    var SS = 2;
+    var tw = Math.round(cssW * px), th = Math.round(cssH * px);
+    var cols = Math.ceil(Math.sqrt(n * th / tw));
+    var rows = Math.ceil(n / cols);
+    if (!GLC) {
+      var c = document.createElement("canvas");
+      var gl = c.getContext("webgl", { alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true, antialias: false });
+      if (!gl) throw new Error("no webgl");
+      function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
+      var pr = gl.createProgram();
+      gl.attachShader(pr, sh(gl.VERTEX_SHADER, "attribute vec2 a;void main(){gl_Position=vec4(a,0.0,1.0);}"));
+      gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS3D));
+      gl.linkProgram(pr);
+      if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
+      var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      var loc = gl.getAttribLocation(pr, "a"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      gl.useProgram(pr);
+      GLC = { c: c, gl: gl, pr: pr };
+    }
+    var g = GLC.gl, max = g.getParameter(g.MAX_RENDERBUFFER_SIZE) || 4096;
+    if (cols * tw * SS > max || rows * th * SS > max) SS = 1;
+    var W = cols * tw * SS, H = rows * th * SS;
+    GLC.c.width = W; GLC.c.height = H;
+    if (g.drawingBufferWidth !== W || g.drawingBufferHeight !== H) {
+      SS = 1; W = cols * tw; H = rows * th; GLC.c.width = W; GLC.c.height = H;
+    }
+    g.viewport(0, 0, W, H);
+    g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT);
+    function U(nm) { return g.getUniformLocation(GLC.pr, nm); }
+    g.uniform2f(U("uRes"), W, H);
+    g.uniform2f(U("uTile"), tw * SS, th * SS);
+    g.uniform1f(U("uCols"), cols);
+    g.uniform1f(U("uN"), n);
+    g.uniform1f(U("uMode"), mode);
+    g.uniform1f(U("uHalfW"), (VIEW.yhi - VIEW.ylo) * cssW / cssH * 0.5);
+    g.uniform1f(U("uYlo"), VIEW.ylo);
+    g.uniform1f(U("uYhi"), VIEW.yhi);
+    g.drawArrays(g.TRIANGLES, 0, 3);
+    if (g.isContextLost && g.isContextLost()) throw new Error("ctx lost");
+    var out = [], i, s, cx, ry;
+    for (i = 0; i < n; i++) {
+      cx = i % cols; ry = (i / cols) | 0;
+      s = makeCanvas(cssW, cssH, px);
+      s.x.drawImage(GLC.c, cx * tw * SS, ry * th * SS, tw * SS, th * SS, 0, 0, s.w, s.h);
+      out.push(s.c);
+    }
+    // sanity: something opaque in frame 0
+    var probe = out[0].getContext("2d").getImageData(0, 0, tw, th).data, k, a = 0;
+    for (k = 3; k < probe.length; k += 16) a += probe[k];
+    if (a < 255 * 40) throw new Error("empty 3D render");
+    return out;
+  }
+  function freeGL() {
+    try { var e = GLC && GLC.gl.getExtension("WEBGL_lose_context"); if (e) e.loseContext(); } catch (er) {}
+    GLC = null;
+  }
+  /* tip position inside a frame (y px from top), same for every frame */
+  function tipY(h) { return h * (VIEW.yhi / (VIEW.yhi - VIEW.ylo)); }
+  function groundShadow(x, cx, cy, px, rx, lift01) {
+    x.save();
+    x.translate(cx, cy);
+    var k = 1 - 0.22 * lift01;
+    x.scale(1.2 * k, 0.34 * k);
+    var r = rx * px;
+    var sh = x.createRadialGradient(0, 0, 0, 0, 0, r);
+    sh.addColorStop(0, "rgba(0,0,0," + (0.5 - 0.18 * lift01).toFixed(3) + ")");
+    sh.addColorStop(0.55, "rgba(0,0,0," + (0.2 - 0.07 * lift01).toFixed(3) + ")");
+    sh.addColorStop(1, "rgba(0,0,0,0)");
+    x.fillStyle = sh;
+    x.beginPath(); x.arc(0, 0, r, 0, Math.PI * 2); x.fill();
+    x.restore();
+  }
+  /* compose a UA loop frame: base 3D tilt frame + bob lift + pulse + ground shadow */
+  function composeUa(x, w, h, px, base, k) {
+    var u = k / UA_FR;
+    var bob = springBob(u * 2);
+    var lift01 = bob * 0.5 + 0.5;
+    var pulse = 1 + 0.035 * Math.sin(u * Math.PI * 6);
+    var ty = tipY(h);
+    x.clearRect(0, 0, w, h);
+    groundShadow(x, w * 0.5, ty, px, 6.5, lift01);
+    x.save();
+    x.translate(w * 0.5, ty);
+    x.scale(pulse, pulse);
+    x.translate(-w * 0.5, -ty - lift01 * 2.2 * px);
+    x.drawImage(base, 0, 0);
+    x.restore();
+  }
+  function prerender3D() {
+    var wb = render3D(0, W_FR, W_CSS, W_H, dpr);
+    var ub = render3D(1, UA_FR, U_CSS, U_H, dpr);
+    freeGL();
+    var uf = [], k, s;
+    for (k = 0; k < UA_FR; k++) {
+      s = makeCanvas(U_CSS, U_H, dpr);
+      composeUa(s.x, s.w, s.h, dpr, ub[k], k);
+      uf.push(s.x.getImageData(0, 0, s.w, s.h));
+    }
+    return { world: wb, ua: uf };
+  }
+
   function prerender() {
+    dpr = Math.max(2, Math.min(3, (typeof window !== "undefined" && window.devicePixelRatio) || 2));
+    try {
+      var r3 = prerender3D();
+      worldFrames = r3.world; uaFrames = r3.ua;
+      homeFrames = [];
+      for (var hi = 0; hi < BOB_N; hi++) { var hs = makeCanvas(H_CSS, H_H, dpr); drawHome(hs.x, hs.w, hs.h, dpr, springBob(hi / BOB_N)); homeFrames.push(hs.c); }
+      uaSize = { w: Math.round(U_CSS * dpr), h: Math.round(U_H * dpr) };
+      GL3D = true;
+      try { root.__ewPins3D = true; } catch (e) {}
+      return;
+    } catch (e3) { GL3D = false; freeGL(); try { console.warn("ewpins 3D fallback", e3); } catch (e) {} }
+    prerender2D();
+  }
+  function prerender2D() {
     dpr = Math.max(2, Math.min(3, (typeof window !== "undefined" && window.devicePixelRatio) || 2));
     worldFrames = [];
     uaFrames = [];
@@ -491,6 +685,21 @@
   }
 
   function drawWorldTo(ctx, cv, phase, t, frozen) {
+    if (GL3D) {
+      var m3 = frozen ? { bob: 0, pulse: 1 } : floatMotion(t, phase);
+      var fi = frozen ? 0 : Math.floor(((t / SPIN_MS + phase) % 1) * W_FR + W_FR) % W_FR;
+      var tw3 = cv.width, th3 = cv.height, px3 = tw3 / W_CSS, ty3 = tipY(th3);
+      var l01 = clamp(m3.bob * 0.5 + 0.5, 0, 1.15);
+      ctx.clearRect(0, 0, tw3, th3);
+      groundShadow(ctx, tw3 * 0.5, ty3, px3, 8.5, l01);
+      ctx.save();
+      ctx.translate(tw3 * 0.5, ty3);
+      ctx.scale(m3.pulse, m3.pulse);
+      ctx.translate(-tw3 * 0.5, -ty3 - l01 * 2.6 * px3);
+      ctx.drawImage(worldFrames[fi], 0, 0);
+      ctx.restore();
+      return;
+    }
     var yawI = frozen ? 0 : Math.floor(((t / SPIN_MS + phase) % 1) * ROT_N + ROT_N) % ROT_N;
     var mot = frozen ? { bob: 0, leanX: 0, leanY: 0, pulse: 1, driftX: 0 } : floatMotion(t, phase);
     var bob = mot.bob;
@@ -538,7 +747,7 @@
     var i, fr, name;
     for (i = 0; i < PHASES; i++) {
       if (frozen) fr = uaFrames[0];
-      else fr = frameAt(uaFrames, t, UA_BOB_MS, i / PHASES);
+      else fr = frameAt(uaFrames, t, GL3D ? UA_LOOP_MS : UA_BOB_MS, i / PHASES);
       name = "ew-ua-" + i;
       try { mapRef.updateImage(name, fr); } catch (e) {}
     }
@@ -728,6 +937,7 @@
     drawWorld: drawWorld,
     drawUa: drawUa,
     drawHome: drawHome,
+    _frames: function () { return { world: worldFrames, ua: uaFrames, gl: GL3D }; },
     _preview: function (host) {
       if (!worldFrames.length) init();
       host.innerHTML = "";
