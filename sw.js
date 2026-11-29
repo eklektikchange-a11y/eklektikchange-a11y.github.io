@@ -1,5 +1,5 @@
 /* Eklektik World app-shell cache. Live tiles and APIs are never cached. */
-const CACHE = 'eklektik-world-v23-rovtap1';
+const CACHE = 'eklektik-world-v23-tapwake1';
 const SHELL = [
   './',
   './index.html',
@@ -12,8 +12,8 @@ const SHELL = [
   './a/maplibre.js',
   './a/liberty.js',
   './a/limb.js',
-  './a/tr.js?v=rovtap1',
-  './a/app.js?v=rovtap1',
+  './a/tr.js?v=tapwake1',
+  './a/app.js?v=tapwake1',
   './a/poleN.png',
   './a/poleS.png',
   './a/gr.json',
