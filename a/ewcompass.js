@@ -6,7 +6,7 @@
     en: { 0: "N", 90: "E", 180: "S", 270: "W" }
   };
   var wrap, canvas, ctx, heading = 0, raf = 0, loop = 0, lastTick = null, lastHap = 0, started = false;
-  var hapLabel = null, src = "map", smooth = 0, hasSmooth = false, visible = false, wantVisible = false, twoFinger = false, twoUntil = 0, hideTimer = 0;
+  var hapLabel = null, src = "map", smooth = 0, hasSmooth = false, visible = false, wantVisible = false, twoFinger = false, twoUntil = 0, hideTimer = 0, resetLock = 0;
   var opts = { getMap: function () { return null; }, muted: function () { return false; }, lang: function () { return "ru"; }, wrap: null };
 
   function lang() {
@@ -228,6 +228,7 @@
   }
   function noteRotate() {
     var now = performance.now();
+    if (now < resetLock) return;
     if (twoFinger || now < twoUntil) showCompass();
   }
   function bindGestures(el) {
@@ -338,6 +339,8 @@
   function resetNorth(ev) {
     if (ev) { ev.preventDefault(); ev.stopPropagation(); }
     if (src === "sat") return;
+    wantVisible = false;
+    resetLock = performance.now() + 1200;
     if (src === "body") {
       var fk = window.__spaceFocusK && window.__spaceFocusK();
       if (!fk || !window.__spaceSpin) return;
@@ -389,6 +392,7 @@
     noteRotate: noteRotate,
     hide: hideCompass,
     show: showCompass,
+    resetNorth: resetNorth,
     context: function () { return src; },
     heading: function () { return heading; }
   };
