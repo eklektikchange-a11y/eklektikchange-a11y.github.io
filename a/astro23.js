@@ -1,7 +1,7 @@
 /*! Eklektik World T-510u astronaut mode — 6DoF flight, visor, exit bar, thrusters. Lazy-loaded on enter. */
 (function () {
-  if (window.__astro23 && window.__astro23._v === "t510u") return;
-  var VER = "t510u";
+  if (window.__astro23 && window.__astro23._v === "t510ub") return;
+  var VER = "t510ub";
   var on = false, visorOn = true, root = null, backEl = null, visorEl = null, btn = null;
   var thrustEl = null, dust = null, dctx = null, dustRaf = 0, parts = [];
   var ctx = null, bufIn = null, bufEx = null, audioQueued = false, decIn = null, decEx = null;
