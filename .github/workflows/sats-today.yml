@@ -34,16 +34,28 @@ jobs:
           FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force || 'false' }}
         run: |
           if [ "$FORCE" = "true" ]; then python3 tools/sats_today.py -o a/sats.json --force; else python3 tools/sats_today.py -o a/sats.json; fi
+      - name: Refresh ISS live streams
+        run: python3 tools/live_today.py -o a/live.json
       - name: Commit and push (no force)
         run: |
           set -e
           git config user.name "eklektikchange-a11y"
           git config user.email "eklektikchange-a11y@users.noreply.github.com"
-          git add a/sats.json
+          git add a/sats.json a/live.json
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
-          EPOCH=$(python3 -c "import json;print(json.load(open('a/sats.json')).get('t',''))")
-          N=$(python3 -c "import json;print(json.load(open('a/sats.json')).get('n',''))")
-          git commit -m "Satellites: CelesTrak active catalog ${EPOCH} (n=${N})"
+          MSG=""
+          if ! git diff --cached --quiet -- a/sats.json; then
+            EPOCH=$(python3 -c "import json;print(json.load(open('a/sats.json')).get('t',''))")
+            N=$(python3 -c "import json;print(json.load(open('a/sats.json')).get('n',''))")
+            MSG="Satellites: CelesTrak active catalog ${EPOCH} (n=${N})"
+          fi
+          if ! git diff --cached --quiet -- a/live.json; then
+            IDS=$(python3 -c "import json;print(','.join(it.get('id','') for it in json.load(open('a/live.json')).get('items') or []))")
+            LIVE="ISS live streams: ${IDS}"
+            MSG="${MSG}; ${LIVE}" 
+            MSG="${MSG#; }"
+          fi
+          git commit -m "$MSG"
           i=1
           while [ $i -le 6 ]; do
             git fetch origin main
