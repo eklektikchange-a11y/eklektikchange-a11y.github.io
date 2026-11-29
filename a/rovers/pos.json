@@ -1,0 +1,24 @@
+{
+  "updated": "2026-11-29",
+  "note": "Current published positions from NASA JPL MMGIS waypoint feeds (last feature). Landing sites for other rovers live in rovers23.ts.",
+  "perseverance": {
+    "lat": 18.43559434,
+    "lon": 77.23322287,
+    "sol": 2022,
+    "elev_m": -1936.366943,
+    "dist_km": 45.25,
+    "rmc": "93_0",
+    "kind": "current",
+    "src": "nasa-jpl-mmgis-waypoints"
+  },
+  "curiosity": {
+    "lat": -4.82644956,
+    "lon": 137.3885459,
+    "sol": 5082,
+    "elev_m": -3468.79,
+    "dist_km": 38.35,
+    "rmc": "127_0",
+    "kind": "current",
+    "src": "nasa-jpl-mmgis-waypoints"
+  }
+}
