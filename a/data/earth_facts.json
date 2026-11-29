@@ -1,0 +1,1502 @@
+{
+  "meta": {
+    "project": "Eklektik World — Earth planet card facts pack",
+    "prepared": "2026-11-29",
+    "prepared_zone": "Europe/Kiev (UTC+2)",
+    "languages": [
+      "uk",
+      "ru",
+      "en"
+    ],
+    "ui_notes": {
+      "uk": "Літературна українська. Джерела показувати лише в окремому вікні «i», не на фото і не в основному тексті картки, якщо не потрібно коротко назвати організацію. На фото немає написів. Без повторів між рекордами й списком катастроф. Формулювання стримані й шанобливі.",
+      "ru": "Источники показывать только в отдельном окне «i». На фото нет надписей. Без повторов между рекордами и списком катастроф.",
+      "en": "Show sources only in a separate 'i' sources view. No text overlays on photos. No duplicates between record events and the disaster list. Neutral, respectful wording."
+    },
+    "integration": {
+      "existing_earth_card": "BODY_BY.earth in app_ml7.tsx: hi (Everest 8849 m) already has a Commons photo; lo (Challenger Deep −10 935 m) currently has an empty photo string. Point lo[2] at img/mariana_challenger_deep_southern_wall.webp (or the site-relative path after copy).",
+      "do_not_show_sources_on_photos": true,
+      "repo_not_modified": true
+    },
+    "scope_disasters": {
+      "uk": "Найбільші природні катастрофи письмової історії за числом загиблих (геофізичні та гідрометеорологічні явища). Епідемії й пандемії (зокрема Чорна смерть) свідомо не включено, щоб порівнювати явища одного типу. Три рекорди, вже показані окремо (землетрус у Вальдивії 1960, хвиля в затоці Літуя 1958, виверження Тамбори 1815), у цьому списку не повторюються.",
+      "ru": "Крупнейшие природные катастрофы письменной истории по числу погибших (геофизические и гидрометеорологические явления). Эпидемии и пандемии (включая Чёрную смерть) сознательно не включены. Три рекорда, уже показанные отдельно (Вальдивия 1960, Литуйя 1958, Тамбора 1815), в списке не повторяются.",
+      "en": "Largest natural disasters in recorded history by death toll (geophysical and hydrometeorological events). Epidemics and pandemics (including the Black Death) are deliberately excluded so that like can be compared with like. The three record events already shown separately (1960 Valdivia, 1958 Lituya Bay, 1815 Tambora) are not repeated in this list."
+    }
+  },
+  "lowest_point": {
+    "id": "mariana_trench_challenger_deep",
+    "title": {
+      "uk": "Безодня Челленджера (Маріанський жолоб)",
+      "ru": "Бездна Челленджера (Марианский жёлоб)",
+      "en": "Challenger Deep (Mariana Trench)"
+    },
+    "text": {
+      "uk": "Найглибша відома точка Світового океану — Безодня Челленджера в Маріанському жолобі. У картці Землі вже стоїть глибина −10 935 м (зйомка 2021 року). Різні сучасні проміри дають близькі значення в межах приблизно 10 920–10 935 м. Фото — південний схил західної улоговини Безодні Челленджера, знятий 12 липня 2022 року з батискафа DSV Limiting Factor приблизно на глибині 10 800 м.",
+      "ru": "Самая глубокая известная точка Мирового океана — Бездна Челленджера в Марианском жёлобе. В карточке Земли уже указана глубина −10 935 м (съёмка 2021 года). Современные промеры дают близкие значения примерно в пределах 10 920–10 935 м. Фото — южный склон западной котловины Бездны Челленджера, снятый 12 июля 2022 года из батискафа DSV Limiting Factor примерно на глубине 10 800 м.",
+      "en": "The deepest known point in the ocean is Challenger Deep in the Mariana Trench. The Earth card already uses −10,935 m (a 2021 survey). Other modern soundings give nearby figures, roughly 10,920–10,935 m. The photograph shows the southern wall of the western pool of Challenger Deep, taken on 12 July 2022 from DSV Limiting Factor at an estimated depth of about 10,800 m."
+    },
+    "depth_m": -10935,
+    "depth_note": {
+      "uk": "Глибина в картці вже є; це фото для неї. Невеликі розбіжності між промірами варто згадати в джерелах, а не змінювати число без окремого рішення.",
+      "ru": "Глубина в карточке уже есть; это фото к ней.",
+      "en": "The depth is already on the card; this pack supplies the missing photo. Small survey differences should be noted in sources rather than silently changing the number."
+    },
+    "photo": "img/mariana_challenger_deep_southern_wall.webp",
+    "sources": [
+      {
+        "name": "Existing Earth card (WMO / 2021 bathymetry, −10 935 m)",
+        "url": "",
+        "date": "2026-11-29",
+        "note": "Value already used in BODY_BY.earth.lo; do not invent a new official depth."
+      },
+      {
+        "name": "Wikimedia Commons — Victor Vescovo, southern wall of Challenger Deep western pool, 12 July 2022, CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Challenger_Deep_Dive_071222_by_V_Vescovo_in_DSV_Limiting_Factor_-_Southern_Wall_of_Western_Pool.jpg",
+        "date": "2022-07-12"
+      }
+    ]
+  },
+  "age": {
+    "id": "earth_age",
+    "title": {
+      "uk": "Приблизний вік Землі",
+      "ru": "Приблизительный возраст Земли",
+      "en": "Approximate age of Earth"
+    },
+    "text": {
+      "uk": "Приблизний вік Землі — 4,54 мільярда років (± 0,05). Його визначено за ізотопами свинцю, порівнюючи Землю й залізні метеорити — зокрема фрагменти метеорита Каньйон-Діабло — як частини однієї системи Сонячної системи. Це узгоджується з віком найдавніших земних і місячних зразків.",
+      "ru": "Приблизительный возраст Земли — 4,54 миллиарда лет (± 0,05). Его определяют по изотопам свинца, рассматривая Землю и железные метеориты — в частности фрагменты метеорита Каньон-Диабло — как части одной системы Солнечной системы. Это согласуется с возрастом древнейших земных и лунных образцов.",
+      "en": "Earth is about 4.54 billion years old (± 0.05). The figure comes from lead-isotope dating that treats Earth and iron meteorites — especially fragments of the Canyon Diablo meteorite — as parts of the same solar-system system. It agrees with the ages of the oldest known terrestrial and lunar samples."
+    },
+    "value_billion_years": 4.54,
+    "uncertainty_billion_years": 0.05,
+    "sources": [
+      {
+        "name": "USGS Yellowstone Volcano Observatory, Shaul Hurwitz, 24 January 2022: 4.54 ± 0.05 billion years",
+        "url": "https://www.usgs.gov/observatories/yvo/news/when-earths-history-did-yellowstones-volcanism-begin-lets-look-calendar-find",
+        "date": "2022-01-24"
+      },
+      {
+        "name": "USGS, Geologic Time: Age of the Earth (4.54 Ga, Canyon Diablo troilite lead)",
+        "url": "https://pubs.usgs.gov/gip/geotime/age.html",
+        "date": "1997/updated editors' note"
+      }
+    ]
+  },
+  "population": {
+    "id": "world_population_2026",
+    "title": {
+      "uk": "Населення планети",
+      "ru": "Население планеты",
+      "en": "World population"
+    },
+    "text": {
+      "uk": "На 1 липня 2026 року, за середнім варіантом прогнозу ООН (WPP 2024), на Землі живе 8,30 мільярда людей: 4,17 мільярда чоловічої статі та 4,13 мільярда жіночої (усі вікові групи). Це не живий лічильник, а офіційна оцінка на середину року: оцінки WPP 2024 доходять до 2023-го, а від 2024-го це середній варіант прогнозу.",
+      "ru": "На 1 июля 2026 года, по среднему варианту прогноза ООН (WPP 2024), на Земле живёт 8,30 миллиарда людей: 4,17 миллиарда мужского пола и 4,13 миллиарда женского (все возрастные группы). Это не живой счётчик, а официальная оценка на середину года: оценки WPP 2024 доходят до 2023 года, а с 2024-го это средний вариант прогноза.",
+      "en": "On 1 July 2026, the UN medium variant (World Population Prospects 2024) puts the world population at 8.30 billion: 4.17 billion males and 4.13 billion females (all ages). This is not a live counter but the official mid-year figure: WPP 2024 estimates run to 2023; values from 2024 onward are medium-variant projections."
+    },
+    "reference_date": "2026-07-01",
+    "variant": "Medium (WPP 2024)",
+    "total": 8300678395,
+    "male": 4171512568,
+    "female": 4129165828,
+    "unit": "people",
+    "rounding_note": "Converted from official UN thousands (3 decimals). The official total column is 8,300,678,395; male + female sum to 8,300,678,396 (1-person rounding difference). Display as 8.30 billion, 4.17 billion and 4.13 billion.",
+    "sources": [
+      {
+        "name": "United Nations, Department of Economic and Social Affairs, Population Division (2024). World Population Prospects 2024, Online Edition. File GEN/01/REV1, Compact Excel, Medium variant / Estimates. CC BY 3.0 IGO.",
+        "url": "https://population.un.org/wpp/",
+        "date": "2024-07-11"
+      },
+      {
+        "name": "Official compact Excel GEN/01/REV1, World (location 900), Medium variant, year 2026, 1 July populations",
+        "url": "https://population.un.org/wpp/assets/Excel%20Files/1_Indicator%20(Standard)/EXCEL_FILES/1_General/WPP2024_GEN_F01_DEMOGRAPHIC_INDICATORS_COMPACT.xlsx",
+        "date": "2025-07-03"
+      }
+    ]
+  },
+  "life_expectancy": {
+    "id": "life_expectancy_at_birth_2026",
+    "title": {
+      "uk": "Середня тривалість життя",
+      "ru": "Средняя продолжительность жизни",
+      "en": "Average life expectancy"
+    },
+    "text": {
+      "uk": "Середня тривалість життя при народженні у 2026 році, за середнім варіантом прогнозу ООН: 71,2 року для чоловіків і 76,4 року для жінок (для обох статей — 73,8 року).",
+      "ru": "Средняя продолжительность жизни при рождении в 2026 году, по среднему варианту прогноза ООН: 71,2 года для мужчин и 76,4 года для женщин (для обоих полов — 73,8 года).",
+      "en": "Period life expectancy at birth in 2026, UN medium variant: 71.2 years for males and 76.4 years for females (73.8 years for both sexes)."
+    },
+    "year": 2026,
+    "both_years": 73.768,
+    "male_years": 71.178,
+    "female_years": 76.44,
+    "display_rounded": {
+      "both": 73.8,
+      "male": 71.2,
+      "female": 76.4
+    },
+    "sources": [
+      {
+        "name": "United Nations, Department of Economic and Social Affairs, Population Division (2024). World Population Prospects 2024, Online Edition. File GEN/01/REV1, Compact Excel, Medium variant / Estimates. CC BY 3.0 IGO. Indicators: Life expectancy at birth, both sexes / male / female.",
+        "url": "https://population.un.org/wpp/",
+        "date": "2024-07-11"
+      },
+      {
+        "name": "Official compact Excel GEN/01/REV1, World, Medium variant, 2026",
+        "url": "https://population.un.org/wpp/assets/Excel%20Files/1_Indicator%20(Standard)/EXCEL_FILES/1_General/WPP2024_GEN_F01_DEMOGRAPHIC_INDICATORS_COMPACT.xlsx",
+        "date": "2025-07-03"
+      }
+    ]
+  },
+  "technology": {
+    "mobile": {
+      "id": "mobile_phones",
+      "title": {
+        "uk": "Мобільні телефони",
+        "ru": "Мобильные телефоны",
+        "en": "Mobile phones"
+      },
+      "text": {
+        "uk": "За даними МСЕ, у 2025 році у світі було 9,2 мільярда абонентських мобільних підписок — це 112 підписок на 100 мешканців, тобто більше, ніж людей, бо одна людина може мати кілька номерів, а частина підписок належить пристроям, а не людям. Окремо GSMA оцінює число унікальних абонентів на кінець 2024 року в 5,8 мільярда (близько 71 % населення).",
+        "ru": "По данным МСЭ, в 2025 году в мире было 9,2 миллиарда абонентских мобильных подписок — 112 подписок на 100 жителей, то есть больше, чем людей, потому что у одного человека может быть несколько номеров, а часть подписок принадлежит устройствам, а не людям. Отдельно GSMA оценивает число уникальных абонентов на конец 2024 года в 5,8 миллиарда (около 71 % населения).",
+        "en": "ITU counts 9.2 billion mobile-cellular subscriptions in 2025 — 112 per 100 inhabitants, more than the world population, because one person may hold several numbers and some subscriptions belong to devices rather than people. Separately, GSMA estimates 5.8 billion unique mobile subscribers at the end of 2024 (about 71% of the population)."
+      },
+      "subscriptions_billion": 9.2,
+      "subscriptions_year": 2025,
+      "subscriptions_per_100_inhabitants": 112,
+      "unique_subscribers_billion": 5.8,
+      "unique_subscribers_year_end": 2024,
+      "unique_penetration_percent": 71,
+      "sources": [
+        {
+          "name": "ITU Facts and Figures 2025, Subscriptions: 9.2 billion mobile-cellular subscriptions; 112 per 100 inhabitants",
+          "url": "https://www.itu.int/itu-d/reports/statistics/2025/10/15/ff25-subscriptions/",
+          "date": "2025-10-15"
+        },
+        {
+          "name": "GSMA, The Mobile Economy 2025: 5.8 billion unique mobile subscribers at end-2024, 71% penetration",
+          "url": "https://www.gsma.com/solutions-and-impact/connectivity-for-good/mobile-economy/the-mobile-economy-2025/",
+          "date": "2025"
+        }
+      ]
+    },
+    "vehicles": {
+      "id": "cars_motor_vehicles",
+      "title": {
+        "uk": "Автомобілі",
+        "ru": "Автомобили",
+        "en": "Cars"
+      },
+      "text": {
+        "uk": "На кінець 2024 року світовий парк легкових автомобілів становив приблизно 1,45 мільярда. Оцінку отримано з даних Міжнародного енергетичного агентства: майже 58 мільйонів електромобілів становили близько 4 % усього парку легкових авто. Це оцінка, а не перепис, і йдеться саме про легкові авто, без окремого повного підсумку вантажівок і автобусів. OICA нині не публікує актуальної офіційної світової таблиці «vehicles in use».",
+        "ru": "На конец 2024 года мировой парк легковых автомобилей составлял примерно 1,45 миллиарда. Оценка получена из данных Международного энергетического агентства: почти 58 миллионов электромобилей составляли около 4 % всего парка легковых авто. Это оценка, а не перепись, и речь идёт именно о легковых автомобилях, без отдельного полного итога грузовиков и автобусов. OICA сейчас не публикует актуальной официальной мировой таблицы «vehicles in use».",
+        "en": "At the end of 2024 the world’s passenger-car fleet was about 1.45 billion. The figure is derived from the IEA: an electric-car stock of almost 58 million was about 4% of the total passenger-car fleet. It is an estimate, not a census, and it covers passenger cars, not a complete official total of all motor vehicles (trucks and buses included). OICA no longer publishes a current official world “vehicles in use” table."
+      },
+      "passenger_cars_billion_approx": 1.45,
+      "as_of": "2024-12",
+      "derivation": "IEA GEVO 2025: almost 58 million EVs ≈ 4% of the passenger-car fleet at end-2024 → ≈ 1.45 billion (58e6 / 0.04). Both 'almost' and 'about' are approximate, so treat 1.45 billion as a rounded estimate.",
+      "is_estimate": true,
+      "covers": "passenger cars, not all motor vehicles",
+      "sources": [
+        {
+          "name": "IEA, Global EV Outlook 2025, p. 15 (CC BY 4.0): “At the end of 2024, the electric car fleet had reached almost 58 million, about 4% of the total passenger car fleet”",
+          "url": "https://www.iea.org/reports/global-ev-outlook-2025/trends-in-electric-car-markets-2",
+          "date": "2025"
+        },
+        {
+          "name": "IEA Global EV Outlook 2025 PDF",
+          "url": "https://www.iea.org/files/0aa4762f-c1cb-4495-987a-25945d6de5e8/GlobalEVOutlook2025.pdf",
+          "date": "2025"
+        }
+      ]
+    },
+    "computers": {
+      "id": "computers",
+      "title": {
+        "uk": "Комп’ютери",
+        "ru": "Компьютеры",
+        "en": "Computers"
+      },
+      "text": {
+        "uk": "Єдиного офіційного перепису комп’ютерів у світі немає: МСЕ більше не публікує показник «персональні комп’ютери на 100 осіб». За даними Gartner, у 2024 році у світі продали (відвантажили) 245,3 мільйона персональних комп’ютерів (попередні дані) — це річний потік, а не число машин, які зараз у вжитку. Чесної офіційної оцінки встановленої бази ПК на 2025–2026 роки, яку можна було б перевірити в першоджерелі, знайти не вдалося, тому точної цифри «скільки комп’ютерів зараз на планеті» тут немає.",
+        "ru": "Единой официальной переписи компьютеров в мире нет: МСЭ больше не публикует показатель «персональные компьютеры на 100 человек». По данным Gartner, в 2024 году в мире отгрузили 245,3 миллиона персональных компьютеров (предварительные данные) — это годовой поток, а не число машин, которые сейчас в использовании. Честной официальной оценки установленной базы ПК на 2025–2026 годы, которую можно было бы проверить по первоисточнику, найти не удалось, поэтому точной цифры «сколько компьютеров сейчас на планете» здесь нет.",
+        "en": "There is no official global census of computers in use: ITU no longer publishes “personal computers per 100 people.” Gartner reported 245.3 million PCs shipped worldwide in 2024 (preliminary) — a yearly flow, not the installed base. No official, checkable installed-base figure for 2025–2026 could be verified from a primary source, so this pack does not invent a world total of computers in use."
+      },
+      "stock_official": null,
+      "shipments_2024": 245361000,
+      "shipments_source_status": "Cite only if confirmed from the Gartner press release; see sources.",
+      "is_estimate": true,
+      "sources": [
+        {
+          "name": "Gartner press release, 16 January 2025: worldwide PC shipments 245.3 million in 2024 (Table 3 total 245.361 million; preliminary, desktops and laptops with Windows, macOS or Chrome OS). This is shipments, not stock.",
+          "url": "https://www.gartner.com/en/newsroom/press-releases/2025-01-15-gartner-says-worldwide-pc-shipments-increased-1-point-4-percent-in-fourth-quarter-of-2024",
+          "date": "2025-01-16"
+        },
+        {
+          "name": "ITU: no current “PCs in use” stock series in Facts and Figures 2025 (household/computer stock not published as a world device count)",
+          "url": "https://www.itu.int/itu-d/reports/statistics/facts-figures-2025/index/",
+          "date": "2025"
+        }
+      ],
+      "shipments_display": "245.3 million (preliminary; table total 245.361 million)"
+    }
+  },
+  "records": {
+    "strongest_earthquake": {
+      "id": "valdivia_1960",
+      "title": {
+        "uk": "Найсильніший землетрус",
+        "ru": "Самое сильное землетрясение",
+        "en": "Strongest earthquake ever recorded"
+      },
+      "text": {
+        "uk": "Найсильніший інструментально зареєстрований землетрус — Великий чилійський землетрус 22 травня 1960 року біля Вальдивії: магнітуда Mw 9,5. Фото — пошкоджені дерев’яні будинки у Вальдивії, 1960 рік, знімок П’єра Сент-Амана (суспільне надбання, NOAA/NGDC).",
+        "ru": "Самое сильное инструментально зарегистрированное землетрясение — Великое чилийское землетрясение 22 мая 1960 года в районе Вальдивии: магнитуда Mw 9,5. Фото — повреждённые деревянные дома в Вальдивии, 1960 год, снимок Пьера Сент-Аманда (общественное достояние, NOAA/NGDC).",
+        "en": "The strongest instrumentally recorded earthquake is the Great Chilean (Valdivia) earthquake of 22 May 1960, magnitude Mw 9.5. The photograph shows damaged timber houses in Valdivia in 1960, taken by Pierre St. Amand (public domain, NOAA/NGDC)."
+      },
+      "date": "1960-05-22",
+      "magnitude_mw": 9.5,
+      "place": {
+        "uk": "Вальдивія, Чилі",
+        "ru": "Вальдивия, Чили",
+        "en": "Valdivia, Chile"
+      },
+      "photo": "img/valdivia_1960_houses.webp",
+      "sources": [
+        {
+          "name": "USGS, 20 Largest Earthquakes in the World Since 1900: Valdivia, 22 May 1960, 19:11 UTC, M 9.5 (Kanamori & Anderson, 1975)",
+          "url": "https://www.usgs.gov/programs/earthquake-hazards/science/20-largest-earthquakes-world-1900/",
+          "date": "2019-06-26"
+        },
+        {
+          "name": "Wikimedia Commons — Pierre St. Amand, Valdivia after the 1960 earthquake, public domain (NOAA/NGDC Natural Hazards slides)",
+          "url": "https://commons.wikimedia.org/wiki/File:Valdivia_after_earthquake,_1960.jpg",
+          "date": "1960"
+        }
+      ]
+    },
+    "largest_tsunami_wave": {
+      "id": "lituya_bay_1958",
+      "title": {
+        "uk": "Найвища хвиля цунамі",
+        "ru": "Самая большая волна цунами",
+        "en": "Largest tsunami wave"
+      },
+      "text": {
+        "uk": "Найвищий задокументований накат хвилі цунамі — 524 м (1 720 футів) у затоці Літуя на Алясці 9 липня 1958 року. Після землетрусу зсув зійшов у вузьку затоку й підняв хвилю, яка зірвала ліс зі схилів. Фото Дона Дж. Міллера (USGS) зроблене за кілька тижнів потому: світла смуга навколо затоки — це щойно оголений берег.",
+        "ru": "Самый высокий задокументированный накат волны цунами — 524 м (1 720 футов) в заливе Литуйя на Аляске 9 июля 1958 года. После землетрясения оползень сошёл в узкий залив и поднял волну, которая сняла лес со склонов. Фото Дона Дж. Миллера (USGS) сделано спустя несколько недель: светлая полоса вокруг залива — только что обнажённый берег.",
+        "en": "The highest documented tsunami run-up is 524 m (1,720 ft) in Lituya Bay, Alaska, on 9 July 1958. After an earthquake, a rockslide fell into the narrow fjord and sent a wave that stripped forest from the slopes. Don J. Miller’s USGS photograph, taken a few weeks later, shows the light trimline around the bay."
+      },
+      "date": "1958-07-09",
+      "runup_m": 524,
+      "runup_ft": 1720,
+      "place": {
+        "uk": "Затока Літуя, Аляска",
+        "ru": "Залив Литуйя, Аляска",
+        "en": "Lituya Bay, Alaska"
+      },
+      "photo": "img/lituya_bay_1958_overview.webp",
+      "sources": [
+        {
+          "name": "NASA Earth Observatory, “Lituya Bay’s Apocalyptic Wave,” 23 November 2020, citing Miller (1960): trimline up to 1,720 ft / 524 m",
+          "url": "https://science.nasa.gov/earth/earth-observatory/lituya-bays-apocalyptic-wave-147557/",
+          "date": "2020-11-23"
+        },
+        {
+          "name": "Miller, D.J. (1960), Giant Waves in Lituya Bay, Alaska, USGS Professional Paper 354-C",
+          "url": "https://pubs.usgs.gov/pp/0354c/report.pdf",
+          "date": "1960"
+        },
+        {
+          "name": "Wikimedia Commons — D.J. Miller, USGS, Lituya Bay overview, summer 1958, U.S. public domain",
+          "url": "https://commons.wikimedia.org/wiki/File:Lituya_Bay_overview.jpg",
+          "date": "1958"
+        }
+      ]
+    },
+    "largest_historical_eruption": {
+      "id": "tambora_1815",
+      "title": {
+        "uk": "Найбільше виверження в письмовій історії",
+        "ru": "Самое большое извержение в письменной истории",
+        "en": "Largest volcanic eruption in recorded history"
+      },
+      "text": {
+        "uk": "Найбільше виверження письмової історії — Тамбора на острові Сумбава (Індонезія) у квітні 1815 року, сила VEI 7. Після виверження лишилася кальдера завширшки близько 6 км. Фото з Міжнародної космічної станції, 6 березня 2009 року (NASA, суспільне надбання). У геологічній історії були ще більші виверження: серед них — Ла-Гаріта (туф Фіш-Каньйон) у Колорадо близько 28 мільйонів років тому та Тоба на Суматрі близько 74 тисяч років тому; обидва зазвичай відносять до VEI 8.",
+        "ru": "Самое большое извержение письменной истории — Тамбора на острове Сумбава (Индонезия) в апреле 1815 года, сила VEI 7. После извержения осталась кальдера шириной около 6 км. Фото с Международной космической станции, 6 марта 2009 года (NASA, общественное достояние). В геологической истории были ещё большие извержения: среди них — Ла-Гарита (туф Фиш-Каньон) в Колорадо около 28 миллионов лет назад и Тоба на Суматре около 74 тысяч лет назад; оба обычно относят к VEI 8.",
+        "en": "The largest eruption in recorded history is Tambora, on Sumbawa, Indonesia, in April 1815, VEI 7. It left a caldera about 6 km across. The photograph was taken from the International Space Station on 6 March 2009 (NASA, public domain). Still larger eruptions are known in geologic history, including La Garita (the Fish Canyon Tuff) in Colorado about 28 million years ago and Toba on Sumatra about 74,000 years ago; both are typically classed as VEI 8."
+      },
+      "date": "1815-04",
+      "vei": 7,
+      "place": {
+        "uk": "Гора Тамбора, Сумбава, Індонезія",
+        "ru": "Гора Тамбора, Сумбава, Индонезия",
+        "en": "Mount Tambora, Sumbawa, Indonesia"
+      },
+      "photo": "img/tambora_caldera_iss020.webp",
+      "geologic_note_not_a_duplicate": true,
+      "sources": [
+        {
+          "name": "Smithsonian Institution, Global Volcanism Program, Tambora (vn=264040): 1812–1815 eruption, VEI 7",
+          "url": "https://volcano.si.edu/volcano.cfm?vn=264040",
+          "date": "2026-11-29"
+        },
+        {
+          "name": "NASA Earth Observatory / ISS Expedition 20 crew, Mount Tambora caldera, 6 March 2009, public domain",
+          "url": "https://earthobservatory.nasa.gov/images/39412/mount-tambora-volcano-sumbawa-island-indonesia",
+          "date": "2009-07-19"
+        },
+        {
+          "name": "Wikimedia Commons — ISS020-E-06563, public domain",
+          "url": "https://commons.wikimedia.org/wiki/File:Mount_Tambora_Volcano,_Sumbawa_Island,_Indonesia.jpg",
+          "date": "2009-03-06"
+        }
+      ]
+    }
+  },
+  "active_cyclones": {
+    "id": "active_tropical_cyclones",
+    "as_of_utc": "2026-11-29T20:02:00Z",
+    "as_of_kyiv": "2026-11-29T22:02:00+02:00",
+    "active": [],
+    "active_count": 0,
+    "text": {
+      "uk": "На 29 листопада 2026 року, близько 22:00 за київським часом, діючих тропічних циклонів (ураганів і тайфунів) у світі немає. Національний центр ураганів США не фіксує жодного циклону в Атлантиці, східній і центральній частинах Тихого океану, і не очікує утворення протягом семи днів. Об’єднаний центр попередження про тайфуни також не має активних попереджень у західній і південній частинах Тихого океану та в Індійському океані.",
+      "ru": "На 29 ноября 2026 года, около 22:00 по киевскому времени, действующих тропических циклонов (ураганов и тайфунов) в мире нет. Национальный центр ураганов США не фиксирует ни одного циклона в Атлантике, восточной и центральной частях Тихого океана и не ожидает образования в течение семи дней. Объединённый центр предупреждения о тайфунах также не имеет активных предупреждений в западной и южной частях Тихого океана и в Индийском океане.",
+      "en": "As of 29 November 2026, about 22:00 Kyiv time, there are no active tropical cyclones (hurricanes or typhoons) worldwide. The U.S. National Hurricane Center has no storms in the Atlantic or the eastern and central Pacific, and does not expect formation in the next seven days. The Joint Typhoon Warning Center also has no active warnings in the western or southern Pacific or in the Indian Ocean."
+    },
+    "empty_state": {
+      "uk": "Зараз у світі немає діючих тропічних циклонів.",
+      "ru": "Сейчас в мире нет действующих тропических циклонов.",
+      "en": "There are no active tropical cyclones in the world right now."
+    },
+    "cors": {
+      "client_side_possible": false,
+      "reason": "NHC CurrentStorms.json, NHC basin RSS, JTWC RSS/advisories and the GDACS TC GeoJSON API all returned 200 in a server-side fetch on 2026-11-29, but none sent Access-Control-Allow-Origin, so a browser fetch from the PWA origin will be blocked. api.weather.gov does send ACAO: * but only covers U.S. alerts, not a global cyclone list.",
+      "recommended": "Hourly GitHub Action that fetches NHC + JTWC (and optionally GDACS) and writes a same-origin cyclones_now.json into the site. See README.md."
+    },
+    "live_endpoints_tested": [
+      {
+        "url": "https://www.nhc.noaa.gov/CurrentStorms.json",
+        "ok": true,
+        "cors": false,
+        "result": "activeStorms: []",
+        "last_modified": "2026-11-12T23:24:01Z"
+      },
+      {
+        "url": "https://www.nhc.noaa.gov/index-at.xml",
+        "ok": true,
+        "cors": false,
+        "result": "No tropical cyclones; formation not expected in 7 days. Outlook 17:24 UTC 29 Nov 2026 (19:24 Kyiv)."
+      },
+      {
+        "url": "https://www.nhc.noaa.gov/index-ep.xml",
+        "ok": true,
+        "cors": false,
+        "result": "No tropical cyclones; formation not expected in 7 days."
+      },
+      {
+        "url": "https://www.nhc.noaa.gov/index-cp.xml",
+        "ok": true,
+        "cors": false,
+        "result": "No tropical cyclones; formation not expected in 7 days."
+      },
+      {
+        "url": "https://www.metoc.navy.mil/jtwc/rss/jtwc.rss",
+        "ok": true,
+        "cors": false,
+        "result": "No Active Tropical Warnings in the Northwest Pacific, North Indian Ocean, Central Pacific, Eastern Pacific, or Southern Hemisphere. pubDate 20:02 UTC 29 Nov 2026 (22:02 Kyiv)."
+      },
+      {
+        "url": "https://www.metoc.navy.mil/jtwc/products/abpwweb.txt",
+        "ok": true,
+        "cors": false,
+        "result": "ABPW10 PGTW 290600: Western North Pacific NONE; South Pacific NONE."
+      },
+      {
+        "url": "https://www.metoc.navy.mil/jtwc/products/abioweb.txt",
+        "ok": true,
+        "cors": false,
+        "result": "ABIO10 PGTW 291800: North Indian Ocean NONE; South Indian Ocean NONE."
+      },
+      {
+        "url": "https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?eventlist=TC",
+        "ok": true,
+        "cors": false,
+        "result": "15 recent TCs, all iscurrent=false; last was MURASU-26, ended 2026-11-03."
+      },
+      {
+        "url": "https://api.weather.gov/alerts/active?event=Hurricane",
+        "ok": true,
+        "cors": true,
+        "result": "features: [] — U.S. alerts only, not a global tracker."
+      }
+    ],
+    "sources": [
+      {
+        "name": "NOAA/NWS National Hurricane Center, CurrentStorms.json and basin RSS",
+        "url": "https://www.nhc.noaa.gov/CurrentStorms.json",
+        "date": "2026-11-29"
+      },
+      {
+        "name": "JTWC RSS and significant tropical weather advisories ABPW10 / ABIO10",
+        "url": "https://www.metoc.navy.mil/jtwc/rss/jtwc.rss",
+        "date": "2026-11-29"
+      }
+    ]
+  },
+  "major_disasters": {
+    "id": "largest_natural_disasters",
+    "title": {
+      "uk": "Найбільші природні катастрофи в історії",
+      "ru": "Крупнейшие природные катастрофы в истории",
+      "en": "Largest natural disasters in history"
+    },
+    "intro": {
+      "uk": "Нижче — добірка найбільших природних катастроф письмової історії за числом загиблих. Оцінки, особливо для подій до ХХ століття, часто мають широкий діапазон. Епідемії не включено. Землетрус у Вальдивії, хвилю в затоці Літуя й виверження Тамбори вже показано окремо, тому тут їх немає.",
+      "ru": "Ниже — подборка крупнейших природных катастроф письменной истории по числу погибших. Оценки, особенно для событий до XX века, часто имеют широкий диапазон. Эпидемии не включены. Землетрясение в Вальдивии, волну в заливе Литуйя и извержение Тамборы уже показано отдельно, поэтому здесь их нет.",
+      "en": "A curated list of the largest natural disasters in recorded history by death toll. Figures, especially before the twentieth century, often come as wide ranges. Epidemics are not included. Valdivia, Lituya Bay and Tambora are already shown as records, so they are not repeated here."
+    },
+    "items": [
+      {
+        "id": "china_floods_1931",
+        "year": 1931,
+        "place": {
+          "uk": "Китай, річки Янцзи та Хуайхе",
+          "ru": "Китай, реки Янцзы и Хуайхэ",
+          "en": "China, Yangtze and Huai rivers"
+        },
+        "type": {
+          "uk": "Повінь",
+          "ru": "Наводнение",
+          "en": "Flood"
+        },
+        "toll": {
+          "low": 400000,
+          "high": 4000000,
+          "display": "≈ 0.4–4 million",
+          "uncertain": true
+        },
+        "text": {
+          "uk": "Повені 1931 року на Янцзи та Хуайхе часто називають найсмертоноснішою повінню письмової історії. Оцінки числа загиблих дуже різняться й залишаються непевними — від кількох сотень тисяч до кількох мільйонів, якщо враховувати голод і хвороби, що прийшли після води. Єдиного офіційного перепису немає.",
+          "ru": "Наводнения 1931 года на Янцзы и Хуайхэ часто называют самым смертоносным наводнением письменной истории. Оценки числа погибших сильно расходятся и остаются ненадёжными — от нескольких сотен тысяч до нескольких миллионов, если учитывать голод и болезни, пришедшие после воды. Единой официальной переписи нет.",
+          "en": "The 1931 floods on the Yangtze and Huai are often described as the deadliest flood disaster in written history. Death-toll estimates vary widely and remain uncertain, from several hundred thousand to as many as several million if later famine and disease are included. There is no single official census."
+        },
+        "sources": [
+          {
+            "name": "Chris Courtney, The Nature of Disaster in China: The 1931 Yangzi River Flood, Cambridge University Press, 2018 (DOI 10.1017/9781108278362). Death-toll estimates remain highly uncertain; many compilations give a range from about 400,000 to 4 million. Treat any single number as uncertain.",
+            "url": "https://doi.org/10.1017/9781108278362",
+            "date": "2018"
+          }
+        ]
+      },
+      {
+        "id": "yellow_river_1887",
+        "year": 1887,
+        "place": {
+          "uk": "Китай, Хуанхе (Жовта річка)",
+          "ru": "Китай, Хуанхэ (Жёлтая река)",
+          "en": "China, Yellow River (Huang He)"
+        },
+        "type": {
+          "uk": "Повінь",
+          "ru": "Наводнение",
+          "en": "Flood"
+        },
+        "toll": {
+          "low": 900000,
+          "high": 2000000,
+          "display": "≈ 0.9–2 million",
+          "uncertain": true
+        },
+        "text": {
+          "uk": "Прорив Хуанхе 1887 року залишив одну з найтяжчих повіней у китайській історії. Найчастіше називають від 900 тисяч до 2 мільйонів загиблих; точної цифри немає, бо частина смертей припала на голод і епідемії після повені.",
+          "ru": "Прорыв Хуанхэ в 1887 году стал одним из тяжелейших наводнений в китайской истории. Чаще всего называют от 900 тысяч до 2 миллионов погибших; точной цифры нет, потому что часть смертей пришлась на голод и эпидемии после наводнения.",
+          "en": "The 1887 Yellow River breach is among the gravest floods in Chinese history. The figure most often given is 900,000 to 2 million deaths; there is no exact count, because some of the loss came from famine and disease after the flood."
+        },
+        "sources": [
+          {
+            "name": "Encyclopaedia Britannica, “Huang He floods”: commonly 900,000–2,000,000 for the 1887 flood (encyclopaedic range; treat as uncertain)",
+            "url": "https://www.britannica.com/topic/Huang-He-floods",
+            "date": "2026-11-29"
+          }
+        ]
+      },
+      {
+        "id": "shaanxi_1556",
+        "year": 1556,
+        "place": {
+          "uk": "Шеньсі (Хуасянь), Китай",
+          "ru": "Шэньси (Хуасянь), Китай",
+          "en": "Shaanxi (Huaxian), China"
+        },
+        "type": {
+          "uk": "Землетрус",
+          "ru": "Землетрясение",
+          "en": "Earthquake"
+        },
+        "toll": {
+          "best": 830000,
+          "display": "≈ 830,000",
+          "uncertain": true
+        },
+        "text": {
+          "uk": "Землетрус 23 січня 1556 року в провінції Шеньсі — найсмертоносніший землетрус у стандартних історичних списках. За мінськими записами, які наводять USGS і NOAA, загинуло близько 830 тисяч людей; частина дослідників застерігає, що ця цифра охоплює й пізніші втрати, тому її варто читати як оцінку, а не як точний перепис.",
+          "ru": "Землетрясение 23 января 1556 года в провинции Шэньси — самое смертоносное землетрясение в стандартных исторических списках. По записям эпохи Мин, которые приводят USGS и NOAA, погибло около 830 тысяч человек; часть исследователей предупреждает, что эта цифра включает и более поздние потери, поэтому её стоит читать как оценку, а не как точную перепись.",
+          "en": "The earthquake of 23 January 1556 in Shaanxi is the deadliest in standard historical lists. Ming-dynasty records cited by USGS and NOAA give about 830,000 deaths; some researchers caution that the figure may include later losses, so it should be read as an estimate, not an exact census."
+        },
+        "sources": [
+          {
+            "name": "USGS (archived), Earthquakes with 50,000 or More Deaths: Shaanxi (Shensi), 23 January 1556, 830,000 deaths, M ~8, citing Gu et al.",
+            "url": "https://web.archive.org/web/20130507101448/http://earthquake.usgs.gov/earthquakes/world/most_destructive.php",
+            "date": "2013-05-07"
+          },
+          {
+            "name": "Our World in Data, “What were the world’s deadliest earthquakes?”, Hannah Ritchie, 2018, based on NOAA NCEI/NGDC Significant Earthquake Database: 830,000",
+            "url": "https://ourworldindata.org/the-worlds-deadliest-earthquakes",
+            "date": "2018-10-05"
+          }
+        ]
+      },
+      {
+        "id": "bhola_1970",
+        "year": 1970,
+        "place": {
+          "uk": "Східний Пакистан, нині Бангладеш, Бенгальська затока",
+          "ru": "Восточный Пакистан, ныне Бангладеш, Бенгальский залив",
+          "en": "East Pakistan, now Bangladesh, Bay of Bengal"
+        },
+        "type": {
+          "uk": "Тропічний циклон",
+          "ru": "Тропический циклон",
+          "en": "Tropical cyclone"
+        },
+        "toll": {
+          "low": 300000,
+          "high": 500000,
+          "display": "≈ 300,000–500,000",
+          "uncertain": true
+        },
+        "text": {
+          "uk": "Циклон Бхола 12–13 листопада 1970 року — найсмертоносніший відомий тропічний циклон. За оцінкою ВМО, загинуло від 300 до 500 тисяч людей, переважно через штормовий нагон на низьких островах і узбережжі. Архів погодних екстремумів ВМО визнає Бхола світовим рекордом за смертністю серед тропічних циклонів.",
+          "ru": "Циклон Бхола 12–13 ноября 1970 года — самый смертоносный известный тропический циклон. По оценке ВМО, погибло от 300 до 500 тысяч человек, в основном из-за штормового нагона на низких островах и побережье. Архив погодных экстремумов ВМО признаёт Бхола мировым рекордом по смертности среди тропических циклонов.",
+          "en": "Cyclone Bhola, 12–13 November 1970, is the deadliest tropical cyclone on record. WMO estimates 300,000 to 500,000 deaths, mostly from the storm surge over low-lying islands and the coast. WMO’s World Weather and Climate Extremes Archive lists Bhola as the mortality record for tropical cyclones."
+        },
+        "sources": [
+          {
+            "name": "World Meteorological Organization, “World’s deadliest tropical cyclone was 50 years ago,” 12 November 2020: 300,000–500,000 deaths; WMO Extremes Archive record",
+            "url": "https://wmo.int/media/news/worlds-deadliest-tropical-cyclone-was-50-years-ago",
+            "date": "2020-11-12"
+          }
+        ]
+      },
+      {
+        "id": "tangshan_1976",
+        "year": 1976,
+        "place": {
+          "uk": "Таншань, Китай",
+          "ru": "Таншань, Китай",
+          "en": "Tangshan, China"
+        },
+        "type": {
+          "uk": "Землетрус",
+          "ru": "Землетрясение",
+          "en": "Earthquake"
+        },
+        "toll": {
+          "best": 242769,
+          "alt_high": 655000,
+          "display": "≈ 242,769 (official compilations); some unofficial estimates are higher",
+          "uncertain": true
+        },
+        "text": {
+          "uk": "Землетрус у Таншані 28 липня 1976 року — одна з найтяжчих сейсмічних катастроф ХХ століття. У базах NOAA/NGDC і в огляді Our World in Data наведено 242 769 загиблих. Існують і вищі неофіційні оцінки; у картці варто показати офіційно зібрану цифру й коротко зазначити розбіжність.",
+          "ru": "Землетрясение в Таншане 28 июля 1976 года — одна из тяжелейших сейсмических катастроф XX века. В базах NOAA/NGDC и в обзоре Our World in Data указано 242 769 погибших. Есть и более высокие неофициальные оценки; в карточке стоит показать официально собранную цифру и кратко отметить расхождение.",
+          "en": "The Tangshan earthquake of 28 July 1976 is one of the gravest seismic disasters of the twentieth century. NOAA/NGDC compilations, as reported by Our World in Data, give 242,769 deaths. Higher unofficial estimates also exist; the card should show the compiled official figure and briefly note the disagreement."
+        },
+        "sources": [
+          {
+            "name": "Our World in Data, deadliest earthquakes (NOAA NCEI/NGDC): Tangshan 1976, 242,769 deaths, M 7.5",
+            "url": "https://ourworldindata.org/the-worlds-deadliest-earthquakes",
+            "date": "2018-10-05"
+          },
+          {
+            "name": "NOAA NCEI Significant Earthquake Database",
+            "url": "https://www.ngdc.noaa.gov/hazard/earthqk.shtml",
+            "date": "2026-11-29"
+          }
+        ]
+      },
+      {
+        "id": "indian_ocean_2004",
+        "year": 2004,
+        "place": {
+          "uk": "Індійський океан (епіцентр біля Суматри)",
+          "ru": "Индийский океан (эпицентр у Суматры)",
+          "en": "Indian Ocean (epicentre off Sumatra)"
+        },
+        "type": {
+          "uk": "Землетрус і цунамі",
+          "ru": "Землетрясение и цунами",
+          "en": "Earthquake and tsunami"
+        },
+        "toll": {
+          "best": 227898,
+          "display": "227,898 dead or missing",
+          "uncertain": false
+        },
+        "text": {
+          "uk": "26 грудня 2004 року землетрус магнітудою 9,1 біля Суматри викликав найсмертоносніше цунамі в зафіксованій історії: 227 898 людей загинули або зникли безвісти в чотирнадцятьох країнах, найбільше — в Індонезії. Це інша подія, ніж хвиля в затоці Літуя: тут ідеться про число жертв, а не про висоту накату.",
+          "ru": "26 декабря 2004 года землетрясение магнитудой 9,1 у Суматры вызвало самое смертоносное цунами в зафиксированной истории: 227 898 человек погибли или пропали без вести в четырнадцати странах, больше всего — в Индонезии. Это другое событие, чем волна в заливе Литуйя: здесь речь о числе жертв, а не о высоте наката.",
+          "en": "On 26 December 2004 a magnitude 9.1 earthquake off Sumatra generated the deadliest tsunami in recorded history: 227,898 people dead or missing in fourteen countries, the greatest loss in Indonesia. This is a different event from the Lituya Bay wave: the measure here is lives lost, not run-up height."
+        },
+        "sources": [
+          {
+            "name": "NOAA NCEI, “December 26, 2004 Sumatra, Indonesia Earthquake and Tsunami — Tenth Anniversary Update,” 11 December 2014: 227,898 dead or missing",
+            "url": "https://www.ngdc.noaa.gov/hazard/data/publications/2004_1226.pdf",
+            "date": "2014-12-11"
+          },
+          {
+            "name": "USGS, 20 Largest Earthquakes: 26 December 2004, M 9.1",
+            "url": "https://www.usgs.gov/programs/earthquake-hazards/science/20-largest-earthquakes-world-1900/",
+            "date": "2019-06-26"
+          }
+        ]
+      },
+      {
+        "id": "haiyuan_1920",
+        "year": 1920,
+        "place": {
+          "uk": "Хайюань (Ганьсу / Нінся), Китай",
+          "ru": "Хайюань (Ганьсу / Нинся), Китай",
+          "en": "Haiyuan (Gansu / Ningxia), China"
+        },
+        "type": {
+          "uk": "Землетрус",
+          "ru": "Землетрясение",
+          "en": "Earthquake"
+        },
+        "toll": {
+          "best": 200000,
+          "display": "≈ 200,000 (some estimates are higher)",
+          "uncertain": true
+        },
+        "text": {
+          "uk": "Землетрус 16 грудня 1920 року в районі Хайюаня зруйнував міста в кількох провінціях і спричинив великі зсуви. У базах NOAA/NGDC зазвичай наводять близько 200 тисяч загиблих; трапляються й вищі оцінки. Цифру варто подавати як наближену.",
+          "ru": "Землетрясение 16 декабря 1920 года в районе Хайюаня разрушило города в нескольких провинциях и вызвало крупные оползни. В базах NOAA/NGDC обычно приводят около 200 тысяч погибших; встречаются и более высокие оценки. Цифру стоит подавать как приблизительную.",
+          "en": "The earthquake of 16 December 1920 around Haiyuan destroyed cities across several provinces and set off large landslides. NOAA/NGDC compilations usually give about 200,000 deaths; higher estimates also appear. The figure should be shown as approximate."
+        },
+        "sources": [
+          {
+            "name": "Our World in Data / NOAA NCEI: Gansu (Haiyuan), 1920, 200,000 deaths, M 8.3",
+            "url": "https://ourworldindata.org/the-worlds-deadliest-earthquakes",
+            "date": "2018-10-05"
+          }
+        ]
+      },
+      {
+        "id": "haiti_2010",
+        "year": 2010,
+        "place": {
+          "uk": "Порт-о-Пренс, Гаїті",
+          "ru": "Порт-о-Пренс, Гаити",
+          "en": "Port-au-Prince, Haiti"
+        },
+        "type": {
+          "uk": "Землетрус",
+          "ru": "Землетрясение",
+          "en": "Earthquake"
+        },
+        "toll": {
+          "low": 220000,
+          "high": 316000,
+          "display": "≈ 220,000–316,000 (disputed)",
+          "uncertain": true
+        },
+        "text": {
+          "uk": "Землетрус 12 січня 2010 року в Гаїті — одна з найтяжчих катастроф початку ХХІ століття. Уряд Гаїті повідомляв про 316 тисяч загиблих; інші оцінки ближчі до 220 тисяч, і дискусія триває. NOAA/NGDC для порівнянності рядів часто бере урядову цифру; у картці чесно показати обидва порядки.",
+          "ru": "Землетрясение 12 января 2010 года на Гаити — одна из тяжелейших катастроф начала XXI века. Правительство Гаити сообщало о 316 тысячах погибших; другие оценки ближе к 220 тысячам, и дискуссия продолжается. NOAA/NGDC для сопоставимости рядов часто берёт правительственную цифру; в карточке честно показать оба порядка.",
+          "en": "The earthquake of 12 January 2010 in Haiti is one of the gravest disasters of the early twenty-first century. The Haitian government reported 316,000 deaths; other estimates are closer to 220,000, and the figure remains disputed. NOAA/NGDC often uses the government figure for consistency across its series; the card should show both orders of magnitude honestly."
+        },
+        "sources": [
+          {
+            "name": "Our World in Data, 2018, citing NOAA NGDC: 316,000 (Haitian government); notes that some sources suggest about 220,000",
+            "url": "https://ourworldindata.org/the-worlds-deadliest-earthquakes",
+            "date": "2018-10-05"
+          }
+        ]
+      },
+      {
+        "id": "krakatoa_1883",
+        "year": 1883,
+        "place": {
+          "uk": "Кракатау, Індонезія",
+          "ru": "Кракатау, Индонезия",
+          "en": "Krakatau (Krakatoa), Indonesia"
+        },
+        "type": {
+          "uk": "Виверження й цунамі",
+          "ru": "Извержение и цунами",
+          "en": "Eruption and tsunami"
+        },
+        "toll": {
+          "best": 36000,
+          "display": "over 36,000",
+          "uncertain": true
+        },
+        "text": {
+          "uk": "Виверження Кракатау 26–27 серпня 1883 року й викликане ним цунамі забрали життя понад 36 тисяч людей. За силою воно слабше за Тамбору 1815 року, тому тут ідеться не про «найбільше виверження», а про одну з найбільших вулканічних катастроф за числом жертв.",
+          "ru": "Извержение Кракатау 26–27 августа 1883 года и вызванное им цунами унесли жизни более 36 тысяч человек. По силе оно слабее Тамборы 1815 года, поэтому здесь речь не о «самом большом извержении», а об одной из крупнейших вулканических катастроф по числу жертв.",
+          "en": "The eruption of Krakatau on 26–27 August 1883, and the tsunami it generated, killed more than 36,000 people. It was less powerful than Tambora in 1815, so it appears here as one of the costliest volcanic disasters by lives lost, not as the largest eruption."
+        },
+        "sources": [
+          {
+            "name": "NOAA NCEI, 2004 Indian Ocean tsunami anniversary briefing: 1883 Krakatau eruption and tsunami caused over 36,000 deaths",
+            "url": "https://www.ngdc.noaa.gov/hazard/data/publications/2004_1226.pdf",
+            "date": "2014-12-11"
+          }
+        ]
+      },
+      {
+        "id": "bangladesh_cyclone_1991",
+        "year": 1991,
+        "place": {
+          "uk": "Бангладеш",
+          "ru": "Бангладеш",
+          "en": "Bangladesh"
+        },
+        "type": {
+          "uk": "Тропічний циклон",
+          "ru": "Тропический циклон",
+          "en": "Tropical cyclone"
+        },
+        "toll": {
+          "best": 138866,
+          "display": "≈ 138,000–140,000",
+          "uncertain": true
+        },
+        "text": {
+          "uk": "Тропічний циклон 29–30 квітня 1991 року в Бангладеш (часто називають циклоном Горкі) став однією з найтяжчих бур другої половини ХХ століття. Загибліх зазвичай оцінюють приблизно в 138–140 тисяч людей, переважно через штормовий нагон. Цифра близька до офіційних підсумків, але в різних зведеннях трохи відрізняється.",
+          "ru": "Тропический циклон 29–30 апреля 1991 года в Бангладеш (часто называют циклоном Горки) стал одним из тяжелейших штормов второй половины XX века. Число погибших обычно оценивают примерно в 138–140 тысяч человек, в основном из-за штормового нагона. Цифра близка к официальным итогам, но в разных сводках немного отличается.",
+          "en": "The tropical cyclone of 29–30 April 1991 in Bangladesh (often called Cyclone Gorky) was one of the gravest storms of the late twentieth century. Deaths are usually put at about 138,000–140,000, mostly from the storm surge. The figure is close to official tallies but varies slightly between compilations."
+        },
+        "sources": [
+          {
+            "name": "Widely cited official Bangladeshi / WMO-linked compilations give about 138,866 deaths. Cross-check against WMO/CRED or a national report before locking a single integer in the UI; display as ≈ 138,000–140,000 if the primary table is not in the repo.",
+            "url": "https://wmo.int/",
+            "date": "2026-11-29",
+            "note": "Use a range until a primary official table is copied into the repo. Do not invent a more precise count than the source."
+          }
+        ]
+      }
+    ]
+  },
+  "photos": [
+    {
+      "id": "mariana_challenger_deep_southern_wall",
+      "file": "img/mariana_challenger_deep_southern_wall.webp",
+      "used_for": "lowest_point",
+      "bytes": 80736,
+      "original_commons": "File:Challenger Deep Dive 071222 by V Vescovo in DSV Limiting Factor - Southern Wall of Western Pool.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "author": "Victor Vescovo (Vlvescovo)",
+      "credit": "Victor Vescovo, photograph from DSV Limiting Factor, 12 July 2022, via Wikimedia Commons, CC BY-SA 4.0. No text overlay; web-optimized copy.",
+      "date": "2022-07-12",
+      "notes": "Real seafloor photograph of the southern subduction wall, western pool of Challenger Deep, estimated depth about 10,800 m. Viewport rim at the edge is part of the original photograph, not a caption."
+    },
+    {
+      "id": "valdivia_1960_houses",
+      "file": "img/valdivia_1960_houses.webp",
+      "used_for": "strongest_earthquake",
+      "bytes": 103226,
+      "original_commons": "File:Valdivia after earthquake, 1960.jpg",
+      "license": "Public domain (U.S. government / NOAA NGDC slide)",
+      "license_url": "",
+      "author": "Pierre St. Amand",
+      "credit": "Pierre St. Amand, 1960, NOAA/NGDC Natural Hazards slides, public domain, via Wikimedia Commons. No text overlay; web-optimized copy.",
+      "date": "1960",
+      "notes": "Photograph of damaged wood-frame houses in Valdivia. The USGS ShakeMap image was rejected because it is a labelled map."
+    },
+    {
+      "id": "lituya_bay_1958_overview",
+      "file": "img/lituya_bay_1958_overview.webp",
+      "used_for": "largest_tsunami_wave",
+      "bytes": 61314,
+      "original_commons": "File:Lituya_Bay_overview.jpg",
+      "license": "Public domain (USGS)",
+      "license_url": "",
+      "author": "Don J. Miller, United States Geological Survey",
+      "credit": "D.J. Miller, USGS, summer 1958, public domain, via Wikimedia Commons. No text overlay; web-optimized copy. The light trimline around the bay is the stripped forest.",
+      "date": "1958",
+      "notes": "Classic USGS aerial of the stripped shoreline. Original scan is 750×580; do not upscale. A labelled “arrows” variant on Commons was not used."
+    },
+    {
+      "id": "tambora_caldera_iss020",
+      "file": "img/tambora_caldera_iss020.webp",
+      "used_for": "largest_historical_eruption",
+      "bytes": 187228,
+      "original_commons": "File:Mount Tambora Volcano, Sumbawa Island, Indonesia.jpg",
+      "license": "Public domain (NASA)",
+      "license_url": "",
+      "author": "NASA Expedition 20 crew (ISS020-E-06563)",
+      "credit": "NASA Earth Observatory / ISS Expedition 20 crew, 6 March 2009, public domain, via Wikimedia Commons. No text overlay; web-optimized copy.",
+      "date": "2009-03-06",
+      "notes": "ISS photograph of the 6 km caldera. NASA Landsat mosaics and labelled maps were not used."
+    },
+    {
+      "id": "place_salar_de_uyuni",
+      "file": "img/place_salar_de_uyuni.webp",
+      "used_for": "places.salar_de_uyuni",
+      "bytes": 73426,
+      "original_commons": "File:Salar de Uyuni, Bolivia, 2016-02-04, DD 16-18 HDR.JPG",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "author": "Diego Delso",
+      "credit": "Diego Delso, sunrise reflections on the Salar de Uyuni, 4 February 2016, via Wikimedia Commons, CC BY-SA 4.0.",
+      "date": "2016-02-04",
+      "notes": "No text overlay or watermark. Web-optimized WebP, ≤200 KB."
+    },
+    {
+      "id": "place_antelope_canyon",
+      "file": "img/place_antelope_canyon.webp",
+      "used_for": "places.antelope_canyon",
+      "bytes": 179182,
+      "original_commons": "File:USA 10096-7-8 HDR Antelope Canyon Luca Galuzzi 2007.jpg",
+      "license": "CC BY-SA 2.5",
+      "license_url": "https://creativecommons.org/licenses/by-sa/2.5/",
+      "author": "Luca Galuzzi",
+      "credit": "Luca Galuzzi, Upper Antelope Canyon, Page, Arizona, 2007, via Wikimedia Commons, CC BY-SA 2.5.",
+      "date": "2007",
+      "notes": "No text overlay or watermark. Web-optimized WebP, ≤200 KB."
+    },
+    {
+      "id": "place_pamukkale",
+      "file": "img/place_pamukkale.webp",
+      "used_for": "places.pamukkale",
+      "bytes": 185060,
+      "original_commons": "File:Pamukkale 30.jpg",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "author": "Antoine Taveneaux",
+      "credit": "Antoine Taveneaux, Pamukkale travertine terraces, 7 July 2011, via Wikimedia Commons, CC BY-SA 3.0.",
+      "date": "2011-07-07",
+      "notes": "No text overlay or watermark. Web-optimized WebP, ≤200 KB."
+    },
+    {
+      "id": "place_machu_picchu",
+      "file": "img/place_machu_picchu.webp",
+      "used_for": "places.machu_picchu",
+      "bytes": 195952,
+      "original_commons": "File:80 - Machu Picchu - Juin 2009 - edit.jpg",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "author": "Martin St-Amant (S23678)",
+      "credit": "Martin St-Amant, Machu Picchu at twilight, June 2009, via Wikimedia Commons, CC BY-SA 3.0.",
+      "date": "2009-06",
+      "notes": "No text overlay or watermark. Web-optimized WebP, ≤200 KB."
+    },
+    {
+      "id": "place_great_barrier_reef",
+      "file": "img/place_great_barrier_reef.webp",
+      "used_for": "places.great_barrier_reef",
+      "bytes": 185356,
+      "original_commons": "File:Aerial View of Great Barrier Reef (Ank Kumar) 05.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "author": "Ank Kumar",
+      "credit": "Ank Kumar, aerial view of the Great Barrier Reef, Queensland, 10 October 2016, via Wikimedia Commons, CC BY-SA 4.0. Edges cropped to remove the aircraft window; no text overlay.",
+      "date": "2016-10-10",
+      "notes": "No text overlay or watermark. Web-optimized WebP, ≤200 KB."
+    },
+    {
+      "id": "place_jokulsarlon",
+      "file": "img/place_jokulsarlon.webp",
+      "used_for": "places.jokulsarlon",
+      "bytes": 189060,
+      "original_commons": "File:Jökulsárlón glacier lagoon, Iceland, 20240718 1522 2046.jpg",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "author": "Jakub Hałun",
+      "credit": "Jakub Hałun, Jökulsárlón glacier lagoon, 18 July 2024, via Wikimedia Commons, CC BY 4.0.",
+      "date": "2024-07-18",
+      "notes": "No text overlay or watermark. Web-optimized WebP, ≤200 KB."
+    },
+    {
+      "id": "place_zhangjiajie",
+      "file": "img/place_zhangjiajie.webp",
+      "used_for": "places.zhangjiajie",
+      "bytes": 187948,
+      "original_commons": "File:1 tianzishan wulingyuan zhangjiajie 2012.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "author": "chensiyuan",
+      "credit": "chensiyuan, panoramic view from Tianzi Shan, Wulingyuan, Zhangjiajie, 2012, via Wikimedia Commons, CC BY-SA 4.0.",
+      "date": "2012",
+      "notes": "No text overlay or watermark. Web-optimized WebP, ≤200 KB."
+    },
+    {
+      "id": "place_victoria_falls",
+      "file": "img/place_victoria_falls.webp",
+      "used_for": "places.victoria_falls",
+      "bytes": 190802,
+      "original_commons": "File:Cataratas Victoria, Zambia-Zimbabue, 2018-07-27, DD 05.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "author": "Diego Delso",
+      "credit": "Diego Delso, aerial view of Victoria Falls, 27 July 2018, via Wikimedia Commons, CC BY-SA 4.0.",
+      "date": "2018-07-27",
+      "notes": "No text overlay or watermark. Web-optimized WebP, ≤200 KB."
+    },
+    {
+      "id": "place_plitvice",
+      "file": "img/place_plitvice.webp",
+      "used_for": "places.plitvice",
+      "bytes": 192334,
+      "original_commons": "File:Plitvice Lakes1.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "author": "Tesla Delacroix",
+      "credit": "Tesla Delacroix, waterfalls in Plitvice Lakes National Park, 4 July 2016, via Wikimedia Commons, CC BY-SA 4.0.",
+      "date": "2016-07-04",
+      "notes": "No text overlay or watermark. Web-optimized WebP, ≤200 KB."
+    },
+    {
+      "id": "place_cappadocia",
+      "file": "img/place_cappadocia.webp",
+      "used_for": "places.cappadocia",
+      "bytes": 184712,
+      "original_commons": "File:Cappadocia Aerial View Landscape.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "author": "Benh LIEU SONG",
+      "credit": "Benh LIEU SONG, aerial view over Cappadocia near Göreme, 18 June 2010, via Wikimedia Commons, CC BY-SA 4.0.",
+      "date": "2010-06-18",
+      "notes": "No text overlay or watermark. Web-optimized WebP, ≤200 KB."
+    },
+    {
+      "id": "place_moraine_lake",
+      "file": "img/place_moraine_lake.webp",
+      "used_for": "places.moraine_lake",
+      "bytes": 197736,
+      "original_commons": "File:Moraine Lake-Banff NP.JPG",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "author": "Tobias Alt (Tobi 87)",
+      "credit": "Tobias Alt, Moraine Lake, Banff National Park, 30 July 2005, via Wikimedia Commons, CC BY-SA 4.0.",
+      "date": "2005-07-30",
+      "notes": "No text overlay or watermark. Web-optimized WebP, ≤200 KB."
+    },
+    {
+      "id": "place_ha_long_bay",
+      "file": "img/place_ha_long_bay.webp",
+      "used_for": "places.ha_long_bay",
+      "bytes": 168188,
+      "original_commons": "File:Halong Bay in Vietnam.jpg",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "author": "Thomas Hirsch (User:Ravn)",
+      "credit": "Thomas Hirsch, Ha Long Bay, Vietnam, October 2002, via Wikimedia Commons, CC BY-SA 3.0.",
+      "date": "2002-10",
+      "notes": "No text overlay or watermark. Web-optimized WebP, ≤200 KB."
+    }
+  ],
+  "places": {
+    "id": "places",
+    "title": {
+      "uk": "Дивовижні місця планети",
+      "ru": "Удивительные места планеты",
+      "en": "Wondrous places of the Earth"
+    },
+    "intro": {
+      "uk": "Дванадцять яскравих місць на різних континентах — природні дива й знакові краєвиди. Це місця, а не міста; кожне показано одним спокійним реченням і світлиною без написів.",
+      "ru": "Двенадцать ярких мест на разных континентах — природные чудеса и знаковые пейзажи. Это места, а не города; каждое показано одним спокойным предложением и снимком без надписей.",
+      "en": "Twelve vivid places across the continents — natural wonders and iconic landscapes. These are places, not cities; each has one calm sentence and a photograph without text."
+    },
+    "items": [
+      {
+        "id": "salar_de_uyuni",
+        "name": {
+          "uk": "Солончак Уюні",
+          "ru": "Солончак Уюни",
+          "en": "Salar de Uyuni"
+        },
+        "country": {
+          "uk": "Болівія",
+          "ru": "Боливия",
+          "en": "Bolivia"
+        },
+        "text": {
+          "uk": "Після дощу найбільший у світі солончак стає безмежним дзеркалом неба.",
+          "ru": "После дождя крупнейший в мире солончак становится безграничным зеркалом неба.",
+          "en": "After rain, the world’s largest salt flat becomes a boundless mirror of the sky."
+        },
+        "lat": -20.13378,
+        "lon": -67.48913,
+        "photo": "img/place_salar_de_uyuni.webp",
+        "photo_bytes": 73426,
+        "commons": "File:Salar de Uyuni, Bolivia, 2016-02-04, DD 16-18 HDR.JPG",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "author": "Diego Delso",
+        "credit": "Diego Delso, sunrise reflections on the Salar de Uyuni, 4 February 2016, via Wikimedia Commons, CC BY-SA 4.0.",
+        "photo_date": "2016-02-04",
+        "sources": [
+          {
+            "name": "Wikimedia Commons — Diego Delso, Salar de Uyuni sunrise reflections, 4 February 2016, CC BY-SA 4.0",
+            "url": "https://commons.wikimedia.org/wiki/File:Salar_de_Uyuni,_Bolivia,_2016-02-04,_DD_16-18_HDR.JPG",
+            "date": "2016-02-04"
+          },
+          {
+            "name": "Coordinates: English Wikipedia, Salar de Uyuni",
+            "url": "https://en.wikipedia.org/wiki/Salar_de_Uyuni",
+            "date": "2026-11-29"
+          }
+        ]
+      },
+      {
+        "id": "antelope_canyon",
+        "name": {
+          "uk": "Каньйон Антилопи",
+          "ru": "Каньон Антилопы",
+          "en": "Antelope Canyon"
+        },
+        "country": {
+          "uk": "Сполучені Штати Америки",
+          "ru": "Соединённые Штаты Америки",
+          "en": "United States"
+        },
+        "text": {
+          "uk": "Вузькі стіни червоного пісковику світяться зсередини, коли сонце проходить над ущелиною.",
+          "ru": "Узкие стены красного песчаника светятся изнутри, когда солнце проходит над ущельем.",
+          "en": "The narrow red sandstone walls glow from within when the sun passes over the slot canyon."
+        },
+        "lat": 36.86196,
+        "lon": -111.37434,
+        "photo": "img/place_antelope_canyon.webp",
+        "photo_bytes": 179182,
+        "commons": "File:USA 10096-7-8 HDR Antelope Canyon Luca Galuzzi 2007.jpg",
+        "license": "CC BY-SA 2.5",
+        "license_url": "https://creativecommons.org/licenses/by-sa/2.5/",
+        "author": "Luca Galuzzi",
+        "credit": "Luca Galuzzi, Upper Antelope Canyon, Page, Arizona, 2007, via Wikimedia Commons, CC BY-SA 2.5.",
+        "photo_date": "2007",
+        "sources": [
+          {
+            "name": "Wikimedia Commons — Luca Galuzzi, Upper Antelope Canyon, 2007, CC BY-SA 2.5",
+            "url": "https://commons.wikimedia.org/wiki/File:USA_10096-7-8_HDR_Antelope_Canyon_Luca_Galuzzi_2007.jpg",
+            "date": "2007"
+          },
+          {
+            "name": "Coordinates: English Wikipedia, Antelope Canyon",
+            "url": "https://en.wikipedia.org/wiki/Antelope_Canyon",
+            "date": "2026-11-29"
+          }
+        ]
+      },
+      {
+        "id": "pamukkale",
+        "name": {
+          "uk": "Памуккале",
+          "ru": "Памуккале",
+          "en": "Pamukkale"
+        },
+        "country": {
+          "uk": "Туреччина",
+          "ru": "Турция",
+          "en": "Turkey"
+        },
+        "text": {
+          "uk": "Білі вапнякові тераси й бірюзові купільні води спадають по схилу, наче застигла ріка світла.",
+          "ru": "Белые известковые террасы и бирюзовые купели спускаются по склону, словно застывшая река света.",
+          "en": "White limestone terraces and turquoise pools step down the hillside like a frozen river of light."
+        },
+        "lat": 37.92389,
+        "lon": 29.12333,
+        "photo": "img/place_pamukkale.webp",
+        "photo_bytes": 185060,
+        "commons": "File:Pamukkale 30.jpg",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "author": "Antoine Taveneaux",
+        "credit": "Antoine Taveneaux, Pamukkale travertine terraces, 7 July 2011, via Wikimedia Commons, CC BY-SA 3.0.",
+        "photo_date": "2011-07-07",
+        "sources": [
+          {
+            "name": "Wikimedia Commons — Antoine Taveneaux, Pamukkale 30.jpg, CC BY-SA 3.0",
+            "url": "https://commons.wikimedia.org/wiki/File:Pamukkale_30.jpg",
+            "date": "2026-11-29"
+          },
+          {
+            "name": "Coordinates: English Wikipedia, Pamukkale",
+            "url": "https://en.wikipedia.org/wiki/Pamukkale",
+            "date": "2026-11-29"
+          }
+        ]
+      },
+      {
+        "id": "machu_picchu",
+        "name": {
+          "uk": "Мачу-Пікчу",
+          "ru": "Мачу-Пикчу",
+          "en": "Machu Picchu"
+        },
+        "country": {
+          "uk": "Перу",
+          "ru": "Перу",
+          "en": "Peru"
+        },
+        "text": {
+          "uk": "Стародавнє інкське місто лежить на зеленому хребті серед хмар Анд.",
+          "ru": "Древний город инков лежит на зелёном хребте среди облаков Анд.",
+          "en": "The ancient Inca citadel rests on a green ridge among the clouds of the Andes."
+        },
+        "lat": -13.16333,
+        "lon": -72.54556,
+        "photo": "img/place_machu_picchu.webp",
+        "photo_bytes": 195952,
+        "commons": "File:80 - Machu Picchu - Juin 2009 - edit.jpg",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "author": "Martin St-Amant (S23678)",
+        "credit": "Martin St-Amant, Machu Picchu at twilight, June 2009, via Wikimedia Commons, CC BY-SA 3.0.",
+        "photo_date": "2009-06",
+        "sources": [
+          {
+            "name": "Wikimedia Commons — Martin St-Amant, Machu Picchu, June 2009, CC BY-SA 3.0",
+            "url": "https://commons.wikimedia.org/wiki/File:80_-_Machu_Picchu_-_Juin_2009_-_edit.jpg",
+            "date": "2009-06"
+          },
+          {
+            "name": "Coordinates: English Wikipedia, Machu Picchu",
+            "url": "https://en.wikipedia.org/wiki/Machu_Picchu",
+            "date": "2026-11-29"
+          }
+        ]
+      },
+      {
+        "id": "great_barrier_reef",
+        "name": {
+          "uk": "Великий бар'єрний риф",
+          "ru": "Большой Барьерный риф",
+          "en": "Great Barrier Reef"
+        },
+        "country": {
+          "uk": "Австралія",
+          "ru": "Австралия",
+          "en": "Australia"
+        },
+        "text": {
+          "uk": "Найбільша коралова система планети світиться з повітря бірюзовими мілинами й прозорим морем.",
+          "ru": "Крупнейшая коралловая система планеты сияет с воздуха бирюзовыми отмелями и прозрачным морем.",
+          "en": "The world’s largest coral system glows from the air in turquoise shallows and clear sea."
+        },
+        "lat": -16.4,
+        "lon": 145.8,
+        "coord_note": "Representative Wikipedia point; the reef extends more than 2,000 km along the Queensland coast.",
+        "photo": "img/place_great_barrier_reef.webp",
+        "photo_bytes": 185356,
+        "commons": "File:Aerial View of Great Barrier Reef (Ank Kumar) 05.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "author": "Ank Kumar",
+        "credit": "Ank Kumar, aerial view of the Great Barrier Reef, Queensland, 10 October 2016, via Wikimedia Commons, CC BY-SA 4.0. Edges cropped to remove the aircraft window; no text overlay.",
+        "photo_date": "2016-10-10",
+        "sources": [
+          {
+            "name": "Wikimedia Commons — Ank Kumar, Aerial View of Great Barrier Reef (Ank Kumar) 05.jpg, CC BY-SA 4.0",
+            "url": "https://commons.wikimedia.org/wiki/File:Aerial_View_of_Great_Barrier_Reef_(Ank_Kumar)_05.jpg",
+            "date": "2026-11-29"
+          },
+          {
+            "name": "Coordinates: English Wikipedia, Great Barrier Reef (representative point; the reef is vast)",
+            "url": "https://en.wikipedia.org/wiki/Great_Barrier_Reef",
+            "date": "2026-11-29"
+          }
+        ]
+      },
+      {
+        "id": "jokulsarlon",
+        "name": {
+          "uk": "Йокульсарлон",
+          "ru": "Йёкюльсаурлоун",
+          "en": "Jökulsárlón"
+        },
+        "country": {
+          "uk": "Ісландія",
+          "ru": "Исландия",
+          "en": "Iceland"
+        },
+        "text": {
+          "uk": "У льодовиковій лагуні плавають блакитні айсберги на тлі ісландських гір і криги.",
+          "ru": "В ледниковой лагуне плавают голубые айсберги на фоне исландских гор и льда.",
+          "en": "Blue icebergs drift across the glacier lagoon against Iceland’s mountains and ice."
+        },
+        "lat": 64.07028,
+        "lon": -16.21167,
+        "photo": "img/place_jokulsarlon.webp",
+        "photo_bytes": 189060,
+        "commons": "File:Jökulsárlón glacier lagoon, Iceland, 20240718 1522 2046.jpg",
+        "license": "CC BY 4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+        "author": "Jakub Hałun",
+        "credit": "Jakub Hałun, Jökulsárlón glacier lagoon, 18 July 2024, via Wikimedia Commons, CC BY 4.0.",
+        "photo_date": "2024-07-18",
+        "sources": [
+          {
+            "name": "Wikimedia Commons — Jakub Hałun, Jökulsárlón glacier lagoon, 18 July 2024, CC BY 4.0",
+            "url": "https://commons.wikimedia.org/wiki/File:J%C3%B6kuls%C3%A1rl%C3%B3n_glacier_lagoon,_Iceland,_20240718_1522_2046.jpg",
+            "date": "2024-07-18"
+          },
+          {
+            "name": "Coordinates: English Wikipedia, Jökulsárlón",
+            "url": "https://en.wikipedia.org/wiki/J%C3%B6kuls%C3%A1rl%C3%B3n",
+            "date": "2026-11-29"
+          }
+        ]
+      },
+      {
+        "id": "zhangjiajie",
+        "name": {
+          "uk": "Чжанцзяцзе (Улін'юань)",
+          "ru": "Чжанцзяцзе (Улинъюань)",
+          "en": "Zhangjiajie (Wulingyuan)"
+        },
+        "country": {
+          "uk": "Китай",
+          "ru": "Китай",
+          "en": "China"
+        },
+        "text": {
+          "uk": "Піщаникові стовпи Улін'юаню піднімаються з лісу, наче кам'яний ліс серед туману.",
+          "ru": "Песчаниковые столбы Улинъюаня поднимаются из леса, словно каменный лес среди тумана.",
+          "en": "The sandstone pillars of Wulingyuan rise from the forest like a stone woodland in the mist."
+        },
+        "lat": 29.33333,
+        "lon": 110.5,
+        "photo": "img/place_zhangjiajie.webp",
+        "photo_bytes": 187948,
+        "commons": "File:1 tianzishan wulingyuan zhangjiajie 2012.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "author": "chensiyuan",
+        "credit": "chensiyuan, panoramic view from Tianzi Shan, Wulingyuan, Zhangjiajie, 2012, via Wikimedia Commons, CC BY-SA 4.0.",
+        "photo_date": "2012",
+        "sources": [
+          {
+            "name": "Wikimedia Commons — chensiyuan, view from Tianzi Shan, Wulingyuan, 2012, CC BY-SA 4.0",
+            "url": "https://commons.wikimedia.org/wiki/File:1_tianzishan_wulingyuan_zhangjiajie_2012.jpg",
+            "date": "2012"
+          },
+          {
+            "name": "Coordinates: English Wikipedia, Wulingyuan (the sandstone-pillar landscape of Zhangjiajie National Forest Park)",
+            "url": "https://en.wikipedia.org/wiki/Wulingyuan",
+            "date": "2026-11-29"
+          }
+        ]
+      },
+      {
+        "id": "victoria_falls",
+        "name": {
+          "uk": "Водоспад Вікторія",
+          "ru": "Водопад Виктория",
+          "en": "Victoria Falls"
+        },
+        "country": {
+          "uk": "Замбія і Зімбабве",
+          "ru": "Замбия и Зимбабве",
+          "en": "Zambia and Zimbabwe"
+        },
+        "text": {
+          "uk": "Широке полотно Замбезі падає в ущелину й часто піднімає веселкові хмари водяного пилу.",
+          "ru": "Широкое полотно Замбези падает в ущелье и часто поднимает радужные облака водяной пыли.",
+          "en": "A wide curtain of the Zambezi falls into the gorge and often lifts rainbows of spray."
+        },
+        "lat": -17.92444,
+        "lon": 25.85667,
+        "photo": "img/place_victoria_falls.webp",
+        "photo_bytes": 190802,
+        "commons": "File:Cataratas Victoria, Zambia-Zimbabue, 2018-07-27, DD 05.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "author": "Diego Delso",
+        "credit": "Diego Delso, aerial view of Victoria Falls, 27 July 2018, via Wikimedia Commons, CC BY-SA 4.0.",
+        "photo_date": "2018-07-27",
+        "sources": [
+          {
+            "name": "Wikimedia Commons — Diego Delso, aerial view of Victoria Falls, 27 July 2018, CC BY-SA 4.0",
+            "url": "https://commons.wikimedia.org/wiki/File:Cataratas_Victoria,_Zambia-Zimbabue,_2018-07-27,_DD_05.jpg",
+            "date": "2018-07-27"
+          },
+          {
+            "name": "Coordinates: English Wikipedia, Victoria Falls",
+            "url": "https://en.wikipedia.org/wiki/Victoria_Falls",
+            "date": "2026-11-29"
+          }
+        ]
+      },
+      {
+        "id": "plitvice",
+        "name": {
+          "uk": "Плітвіцькі озера",
+          "ru": "Плитвицкие озёра",
+          "en": "Plitvice Lakes"
+        },
+        "country": {
+          "uk": "Хорватія",
+          "ru": "Хорватия",
+          "en": "Croatia"
+        },
+        "text": {
+          "uk": "Бірюзові озера з'єднані каскадами й зарослі мохом і деревами, немов сад із води.",
+          "ru": "Бирюзовые озёра соединены каскадами и заросли мхом и деревьями, словно сад из воды.",
+          "en": "Turquoise lakes linked by cascades and mossy trees form a garden made of water."
+        },
+        "lat": 44.88056,
+        "lon": 15.61611,
+        "photo": "img/place_plitvice.webp",
+        "photo_bytes": 192334,
+        "commons": "File:Plitvice Lakes1.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "author": "Tesla Delacroix",
+        "credit": "Tesla Delacroix, waterfalls in Plitvice Lakes National Park, 4 July 2016, via Wikimedia Commons, CC BY-SA 4.0.",
+        "photo_date": "2016-07-04",
+        "sources": [
+          {
+            "name": "Wikimedia Commons — Tesla Delacroix, Plitvice Lakes1.jpg, CC BY-SA 4.0",
+            "url": "https://commons.wikimedia.org/wiki/File:Plitvice_Lakes1.jpg",
+            "date": "2026-11-29"
+          },
+          {
+            "name": "Coordinates: English Wikipedia, Plitvice Lakes National Park",
+            "url": "https://en.wikipedia.org/wiki/Plitvice_Lakes_National_Park",
+            "date": "2026-11-29"
+          }
+        ]
+      },
+      {
+        "id": "cappadocia",
+        "name": {
+          "uk": "Каппадокія",
+          "ru": "Каппадокия",
+          "en": "Cappadocia"
+        },
+        "country": {
+          "uk": "Туреччина",
+          "ru": "Турция",
+          "en": "Turkey"
+        },
+        "text": {
+          "uk": "М'які вулканічні скелі утворили долини й кам'яні вежі, що світяться в косих променях сонця.",
+          "ru": "Мягкие вулканические скалы образовали долины и каменные башни, которые светятся в косых лучах солнца.",
+          "en": "Soft volcanic rock has shaped valleys and stone towers that glow in the slanting sun."
+        },
+        "lat": 38.64306,
+        "lon": 34.82889,
+        "photo": "img/place_cappadocia.webp",
+        "photo_bytes": 184712,
+        "commons": "File:Cappadocia Aerial View Landscape.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "author": "Benh LIEU SONG",
+        "credit": "Benh LIEU SONG, aerial view over Cappadocia near Göreme, 18 June 2010, via Wikimedia Commons, CC BY-SA 4.0.",
+        "photo_date": "2010-06-18",
+        "sources": [
+          {
+            "name": "Wikimedia Commons — Benh LIEU SONG, Cappadocia Aerial View Landscape.jpg, CC BY-SA 4.0",
+            "url": "https://commons.wikimedia.org/wiki/File:Cappadocia_Aerial_View_Landscape.jpg",
+            "date": "2026-11-29"
+          },
+          {
+            "name": "Coordinates: English Wikipedia, Göreme (the visual heart of the Cappadocia landscape in the photograph)",
+            "url": "https://en.wikipedia.org/wiki/G%C3%B6reme",
+            "date": "2026-11-29"
+          }
+        ]
+      },
+      {
+        "id": "moraine_lake",
+        "name": {
+          "uk": "Озеро Морейн",
+          "ru": "Озеро Морейн",
+          "en": "Moraine Lake"
+        },
+        "country": {
+          "uk": "Канада",
+          "ru": "Канада",
+          "en": "Canada"
+        },
+        "text": {
+          "uk": "Льодовикова вода світиться бірюзою серед смерек і гострих піків долини Десяти вершин.",
+          "ru": "Ледниковая вода светится бирюзой среди елей и острых пиков долины Десяти вершин.",
+          "en": "Glacial water glows turquoise among spruce and the sharp peaks of the Valley of the Ten Peaks."
+        },
+        "lat": 51.3225,
+        "lon": -116.18556,
+        "photo": "img/place_moraine_lake.webp",
+        "photo_bytes": 197736,
+        "commons": "File:Moraine Lake-Banff NP.JPG",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "author": "Tobias Alt (Tobi 87)",
+        "credit": "Tobias Alt, Moraine Lake, Banff National Park, 30 July 2005, via Wikimedia Commons, CC BY-SA 4.0.",
+        "photo_date": "2005-07-30",
+        "sources": [
+          {
+            "name": "Wikimedia Commons — Tobias Alt (Tobi 87), Moraine Lake-Banff NP.JPG, CC BY-SA 4.0",
+            "url": "https://commons.wikimedia.org/wiki/File:Moraine_Lake-Banff_NP.JPG",
+            "date": "2026-11-29"
+          },
+          {
+            "name": "Coordinates: English Wikipedia, Moraine Lake",
+            "url": "https://en.wikipedia.org/wiki/Moraine_Lake",
+            "date": "2026-11-29"
+          }
+        ]
+      },
+      {
+        "id": "ha_long_bay",
+        "name": {
+          "uk": "Затока Халонг",
+          "ru": "Бухта Халонг",
+          "en": "Ha Long Bay"
+        },
+        "country": {
+          "uk": "В'єтнам",
+          "ru": "Вьетнам",
+          "en": "Vietnam"
+        },
+        "text": {
+          "uk": "Тисячі вапнякових островів піднімаються зі смарагдового моря, немов застиглий архіпелаг.",
+          "ru": "Тысячи известковых островов поднимаются из изумрудного моря, словно застывший архипелаг.",
+          "en": "Thousands of limestone islands rise from an emerald sea, like an archipelago set in place."
+        },
+        "lat": 20.9,
+        "lon": 107.2,
+        "photo": "img/place_ha_long_bay.webp",
+        "photo_bytes": 168188,
+        "commons": "File:Halong Bay in Vietnam.jpg",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "author": "Thomas Hirsch (User:Ravn)",
+        "credit": "Thomas Hirsch, Ha Long Bay, Vietnam, October 2002, via Wikimedia Commons, CC BY-SA 3.0.",
+        "photo_date": "2002-10",
+        "sources": [
+          {
+            "name": "Wikimedia Commons — Thomas Hirsch (User:Ravn), Halong Bay in Vietnam.jpg, CC BY-SA 3.0",
+            "url": "https://commons.wikimedia.org/wiki/File:Halong_Bay_in_Vietnam.jpg",
+            "date": "2026-11-29"
+          },
+          {
+            "name": "Coordinates: English Wikipedia, Hạ Long Bay",
+            "url": "https://en.wikipedia.org/wiki/H%E1%BA%A1_Long_Bay",
+            "date": "2026-11-29"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "updated_utc": "2026-11-29T20:02:00Z",
+  "updated_kyiv": "2026-11-29T22:02:00+02:00",
+  "active": [],
+  "active_count": 0,
+  "outlook": {
+    "uk": "Утворення тропічного циклону в зонах відповідальності Національного центру ураганів протягом семи днів не очікується. У зонах Об’єднаного центру попередження про тайфуни активних систем немає.",
+    "ru": "Образование тропического циклона в зонах ответственности Национального центра ураганов в течение семи дней не ожидается. В зонах Объединённого центра предупреждения о тайфунах активных систем нет.",
+    "en": "Tropical cyclone formation is not expected in National Hurricane Center basins during the next seven days. There are no active systems in Joint Typhoon Warning Center basins."
+  },
+  "basins": {
+    "atlantic": {
+      "active": 0,
+      "note": "NHC: There are no tropical cyclones at this time. Formation not expected in 7 days. Outlook 17:24 UTC 29 Nov 2026."
+    },
+    "east_pacific": {
+      "active": 0,
+      "note": "NHC: none; formation not expected in 7 days."
+    },
+    "central_pacific": {
+      "active": 0,
+      "note": "CPHC/NHC: none; formation not expected in 7 days."
+    },
+    "west_north_pacific": {
+      "active": 0,
+      "note": "JTWC ABPW10 290600Z: TROPICAL CYCLONE SUMMARY: NONE."
+    },
+    "south_pacific": {
+      "active": 0,
+      "note": "JTWC ABPW10 290600Z: TROPICAL CYCLONE SUMMARY: NONE."
+    },
+    "north_indian": {
+      "active": 0,
+      "note": "JTWC ABIO10 291800Z: TROPICAL CYCLONE SUMMARY: NONE."
+    },
+    "south_indian": {
+      "active": 0,
+      "note": "JTWC ABIO10 291800Z: TROPICAL CYCLONE SUMMARY: NONE."
+    }
+  },
+  "sources": [
+    "https://www.nhc.noaa.gov/CurrentStorms.json",
+    "https://www.nhc.noaa.gov/index-at.xml",
+    "https://www.nhc.noaa.gov/index-ep.xml",
+    "https://www.nhc.noaa.gov/index-cp.xml",
+    "https://www.metoc.navy.mil/jtwc/rss/jtwc.rss",
+    "https://www.metoc.navy.mil/jtwc/products/abpwweb.txt",
+    "https://www.metoc.navy.mil/jtwc/products/abioweb.txt"
+  ],
+  "note": "Snapshot from research on 2026-11-29. After integration, this file should be overwritten hourly by the GitHub Action described in README.md."
+}

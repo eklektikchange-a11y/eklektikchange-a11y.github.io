@@ -1,4 +1,4 @@
-/* t459u–t467u: heading tape — Earth map, Moon/Mars geographic poles, sat ground-track. No plate. */
+/* t459u–t479u: heading tape — Earth map, Moon/Mars geographic poles, sat ground-track. No plate. */
 (function () {
   var CARD = {
     ru: { 0: "С", 90: "В", 180: "Ю", 270: "З" },
@@ -6,7 +6,7 @@
     en: { 0: "N", 90: "E", 180: "S", 270: "W" }
   };
   var wrap, canvas, ctx, heading = 0, raf = 0, loop = 0, lastTick = null, lastHap = 0, started = false;
-  var hapLabel = null, src = "map", smooth = 0, hasSmooth = false, visible = true;
+  var hapLabel = null, src = "map", smooth = 0, hasSmooth = false, visible = false, wantVisible = false, twoFinger = false, twoUntil = 0, hideTimer = 0;
   var opts = { getMap: function () { return null; }, muted: function () { return false; }, lang: function () { return "ru"; }, wrap: null };
 
   function lang() {
@@ -194,8 +194,92 @@
   function setVisible(on) {
     if (!wrap) return;
     visible = !!on;
-    wrap.style.opacity = on ? "1" : "0";
-    wrap.style.pointerEvents = on ? "auto" : "none";
+    wrap.classList.toggle("ew-compass-on", visible);
+    wrap.style.opacity = visible ? "1" : "0";
+    wrap.style.pointerEvents = visible ? "auto" : "none";
+    wrap.setAttribute("aria-hidden", visible ? "false" : "true");
+  }
+  function showCompass() {
+    wantVisible = true;
+    if (hideTimer) { clearTimeout(hideTimer); hideTimer = 0; }
+    setVisible(true);
+  }
+  function hideCompass() {
+    wantVisible = false;
+    if (hideTimer) { clearTimeout(hideTimer); hideTimer = 0; }
+    setVisible(false);
+  }
+  function hideAfterReset() {
+    if (hideTimer) clearTimeout(hideTimer);
+    hideTimer = setTimeout(function () { hideTimer = 0; hideCompass(); }, 560);
+  }
+  function isSatFollow() {
+    return src === "sat";
+  }
+  function isChromeTarget(t, x, y) {
+    if (!t) return false;
+    if (t.closest && t.closest("button,a,input,textarea,select,.rail,.sheet23,.sh-head,.gm,.gm-pin,.gm-cluster,.gm-cnum,.sats23-cnt,.sats23-pwr,.sats23-llist,.ew-compass,.lang-pick,.sp23-nav,.srch-in")) return true;
+    try {
+      if (window.__spaceMode === "focus" && typeof window.__spaceHit === "function") {
+        if (window.__spaceHit(x, y)) return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+  function noteRotate() {
+    var now = performance.now();
+    if (twoFinger || now < twoUntil) showCompass();
+  }
+  function bindGestures(el) {
+    if (!el || el.__ewCompGest) return;
+    el.__ewCompGest = 1;
+    var lastTap = 0, lastX = 0, lastY = 0;
+    function onStart(e) {
+      if (e.touches && e.touches.length >= 2) {
+        twoFinger = true;
+        twoUntil = performance.now() + 400;
+      }
+    }
+    function onEnd(e) {
+      if (e.touches && e.touches.length >= 2) {
+        twoFinger = true;
+        twoUntil = performance.now() + 400;
+        return;
+      }
+      var wasTwo = twoFinger || performance.now() < twoUntil;
+      twoFinger = false;
+      if (wasTwo) {
+        twoUntil = performance.now() + 280;
+        lastTap = 0;
+        return;
+      }
+      if (!e.changedTouches || e.changedTouches.length !== 1) return;
+      var tch = e.changedTouches[0];
+      var now = performance.now();
+      var dt = now - lastTap;
+      var dx = tch.clientX - lastX, dy = tch.clientY - lastY;
+      if (dt > 40 && dt < 320 && dx * dx + dy * dy < 900) {
+        if (!isChromeTarget(e.target, tch.clientX, tch.clientY)) {
+          if (e.cancelable) e.preventDefault();
+          e.stopPropagation();
+          lastTap = 0;
+          resetNorth();
+          return;
+        }
+      }
+      lastTap = now;
+      lastX = tch.clientX;
+      lastY = tch.clientY;
+    }
+    el.addEventListener("touchstart", onStart, { capture: true, passive: true });
+    el.addEventListener("touchend", onEnd, { capture: true, passive: false });
+    el.addEventListener("touchcancel", function () { twoFinger = false; }, { capture: true, passive: true });
+    el.addEventListener("dblclick", function (e) {
+      if (isChromeTarget(e.target, e.clientX, e.clientY)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      resetNorth();
+    }, true);
   }
 
   function syncLabel() {
@@ -208,27 +292,41 @@
   function tick() {
     loop = requestAnimationFrame(tick);
     var ctx = context();
-    if (ctx.src === "none" || ctx.src === "pending") {
-      if (ctx.src === "none") setVisible(false);
+    if (ctx.src === "none") {
+      src = "none";
+      hideCompass();
       return;
     }
-    setVisible(true);
+    if (ctx.src === "pending") { src = "pending"; return; }
     var prev = src;
     src = ctx.src;
     if (prev !== src) { hasSmooth = false; syncLabel(); }
-    if (src === "map") return;
-    var tgt = ctx.heading;
+    /* sat follow: heading is derived, two-finger rotate does not apply — keep tape visible */
     if (src === "sat") {
+      setVisible(true);
+      wantVisible = true;
+      var tgt = ctx.heading;
       if (!hasSmooth) { smooth = tgt; hasSmooth = true; }
       else {
         var d = norm180(tgt - smooth);
         smooth = wrap360(smooth + d * 0.28);
       }
       applyHeading(smooth);
-    } else {
-      hasSmooth = false;
-      applyHeading(tgt);
+      return;
     }
+    if (src === "body") {
+      var prevH = heading;
+      applyHeading(ctx.heading);
+      if (twoFinger || performance.now() < twoUntil) {
+        if (Math.abs(norm180(heading - prevH)) > 0.12) showCompass();
+      } else if (!wantVisible) {
+        setVisible(false);
+      }
+      return;
+    }
+    /* map: visibility only via two-finger rotate / reset */
+    if (!wantVisible && visible) setVisible(false);
+    if (wantVisible && !visible) setVisible(true);
   }
 
   function setHeading(b, from) {
@@ -250,10 +348,12 @@
       var eye = cam.eye, c = world[fk].p;
       var ax = [eye[0] - c[0], eye[1] - c[1], eye[2] - c[2]];
       window.__spaceSpin(fk, ax, -h * Math.PI / 180);
+      hideAfterReset();
       return;
     }
     var m = opts.getMap && opts.getMap();
     if (m && m.easeTo) m.easeTo({ bearing: 0, duration: 500 });
+    hideAfterReset();
   }
 
   function mount(o) {
@@ -270,6 +370,8 @@
     wrap.appendChild(canvas);
     wrap.addEventListener("click", resetNorth);
     parent.appendChild(wrap);
+    setVisible(false);
+    bindGestures(parent);
     ctx = canvas.getContext("2d");
     if (!mount._on) {
       mount._on = 1;
@@ -284,6 +386,9 @@
   window.__ewCompass = {
     mount: mount,
     setHeading: setHeading,
+    noteRotate: noteRotate,
+    hide: hideCompass,
+    show: showCompass,
     context: function () { return src; },
     heading: function () { return heading; }
   };

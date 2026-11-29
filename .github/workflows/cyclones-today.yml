@@ -1,0 +1,53 @@
+# Hourly tropical-cyclone snapshot for the Earth card.
+# Writes a/data/cyclones_now.json only. Normal commit + push (no force, no SW bump):
+# the app fetches this file with cache: no-store and sw.js treats it as live data.
+name: cyclones-today
+on:
+  schedule:
+    - cron: "15 * * * *"
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/cyclones-today.yml", "tools/merge_cyclones.py"]
+concurrency:
+  group: cyclones-today
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch NHC and JTWC
+        run: |
+          set -euo pipefail
+          mkdir -p a/data/_cyc
+          python3 tools/merge_cyclones.py a/data/_cyc a/data/cyclones_now.json
+      - name: Commit and push (no force)
+        run: |
+          set -e
+          git config user.name "eklektikchange-a11y"
+          git config user.email "eklektikchange-a11y@users.noreply.github.com"
+          git add a/data/cyclones_now.json
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          UTC=$(python3 -c "import json;print(json.load(open('a/data/cyclones_now.json')).get('updated_utc',''))")
+          N=$(python3 -c "import json;print(json.load(open('a/data/cyclones_now.json')).get('active_count',0))")
+          git commit -m "Tropical cyclones: snapshot ${UTC} (n=${N})"
+          i=1
+          while [ $i -le 6 ]; do
+            git fetch origin main
+            if git pull --rebase origin main && git push origin HEAD:main; then echo "pushed"; exit 0; fi
+            echo "push/rebase failed, retry $i"
+            git rebase --abort || true
+            sleep $((i * 15))
+            i=$((i + 1))
+          done
+          echo "gave up after retries" >&2
+          exit 1

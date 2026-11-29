@@ -1,10 +1,10 @@
-/* t429u: 3D-looking animated visited-place pins. Canvas-generated sprites; MapLibre images for UA, HTML canvas for world/home. */
+/* t429u–t479u: 3D visited-place pins. Fishing-float motion (bob + precessing wobble + pulse). UA emerald/teal; world lighter volumetric green. Home unchanged. */
 (function (root) {
   "use strict";
   var UA_BB = [[22.13, 44.38], [40.23, 52.38]];
   var HOME_ID = "Q1874";
-  var W_CSS = 32, W_H = 48;
-  var U_CSS = 22, U_H = 38;
+  var W_CSS = 36, W_H = 50;
+  var U_CSS = 26, U_H = 40;
   var H_CSS = 36, H_H = 42;
   var ROT_N = 36;
   var BOB_N = 20;
@@ -49,6 +49,24 @@
     var c = Math.sin(x * Math.PI * 6) * 0.06;
     return a + b + c;
   }
+  var WOBBLE_MS = 3900;
+  var PULSE_MS = 1950;
+
+  function floatMotion(t, phase) {
+    var bob = springBob(t / BOB_MS + (phase || 0) * 1.7);
+    var az = (t / WOBBLE_MS + (phase || 0) * 1.31) * Math.PI * 2;
+    var pulse = 1 + 0.038 * Math.sin((t / PULSE_MS + (phase || 0) * 0.77) * Math.PI * 2);
+    return {
+      bob: bob,
+      az: az,
+      leanX: Math.sin(az) * 0.15,
+      leanY: Math.cos(az) * 0.065,
+      pulse: pulse,
+      driftX: Math.sin(az) * 1.6,
+      driftY: Math.cos(az) * 0.7
+    };
+  }
+
   function squashOf(bob, prev) {
     var v = bob - (prev || 0);
     // squash a little at the bottom of the stroke
@@ -78,9 +96,9 @@
     x.translate(-tipX, -tipY - lift * 0); // tip fixed; sy already lifts the head
 
     var cY = Math.cos(yaw), sY = Math.sin(yaw);
-    var sx = 0.40 + 0.60 * Math.abs(cY);
-    var headR = 9.4 * px;
-    var headCy = tipY - 29.2 * px;
+    var sx = 0.74 + 0.26 * Math.abs(cY);
+    var headR = 10.4 * px;
+    var headCy = tipY - 30.0 * px;
     var headCx = tipX;
     var holeR = headR * 0.30;
     var holeUp = headR * 0.12;
@@ -115,15 +133,40 @@
     var leftK = clamp(0.72 + 0.38 * (-side), 0.45, 1.12);
     var rightK = clamp(0.72 + 0.38 * (side), 0.45, 1.12);
     gw = x.createLinearGradient(headCx - headR * sx, 0, headCx + headR * sx, 0);
-    gw.addColorStop(0, "rgb(" + (22 * leftK | 0) + "," + (90 * leftK | 0) + "," + (42 * leftK | 0) + ")");
-    gw.addColorStop(0.45, "rgb(" + (28 | 0) + "," + (140) + "," + (62) + ")");
-    gw.addColorStop(0.7, "rgb(" + (18) + "," + (110) + "," + (48) + ")");
-    gw.addColorStop(1, "rgb(" + (14 * rightK | 0) + "," + (70 * rightK | 0) + "," + (32 * rightK | 0) + ")");
+    gw.addColorStop(0, "rgb(" + (36 * leftK | 0) + "," + (130 * leftK | 0) + "," + (58 * leftK | 0) + ")");
+    gw.addColorStop(0.22, "rgb(" + 120 + "," + 210 + "," + 130 + ")");
+    gw.addColorStop(0.48, "rgb(" + 72 + "," + 186 + "," + 92 + ")");
+    gw.addColorStop(0.72, "rgb(" + 40 + "," + 150 + "," + 70 + ")");
+    gw.addColorStop(1, "rgb(" + (24 * rightK | 0) + "," + (96 * rightK | 0) + "," + (44 * rightK | 0) + ")");
 
     x.save();
     dropPath(headCx, headCy, headR, sx);
     x.fillStyle = gw;
     x.fill();
+    // volumetric flanks (thickness, not a flat card)
+    x.save();
+    dropPath(headCx, headCy, headR, sx);
+    x.clip();
+    var fl = x.createLinearGradient(headCx - headR * sx, headCy, headCx + headR * sx, headCy);
+    fl.addColorStop(0, "rgba(0,20,8,0.38)");
+    fl.addColorStop(0.18, "rgba(0,0,0,0)");
+    fl.addColorStop(0.5, "rgba(255,255,255,0.06)");
+    fl.addColorStop(0.82, "rgba(0,0,0,0)");
+    fl.addColorStop(1, "rgba(0,18,6,0.42)");
+    x.fillStyle = fl;
+    dropPath(headCx, headCy, headR, sx);
+    x.fill();
+    // equatorial belt to sell roundness
+    var eq = x.createLinearGradient(0, headCy - headR * 0.35, 0, headCy + headR * 0.55);
+    eq.addColorStop(0, "rgba(255,255,255,0)");
+    eq.addColorStop(0.45, "rgba(255,255,255,0.10)");
+    eq.addColorStop(0.7, "rgba(0,40,12,0.16)");
+    eq.addColorStop(1, "rgba(0,0,0,0)");
+    x.fillStyle = eq;
+    dropPath(headCx, headCy, headR, sx);
+    x.fill();
+    x.restore();
+
     // vertical sheen (brushed)
     var vg = x.createLinearGradient(0, headCy - headR, 0, tipY);
     vg.addColorStop(0, "rgba(220,255,230,0.28)");
@@ -211,15 +254,20 @@
     x.restore();
   }
 
-  /* ---------- UA: glossy blue ball on a short steel needle ---------- */
-  function drawUa(x, w, h, px, bob) {
+  /* ---------- UA: glossy emerald/teal ball on a short steel needle ---------- */
+  function drawUa(x, w, h, px, bob, mot) {
     x.clearRect(0, 0, w, h);
     var tipX = w * 0.5, tipY = h - 1.2 * px;
     var sq = squashOf(bob, 0);
     var lift = (bob * 0.5 + 0.5) * 3.1 * px; // 0..3px from tip, tip stays
+    var leanX = mot && mot.leanX != null ? mot.leanX : 0;
+    var leanY = mot && mot.leanY != null ? mot.leanY : 0;
+    var pulse = mot && mot.pulse != null ? mot.pulse : 1;
+    var driftX = (mot && mot.driftX != null ? mot.driftX : 0) * px;
     x.save();
     x.translate(tipX, tipY);
-    x.scale(2 - sq, sq);
+    x.transform(1, leanY, leanX, 1, driftX, 0);
+    x.scale((2 - sq) * pulse, sq * pulse);
     x.translate(-tipX, -tipY);
 
     var ballR = 7.2 * px;
@@ -259,11 +307,11 @@
 
     // ball
     var bg = x.createRadialGradient(ballCx - ballR * 0.35, ballCy - ballR * 0.42, ballR * 0.1, ballCx, ballCy + ballR * 0.1, ballR);
-    bg.addColorStop(0, "#dbeafe");
-    bg.addColorStop(0.18, "#60a5fa");
-    bg.addColorStop(0.45, "#2563eb");
-    bg.addColorStop(0.78, "#1d4ed8");
-    bg.addColorStop(1, "#1e3a8a");
+    bg.addColorStop(0, "#ccfbf1");
+    bg.addColorStop(0.18, "#2dd4bf");
+    bg.addColorStop(0.45, "#0d9488");
+    bg.addColorStop(0.78, "#0f766e");
+    bg.addColorStop(1, "#134e4a");
     x.beginPath();
     x.arc(ballCx, ballCy, ballR, 0, Math.PI * 2);
     x.fillStyle = bg;
@@ -272,8 +320,8 @@
     var eg = x.createLinearGradient(0, ballCy - ballR, 0, ballCy + ballR);
     eg.addColorStop(0, "rgba(255,255,255,0.18)");
     eg.addColorStop(0.4, "rgba(255,255,255,0)");
-    eg.addColorStop(0.75, "rgba(0,0,30,0.18)");
-    eg.addColorStop(1, "rgba(0,0,40,0.28)");
+    eg.addColorStop(0.75, "rgba(0,30,28,0.18)");
+    eg.addColorStop(1, "rgba(0,28,26,0.28)");
     x.fillStyle = eg;
     x.fill();
     // specular
@@ -288,7 +336,7 @@
     // rim
     x.beginPath();
     x.arc(ballCx, ballCy, ballR, 0, Math.PI * 2);
-    x.strokeStyle = "rgba(15,23,80,0.45)";
+    x.strokeStyle = "rgba(15,60,55,0.45)";
     x.lineWidth = 0.6 * px;
     x.stroke();
 
@@ -413,8 +461,10 @@
     }
     for (i = 0; i < BOB_N; i++) {
       bob = springBob(i / BOB_N);
+      var u = i / BOB_N, az = u * Math.PI * 2 + 0.85;
+      var mot = { leanX: Math.sin(az) * 0.15, leanY: Math.cos(az) * 0.065, pulse: 1 + 0.038 * Math.sin(u * Math.PI * 4), driftX: Math.sin(az) * 1.6 };
       s = makeCanvas(U_CSS, U_H, dpr);
-      drawUa(s.x, s.w, s.h, dpr, bob);
+      drawUa(s.x, s.w, s.h, dpr, bob, mot);
       uaFrames.push(s.x.getImageData(0, 0, s.w, s.h));
       s = makeCanvas(H_CSS, H_H, dpr);
       drawHome(s.x, s.w, s.h, dpr, bob);
@@ -442,15 +492,17 @@
 
   function drawWorldTo(ctx, cv, phase, t, frozen) {
     var yawI = frozen ? 0 : Math.floor(((t / SPIN_MS + phase) % 1) * ROT_N + ROT_N) % ROT_N;
-    var bob = frozen ? 0 : springBob(t / BOB_MS + phase * 1.7);
+    var mot = frozen ? { bob: 0, leanX: 0, leanY: 0, pulse: 1, driftX: 0 } : floatMotion(t, phase);
+    var bob = mot.bob;
     var src = worldFrames[yawI];
     ctx.clearRect(0, 0, cv.width, cv.height);
-    // apply bob as scale from tip
+    // fishing-float: bob + precessing tilt + slight circular drift + pulse, tip stays put
     var sq = frozen ? 1 : (1 + bob * 0.045);
-    var tw = cv.width, th = cv.height;
+    var tw = cv.width, th = cv.height, px = tw / W_CSS;
     ctx.save();
     ctx.translate(tw * 0.5, th - 1);
-    ctx.scale(1, sq);
+    ctx.transform(1, mot.leanY, mot.leanX, 1, mot.driftX * px, 0);
+    ctx.scale(mot.pulse, mot.pulse * sq);
     ctx.translate(-tw * 0.5, -(th - 1));
     ctx.drawImage(src, 0, 0);
     ctx.restore();
@@ -602,11 +654,11 @@
         }, map.getLayer("uav-sel") ? "uav-sel" : undefined);
       } catch (e) { console.warn("uav-pin", e); }
     }
-    // restyle selection halo to blue
+    // restyle selection halo to teal (UA pins)
     try {
       if (map.getLayer("uav-sel")) {
-        map.setPaintProperty("uav-sel", "circle-color", "rgba(37,99,235,0.18)");
-        map.setPaintProperty("uav-sel", "circle-stroke-color", "#60a5fa");
+        map.setPaintProperty("uav-sel", "circle-color", "rgba(13,148,136,0.18)");
+        map.setPaintProperty("uav-sel", "circle-stroke-color", "#2dd4bf");
       }
     } catch (e) {}
     startLoop();
