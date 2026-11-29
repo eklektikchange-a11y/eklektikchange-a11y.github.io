@@ -25,6 +25,64 @@ TLE_URL = "https://celestrak.org/NORAD/elements/gp.php?GROUP=active&FORMAT=tle"
 SATCAT_URL = "https://celestrak.org/pub/satcat.csv"
 UA = {"User-Agent": "EklektikWorld/sats1 (https://eklektikchange-a11y.github.io/)"}
 ISS_NORAD = 25544
+
+PIN_CATNR = [43181, 25544, 20580, 48274]  # always re-fetch these individually right before packing
+CATNR_URL = "https://celestrak.org/NORAD/elements/gp.php?CATNR=%d&FORMAT=tle"
+
+
+def epoch_key(l1: str) -> tuple:
+    """Comparable (year, doy, elset) for 'keep the newest TLE'."""
+    try:
+        s = l1[18:32].strip()
+        yy = int(s[0:2])
+        doy = float(s[2:])
+        year = 2000 + yy if yy < 57 else 1900 + yy
+        elset = int((l1[64:68].replace(" ", "") or "0"))
+        return (year, doy, elset)
+    except Exception:
+        return (0, 0.0, 0)
+
+
+def elset_tag(l1: str) -> str:
+    return (l1[64:69] if len(l1) >= 69 else l1[64:]).strip()
+
+
+def dedupe_newest(sats: list) -> list:
+    by: dict[int, tuple] = {}
+    order: list[int] = []
+    for rec in sats:
+        nid = rec[3]
+        if nid not in by:
+            order.append(nid)
+            by[nid] = rec
+        elif epoch_key(rec[1]) > epoch_key(by[nid][1]):
+            by[nid] = rec
+    return [by[i] for i in order]
+
+
+def merge_catnr(sats: list, extra: list, label: str) -> list:
+    by = {rec[3]: rec for rec in sats}
+    order = [rec[3] for rec in sats]
+    for rec in extra:
+        nid = rec[3]
+        if nid not in by:
+            # keep the same set unless the object is a pinned on-orbit sat missing from GROUP=active
+            if nid in PIN_CATNR:
+                sys.stderr.write("%s %d not in GROUP=active, adding (still on orbit)\n" % (label, nid))
+                order.append(nid)
+                by[nid] = rec
+            continue
+        if epoch_key(rec[1]) > epoch_key(by[nid][1]):
+            sys.stderr.write("%s %d newer: epoch %s elset %s (was %s %s)\n" % (
+                label, nid, tle_epoch_iso(rec[1]), elset_tag(rec[1]),
+                tle_epoch_iso(by[nid][1]), elset_tag(by[nid][1])))
+            by[nid] = rec
+        else:
+            sys.stderr.write("%s %d kept group TLE epoch %s elset %s (catnr %s %s)\n" % (
+                label, nid, tle_epoch_iso(by[nid][1]), elset_tag(by[nid][1]),
+                tle_epoch_iso(rec[1]), elset_tag(rec[1])))
+    return [by[i] for i in order if i in by]
+
 TYPES = {"PAY": 0, "PAYLOAD": 0, "R/B": 1, "DEB": 2, "UNK": 3}
 
 
@@ -200,11 +258,21 @@ def main():
         sys.stderr.write("fetching SATCAT…\n")
         cat_raw = fetch(SATCAT_URL)
 
-    sats = parse_tle(tle_raw)
+    sats = dedupe_newest(parse_tle(tle_raw))
     cat = parse_satcat(cat_raw)
     if not sats:
         sys.stderr.write("no satellites parsed\n")
         return 1
+    # Right before packing: re-fetch pinned NORAD catalogs so we ship the newest TLE (t414u: 43181).
+    pin_recs = []
+    for nid in PIN_CATNR:
+        sys.stderr.write("fetching CATNR=%d…\n" % nid)
+        try:
+            raw = fetch(CATNR_URL % nid, tries=5)
+            pin_recs.extend(parse_tle(raw))
+        except Exception as e:
+            sys.stderr.write("CATNR %d fetch failed: %s\n" % (nid, e))
+    sats = merge_catnr(sats, pin_recs, "CATNR")
     hit = sum(1 for _n, _a, _b, i in sats if i in cat)
     sys.stderr.write("sats %d  satcat-matched %d  owners-in-cat %d\n" % (len(sats), hit, len(cat)))
 
