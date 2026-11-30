@@ -132,6 +132,16 @@ button{-webkit-appearance:none;appearance:none}
 .lang-flag-ru{background-image:linear-gradient(to bottom,#fff 33.333%,#0039A6 33.333% 66.666%,#D52B1E 66.666%)}
 .lang-flag-en{background-image:linear-gradient(to bottom,#1A4BB0 33.333%,#fff 33.333% 66.666%,#C8102E 66.666%)}
 </style>
+<style id="fl-wave">
+/* t526u: country flag miniatures — light cloth ripple + moving shine. Cheap CSS only. */
+.fl-wave{position:relative;overflow:hidden;isolation:isolate}
+.fl-wave>img{display:block;transform-origin:left center;-webkit-backface-visibility:hidden;backface-visibility:hidden;animation:fl-sway var(--fl-t,3.4s) ease-in-out infinite;animation-delay:var(--fl-d,0s)}
+.fl-wave::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.38) 18%,rgba(255,255,255,0) 36%,rgba(0,0,0,.22) 58%,rgba(255,255,255,0) 82%);background-size:240% 100%;background-repeat:no-repeat;animation:fl-shine var(--fl-t,3.4s) ease-in-out infinite;animation-delay:var(--fl-d,0s)}
+@keyframes fl-sway{0%,100%{transform:perspective(40px) rotateY(-8deg) skewY(-.5deg)}40%{transform:perspective(40px) rotateY(6deg) skewY(.8deg)}70%{transform:perspective(40px) rotateY(11deg) skewY(-.3deg)}}
+@keyframes fl-shine{0%,100%{background-position:10% 50%}50%{background-position:90% 50%}}
+@media (prefers-reduced-motion:reduce){.fl-wave>img,.fl-wave::after{animation:none}}
+</style>
+
 <style id="pre-css">.pre-load{position:absolute;left:50%;bottom:calc(98px + env(safe-area-inset-bottom,0px));width:120px;height:2px;margin-left:-60px;background:rgba(255,255,255,.12);overflow:hidden;border-radius:1px}
 .pre-load i{position:absolute;top:0;bottom:0;width:40%;background:rgba(170,215,255,.75);animation:preld 1.3s ease-in-out infinite}
 @keyframes preld{0%{left:-40%}100%{left:100%}}
@@ -214,8 +224,7 @@ function late(){pf("music-b64");setTimeout(grb,1500);window.__loadTR();setTimeou
 fetch("a/cur-img.json").then(function(r){return r.text()}).then(function(t){var e=document.createElement("script");e.type="application/json";e.id="cur-img";e.text=t;document.body.appendChild(e);window.dispatchEvent(new Event("asset:cur-img"))}).catch(function(){})},400)}
 var TRL=0;window.__loadTR=function(){if(TRL)return;TRL=1;var e=document.createElement("script");e.src="a/tr.js";e.async=true;document.body.appendChild(e)};
 var lg="ru";try{lg=localStorage.getItem("ew_lang")||"ru"}catch(e){}
-var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).concat(["ewpins.js","ewcompass.js","app.js"]);if(lg!="ru")TRL=1;L.forEach(function(f,i){var e=document.createElement("script");e.src="a/"+f+(f==="app.js"||f==="tr.js"||f==="ewpins.js"||f==="ewcompass.js"?"?v=t527u":"");e.async=false;if(i==L.length-1)e.onload=after;document.body.appendChild(e)});
-})();</script>
+var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).concat(["ewpins.js","ewcompass.js","app.js"]);if(lg!="ru")TRL=1;L.forEach(function(f,i){var e=document.createElement("script");e.src="a/"+f+(f==="app.js"||f==="tr.js"||f==="ewpins.js"||f==="ewcompass.js"?"?v=t526u":"");e.async=false;if(i==L.length-1)e.onload=after;document.body.appendChild(e)});})();</script>
 <script>window.__ewAstroTap=function(){
   try{if(window.J&&J.unlock)J.unlock()}catch(e){}
   var go=function(){window.__astro23&&window.__astro23.onHelmet()};
@@ -229,7 +238,7 @@ var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).conca
   s.onerror=function(){window.__astroLd=null};
   document.head.appendChild(s);
 };
-window.__ewBuild='t527u';
+window.__ewBuild='t526u';
 if('serviceWorker' in navigator){
   var __ewReloading=false;
   navigator.serviceWorker.addEventListener('controllerchange',function(){
