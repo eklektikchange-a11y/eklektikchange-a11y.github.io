@@ -1,6 +1,7 @@
 /* t561u: livelier world teardrops (faster spin, ±11% pulse, 2.5px bob, brighter rings, iOS canvas kick).
    t562u: Odesa house glyph scale 1.5; disc is a slightly taller oval so it fits.
    t563u: all visited pins fade out when Earth diameter < ~60% of the map width.
+   t569u: fade starts at ~80% of the narrow viewport width and is gone by ~65% (CSS-px limb diameter); world pins shrink and cluster below zoom 4 so they do not pile on the Odesa house; rings attenuate below zoom 4 and hide by ~1.6.
    t549u: Odesa .gm-badge follows the home-pin bob; house glyph scale 1.3; world pins soft scale pulse with the spin.
    t540u: UA visited circles recolored to the world-pin green family (#78d282→#22c55e→#18602c, mint flares/glints); home house glyph ~18% taller, same width.
    t532u: UA pink circles darker & muted (deep dusty magenta #a8327f→#6f1a5c, softer glow/rings/glints).
@@ -779,15 +780,16 @@
     ctx.clearRect(0, 0, W, H);
     var sw = 9.5 * px * 1.2, sh = 9.5 * px * 0.34;
     ctx.drawImage(SHADOWB, tx - sw, ty - sh, sw * 2, sh * 2);
-    if (!frozen) {
+    var ra = worldRingAmt; if (!(ra > 0)) ra = 0; if (ra > 1) ra = 1;
+    if (!frozen && ra > 0.02) {
       ctx.globalCompositeOperation = "lighter";
       var gp = 0.5 + 0.5 * Math.sin((t / RING_MS + phase) * Math.PI * 2);
-      ctx.globalAlpha = 0.7 + 0.28 * gp;
+      ctx.globalAlpha = (0.7 + 0.28 * gp) * ra;
       ctx.drawImage(GLOWB, tx - 15 * px, ty - 5 * px, 30 * px, 10 * px);
       ctx.strokeStyle = "rgb(170,255,210)";
       for (j = 0; j < RINGS; j++) { // back halves (behind the pin)
-        u = (t / RING_MS + phase + j / RINGS) % 1; rx = (2.5 + 19 * (1 - (1 - u) * (1 - u))) * px; al = 0.95 * (1 - u) * (1 - u);
-        ctx.globalAlpha = al * 0.8; ctx.lineWidth = (0.55 + 1.5 * (1 - u)) * px;
+        u = (t / RING_MS + phase + j / RINGS) % 1; rx = (2.5 + 19 * (1 - (1 - u) * (1 - u))) * px * (0.55 + 0.45 * ra); al = 0.95 * (1 - u) * (1 - u) * ra;
+        ctx.globalAlpha = al * 0.8; ctx.lineWidth = (0.55 + 1.5 * (1 - u)) * px * (0.65 + 0.35 * ra);
         ctx.beginPath(); ctx.ellipse(tx, ty, rx, rx * 0.32, 0, Math.PI, Math.PI * 2); ctx.stroke();
       }
       ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
@@ -814,19 +816,21 @@
     ctx.restore();
     if (frozen) { kickCanvas(cv); return; }
     ctx.globalCompositeOperation = "lighter";
+    if (ra > 0.02) {
     for (j = 0; j < RINGS; j++) { // front halves
-      u = (t / RING_MS + phase + j / RINGS) % 1; rx = (2.5 + 19 * (1 - (1 - u) * (1 - u))) * px; al = 0.95 * (1 - u) * (1 - u);
-      ctx.globalAlpha = al; ctx.lineWidth = (0.55 + 1.5 * (1 - u)) * px;
+      u = (t / RING_MS + phase + j / RINGS) % 1; rx = (2.5 + 19 * (1 - (1 - u) * (1 - u))) * px * (0.55 + 0.45 * ra); al = 0.95 * (1 - u) * (1 - u) * ra;
+      ctx.globalAlpha = al; ctx.lineWidth = (0.55 + 1.5 * (1 - u)) * px * (0.65 + 0.35 * ra);
       ctx.beginPath(); ctx.ellipse(tx, ty, rx, rx * 0.32, 0, 0, Math.PI); ctx.stroke();
     }
     for (j = 0; j < SPARKS; j++) { // small glints drifting out from the base and fading
       var per = SPARK_MS * (0.8 + 0.4 * hash01(j + phase * 13));
       var cyc = t / per + phase * 3 + j / SPARKS, ci = Math.floor(cyc); u = cyc - ci;
       var ang = hash01(ci * 7 + j * 3 + phase * 91) * Math.PI * 2, d = (3 + 13 * u) * px;
-      var a = Math.sin(Math.PI * Math.min(1, u * 1.6)) * (1 - u), sz = (1.6 + 2.4 * (1 - u)) * px;
+      var a = Math.sin(Math.PI * Math.min(1, u * 1.6)) * (1 - u) * ra, sz = (1.6 + 2.4 * (1 - u)) * px;
       if (a <= 0.01) continue;
       ctx.globalAlpha = a;
       ctx.drawImage(SPARK, tx + Math.cos(ang) * d - sz, ty + Math.sin(ang) * d * 0.3 - u * 3 * px - sz, sz * 2, sz * 2);
+    }
     }
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
     kickCanvas(cv);
@@ -893,9 +897,11 @@
     if (freeze && staticDrawn) return;
     // HTML pins
     var i, p;
+    for (i = worldPins.length - 1; i >= 0; i--) {
+      if (!worldPins[i].cv.isConnected) worldPins.splice(i, 1);
+    }
     for (i = 0; i < worldPins.length; i++) {
       p = worldPins[i];
-      if (!p.cv.isConnected) continue;
       if (p.cv.closest && p.cv.closest(".visit-off")) continue;
       drawWorldTo(p.ctx, p.cv, p.phase, t, freeze);
     }
@@ -1012,25 +1018,72 @@
     installed = true;
   }
 
-  var lastFade = -1, fadeHooked = false;
+  var lastFade = -1, fadeHooked = false, lastPinScale = -1, lastRingAmt = -1, worldRingAmt = 1;
+  function viewWidthPx(map) {
+    try {
+      var c = map && map.getContainer && map.getContainer();
+      var wrap = c && c.closest && c.closest(".globe-wrap");
+      var w = 0, n;
+      if (c && c.clientWidth) w = c.clientWidth;
+      if (wrap && wrap.clientWidth && (w === 0 || wrap.clientWidth < w)) w = wrap.clientWidth;
+      n = (typeof window !== "undefined" && window.innerWidth) || 0;
+      if (n && (w === 0 || n < w)) w = n;
+      return w || 390;
+    } catch (e) { return 390; }
+  }
+  function destLngLat(lng, lat, bearingDeg) {
+    var lat1 = lat * Math.PI / 180, lon1 = lng * Math.PI / 180, th = bearingDeg * Math.PI / 180;
+    var lat2 = Math.asin(Math.cos(lat1) * Math.cos(th));
+    var lon2 = lon1 + Math.atan2(Math.sin(th) * Math.cos(lat1), -Math.sin(lat1) * Math.sin(lat2));
+    return { lng: lon2 * 180 / Math.PI, lat: Math.max(-89.9, Math.min(89.9, lat2 * 180 / Math.PI)) };
+  }
   function earthDiameterPx(map) {
     try {
-      var tr = map.transform;
-      if (tr && tr.worldSize) return tr.worldSize / Math.PI;
+      var c = map && map.getCenter && map.getCenter();
+      if (c && map.project) {
+        var p0 = map.project(c), i, p, d, best = 0, bears = [0, 45, 90, 135, 180, 225, 270, 315];
+        for (i = 0; i < bears.length; i++) {
+          p = map.project(destLngLat(c.lng, c.lat, bears[i]));
+          d = 2 * Math.hypot(p.x - p0.x, p.y - p0.y);
+          if (d > best && isFinite(d)) best = d;
+        }
+        if (best > 8) return best;
+      }
     } catch (e) {}
     try {
-      var z = map.getZoom(), ts = 512;
-      try { if (map.transform && map.transform.tileSize) ts = map.transform.tileSize; } catch (e2) {}
-      return (ts / Math.PI) * Math.pow(2, z);
-    } catch (e3) { return 1e9; }
+      var tr = map.transform, world = 0, cssW, canvas;
+      if (tr && tr.worldSize) world = tr.worldSize;
+      else {
+        var z = map.getZoom(), ts = 512;
+        try { if (tr && tr.tileSize) ts = tr.tileSize; } catch (e2) {}
+        world = ts * Math.pow(2, z);
+      }
+      cssW = (map.getContainer && map.getContainer() && map.getContainer().clientWidth) || 0;
+      canvas = map.getCanvas && map.getCanvas();
+      if (world && canvas && canvas.width && cssW && canvas.width > cssW * 1.25)
+        world = world * (cssW / canvas.width);
+      if (world) return world / Math.PI;
+    } catch (e3) {}
+    return 1e9;
+  }
+  function pinScaleOf(z) {
+    if (!(z > 0) && z !== 0) return 1;
+    if (z >= 4) return 1;
+    if (z <= 1.1) return 0.58;
+    return 0.58 + 0.42 * (z - 1.1) / 2.9;
+  }
+  function ringAmtOf(z) {
+    if (!(z > 0) && z !== 0) return 1;
+    if (z >= 4) return 1;
+    if (z <= 1.6) return 0;
+    return (z - 1.6) / 2.4;
   }
   function visitFadeOf(map) {
     if (!map) return 1;
     try {
-      var el = map.getContainer();
-      var w = el.clientWidth || 1;
-      var q = earthDiameterPx(map) / w;
-      var a = 0.48, b = 0.60;
+      var w = viewWidthPx(map), d = earthDiameterPx(map);
+      if (!d || !w || d > 1e8) return 1;
+      var q = d / w, a = 0.65, b = 0.80;
       if (q <= a) return 0;
       if (q >= b) return 1;
       return (q - a) / (b - a);
@@ -1039,19 +1092,30 @@
   function applyVisitFade(map) {
     if (!map) return 1;
     var f = visitFadeOf(map);
-    if (Math.abs(f - lastFade) < 0.008 && lastFade >= 0) return f;
+    var z = 0, ps = 1, ra = 1, dirty;
+    try { z = map.getZoom(); } catch (e0) {}
+    ps = pinScaleOf(z);
+    ra = ringAmtOf(z);
+    dirty = lastFade < 0 || Math.abs(f - lastFade) >= 0.008 || Math.abs(ps - lastPinScale) >= 0.008 || Math.abs(ra - lastRingAmt) >= 0.02;
+    if (!dirty) return f;
     lastFade = f;
+    lastPinScale = ps;
+    lastRingAmt = ra;
+    worldRingAmt = ra;
     try {
       var el = map.getContainer();
-      el.style.setProperty("--ewvf", f.toFixed(3));
-      if (f <= 0.001) el.classList.add("ew-visit-far");
-      else el.classList.remove("ew-visit-far");
-      var wrap = el.closest ? el.closest(".globe-wrap") : el.parentNode;
-      if (wrap && wrap.style) {
-        wrap.style.setProperty("--ewvf", f.toFixed(3));
-        if (f <= 0.001) wrap.classList.add("ew-visit-far");
-        else wrap.classList.remove("ew-visit-far");
-      }
+      var applyTo = function (node) {
+        if (!node || !node.style) return;
+        node.style.setProperty("--ewvf", f.toFixed(3));
+        node.style.setProperty("--ewps", ps.toFixed(3));
+        node.style.setProperty("--ewring", ra.toFixed(3));
+        if (f <= 0.001) node.classList.add("ew-visit-far");
+        else node.classList.remove("ew-visit-far");
+        if (ra <= 0.04) node.classList.add("gm-rings-off");
+        else node.classList.remove("gm-rings-off");
+      };
+      applyTo(el);
+      applyTo(el.closest ? el.closest(".globe-wrap") : el.parentNode);
     } catch (e) {}
     try {
       if (map.getLayer && map.getLayer("uav-pin")) {
@@ -1070,6 +1134,8 @@
     var bump = function () { applyVisitFade(map); };
     try { map.on("render", bump); } catch (e) {}
     try { map.on("resize", bump); } catch (e2) {}
+    try { map.on("move", bump); } catch (e3) {}
+    try { map.on("zoom", bump); } catch (e4) {}
     bump();
   }
 
@@ -1123,6 +1189,10 @@
   // sizes for CSS / declutter
   var SIZES = { world: { w: W_CSS, h: W_H }, ua: { w: UP_CSS, h: UP_CSS }, home: { w: H_CSS, h: H_H } };
 
+  function viewStatePublic() {
+    try { return root.__ewPins.viewState(); } catch (e) { return null; }
+  }
+  try { root.__ewView = viewStatePublic; } catch (eV) {}
   root.__ewPins = {
     init: init,
     prerender: prerender,
@@ -1133,8 +1203,18 @@
     pickUa: pickUa,
     sizes: SIZES,
     HOME_ID: HOME_ID,
+    applyFade: applyVisitFade,
     visitFade: visitFadeOf,
     earthDiameter: earthDiameterPx,
+    viewWidth: viewWidthPx,
+    pinScale: pinScaleOf,
+    ringAmt: ringAmtOf,
+    viewState: function () {
+      var z = 0, d = 0, w = 0;
+      try { if (mapRef) z = mapRef.getZoom(); } catch (e) {}
+      try { d = earthDiameterPx(mapRef); w = viewWidthPx(mapRef); } catch (e2) {}
+      return { z: z, d: d, w: w, q: w ? d / w : 0, fade: visitFadeOf(mapRef), scale: pinScaleOf(z), ring: ringAmtOf(z) };
+    },
     drawWorld: drawWorld,
     drawUa: drawUa,
     drawHome: drawHome,
