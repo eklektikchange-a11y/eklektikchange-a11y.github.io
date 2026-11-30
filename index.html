@@ -148,16 +148,29 @@ button{-webkit-appearance:none;appearance:none}
 .lang-flag-en{background-image:linear-gradient(to bottom,#1A4BB0 33.333%,#fff 33.333% 66.666%,#C8102E 66.666%)}
 </style>
 <style id="fl-wave">
-/* t535u: steady travelling sine wave, pole (left) → free edge (right). Flag stays put. */
+/* t544u: travelling sine wave via 12 overflow-hidden strips, each with a full-width <img>
+   offset by translateX(-i*w/12). No CSS background-size (broken for flags on iOS Safari). */
 .fl-wave{position:relative;display:inline-block;line-height:0;overflow:hidden;vertical-align:middle}
-.fl-wave>img{display:block;visibility:hidden}
+.fl-wave>img{display:block}
 .fl-wave-cloth{position:absolute;inset:0;display:flex;pointer-events:none;overflow:hidden}
-.fl-wave-cloth i{flex:1 1 0;min-width:0;height:calc(100% + 5px);margin-top:-2.5px;background-image:var(--fl-src);background-repeat:no-repeat;background-size:1200% 100%;background-position:calc(var(--fl-i,0) * -100%) 50%;animation:fl-ripple 2.2s linear infinite;animation-delay:calc(var(--fl-d,0s) + var(--fl-i,0) * 2.2s / 12);--fl-amp:calc(0.28 + var(--fl-i,0) * 0.15)}
-.fl-wave-sm .fl-wave-cloth i{height:calc(100% + 3px);margin-top:-1.5px;--fl-amp:calc(0.14 + var(--fl-i,0) * 0.075)}
-@keyframes fl-ripple{0%{transform:translateY(0)}12.5%{transform:translateY(calc(var(--fl-amp) * 0.707px))}25%{transform:translateY(calc(var(--fl-amp) * 1px))}37.5%{transform:translateY(calc(var(--fl-amp) * 0.707px))}50%{transform:translateY(0)}62.5%{transform:translateY(calc(var(--fl-amp) * -0.707px))}75%{transform:translateY(calc(var(--fl-amp) * -1px))}87.5%{transform:translateY(calc(var(--fl-amp) * -0.707px))}100%{transform:translateY(0)}}
-.fl-wave::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.3) 25%,rgba(255,255,255,0) 45%,rgba(0,0,0,.18) 75%,rgba(255,255,255,0) 100%);background-size:100% 100%;animation:fl-shine 2.2s linear infinite;animation-delay:var(--fl-d,0s)}
+.fl-wave-sl{flex:1 1 0;min-width:0;position:relative;overflow:hidden;height:calc(100% + 5px);margin-top:-2.5px}
+.fl-wave-sl>img{position:absolute;top:0;bottom:0;left:0;display:block;width:calc(12 * 100%);max-width:none;height:auto;border:0;transform:translateX(calc(var(--fl-i,0) * -100% / 12));animation:fl-ripple 2.2s linear infinite;animation-delay:calc(var(--fl-d,0s) + var(--fl-i,0) * 2.2s / 12);--fl-amp:calc(0.28 + var(--fl-i,0) * 0.15);-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.fl-wave-sm .fl-wave-sl{height:calc(100% + 3px);margin-top:-1.5px}
+.fl-wave-sm .fl-wave-sl>img{--fl-amp:calc(0.14 + var(--fl-i,0) * 0.075)}
+@keyframes fl-ripple{
+  0%{transform:translateX(calc(var(--fl-i,0) * -100% / 12)) translateY(0)}
+  12.5%{transform:translateX(calc(var(--fl-i,0) * -100% / 12)) translateY(calc(var(--fl-amp) * 0.707px))}
+  25%{transform:translateX(calc(var(--fl-i,0) * -100% / 12)) translateY(calc(var(--fl-amp) * 1px))}
+  37.5%{transform:translateX(calc(var(--fl-i,0) * -100% / 12)) translateY(calc(var(--fl-amp) * 0.707px))}
+  50%{transform:translateX(calc(var(--fl-i,0) * -100% / 12)) translateY(0)}
+  62.5%{transform:translateX(calc(var(--fl-i,0) * -100% / 12)) translateY(calc(var(--fl-amp) * -0.707px))}
+  75%{transform:translateX(calc(var(--fl-i,0) * -100% / 12)) translateY(calc(var(--fl-amp) * -1px))}
+  87.5%{transform:translateX(calc(var(--fl-i,0) * -100% / 12)) translateY(calc(var(--fl-amp) * -0.707px))}
+  100%{transform:translateX(calc(var(--fl-i,0) * -100% / 12)) translateY(0)}
+}
+.fl-wave::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.22) 25%,rgba(255,255,255,0) 45%,rgba(0,0,0,.12) 75%,rgba(255,255,255,0) 100%);background-size:100% 100%;animation:fl-shine 2.2s linear infinite;animation-delay:var(--fl-d,0s)}
 @keyframes fl-shine{from{background-position:0 0}to{background-position:100% 0}}
-@media (prefers-reduced-motion:reduce){.fl-wave-cloth,.fl-wave::after{display:none}.fl-wave>img{visibility:visible}}
+@media (prefers-reduced-motion:reduce){.fl-wave-cloth,.fl-wave::after{display:none}}
 </style>
 
 <style id="pre-css">.pre-load{position:absolute;left:50%;bottom:calc(98px + env(safe-area-inset-bottom,0px));width:120px;height:2px;margin-left:-60px;background:rgba(255,255,255,.12);overflow:hidden;border-radius:1px}
@@ -242,7 +255,7 @@ function late(){pf("music-b64");setTimeout(grb,1500);window.__loadTR();setTimeou
 fetch("a/cur-img.json").then(function(r){return r.text()}).then(function(t){var e=document.createElement("script");e.type="application/json";e.id="cur-img";e.text=t;document.body.appendChild(e);window.dispatchEvent(new Event("asset:cur-img"))}).catch(function(){})},400)}
 var TRL=0;window.__loadTR=function(){if(TRL)return;TRL=1;var e=document.createElement("script");e.src="a/tr.js";e.async=true;document.body.appendChild(e)};
 var lg="ru";try{lg=localStorage.getItem("ew_lang")||"ru"}catch(e){}
-var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).concat(["ewpins.js","ewcompass.js","app.js"]);if(lg!="ru")TRL=1;L.forEach(function(f,i){var e=document.createElement("script");e.src="a/"+f+(f==="app.js"||f==="tr.js"||f==="ewpins.js"||f==="ewcompass.js"?"?v=t542u":"");e.async=false;if(i==L.length-1)e.onload=after;document.body.appendChild(e)});})();</script>
+var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).concat(["ewpins.js","ewcompass.js","app.js"]);if(lg!="ru")TRL=1;L.forEach(function(f,i){var e=document.createElement("script");e.src="a/"+f+(f==="app.js"||f==="tr.js"||f==="ewpins.js"||f==="ewcompass.js"?"?v=t544u":"");e.async=false;if(i==L.length-1)e.onload=after;document.body.appendChild(e)});})();</script>
 <script>window.__ewAstroTap=function(){
   try{if(window.J&&J.unlock)J.unlock()}catch(e){}
   var go=function(){window.__astro23&&window.__astro23.onHelmet()};
@@ -256,7 +269,7 @@ var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).conca
   s.onerror=function(){window.__astroLd=null};
   document.head.appendChild(s);
 };
-window.__ewBuild='t542u';
+window.__ewBuild='t544u';
 if('serviceWorker' in navigator){
   var __ewReloading=false;
   navigator.serviceWorker.addEventListener('controllerchange',function(){
