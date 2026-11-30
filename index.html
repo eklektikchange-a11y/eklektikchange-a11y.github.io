@@ -240,7 +240,7 @@ div:has(>.rt-ico)>div:last-child{flex:0 1 auto;min-width:0}
 .rt-ico .rt-act,.rt-ico .rt-emo{display:block;width:18px;height:18px}
 .rt-ico .rt-emo{width:18px;height:18px}
 .rt-ico.rt-plane .rt-act{transform:none;transform-origin:center center}
-.rt-ico.rt-bus .rt-act,.rt-ico.rt-car .rt-act,.rt-ico.rt-train .rt-act,.rt-ico.rt-boat .rt-act{transform:scaleX(-1);transform-origin:center center}
+.rt-ico.rt-walk .rt-act,.rt-ico.rt-bus .rt-act,.rt-ico.rt-car .rt-act,.rt-ico.rt-train .rt-act,.rt-ico.rt-boat .rt-act{transform:scaleX(-1);transform-origin:center center}
 @keyframes rt-go{0%{transform:translate3d(0,0,0);opacity:0}8%{opacity:1}92%{opacity:1}100%{transform:translate3d(100%,0,0);opacity:0}}
 @media (prefers-reduced-motion:reduce){
   .wx-ico .wx-spin,.wx-ico .wx-rays,.wx-ico .wx-glow,.wx-ico .wx-cloud,.wx-ico .wx-cloud-b,.wx-ico .wx-star,.wx-ico .wx-drop,.wx-ico .wx-flake,.wx-ico .wx-bolt,.wx-ico .wx-flash,.wx-ico .wx-fog,.wx-ico .wx-fog2,.wx-ico .wx-fog3{animation:none!important;opacity:1!important;transform:none!important}
@@ -331,7 +331,7 @@ function late(){pf("music-b64");setTimeout(grb,1500);window.__loadTR();setTimeou
 fetch("a/cur-img.json").then(function(r){return r.text()}).then(function(t){var e=document.createElement("script");e.type="application/json";e.id="cur-img";e.text=t;document.body.appendChild(e);window.dispatchEvent(new Event("asset:cur-img"))}).catch(function(){})},400)}
 var TRL=0;window.__loadTR=function(){if(TRL)return;TRL=1;var e=document.createElement("script");e.src="a/tr.js";e.async=true;document.body.appendChild(e)};
 var lg="ru";try{lg=localStorage.getItem("ew_lang")||"ru"}catch(e){}
-var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).concat(["ewpins.js","ewcompass.js","app.js","baikonur23.js","iss23.js"]);if(lg!="ru")TRL=1;L.forEach(function(f,i){var e=document.createElement("script");e.src="a/"+f+(f==="app.js"||f==="tr.js"||f==="ewpins.js"||f==="ewcompass.js"?"?v=t581u":(f==="iss23.js"?"?v=t576u":(f==="baikonur23.js"?"?v=t558u":"")));e.async=false;if(i==L.length-1)e.onload=after;document.body.appendChild(e)});})();</script>
+var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).concat(["ewpins.js","ewcompass.js","app.js","baikonur23.js","iss23.js"]);if(lg!="ru")TRL=1;L.forEach(function(f,i){var e=document.createElement("script");e.src="a/"+f+(f==="app.js"||f==="tr.js"||f==="ewpins.js"||f==="ewcompass.js"?"?v=t582u":(f==="iss23.js"?"?v=t576u":(f==="baikonur23.js"?"?v=t558u":"")));e.async=false;if(i==L.length-1)e.onload=after;document.body.appendChild(e)});})();</script>
 <script>window.__ewAstroTap=function(){
   try{if(window.J&&J.unlock)J.unlock()}catch(e){}
   var go=function(){window.__astro23&&window.__astro23.onHelmet()};
@@ -344,7 +344,7 @@ var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).conca
   s.onerror=function(){window.__astroLd=null};
   document.head.appendChild(s);
 };
-window.__ewBuild='t581u';
+window.__ewBuild='t582u';
 if('serviceWorker' in navigator){
   var __ewReloading=false;
   navigator.serviceWorker.addEventListener('controllerchange',function(){
