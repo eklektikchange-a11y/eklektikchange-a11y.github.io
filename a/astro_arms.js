@@ -1,14 +1,32 @@
-/*! Eklektik World T-531u — first-person EMU arms: rigid segments, joint kinematics, WebGL. Lazy-loaded with astronaut mode. */
+/*! Eklektik World T-541u — first-person EMU arms: idle gestures, weightless back-thrust. Lazy-loaded with astronaut mode. */
 (function () {
-  if (window.__astroArms && window.__astroArms._v === "t531u") return;
+  if (window.__astroArms && window.__astroArms._v === "t541u") return;
 
   var gl = null, canvas = null, prog = null;
   var meshes = {};
-  var pose = {
-    shP: 0.25, shY: -0.08, shR: 0.08, el: -0.75,
-    wrP: 0.10, wrY: 0, wrR: 0.04, curl: 0.38, th: 0.38
-  };
+  var POSE_KEYS = ["shP","shY","shR","el","wrP","wrY","wrR","curl","th","spread"];
+  function idlePose() {
+    return { shP: 0.25, shY: -0.08, shR: 0.08, el: -0.75,
+      wrP: 0.10, wrY: 0, wrR: 0.04, curl: 0.38, th: 0.38, spread: 1 };
+  }
+  function copyPose(s, o) {
+    var d = o || {};
+    for (var i = 0; i < POSE_KEYS.length; i++) d[POSE_KEYS[i]] = s[POSE_KEYS[i]];
+    return d;
+  }
+  function lerpPose(a, b, t, o) {
+    var d = o || {}, u = t < 0 ? 0 : t > 1 ? 1 : t;
+    for (var i = 0; i < POSE_KEYS.length; i++) {
+      var k = POSE_KEYS[i];
+      d[k] = a[k] + (b[k] - a[k]) * u;
+    }
+    return d;
+  }
+  var poseL = idlePose(), poseR = idlePose();
   var lastT = 0, ready = false;
+  var backX = 0, backV = 0;
+  var gest = { id: null, last: null, phase: "wait", t0: 0, nextAt: 0, hold: 0, inDur: 0, outDur: 0, flip: 0 };
+  var tmpPL = idlePose(), tmpPR = idlePose(), tmpQL = idlePose(), tmpQR = idlePose();
   var u = {};
   var VP = new Float32Array(16);
   var tmpA = new Float32Array(16), tmpB = new Float32Array(16), tmpC = new Float32Array(16);
@@ -240,7 +258,8 @@
     fabric: { c: [0.93, 0.915, 0.88], metal: 0.06, rough: 0.72, fabric: 1 },
     joint:  { c: [0.82, 0.81, 0.78], metal: 0.16, rough: 0.55, fabric: 0.35 },
     metal:  { c: [0.78, 0.76, 0.70], metal: 0.88, rough: 0.22, fabric: 0 },
-    palm:   { c: [0.22, 0.23, 0.25], metal: 0.06, rough: 0.58, fabric: 0 }
+    palm:   { c: [0.22, 0.23, 0.25], metal: 0.06, rough: 0.58, fabric: 0 },
+    screen: { c: [0.10, 0.16, 0.20], metal: 0.55, rough: 0.22, fabric: 0 }
   };
 
   var Mstack = [];
@@ -367,9 +386,13 @@
     var wristZ = 0.016 + FA_LEN;
     torusAt(elbow, wristZ - 0.006, 0.054, 0.012, 0, MAT.metal);
     torusAt(elbow, wristZ + 0.012, 0.051, 0.010, 0, MAT.metal);
-
     /* Wrist / hand joint */
     var hand = joint(elbow, 0, 0, wristZ + 0.022, P.wrP, P.wrY, P.wrR);
+    /* Left wrist display on the back of the glove, just past the disconnect rings */
+    if (side < 0) {
+      boxAt(hand, 0.0, 0.026, 0.004, 0.036, 0.010, 0.032, MAT.metal);
+      boxAt(hand, 0.0, 0.032, 0.004, 0.026, 0.006, 0.022, MAT.screen);
+    }
 
     /* Cuff from the wrist rings into the glove body */
     cylTap(hand, -0.010, 0.030, 0.044, 0.038, MAT.fabric);
@@ -397,7 +420,7 @@
       var fm = hand;
       for (var s = 0; s < 3; s++) {
         var acc = P.curl * f.curl * (0.36 + 0.40 * s);
-        var yaw = (s === 0) ? spreads[i] * 0.35 : 0;
+        var yaw = (s === 0) ? spreads[i] * 0.35 * (P.spread == null ? 1 : P.spread) : 0;
         fm = joint(fm, fx, fy, fz, acc, yaw, 0);
         fx = fy = 0; fz = 0;
         var L = f.len[s], rr = f.r[s];
@@ -425,41 +448,148 @@
   }
 
   /* ---------- poses (EMU: limited ROM, never loose) ---------- */
-  function targets(thr) {
-    /* thr -1..1 */
-    var t = Math.max(-1, Math.min(1, thr || 0));
-    if (t >= 0) {
-      /* idle -> reach: extend forward and slightly inward, fingers more open */
-      return {
-        shP: 0.25 - 0.20 * t,
-        shY: -0.08 - 0.14 * t,
-        shR: 0.08 - 0.08 * t,
-        el:  -0.75 + 0.35 * t,
-        wrP: 0.10 - 0.22 * t,
-        wrY: 0,
-        wrR: 0.04 - 0.02 * t,
-        curl: 0.38 - 0.18 * t,
-        th:  0.38 - 0.10 * t
-      };
-    }
-    var b = -t;
-    /* idle -> brace: elbows flex (hands rise/in), fingers curl, wrists flex */
+  var IDLE = idlePose();
+  function reachPose(t) {
     return {
-      shP: 0.25 + 0.03 * b,
-      shY: -0.08 - 0.12 * b,
-      shR: 0.08 + 0.04 * b,
-      el:  -0.75 - 0.50 * b,
-      wrP: 0.10 + 0.25 * b,
+      shP: 0.25 - 0.20 * t,
+      shY: -0.08 - 0.14 * t,
+      shR: 0.08 - 0.08 * t,
+      el:  -0.75 + 0.35 * t,
+      wrP: 0.10 - 0.22 * t,
       wrY: 0,
-      wrR: 0.04 - 0.10 * b,
-      curl: 0.38 + 0.18 * b,
-      th:  0.38 + 0.12 * b
+      wrR: 0.04 - 0.02 * t,
+      curl: 0.38 - 0.18 * t,
+      th:  0.38 - 0.10 * t,
+      spread: 1 + 0.15 * t
     };
   }
-  function damp(cur, tgt, dt) {
-    /* stiff pressurized suit: tau ~ 0.30–0.36 s, no overshoot */
-    var k = 1 - Math.exp(-dt / 0.33);
-    for (var p in tgt) cur[p] += (tgt[p] - cur[p]) * k;
+  /* Backward thrust: falling-back reflex, but weightless — arms drift
+     forward and up, spread outward, fingers open. */
+  function backPose(b) {
+    return {
+      shP: 0.25 - 0.28 * b,
+      shY: -0.08 + 0.14 * b,
+      shR: 0.08 + 0.08 * b,
+      el:  -0.75 - 0.12 * b,
+      wrP: 0.10 - 0.18 * b,
+      wrY: 0,
+      wrR: 0.04 + 0.16 * b,
+      curl: 0.38 - 0.30 * b,
+      th:  0.38 - 0.24 * b,
+      spread: 1 + 0.85 * b
+    };
+  }
+  function damp(cur, tgt, dt, tau) {
+    var k = 1 - Math.exp(-dt / (tau || 0.33));
+    for (var i = 0; i < POSE_KEYS.length; i++) {
+      var p = POSE_KEYS[i];
+      if (tgt[p] != null) cur[p] += (tgt[p] - cur[p]) * k;
+    }
+  }
+  /* Underdamped spring for back-thrust amount: gentle overshoot, slow return. */
+  function springBack(target, dt, thrusting) {
+    var omega = thrusting ? 1.55 : 1.05;
+    var zeta = thrusting ? 0.62 : 0.88;
+    var a = -2 * zeta * omega * backV - omega * omega * (backX - target);
+    backV += a * dt;
+    backX += backV * dt;
+    if (backX < -0.02) { backX = -0.02; if (backV < 0) backV = 0; }
+    if (backX > 1.18) { backX = 1.18; if (backV > 0) backV *= 0.4; }
+  }
+
+  var GESTURE_IDS = ["palmsBoth","palmL","palmR","watchL","adjustRL","adjustLR"];
+  function gesturePair(id, now) {
+    var L = copyPose(IDLE, tmpQL), R = copyPose(IDLE, tmpQR);
+    if (id === "palmsBoth" || id === "palmL" || id === "palmR") {
+      /* ~165° wrist roll so the palmar pads face the visor (wonder). */
+      var pl = {
+        shP: 0.06, shY: -0.12, shR: 0.02, el: -1.02,
+        wrP: -0.18, wrY: 0.04, wrR: 2.85, curl: 0.18, th: 0.20, spread: 1.2
+      };
+      if (id !== "palmR") copyPose(pl, L);
+      if (id !== "palmL") copyPose(pl, R);
+    } else if (id === "watchL") {
+      /* Raise left forearm and present the cuff display to the visor; hold 1.5 s. */
+      copyPose({
+        shP: 0.04, shY: -0.12, shR: 0.10, el: -1.22,
+        wrP: 0.08, wrY: 0.22, wrR: 0.18, curl: 0.32, th: 0.30, spread: 1
+      }, L);
+      copyPose({
+        shP: 0.30, shY: -0.04, shR: 0.08, el: -0.62,
+        wrP: 0.12, wrY: 0, wrR: 0.04, curl: 0.40, th: 0.38, spread: 1
+      }, R);
+    } else if (id === "adjustRL" || id === "adjustLR") {
+      /* Present one wrist inward; the other hand reaches across to fuss the ring. */
+      var present = {
+        shP: 0.08, shY: -0.18, shR: 0.08, el: -1.08,
+        wrP: 0.12, wrY: -0.04, wrR: 0.35, curl: 0.30, th: 0.30, spread: 1
+      };
+      var wiggle = 0.08 * Math.sin((now || 0) * 4.0);
+      var adjust = {
+        shP: -0.02, shY: -0.62, shR: 0.20, el: -1.22,
+        wrP: 0.36, wrY: 0.20 + wiggle, wrR: 0.18,
+        curl: 0.55 + wiggle * 0.45, th: 0.48, spread: 0.7
+      };
+      if (id === "adjustRL") { copyPose(present, L); copyPose(adjust, R); }
+      else { copyPose(present, R); copyPose(adjust, L); }
+    }
+    return { L: L, R: R };
+  }
+  function pickGesture() {
+    var ids = GESTURE_IDS.slice();
+    if (gest.last) {
+      var cut = [];
+      for (var i = 0; i < ids.length; i++) if (ids[i] !== gest.last) cut.push(ids[i]);
+      ids = cut;
+    }
+    return ids[(Math.random() * ids.length) | 0];
+  }
+  function resetGesture(now, delay) {
+    gest.id = null;
+    gest.phase = "wait";
+    gest.t0 = now;
+    gest.nextAt = now + (delay != null ? delay : (8 + Math.random() * 12));
+    gest.hold = 0;
+  }
+  function stepGesture(now, dt, hasInput) {
+    if (hasInput) {
+      if (gest.id) { gest.last = gest.id; gest.id = null; }
+      gest.phase = "wait";
+      gest.nextAt = now + 8 + Math.random() * 12;
+      return 0;
+    }
+    if (!gest.nextAt) gest.nextAt = now + 8 + Math.random() * 12;
+    if (gest.phase === "wait") {
+      if (now >= gest.nextAt) {
+        gest.id = pickGesture();
+        gest.phase = "in";
+        gest.t0 = now;
+        gest.inDur = 1.15 + Math.random() * 0.35;
+        gest.outDur = 1.20 + Math.random() * 0.35;
+        gest.hold = (gest.id === "watchL") ? 1.5 : (1.6 + Math.random() * 0.7);
+      }
+      return 0;
+    }
+    var elapsed = now - gest.t0;
+    if (gest.phase === "in") {
+      var u = elapsed / gest.inDur;
+      if (u >= 1) { gest.phase = "hold"; gest.t0 = now; return 1; }
+      /* smoothstep */
+      return u * u * (3 - 2 * u);
+    }
+    if (gest.phase === "hold") {
+      if (elapsed >= gest.hold) { gest.phase = "out"; gest.t0 = now; }
+      return 1;
+    }
+    /* out */
+    var v = elapsed / gest.outDur;
+    if (v >= 1) {
+      gest.last = gest.id;
+      resetGesture(now);
+      return 0;
+    }
+    v = v * v * (3 - 2 * v);
+    return 1 - v;
   }
 
   function resize() {
@@ -479,20 +609,45 @@
     var now = (typeof performance !== "undefined" ? performance.now() : Date.now()) * 0.001;
     var dt = lastT ? Math.max(0.001, Math.min(0.05, now - lastT)) : 0.016;
     lastT = now;
-    damp(pose, targets(thr), dt);
+    var thrCl = Math.max(-1, Math.min(1, thr || 0));
+    var hasInput = Math.abs(thrCl) > 0.05;
+    var reachT = Math.max(0, thrCl);
+    springBack(Math.max(0, -thrCl), dt, thrCl < -0.05);
+    var backW = backX < 0 ? 0 : backX > 1.15 ? 1.15 : backX;
+
+    var gW = stepGesture(now, dt, hasInput);
+    /* Drive both arms from idle → reach, then overlay back-thrust, then a gesture. */
+    var base = reachT > 0 ? reachPose(reachT) : copyPose(IDLE, tmpPL);
+    if (backW > 0.001) base = lerpPose(base, backPose(1), Math.min(1, backW), tmpPL);
+    copyPose(base, tmpPR);
+    if (gW > 0.001 && gest.id && !hasInput) {
+      var gp = gesturePair(gest.id, now);
+      lerpPose(tmpPL, gp.L, gW, tmpPL);
+      lerpPose(tmpPR, gp.R, gW, tmpPR);
+    }
+    var tau = hasInput ? 0.28 : (gW > 0.001 ? 0.46 : (backW > 0.04 && thrCl >= 0 ? 0.42 : 0.33));
+    damp(poseL, tmpPL, dt, tau);
+    damp(poseR, tmpPR, dt, tau);
+
     /* almost-still residual — pressurized suit in zero-g, not a swim */
-    var idle = 1 - Math.min(1, Math.abs(thr || 0) * 1.6);
-    var j = {
-      shP: pose.shP + 0.010 * Math.sin(now * 0.41) * idle,
-      shY: pose.shY + 0.007 * Math.sin(now * 0.33 + 1.1) * idle,
-      shR: pose.shR + 0.008 * Math.sin(now * 0.29 + 0.4) * idle,
-      el:  pose.el  + 0.008 * Math.sin(now * 0.37 + 0.7) * idle,
-      wrP: pose.wrP + 0.006 * Math.sin(now * 0.45 + 1.8) * idle,
-      wrY: pose.wrY,
-      wrR: pose.wrR,
-      curl: pose.curl,
-      th: pose.th
-    };
+    var idle = 1 - Math.min(1, Math.abs(thrCl) * 1.6);
+    if (gW > 0.4) idle *= 0.35;
+    function jitter(src, phase) {
+      return {
+        shP: src.shP + 0.010 * Math.sin(now * 0.41 + phase) * idle,
+        shY: src.shY + 0.007 * Math.sin(now * 0.33 + 1.1 + phase) * idle,
+        shR: src.shR + 0.008 * Math.sin(now * 0.29 + 0.4 + phase) * idle,
+        el:  src.el  + 0.008 * Math.sin(now * 0.37 + 0.7 + phase) * idle,
+        wrP: src.wrP + 0.006 * Math.sin(now * 0.45 + 1.8 + phase) * idle,
+        wrY: src.wrY,
+        wrR: src.wrR,
+        curl: src.curl,
+        th: src.th,
+        spread: src.spread
+      };
+    }
+    var jR = jitter(poseR, 0);
+    var jL = jitter(poseL, 1.7);
 
     resize();
     gl.clearColor(0, 0, 0, 0);
@@ -518,9 +673,9 @@
 
     /* Z-flip reverses winding; left arm's X-mirror reverses it again */
     gl.frontFace(gl.CW);
-    drawArm(1, j);
+    drawArm(1, jR);
     gl.frontFace(gl.CCW);
-    drawArm(-1, j);
+    drawArm(-1, jL);
     gl.frontFace(gl.CCW);
   }
 
@@ -542,6 +697,9 @@
     meshes.box = box();
     ready = true;
     lastT = 0;
+    backX = 0; backV = 0;
+    poseL = idlePose(); poseR = idlePose();
+    resetGesture(0, 8 + Math.random() * 12);
     resize();
     return true;
   }
@@ -553,16 +711,31 @@
   }
 
   function snap(thr) {
-    var tgt = targets(thr);
-    for (var p in tgt) pose[p] = tgt[p];
+    var thrCl = Math.max(-1, Math.min(1, thr || 0));
+    backX = Math.max(0, -thrCl);
+    backV = 0;
+    resetGesture(0, 30);
+    var base = thrCl >= 0 ? reachPose(thrCl) : backPose(-thrCl);
+    copyPose(base, poseL);
+    copyPose(base, poseR);
     lastT = 0;
+  }
+  function playGesture(id) {
+    if (GESTURE_IDS.indexOf(id) < 0) id = pickGesture();
+    gest.id = id;
+    gest.phase = "in";
+    gest.t0 = lastT || (typeof performance !== "undefined" ? performance.now() * 0.001 : 0);
+    gest.inDur = 1.2;
+    gest.outDur = 1.2;
+    gest.hold = id === "watchL" ? 1.5 : 2.0;
   }
 
   window.__astroArms = {
-    _v: "t531u",
+    _v: "t541u",
     init: init,
     frame: frame,
     snap: snap,
+    playGesture: playGesture,
     destroy: destroy,
     ready: function () { return ready; }
   };

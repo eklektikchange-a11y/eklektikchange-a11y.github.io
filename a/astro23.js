@@ -1,7 +1,7 @@
-/*! Eklektik World T-531u/T-536u/T-539u astronaut mode — rigid EMU arms, helmet-off sound, smooth Earth tiles. Lazy-loaded on enter. */
+/*! Eklektik World T-541u astronaut mode — rigid EMU arms, helmet-off sound, smooth Earth tiles. Lazy-loaded on enter. */
 (function () {
-  if (window.__astro23 && window.__astro23._v === "t531u") return;
-  var VER = "t531u";
+  if (window.__astro23 && window.__astro23._v === "t541u") return;
+  var VER = "t541u";
   var on = false, visorOn = true, sunOn = false, root = null, backEl = null, visorEl = null, btn = null, sunBtn = null, sunEl = null;
   var thrustEl = null, dust = null, dctx = null, hands = null, hctx = null, dustRaf = 0, parts = [], cloudParts = [];
   var ctx = null, bufOpen = null, bufClose = null, audioQueued = false, decOpen = null, decClose = null;
