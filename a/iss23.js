@@ -47,7 +47,7 @@
     s.textContent =
       ".ew-iss-inspect .astro-thrust{visibility:hidden!important;pointer-events:none!important}" +
       ".ew-iss-chip{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));z-index:46;" +
-        "pointer-events:auto;display:none;align-items:center;gap:8px;height:40px;padding:0 14px 0 10px;border-radius:12px;" +
+        "pointer-events:auto;display:none;align-items:center;gap:8px;height:48px;min-height:48px;padding:0 16px 0 12px;border-radius:12px;" +
         "color:#ffe9a8;font:800 14px/1 " + FONT + ";letter-spacing:.06em;" +
         "background:rgba(12,22,44,0.74);border:1px solid rgba(255,200,60,0.55);" +
         "backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer;" +

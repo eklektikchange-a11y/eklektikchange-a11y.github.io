@@ -76,7 +76,7 @@
         "padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px calc(14px + env(safe-area-inset-left,0px))}" +
       ".astro-sunbtn{pointer-events:auto;flex:0 0 52px;width:52px;height:52px;padding:0;border-radius:14px;display:flex;align-items:center;justify-content:center;background:rgba(12,22,44,0.74);border:1px solid rgba(130,170,230,0.2);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer;touch-action:manipulation;-webkit-appearance:none;appearance:none}" +
       ".astro-sunbtn[aria-pressed=\"true\"]{box-shadow:0 0 0 1.5px rgba(255,200,80,.7),0 0 14px rgba(255,170,40,.45)}" +
-      ".astro-back{pointer-events:auto;display:flex;align-items:center;gap:6px;height:40px;padding:0 14px 0 10px;" +
+      ".astro-back{pointer-events:auto;display:flex;align-items:center;gap:6px;height:48px;min-height:48px;padding:0 14px 0 10px;" +
         "border-radius:12px;color:#e8eef9;font:600 15px/1 system-ui,-apple-system,Segoe UI,sans-serif;" +
         "background:rgba(12,22,44,0.74);border:1px solid rgba(130,170,230,0.2);" +
         "backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer;" +
