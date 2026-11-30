@@ -1,7 +1,7 @@
-/*! Eklektik World T-577u astronaut mode — Orlan EVA arms, sun-visor grab, original thruster rocker. Lazy-loaded on enter. */
+/*! Eklektik World T-586u astronaut mode — Orlan EVA arms (dorsal view), sun-visor grab, original thruster rocker. Lazy-loaded on enter. */
 (function () {
-  if (window.__astro23 && window.__astro23._v === "t577u") return;
-  var VER = "t577u";
+  if (window.__astro23 && window.__astro23._v === "t586u") return;
+  var VER = "t586u";
   var on = false, visorOn = true, sunOn = false, sunBusy = false, root = null, backEl = null, visorEl = null, btn = null, sunBtn = null, sunEl = null;
   var thrustEl = null, dust = null, dctx = null, hands = null, hctx = null, dustRaf = 0, parts = [], cloudParts = [];
   var ctx = null, bufOpen = null, bufClose = null, audioQueued = false, decOpen = null, decClose = null;
