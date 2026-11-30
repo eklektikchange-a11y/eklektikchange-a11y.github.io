@@ -1,4 +1,5 @@
-/* t515u: world pins spin on their own axis (no float/tilt) with fading ground flares; UA pins stand still, brighter gem glow with gentle pulse + twinkle; home pin = white house on emerald disc.
+/* t525u: Ukraine markers = the original pink circles (#f0abfc) with the world-pin flare effect (expanding fading rings + small glints), no sway; drawn into the uav-pin sprites (8 staggered phases).
+   t515u: world pins spin on their own axis (no float/tilt) with fading ground flares; UA pins stand still, brighter gem glow with gentle pulse + twinkle; home pin = white house on emerald disc.
    t429u–t496u: 3D visited-place pins. t496u: real 3D (SDF ray-marched once into sprite frames with studio env reflections) — UA glossy emerald sphere in a chrome ring on a chrome needle cone; world thick glossy green teardrop with a see-through hole. Fishing-float motion (bob + precessing tilt + pulse). Home unchanged. 2D fallback without WebGL. */
 (function (root) {
   "use strict";
@@ -430,6 +431,8 @@
   var W_FR = 80, UA_FR = 60, UA_LOOP_MS = 4400;
   var WC_W = 56, WC_PB = 9; /* world canvas: wider + bottom pad for flares */
   var RING_MS = 2600, RINGS = 3, SPARKS = 5, SPARK_MS = 2100;
+  var UP_CSS = 44, UP_PX = 2, UP_FR = 120, UP_LOOP_MS = 5200, UP_DOT = 5.6;
+  var uaStatic = null, SPARKP = null, GLOWP = null;
   var GL3D = false;
   var VIEW = { ylo: -0.04, yhi: 1.06 };
   var FS3D = [
@@ -631,19 +634,64 @@
   }
   function prerender3D() {
     var wb = render3D(0, W_FR, W_CSS, W_H, dpr);
-    var ub = render3D(1, 1, U_CSS, U_H, dpr);
     freeGL();
-    if (!UA_HALO) sprites(dpr);
-    var uf = [], k, s;
-    for (k = 0; k < UA_FR; k++) {
-      s = makeCanvas(U_CSS, U_H, dpr);
-      composeUa(s.x, s.w, s.h, dpr, ub[0], k);
-      uf.push(s.x.getImageData(0, 0, s.w, s.h));
-    }
-    return { world: wb, ua: uf };
+    if (!SPARK) sprites(dpr);
+    return { world: wb, ua: [] };
   }
 
+  /* t525u: pink UA dot + flares (rings expand & fade, glints drift out & fade) */
+  function composePink(x, w, h, px, k, still) {
+    var u = k / UP_FR, cx = w * 0.5, cy = h * 0.5, dr = UP_DOT * px, j, ur, rx, al;
+    x.clearRect(0, 0, w, h);
+    if (!still) {
+      x.globalCompositeOperation = "lighter";
+      var gp = 0.5 + 0.5 * Math.sin(u * Math.PI * 4);
+      x.globalAlpha = 0.35 + 0.25 * gp;
+      x.drawImage(GLOWP, cx - dr * 2.4, cy - dr * 2.4, dr * 4.8, dr * 4.8);
+      x.strokeStyle = "rgb(250,195,255)";
+      for (j = 0; j < RINGS; j++) {
+        ur = (u * 2 + j / RINGS) % 1;
+        rx = dr + 13.5 * px * (1 - (1 - ur) * (1 - ur));
+        al = 0.65 * (1 - ur) * (1 - ur);
+        x.globalAlpha = al; x.lineWidth = (0.35 + 1.1 * (1 - ur)) * px;
+        x.beginPath(); x.ellipse(cx, cy + 1.2 * px, rx, rx * 0.55, 0, 0, Math.PI * 2); x.stroke();
+      }
+      x.globalAlpha = 1; x.globalCompositeOperation = "source-over";
+    }
+    // the original pink circle
+    x.beginPath(); x.arc(cx, cy, dr, 0, Math.PI * 2);
+    x.globalAlpha = 0.95; x.fillStyle = "#f0abfc"; x.fill();
+    x.lineWidth = 1 * px; x.strokeStyle = "#3b0764"; x.stroke();
+    x.globalAlpha = 1;
+    if (still) return;
+    x.globalCompositeOperation = "lighter";
+    for (j = 0; j < SPARKS; j++) {
+      var cyc = u * 4 + j / SPARKS, ci = Math.floor(cyc), us = cyc - ci;
+      var ang = hash01(ci * 7 + j * 3 + 0.37) * Math.PI * 2, d = dr + 12 * px * us;
+      var a = Math.sin(Math.PI * Math.min(1, us * 1.6)) * (1 - us), sz = (1.4 + 2.2 * (1 - us)) * px;
+      if (a <= 0.01) continue;
+      x.globalAlpha = a * 0.9;
+      x.drawImage(SPARKP, cx + Math.cos(ang) * d - sz, cy + 1.2 * px + Math.sin(ang) * d * 0.55 - us * 3 * px - sz, sz * 2, sz * 2);
+    }
+    x.globalAlpha = 1; x.globalCompositeOperation = "source-over";
+  }
+  function buildPink() {
+    var px = UP_PX, r = 8 * px;
+    SPARKP = radialSprite(r, [[0, "rgba(255,255,255,1)"], [0.22, "rgba(255,225,255,0.85)"], [0.55, "rgba(240,150,250,0.28)"], [1, "rgba(220,120,240,0)"]]);
+    (function () { var x = SPARKP.getContext("2d"); x.globalCompositeOperation = "lighter"; x.strokeStyle = "rgba(255,240,255,0.9)"; x.lineCap = "round";
+      x.lineWidth = 0.55 * px; x.beginPath(); x.moveTo(r, r * 0.12); x.lineTo(r, r * 1.88); x.moveTo(r * 0.12, r); x.lineTo(r * 1.88, r); x.stroke(); })();
+    GLOWP = radialSprite(24 * px, [[0, "rgba(250,190,255,0.6)"], [0.45, "rgba(232,121,249,0.22)"], [1, "rgba(200,90,230,0)"]]);
+    var out = [], k, s;
+    for (k = 0; k < UP_FR; k++) { s = makeCanvas(UP_CSS, UP_CSS, px); composePink(s.x, s.w, s.h, px, k, false); out.push(s.x.getImageData(0, 0, s.w, s.h)); }
+    s = makeCanvas(UP_CSS, UP_CSS, px); composePink(s.x, s.w, s.h, px, 0, true); uaStatic = s.x.getImageData(0, 0, s.w, s.h);
+    uaFrames = out;
+    uaSize = { w: s.w, h: s.h };
+  }
   function prerender() {
+    prerenderPins();
+    try { buildPink(); } catch (e) { try { console.warn("ewpins pink", e); } catch (e2) {} }
+  }
+  function prerenderPins() {
     dpr = Math.max(2, Math.min(3, (typeof window !== "undefined" && window.devicePixelRatio) || 2));
     try {
       var r3 = prerender3D();
@@ -774,8 +822,8 @@
     if (!mapRef || !uaReady) return;
     var i, fr, name;
     for (i = 0; i < PHASES; i++) {
-      if (frozen) fr = uaFrames[0];
-      else fr = frameAt(uaFrames, t, GL3D ? UA_LOOP_MS : UA_BOB_MS, i / PHASES);
+      if (frozen) fr = uaStatic || uaFrames[0];
+      else fr = frameAt(uaFrames, t, UP_LOOP_MS, i / PHASES);
       name = "ew-ua-" + i;
       try { mapRef.updateImage(name, fr); } catch (e) {}
     }
@@ -850,24 +898,26 @@
     if (!uaFrames.length) prerender();
     for (i = 0; i < PHASES; i++) {
       name = "ew-ua-" + i;
-      fr = uaFrames[0];
+      fr = uaStatic || uaFrames[0];
       try {
-        if (map.hasImage && map.hasImage(name)) map.updateImage(name, fr);
-        else map.addImage(name, fr, { pixelRatio: dpr });
+        if (map.hasImage && map.hasImage(name)) { try { map.removeImage(name); } catch (e0) {} }
+        map.addImage(name, fr, { pixelRatio: UP_PX });
       } catch (e) {
-        try { map.addImage(name, fr, { pixelRatio: dpr }); } catch (e2) {}
+        try { map.addImage(name, fr, { pixelRatio: UP_PX }); } catch (e2) {}
       }
     }
     uaReady = true;
   }
 
+  var UA_ICON_SIZE = ["interpolate", ["linear"], ["zoom"], 3, 0.5, 5, 0.62, 7, 0.8, 11, 1.1];
   function installLayer(map) {
     if (!map) return;
     mapRef = map;
     addUaImages(map);
     try { if (map.getLayer && map.getLayer("uav-dot")) map.setLayoutProperty("uav-dot", "visibility", "none"); } catch (e) {}
+    try { if (map.getLayer && map.getLayer("uav-dot")) { map.setPaintProperty("uav-dot", "circle-opacity", 0); map.setPaintProperty("uav-dot", "circle-stroke-opacity", 0); } } catch (e) {}
     if (map.getLayer && map.getLayer("uav-pin")) {
-      /* already */
+      try { map.setLayoutProperty("uav-pin", "icon-anchor", "center"); map.setLayoutProperty("uav-pin", "icon-size", UA_ICON_SIZE); } catch (e) {}
     } else {
       var expr = ["concat", "ew-ua-", ["to-string", ["%", ["to-number", ["slice", ["get", "id"], -1, ["length", ["get", "id"]]]], PHASES]]];
       // fallback phase: hash of id length + first char code isn't in expressions easily.
@@ -882,8 +932,8 @@
           filter: ["!=", ["get", "id"], HOME_ID],
           layout: {
             "icon-image": expr,
-            "icon-anchor": "bottom",
-            "icon-size": ["interpolate", ["linear"], ["zoom"], 3, 0.55, 5, 0.78, 8, 1, 12, 1.05],
+            "icon-anchor": "center",
+            "icon-size": UA_ICON_SIZE,
             "icon-allow-overlap": true,
             "icon-ignore-placement": true,
             "icon-padding": 0,
@@ -896,11 +946,11 @@
         }, map.getLayer("uav-sel") ? "uav-sel" : undefined);
       } catch (e) { console.warn("uav-pin", e); }
     }
-    // restyle selection halo to teal (UA pins)
+    // selection halo: pink again, matching the pink UA circles (t525u)
     try {
       if (map.getLayer("uav-sel")) {
-        map.setPaintProperty("uav-sel", "circle-color", "rgba(13,148,136,0.18)");
-        map.setPaintProperty("uav-sel", "circle-stroke-color", "#2dd4bf");
+        map.setPaintProperty("uav-sel", "circle-color", "rgba(240,171,252,0.18)");
+        map.setPaintProperty("uav-sel", "circle-stroke-color", "#f0abfc");
       }
     } catch (e) {}
     startLoop();
@@ -955,7 +1005,7 @@
   }
 
   // sizes for CSS / declutter
-  var SIZES = { world: { w: W_CSS, h: W_H }, ua: { w: U_CSS, h: U_H }, home: { w: H_CSS, h: H_H } };
+  var SIZES = { world: { w: W_CSS, h: W_H }, ua: { w: UP_CSS, h: UP_CSS }, home: { w: H_CSS, h: H_H } };
 
   root.__ewPins = {
     init: init,
