@@ -1,7 +1,7 @@
-/*! Eklektik World T-601u astronaut mode — restore suit inhale/exhale loop, keep helmet latch. Lazy-loaded on enter. */
+/*! Eklektik World T-607u astronaut mode — quilted EVA gloves, gold visor from helmet shell, breath loop, helmet latch. Lazy-loaded on enter. */
 (function () {
-  if (window.__astro23 && window.__astro23._v === "t601u") return;
-  var VER = "t601u";
+  if (window.__astro23 && window.__astro23._v === "t607u") return;
+  var VER = "t607u";
   var on = false, visorOn = true, sunOn = false, sunBusy = false, root = null, backEl = null, visorEl = null, btn = null, sunBtn = null, sunEl = null;
   var thrustEl = null, dust = null, dctx = null, hands = null, hctx = null, dustRaf = 0, parts = [], cloudParts = [];
   var ctx = null, audioQueued = false;
@@ -37,12 +37,14 @@
       ".astro-root{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}" +
       ".astro-dust,.astro-hands{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}" +
       ".astro-hands{inset:0;width:100%;height:100%;}" +
-      ".astro-visor{position:absolute;inset:0;transform-origin:50% -8%;transition:transform .72s cubic-bezier(.22,.82,.26,1),opacity .62s ease}" +
+      ".astro-visor{position:absolute;inset:0;transform-origin:50% -8%;transition:transform .72s cubic-bezier(.22,.82,.26,1),opacity .62s ease;overflow:hidden}" +
       ".astro-visor.off{transform:translateY(-112%) scale(.96);opacity:0}" +
       ".astro-glass{position:absolute;inset:0;background:" +
         "radial-gradient(118% 92% at 50% 44%,transparent 44%,rgba(2,6,18,.38) 70%,rgba(0,0,0,.7) 100%)," +
         "linear-gradient(180deg,rgba(190,215,255,.1) 0%,transparent 26%,transparent 68%,rgba(10,18,40,.22) 100%)}" +
-      ".astro-rim{position:absolute;inset:0;border-radius:22% / 16%;box-shadow:" +
+      ".astro-shell{position:absolute;left:-4%;right:-4%;top:-3%;height:17%;z-index:6;pointer-events:none;background:linear-gradient(180deg,rgba(22,24,28,.96) 0%,rgba(36,38,44,.92) 38%,rgba(214,208,196,.94) 62%,rgba(168,160,146,0) 100%);border-radius:0 0 50% 50%/0 0 100% 100%;box-shadow:inset 0 -10px 16px rgba(0,0,0,.28),0 10px 18px rgba(0,0,0,.25)}" +
+      ".astro-shell:after{content:'';position:absolute;left:8%;right:8%;bottom:18%;height:7px;border-radius:6px;background:linear-gradient(180deg,rgba(190,170,120,.55),rgba(80,70,50,.15));opacity:.7}" +
+      ".astro-rim{position:absolute;inset:0;border-radius:22% / 16%;z-index:5;box-shadow:" +
         "inset 0 0 0 14px rgba(6,10,18,.82),inset 0 0 0 16px rgba(200,220,245,.22),inset 0 0 70px 18px rgba(0,0,0,.45);pointer-events:none}" +
       ".astro-reflect{position:absolute;left:10%;right:22%;top:5%;height:26%;border-radius:50% 50% 46% 46%/80% 80% 40% 40%;" +
         "background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0));transform:rotate(-9deg);filter:blur(1.2px);opacity:.75}" +
@@ -52,25 +54,27 @@
       ".astro-hud i{display:block;width:1px;height:8px;background:rgba(210,230,255,.85);border-radius:1px}" +
       ".astro-hud i.c{height:13px;width:1.5px}" +
       ".astro-horizon{position:absolute;left:22%;right:22%;bottom:18%;height:10px;border:1px solid rgba(200,220,255,.16);border-top:none;border-radius:0 0 50% 50%;opacity:.35}" +
-      ".astro-sun{position:absolute;inset:0;pointer-events:none;opacity:0;transform:translateY(-16%);" +
-        "transition:transform .72s cubic-bezier(.25,.82,.26,1),opacity .62s ease;" +
-        "background:linear-gradient(165deg,rgba(255,210,90,.30) 0%,rgba(212,140,28,.20) 42%,rgba(140,78,12,.28) 100%);" +
-        "box-shadow:inset 0 0 90px rgba(255,186,50,.16)}" +
+      ".astro-sun{position:absolute;left:-6%;right:-6%;top:-4%;bottom:-18%;pointer-events:none;opacity:1;transform:translateY(-108%);z-index:4;" +
+        "transition:transform .78s cubic-bezier(.25,.82,.26,1);" +
+        "border-radius:0 0 50% 50%/0 0 18% 18%;" +
+        "background:radial-gradient(120% 86% at 48% 28%,rgba(255,230,160,.30) 0%,rgba(196,132,28,.28) 34%,rgba(90,52,12,.46) 72%,rgba(28,14,4,.58) 100%);" +
+        "box-shadow:inset 0 0 90px rgba(255,186,50,.20),inset 0 -28px 48px rgba(40,20,0,.30)}" +
       ".astro-sun.on{opacity:1;transform:translateY(0)}" +
       ".astro-sun.snap{transition:none}" +
-      ".astro-sun-lip{position:absolute;left:60%;width:28%;top:36%;height:11px;border-radius:6px;" +
+      ".astro-sun-edge{position:absolute;left:4%;right:4%;bottom:0;height:9px;border-radius:0 0 40% 40%/0 0 100% 100%;background:linear-gradient(180deg,rgba(255,220,140,.7),rgba(120,70,16,.85));box-shadow:0 4px 10px rgba(0,0,0,.35)}" +
+      ".astro-sun-lip{position:absolute;left:60%;width:28%;top:10%;height:11px;border-radius:6px;" +
         "background:linear-gradient(180deg,rgba(255,226,130,.88),rgba(186,112,22,.78) 55%,rgba(120,70,10,.72));" +
         "box-shadow:0 1px 0 rgba(255,230,160,.45),0 3px 8px rgba(40,20,0,.35),inset 0 1px 0 rgba(255,240,180,.5)}" +
       ".astro-sun-lip:after{content:\'\';position:absolute;left:70%;top:-5px;width:20px;height:14px;margin-left:-10px;border-radius:4px;" +
         "background:linear-gradient(180deg,rgba(255,230,150,.95),rgba(190,120,30,.9));" +
         "box-shadow:0 1px 2px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,245,200,.6)}" +
       ".astro-sunrefl{position:absolute;left:8%;right:18%;top:4%;height:34%;border-radius:50% 50% 40% 40%/90% 90% 30% 30%;" +
-        "background:linear-gradient(180deg,rgba(255,236,170,.34),rgba(255,200,80,.05) 55%,transparent);" +
+        "background:linear-gradient(180deg,rgba(255,236,170,.50),rgba(255,200,80,.10) 55%,transparent);" +
         "transform:rotate(-8deg);filter:blur(1.4px);opacity:.8;mix-blend-mode:screen}" +
       "body.astro-on .sp23-back{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}" +
       ".astro-backwrap{position:fixed;top:0;left:0;z-index:46;pointer-events:none;display:flex;align-items:center;gap:8px;" +
         "padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px calc(14px + env(safe-area-inset-left,0px))}" +
-      ".astro-sunbtn{pointer-events:auto;flex:0 0 40px;width:40px;height:40px;padding:0;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(12,22,44,0.74);border:1px solid rgba(130,170,230,0.2);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer;touch-action:manipulation;-webkit-appearance:none;appearance:none}" +
+      ".astro-sunbtn{pointer-events:auto;flex:0 0 52px;width:52px;height:52px;padding:0;border-radius:14px;display:flex;align-items:center;justify-content:center;background:rgba(12,22,44,0.74);border:1px solid rgba(130,170,230,0.2);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer;touch-action:manipulation;-webkit-appearance:none;appearance:none}" +
       ".astro-sunbtn[aria-pressed=\"true\"]{box-shadow:0 0 0 1.5px rgba(255,200,80,.7),0 0 14px rgba(255,170,40,.45)}" +
       ".astro-back{pointer-events:auto;display:flex;align-items:center;gap:6px;height:40px;padding:0 14px 0 10px;" +
         "border-radius:12px;color:#e8eef9;font:600 15px/1 system-ui,-apple-system,Segoe UI,sans-serif;" +
@@ -79,7 +83,7 @@
         "touch-action:manipulation;-webkit-appearance:none;appearance:none}" +
       ".astro-back span{font-size:18px;line-height:1}" +
       ".astro-thrust{position:fixed;left:calc(8px + env(safe-area-inset-left,0px));top:58%;transform:translateY(-50%);" +
-        "z-index:45;pointer-events:auto;width:46px;height:156px;border-radius:23px;padding:4px;box-sizing:border-box;" +
+        "z-index:45;pointer-events:auto;width:56px;height:180px;border-radius:28px;padding:5px;box-sizing:border-box;" +
         "display:flex;flex-direction:column;gap:4px;" +
         "background:rgba(12,22,44,0.48);border:1px solid rgba(130,170,230,0.22);" +
         "backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);touch-action:none;-webkit-user-select:none;user-select:none}" +
@@ -160,7 +164,7 @@
 
   function resizeCanvas(el) {
     if (!el) return;
-    var dpr = Math.min(phone ? 1.5 : 2, window.devicePixelRatio || 1);
+    var dpr = Math.min(3, window.devicePixelRatio || 1);
     var w = el.clientWidth || window.innerWidth;
     var h = el.clientHeight || window.innerHeight;
     var W = Math.max(1, Math.round(w * dpr)), H = Math.max(1, Math.round(h * dpr));
@@ -356,7 +360,8 @@
       '<canvas class="astro-hands"></canvas>' +
       '<div class="astro-visor" data-visor>' +
         '<div class="astro-glass"></div>' +
-        '<div class="astro-sun" data-sun><div class="astro-sunrefl"></div><div class="astro-sun-lip"></div></div>' +
+        '<div class="astro-sun" data-sun><div class="astro-sunrefl"></div><div class="astro-sun-edge"></div><div class="astro-sun-lip"></div></div>' +
+        '<div class="astro-shell"></div>' +
         '<div class="astro-rim"></div>' +
         '<div class="astro-reflect"></div>' +
         '<div class="astro-glint"></div>' +

@@ -1,6 +1,6 @@
-/*! Eklektik World T-591u — first-person Orlan-style EVA arms: wide landscape placement, palm-facing idle, visor/watch stay dorsal. Lazy-loaded with astronaut mode. */
+/*! Eklektik World T-607u — first-person EVA arms: worn cream quilted gloves, landscape 30/70, palm idle. Lazy-loaded with astronaut mode. */
 (function () {
-  if (window.__astroArms && window.__astroArms._v === "t591u") return;
+  if (window.__astroArms && window.__astroArms._v === "t607u") return;
 
   var gl = null, canvas = null, prog = null;
   var meshes = {};
@@ -88,7 +88,10 @@
     if (!force && land === layoutLand && Math.abs(a - layoutAspect) < 0.02) return false;
     layoutLand = land;
     layoutAspect = a;
-    var k = land ? a / DESIGN_ASPECT : 1, key;
+    /* Portrait keeps the design X (gloves near ~20/80%). Landscape was
+       that same NDC (~20/80) and read too wide; pull in to ~30/70. */
+    var k = 1, key;
+    if (land) k = (a / DESIGN_ASPECT) * (0.40 / 0.603);
     ARM.shX = SH_X0 + TGT0.idle[0] * (k - 1);
     for (key in TGT0) TGT[key] = [TGT0[key][0] * k, TGT0[key][1], TGT0[key][2]];
     IDLE = idlePoseSolved();
@@ -386,21 +389,42 @@
   var VS = "attribute vec3 aP,aN;uniform mat4 uMVP,uM;uniform mat3 uN;varying vec3 vN,vW,vL;" +
     "void main(){vec4 w=uM*vec4(aP,1.0);vW=w.xyz;vN=normalize(uN*aN);vL=aP;gl_Position=uMVP*vec4(aP,1.0);}";
   var FS = "precision mediump float;varying vec3 vN,vW,vL;uniform vec3 uAlbedo,uL,uFill;uniform float uMetal,uRough,uAmbient,uFabric;" +
-    "void main(){vec3 N=normalize(vN);" +
-    "float grip=0.0;" +
-    "if(uFabric>1.5){float gx=fract(vL.x*36.0);float gz=fract(vL.z*24.0);grip=step(0.28,gx)*step(0.28,gz);N=normalize(N+vec3((gx-0.5)*0.28,0.40*grip,-(gz-0.5)*0.22));}" +
-    "else if(uFabric>0.5){float w1=sin(vL.x*18.0+vL.z*11.0)*sin(vL.y*14.0);float w2=sin(vL.z*7.0+vL.x*5.0);N=normalize(N+vec3(w1*0.10+w2*0.05, w1*0.08, -w1*0.05));}" +
-    "vec3 V=normalize(-vW);vec3 L=normalize(uL);vec3 F=normalize(uFill);" +
-    "float ndl=max(dot(N,L),0.0);float wrap=max(dot(N,L)*0.5+0.5,0.0);" +
-    "float ndf=max(dot(N,F),0.0);" +
-    "float hemi=N.y*0.5+0.5;" +
-    "vec3 amb=mix(vec3(0.10,0.11,0.14), vec3(0.48,0.50,0.54), hemi)*uAmbient*3.2;" +
-    "vec3 H=normalize(L+V);float shin=mix(14.0, 80.0, 1.0-uRough);float sp=pow(max(dot(N,H),0.0),shin);" +
-    "vec3 col=uAlbedo*(amb + wrap*0.72 + ndl*0.40 + ndf*0.18);" +
-    "col+=vec3(1.0,0.97,0.90)*sp*mix(0.10,0.85,uMetal);" +
-    "float rim=pow(1.0-max(dot(N,V),0.0),2.0);col+=vec3(0.22,0.36,0.52)*rim*0.22;" +
-    "if(uFabric>1.5)col*=mix(0.72,1.10,grip);" +
-    "col=col/(vec3(1.0)+col*0.18);" +
+    "void main(){vec3 N=normalize(vN);vec3 alb=uAlbedo;float rough=uRough;" +
+    "float wA=sin(vL.x*3.1+vL.z*2.4+0.6)*sin(vL.y*2.7+1.1);" +
+    "float wB=sin(vL.x*5.4+vL.z*4.2+1.8)*sin(vL.z*3.6+vL.y*2.2);" +
+    "if(uFabric>2.5){" +
+      "float t=vL.z*11.0;float rib=sin(t);float cr=cos(t);" +
+      "float seam=sin(vL.x*9.0);" +
+      "N=normalize(N+vec3(seam*0.05,cr*0.05,cr*0.14));" +
+      "alb*=0.97+0.04*rib;" +
+      "alb=mix(alb,alb*vec3(0.86,0.78,0.68),(0.5+0.5*wA)*0.10);" +
+    "}else if(uFabric>1.5){" +
+      "float gx=sin(vL.x*14.0);float gz=sin(vL.z*11.0);float mesh=0.5+0.5*gx*gz;" +
+      "N=normalize(N+vec3(gx*0.05,0.07*mesh,-gz*0.04));" +
+      "alb*=0.95+0.05*mesh;" +
+    "}else if(uFabric>0.5){" +
+      "float fold=sin(vL.z*7.0+vL.x*2.8);float fold2=sin(vL.x*5.5+vL.y*4.2+0.9);" +
+      "N=normalize(N+vec3(fold2*0.08,fold*0.07,(fold+fold2)*0.03));" +
+      "alb*=0.96+0.06*fold;" +
+      "alb=mix(alb,alb*vec3(0.86,0.80,0.70),(0.5+0.5*wA)*0.08);" +
+    "}else if(uFabric>0.12){" +
+      "float grain=sin(vL.x*14.0+vL.z*11.0)*sin(vL.y*9.0+vL.z*6.0);" +
+      "alb*=0.97+0.05*grain;" +
+      "alb=mix(alb,alb*vec3(0.78,0.62,0.42),(0.5+0.5*wB)*0.12);" +
+    "}" +
+    "if(uFabric>0.2){" +
+      "float dirt=smoothstep(0.45,1.0,0.5+0.5*wA);" +
+      "alb=mix(alb,alb*vec3(0.72,0.62,0.50),dirt*0.14);" +
+    "}" +
+    "vec3 V=normalize(-vW);vec3 L=normalize(uL);vec3 Fill=normalize(uFill);" +
+    "float ndl=max(dot(N,L),0.0);float wrap=max(dot(N,L)*0.42+0.58,0.0);" +
+    "float ndf=max(dot(N,Fill),0.0);float hemi=N.y*0.5+0.5;float ao=0.72+0.28*hemi;" +
+    "vec3 amb=mix(vec3(0.10,0.10,0.12),vec3(0.54,0.55,0.56),hemi)*uAmbient*3.0*ao;" +
+    "vec3 H=normalize(L+V);float shin=mix(7.0,42.0,1.0-rough);float sp=pow(max(dot(N,H),0.0),shin);" +
+    "vec3 col=alb*(amb+wrap*0.80+ndl*0.28+ndf*0.15);" +
+    "col+=vec3(1.0,0.97,0.90)*sp*mix(0.035,0.48,uMetal)*(1.0-rough*0.65);" +
+    "float rim=pow(1.0-max(dot(N,V),0.0),2.0);col+=vec3(0.18,0.26,0.34)*rim*0.10;" +
+    "col=col/(vec3(0.88)+col*0.10);" +
     "gl_FragColor=vec4(col,1.0);}";
 
   function compile(type, src) {
@@ -435,18 +459,17 @@
   }
 
   var MAT = {
-    fabric: { c: [0.84, 0.77, 0.64], metal: 0.04, rough: 0.78, fabric: 1 },
-    glove:  { c: [0.90, 0.88, 0.84], metal: 0.05, rough: 0.70, fabric: 1 },
-    gold:   { c: [0.86, 0.68, 0.22], metal: 0.18, rough: 0.55, fabric: 1 },
-    tip:    { c: [0.22, 0.22, 0.24], metal: 0.10, rough: 0.62, fabric: 0.2 },
-    blue:   { c: [0.14, 0.32, 0.62], metal: 0.22, rough: 0.42, fabric: 0.15 },
-    red:    { c: [0.72, 0.12, 0.12], metal: 0.08, rough: 0.55, fabric: 0.2 },
-    knit:   { c: [0.78, 0.75, 0.70], metal: 0.06, rough: 0.88, fabric: 1 },
-    joint:  { c: [0.72, 0.68, 0.60], metal: 0.14, rough: 0.58, fabric: 0.35 },
-    metal:  { c: [0.72, 0.78, 0.86], metal: 0.92, rough: 0.16, fabric: 0 },
-    palm:   { c: [0.70, 0.64, 0.54], metal: 0.04, rough: 0.75, fabric: 1 },
-    grip:   { c: [0.36, 0.34, 0.32], metal: 0.03, rough: 0.88, fabric: 2 },
-    plate:  { c: [0.78, 0.84, 0.90], metal: 0.96, rough: 0.10, fabric: 0 }
+    fabric:  { c: [0.90, 0.88, 0.82], metal: 0.03, rough: 0.86, fabric: 1 },
+    glove:   { c: [0.93, 0.91, 0.86], metal: 0.03, rough: 0.84, fabric: 1 },
+    quilt:   { c: [0.92, 0.89, 0.83], metal: 0.03, rough: 0.82, fabric: 3 },
+    tip:     { c: [0.74, 0.48, 0.28], metal: 0.04, rough: 0.68, fabric: 0.25 },
+    knit:    { c: [0.82, 0.80, 0.75], metal: 0.04, rough: 0.90, fabric: 1 },
+    metal:   { c: [0.70, 0.72, 0.74], metal: 0.88, rough: 0.24, fabric: 0 },
+    gold:    { c: [0.70, 0.58, 0.34], metal: 0.86, rough: 0.32, fabric: 0 },
+    dark:    { c: [0.10, 0.10, 0.11], metal: 0.35, rough: 0.45, fabric: 0 },
+    palm:    { c: [0.80, 0.76, 0.70], metal: 0.03, rough: 0.86, fabric: 1 },
+    grip:    { c: [0.62, 0.56, 0.48], metal: 0.02, rough: 0.88, fabric: 2 },
+    patch:   { c: [0.84, 0.82, 0.76], metal: 0.04, rough: 0.80, fabric: 1 }
   };
 
   var Mstack = [];
@@ -578,12 +601,10 @@
     /* Continuous pressurized Orlan sleeve: starts behind the shoulder so it
        leaves the frame at the bottom corner. Open tube — no proximal cap. */
     sleeve(r, ARM.uaZ0, ARM.uaLen - ARM.uaZ0, ARM.uaR0, ARM.uaR1, MAT.fabric);
-    stripeAt(r, ARM.uaZ0 + 0.02, ARM.uaLen - ARM.uaZ0 - 0.04, ARM.uaR0, MAT.red);
 
     var elbow = joint(r, 0, 0, ARM.uaLen, P.el, 0, 0);
-    /* Blue Orlan elbow band — stays with the upper-arm side of the joint. */
-    torusAt(elbow, -0.004, 0.056, 0.012, 0, MAT.blue);
-    torusAt(elbow, 0.010, 0.054, 0.009, 0, MAT.blue);
+    /* Soft fabric bulge at the elbow — no coloured toy bands. */
+    torusAt(elbow, 0.004, 0.056, 0.010, 0, MAT.fabric);
 
     /* Supinate / pronate the whole forearm so the glove faces palm or dorsum
        without breaking the wrist. */
@@ -594,64 +615,61 @@
     /* Forearm fabric runs through the wrist into the glove — no sweater cuff. */
     var wristZ = ARM.faZ0 + ARM.faLen;
     sleeve(elbow, ARM.faZ0, (wristZ + 0.024) - ARM.faZ0, ARM.faR0, ARM.faR1, MAT.fabric);
-    stripeAt(elbow, ARM.faZ0 + 0.02, ARM.faLen - 0.05, ARM.faR0, MAT.red);
 
-    /* Knit bearing + blue cuff ring at the wrist */
-    torusAt(elbow, wristZ - 0.012, 0.044, 0.008, 0, MAT.knit);
-    torusAt(elbow, wristZ + 0.006, 0.046, 0.012, 0, MAT.blue);
-    torusAt(elbow, wristZ + 0.016, 0.042, 0.007, 0, MAT.knit);
+    /* White cuff + dark ring + metal / gold wrist disconnect (EMU-style). */
+    torusAt(elbow, wristZ - 0.016, 0.044, 0.010, 0, MAT.knit);
+    torusAt(elbow, wristZ - 0.004, 0.046, 0.007, 0, MAT.dark);
+    torusAt(elbow, wristZ + 0.008, 0.048, 0.008, 0, MAT.metal);
+    torusAt(elbow, wristZ + 0.016, 0.047, 0.004, 0, MAT.gold);
+    torusAt(elbow, wristZ + 0.022, 0.044, 0.005, 0, MAT.metal);
 
     var wrR = clampf(P.wrR || 0, LIM.wrR[0], LIM.wrR[1]);
     var hand = joint(elbow, 0, 0, wristZ + ARM.wristExtra, P.wrP, P.wrY, wrR);
 
-    /* Cream glove body; darker rubberized palm pad with grip cells. */
-    ellipAt(hand, 0, 0.002, 0.046, 0.042, 0.020, 0.050, MAT.glove);
-    ellipAt(hand, 0, 0.002, 0.010, 0.040, 0.020, 0.026, MAT.glove);
-    ellipAt(hand, 0, 0.002, 0.078, 0.038, 0.017, 0.018, MAT.glove);
-    ellipAt(hand, 0, -0.017, 0.050, 0.034, 0.008, 0.036, MAT.grip);
-    ellipAt(hand, 0, -0.015, 0.052, 0.028, 0.005, 0.030, MAT.palm);
-    ellipAt(hand, -0.018, -0.016, 0.028, 0.016, 0.008, 0.018, MAT.grip);
-    ellipAt(hand,  0.016, -0.016, 0.032, 0.014, 0.007, 0.018, MAT.grip);
-    ellipAt(hand, -0.026, -0.002, 0.028, 0.016, 0.013, 0.020, MAT.glove);
-    boxAt(hand, 0.0, -0.022, 0.048, 0.020, 0.0022, 0.022, MAT.grip);
-    boxAt(hand, -0.012, -0.021, 0.062, 0.008, 0.0020, 0.010, MAT.grip);
-    boxAt(hand,  0.012, -0.021, 0.060, 0.008, 0.0020, 0.010, MAT.grip);
+    /* Worn cream glove body, quilted back, palm pads, circular dorsal patch. */
+    ellipAt(hand, 0, 0.002, 0.046, 0.046, 0.024, 0.054, MAT.glove);
+    ellipAt(hand, 0, 0.002, 0.010, 0.044, 0.023, 0.028, MAT.glove);
+    ellipAt(hand, 0, 0.004, 0.078, 0.042, 0.020, 0.022, MAT.quilt);
+    ellipAt(hand, 0, 0.020, 0.048, 0.018, 0.006, 0.018, MAT.patch);
+    sphereAt(hand, 0, 0.026, 0.048, 0.005, MAT.metal);
+    ellipAt(hand, 0, -0.018, 0.050, 0.036, 0.009, 0.038, MAT.grip);
+    ellipAt(hand, 0, -0.016, 0.052, 0.028, 0.006, 0.030, MAT.palm);
+    ellipAt(hand, -0.018, -0.017, 0.028, 0.017, 0.009, 0.020, MAT.grip);
+    ellipAt(hand,  0.016, -0.017, 0.032, 0.015, 0.008, 0.018, MAT.grip);
+    ellipAt(hand, -0.028, -0.002, 0.028, 0.017, 0.014, 0.022, MAT.glove);
 
-    /* Rectangular silver / mirror plate on the back of the glove */
-    boxAt(hand, 0.0, 0.022, 0.050, 0.022, 0.0045, 0.018, MAT.plate);
-    boxAt(hand, 0.0, 0.025, 0.050, 0.016, 0.0025, 0.012, MAT.metal);
-
-    /* Padded gold-taped fingers with dark fingertip pads. Two overlapping
-       ellipsoids per finger — no bead joints, no tube caps. */
+    /* Chunky quilted fingers (3 fabric segments) + worn tan/leather caps. */
     var bases = [
-      { x: -0.032, z: 0.076, len: [0.048, 0.038], r: [0.0124, 0.0110], curl: 0.90 },
-      { x: -0.010, z: 0.082, len: [0.052, 0.040], r: [0.0130, 0.0116], curl: 1.00 },
-      { x:  0.012, z: 0.080, len: [0.048, 0.038], r: [0.0124, 0.0110], curl: 1.06 },
-      { x:  0.034, z: 0.070, len: [0.040, 0.030], r: [0.0110, 0.0098], curl: 1.14 }
+      { x: -0.036, z: 0.078, len: [0.036, 0.032, 0.026], r: [0.0160, 0.0150, 0.0136], curl: 0.90 },
+      { x: -0.012, z: 0.086, len: [0.038, 0.034, 0.028], r: [0.0168, 0.0156, 0.0140], curl: 1.00 },
+      { x:  0.012, z: 0.084, len: [0.036, 0.032, 0.026], r: [0.0160, 0.0150, 0.0136], curl: 1.06 },
+      { x:  0.036, z: 0.072, len: [0.030, 0.026, 0.022], r: [0.0144, 0.0134, 0.0122], curl: 1.14 }
     ];
-    var spreads = [-0.20, -0.05, 0.10, 0.28];
+    var spreads = [-0.18, -0.05, 0.08, 0.24];
     for (var i = 0; i < 4; i++) {
       var f = bases[i];
-      var fx = f.x, fy = 0.003, fz = f.z;
+      var fx = f.x, fy = 0.004, fz = f.z;
       var fm = hand;
-      for (var s = 0; s < 2; s++) {
-        var acc = P.curl * f.curl * (0.32 + 0.40 * s);
+      for (var s = 0; s < 3; s++) {
+        var acc = P.curl * f.curl * (0.22 + 0.28 * s);
         var yaw = (s === 0) ? spreads[i] * 0.45 * (P.spread == null ? 1 : P.spread) : 0;
         fm = joint(fm, fx, fy, fz, acc, yaw, 0);
         fx = fy = 0; fz = 0;
         var L = f.len[s], rr = f.r[s];
-        ellipAt(fm, 0, 0, L * 0.50, rr * 1.00, rr * 0.90, L * 0.78, MAT.gold);
-        fz = L;
+        ellipAt(fm, 0, 0, L * 0.50, rr * 1.05, rr * 0.95, L * 0.72, MAT.quilt);
+        /* Soft crease between ribbed segments */
+        if (s < 2) torusAt(fm, L * 0.92, rr * 0.96, rr * 0.14, 0, MAT.knit);
+        fz = L * 0.86;
       }
-      ellipAt(fm, 0, 0, fz + 0.002, f.r[1] * 0.92, f.r[1] * 0.82, f.r[1] * 1.15, MAT.tip);
+      ellipAt(fm, 0, 0, fz + 0.011, f.r[2] * 1.08, f.r[2] * 0.78, f.r[2] * 1.62, MAT.tip);
     }
 
-    /* Thumb: padded, opposed, gold + dark pad */
-    var tm = joint(hand, -0.034, 0.002, 0.022, 0.22 + P.th * 0.20, -0.72, 0.28);
-    ellipAt(tm, 0, 0, 0.022, 0.0130, 0.0118, 0.028, MAT.gold);
-    tm = joint(tm, 0, 0, 0.032, 0.36 + P.th * 0.42, -0.12, 0.04);
-    ellipAt(tm, 0, 0, 0.018, 0.0120, 0.0108, 0.024, MAT.gold);
-    ellipAt(tm, 0, 0, 0.036, 0.0104, 0.0094, 0.012, MAT.tip);
+    /* Thumb tucked along the palm — not a thumbs-up. Quilted + tan cap. */
+    var tm = joint(hand, -0.036, -0.002, 0.024, 0.46 + P.th * 0.22, -0.38, 0.18);
+    ellipAt(tm, 0, 0, 0.024, 0.0160, 0.0144, 0.030, MAT.quilt);
+    tm = joint(tm, 0, 0, 0.034, 0.50 + P.th * 0.28, -0.08, 0.02);
+    ellipAt(tm, 0, 0, 0.020, 0.0148, 0.0132, 0.026, MAT.quilt);
+    ellipAt(tm, 0, 0, 0.040, 0.0136, 0.0104, 0.018, MAT.tip);
   }
 
   /* ---------- poses (IK from the shoulder, then clamped wrist/fingers) ---------- */
@@ -666,7 +684,7 @@
        World X follows TGT (widened in landscape). */
     var t = TGT.idle;
     return poseFromIk(t[0], t[1], t[2], POLE_REST, {
-      wrP: 0.12, wrY: 0, wrR: 0, curl: 0.34, th: 0.22, spread: 1.12, palm: 1
+      wrP: 0.12, wrY: 0, wrR: 0, curl: 0.38, th: 0.40, spread: 1.08, palm: 1
     });
   }
   var IDLE = idlePoseSolved();
@@ -783,11 +801,11 @@
     if (backX > 1.18) { backX = 1.18; if (backV > 0) backV *= 0.4; }
   }
 
-  var GESTURE_IDS = ["flexBoth","flexL","flexR","watchL","cuffR","cuffL"];
+  var GESTURE_IDS = ["flexBoth","flexL","flexR"];
   function flexPose() {
     var t = TGT.flex;
     return poseFromIk(t[0], t[1], t[2], POLE_REST, {
-      wrP: 0.12, wrY: 0, wrR: 0, curl: 0.18, th: 0.18, spread: 1.22, palm: 1
+      wrP: 0.12, wrY: 0, wrR: 0, curl: 0.22, th: 0.36, spread: 1.12, palm: 1
     });
   }
   function gesturePair(id, now) {
@@ -847,7 +865,7 @@
         gest.t0 = now;
         gest.inDur = 1.15 + Math.random() * 0.35;
         gest.outDur = 1.20 + Math.random() * 0.35;
-        gest.hold = (gest.id === "watchL") ? 1.5 : (1.6 + Math.random() * 0.7);
+        gest.hold = 1.2 + Math.random() * 0.6;
       }
       return 0;
     }
@@ -875,7 +893,7 @@
 
   function resize() {
     if (!canvas || !gl) return;
-    var dpr = Math.min(phone ? 1.5 : 2, window.devicePixelRatio || 1);
+    var dpr = Math.min(3, window.devicePixelRatio || 1);
     var w = canvas.clientWidth || window.innerWidth;
     var h = canvas.clientHeight || window.innerHeight;
     var W = Math.max(1, Math.round(w * dpr)), H = Math.max(1, Math.round(h * dpr));
@@ -1022,13 +1040,13 @@
     if (!gl) return false;
     prog = makeProg();
     if (!prog) { gl = null; return false; }
-    var segs = phone ? 16 : 20;
+    var segs = phone ? 24 : 32;
     meshes.cyl = cyl(segs, 1, 1, true);
     meshes.taper = cyl(segs, 1, 0.82, true);
     meshes.cylOpen = cyl(segs, 1, 1, false);
     meshes.taperOpen = cyl(segs, 1, 0.82, false);
-    meshes.sph = sphere(segs, phone ? 10 : 12);
-    meshes.tor = torus(segs, phone ? 10 : 12, 1, 0.22);
+    meshes.sph = sphere(segs, phone ? 16 : 20);
+    meshes.tor = torus(segs, phone ? 14 : 18, 1, 0.22);
     meshes.box = box();
     ready = true;
     lastT = 0;
@@ -1106,7 +1124,7 @@
   }
 
   window.__astroArms = {
-    _v: "t591u",
+    _v: "t607u",
     init: init,
     frame: frame,
     snap: snap,
