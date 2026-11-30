@@ -26,7 +26,7 @@ button{-webkit-appearance:none;appearance:none}
 .maplibregl-ctrl-attrib a{color:#cfe0ff}
 .maplibregl-ctrl-attrib-button{filter:invert(1)}
 .gm{position:relative;width:0;height:0;cursor:pointer}
-.gm-pin{position:absolute;left:-16px;top:-47px;width:32px;height:48px;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.65));transform-origin:50% 100%;transition:transform .2s}
+.gm-pin{position:absolute;left:-16px;top:-47px;width:32px;height:48px;display:block;filter:none;transform-origin:50% 100%;transition:transform .2s}
 .gm-pin path{transition:fill .2s}
 .gm-label{position:absolute;left:17px;top:-40px;white-space:nowrap;font:600 13px/18px "Avenir Next","Avenir","Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Arial,sans-serif;letter-spacing:.03em;color:#fff;text-shadow:0 0 2px #000,0 0 4px #000,0 0 8px rgba(0,0,0,.9),0 1px 2px rgba(0,0,0,.9);transition:opacity .2s;pointer-events:none}
 .gm-label .gm-ch{display:inline-block;will-change:transform;animation:gmlw 2.4s ease-in-out infinite;animation-delay:calc(var(--i,0)*-.1s)}
@@ -72,7 +72,7 @@ button{-webkit-appearance:none;appearance:none}
 }
 .visit-off .gm{display:none!important;pointer-events:none!important}
 .maplibregl-marker[style*="opacity: 0"]{pointer-events:none}
-.gm-home{z-index:6}.gm-home::before{content:"";position:absolute;left:-18px;top:-43px;width:36px;height:44px}
+.gm-home{z-index:6;opacity:var(--ewvf,1);transition:opacity .2s linear}.gm-home::before{content:"";position:absolute;left:-18px;top:-47px;width:36px;height:48px}
 .gm-cluster{position:relative;width:0;height:0;cursor:pointer;z-index:4}
 .gm-cnum{position:absolute;left:-15px;top:-15px;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 13px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#fff;background:linear-gradient(160deg,#7dd3fc 0%,#38bdf8 45%,#1d4ed8 100%);border:2px solid #fff;box-shadow:0 0 0 5px rgba(56,189,248,.25),0 2px 8px rgba(0,0,0,.6);text-shadow:0 1px 2px rgba(0,0,0,.45)}
 .gm-csel .gm-cnum{box-shadow:0 0 0 3px #ffcc4d,0 0 12px rgba(255,204,77,.8)}
@@ -82,7 +82,7 @@ button{-webkit-appearance:none;appearance:none}
 .gm-sel .gm-pin{transform:scale(1.22)}
 .gm-sel .gm-pin path{fill:#ffcc4d}
 .gm-sel .gm-label{color:#ffe3a3}
-.gm-house{position:absolute;left:-18px;top:-41px;width:36px;height:42px;display:block;transform-origin:50% 100%;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6)) drop-shadow(0 0 7px rgba(34,197,94,.55))}
+.gm-house{position:absolute;left:-18px;top:-45px;width:36px;height:46px;display:block;transform-origin:50% 100%;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6)) drop-shadow(0 0 7px rgba(34,197,94,.55))}
 .rail button::after{content:"";position:absolute;top:-20%;bottom:-20%;left:-80%;width:55%;background:linear-gradient(105deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.08) 30%,rgba(255,255,255,.55) 50%,rgba(255,255,255,.08) 70%,rgba(255,255,255,0) 100%);transform:skewX(-18deg);opacity:0;pointer-events:none}.rail button.shine::after{animation:railshine .6s cubic-bezier(.3,.7,.4,1) both}@keyframes railshine{0%{left:-80%;opacity:0}15%{opacity:1}100%{left:130%;opacity:0}}.rail button.shine{animation:railglow .6s ease-out}@keyframes railglow{0%{box-shadow:0 0 0 rgba(160,220,255,0)}30%{box-shadow:0 0 14px rgba(160,220,255,.55)}100%{box-shadow:0 0 0 rgba(160,220,255,0)}}
 .rail button{transition:transform .22s cubic-bezier(.22,1.45,.36,1)}
 .rail button:active{transform:scale(.9)}
@@ -112,10 +112,10 @@ button{-webkit-appearance:none;appearance:none}
 .gm-pulse{position:absolute;left:-11px;top:-11px;width:22px;height:22px;border-radius:50%;border:2px solid rgba(74,222,128,.95);box-shadow:0 0 6px rgba(74,222,128,.45);pointer-events:none;will-change:transform,opacity;transform:scale(.35);opacity:0;animation:gmp 1.8s cubic-bezier(.22,.61,.36,1) infinite}
 .gm-pulse.gm-p2{animation-delay:-.6s}
 .gm-pulse.gm-p3{animation-delay:-1.2s}
-.gm-bp{position:absolute;left:-11px;top:-11px;width:22px;height:22px;border-radius:50%;border:2px solid rgba(130,255,175,.75);box-shadow:0 0 6px rgba(80,220,140,.35);pointer-events:none;will-change:transform,opacity;transform:scale(.45);opacity:0;display:block;animation:gmbp calc(var(--pd,1.2s)*2) ease-in-out infinite;animation-delay:var(--pdl,0s)}
+.gm-bp{position:absolute;left:-13px;top:-13px;width:26px;height:26px;border-radius:50%;border:2px solid rgba(170,255,210,.9);box-shadow:0 0 10px rgba(100,255,180,.55);pointer-events:none;will-change:transform,opacity;transform:scale(.45);opacity:0;display:block;animation:gmbp calc(var(--pd,1.2s)*2) ease-in-out infinite;animation-delay:var(--pdl,0s)}
 .gm-bp.gm-p2{animation-delay:calc(var(--pdl,0s) - .7s)}
 .gm-bp.gm-p3{animation-delay:calc(var(--pdl,0s) - 1.4s)}
-@keyframes gmbp{0%,100%{transform:scale(.5);opacity:.12}50%{transform:scale(1.2);opacity:.4}}
+@keyframes gmbp{0%,100%{transform:scale(.45);opacity:.28}50%{transform:scale(1.55);opacity:.8}}
 .gm-sel .gm-bp{border-color:rgba(56,189,248,.95);box-shadow:0 0 6px rgba(56,189,248,.5);animation:gmp 1.8s cubic-bezier(.22,.61,.36,1) infinite;animation-delay:0s}
 .gm-sel .gm-bp.gm-p2{animation-delay:-.6s}
 .gm-sel .gm-bp.gm-p3{animation-delay:-1.2s}
@@ -140,7 +140,8 @@ button{-webkit-appearance:none;appearance:none}
 .gm-small .gm-pin{transform:scale(.7)}
 .gm-small .gm-label{font-size:11px;left:12px;top:-34px}
 .gm-sel .gm-pin{transform:scale(1.28)}
-.gm:not(.gm-home){opacity:calc(1 - .65*var(--spk,0))}
+.gm:not(.gm-home){opacity:calc((1 - .65*var(--spk,0)) * var(--ewvf,1));transition:opacity .2s linear}
+.ew-visit-far .gm,.ew-visit-far .gm-home{pointer-events:none!important}
 .gm:not(.gm-home) .gm-pin{animation:none}
 @keyframes gmbreath{0%{scale:.8}100%{scale:1.25}}
 .ew-compass{position:absolute;left:0;right:0;top:env(safe-area-inset-top,0px);height:34px;z-index:8;margin:0;padding:0;border:0!important;background:transparent!important;box-shadow:none!important;outline:none;cursor:pointer;-webkit-tap-highlight-color:transparent;appearance:none;-webkit-appearance:none;opacity:0;pointer-events:none;transition:opacity .45s ease}
@@ -327,22 +328,19 @@ function late(){pf("music-b64");setTimeout(grb,1500);window.__loadTR();setTimeou
 fetch("a/cur-img.json").then(function(r){return r.text()}).then(function(t){var e=document.createElement("script");e.type="application/json";e.id="cur-img";e.text=t;document.body.appendChild(e);window.dispatchEvent(new Event("asset:cur-img"))}).catch(function(){})},400)}
 var TRL=0;window.__loadTR=function(){if(TRL)return;TRL=1;var e=document.createElement("script");e.src="a/tr.js";e.async=true;document.body.appendChild(e)};
 var lg="ru";try{lg=localStorage.getItem("ew_lang")||"ru"}catch(e){}
-var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).concat(["ewpins.js","ewcompass.js","app.js"]);if(lg!="ru")TRL=1;L.forEach(function(f,i){var e=document.createElement("script");e.src="a/"+f+(f==="app.js"||f==="tr.js"||f==="ewpins.js"||f==="ewcompass.js"?"?v=t557u":"");e.async=false;if(i==L.length-1)e.onload=after;document.body.appendChild(e)});})();</script>
-<script>window.__ewAstroTap=function(){
+var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).concat(["ewpins.js","ewcompass.js","app.js"]);if(lg!="ru")TRL=1;L.forEach(function(f,i){var e=document.createElement("script");e.src="a/"+f+(f==="app.js"||f==="tr.js"||f==="ewpins.js"||f==="ewcompass.js"?"?v=t561u":"");e.async=false;if(i==L.length-1)e.onload=after;document.body.appendChild(e)});})();</script><script>window.__ewAstroTap=function(){
   try{if(window.J&&J.unlock)J.unlock()}catch(e){}
   var go=function(){window.__astro23&&window.__astro23.onHelmet()};
   if(window.__astro23){go();return}
   if(window.__astroLd){window.__astroLd.push(go);return}
   window.__astroLd=[go];
   var s=document.createElement("script");
-  s.src="a/astro23.js?v=t557u";
-  s.async=true;
+  s.src="a/astro23.js?v=t561u";  s.async=true;
   s.onload=function(){(window.__astroLd||[]).forEach(function(f){f&&f()});window.__astroLd=null};
   s.onerror=function(){window.__astroLd=null};
   document.head.appendChild(s);
 };
-window.__ewBuild='t557u';
-if('serviceWorker' in navigator){
+window.__ewBuild='t561u';if('serviceWorker' in navigator){
   var __ewReloading=false;
   navigator.serviceWorker.addEventListener('controllerchange',function(){
     if(__ewReloading)return;__ewReloading=true;location.reload();
