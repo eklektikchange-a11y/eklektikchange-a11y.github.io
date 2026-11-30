@@ -763,12 +763,32 @@
   /* t515u: world pin = steady spin on own axis + ground flares (rings + glints) that expand and fade */
   function worldTipCss() { return GL3D ? tipY(W_H) : W_H - 1.5; }
   function hash01(n) { var v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); }
+  function worldPinScale(cv) {
+    /* t604u: kickCanvas sets an inline transform, which used to wipe CSS scale(var(--ewps)). Compose both. */
+    var s = 1, gm, v, st;
+    try {
+      gm = cv && cv.closest ? cv.closest(".gm") : (cv && cv.parentElement);
+      if (gm && !gm.classList.contains("gm-home")) {
+        v = gm.style.getPropertyValue("--ewps");
+        if (!v) {
+          st = typeof getComputedStyle === "function" ? getComputedStyle(gm) : null;
+          v = st ? st.getPropertyValue("--ewps") : "";
+        }
+        if (v) s = parseFloat(v);
+        if (!(s > 0)) s = 1;
+        if (gm.classList.contains("gm-small")) s *= 0.7;
+        if (gm.classList.contains("gm-sel")) s *= 1.28;
+      }
+    } catch (e) {}
+    return s;
+  }
   function kickCanvas(cv) {
     /* iOS Safari often keeps a stale bitmap of a canvas inside a transformed MapLibre marker (esp. with CSS filter). */
     if (!cv) return;
     var on = cv._ewk;
     cv._ewk = !on;
-    cv.style.transform = on ? "translateZ(0)" : "translateZ(0.01px)";
+    var s = worldPinScale(cv);
+    cv.style.transform = "translateZ(" + (on ? "0" : "0.01px") + ") scale(" + s + ")";
   }
   function drawWorldTo(ctx, cv, phase, t, frozen) {
     var W = cv.width, H = cv.height, px = W / WC_W;
@@ -1069,10 +1089,12 @@
     return 1e9;
   }
   function pinScaleOf(z) {
+    /* t604u: continuous zoom scale — ~0.32 at globe (z<=1.5), 0.40 at z=2, 1 at z>=5. */
     if (!(z > 0) && z !== 0) return 1;
-    if (z >= 4) return 1;
-    if (z <= 1.1) return 0.58;
-    return 0.58 + 0.42 * (z - 1.1) / 2.9;
+    if (z >= 5) return 1;
+    if (z <= 1.5) return 0.32;
+    if (z <= 2) return 0.32 + 0.08 * (z - 1.5) / 0.5;
+    return 0.40 + 0.60 * (z - 2) / 3;
   }
   function ringAmtOf(z) {
     if (!(z > 0) && z !== 0) return 1;
@@ -1098,7 +1120,7 @@
     try { z = map.getZoom(); } catch (e0) {}
     ps = pinScaleOf(z);
     ra = ringAmtOf(z);
-    dirty = lastFade < 0 || Math.abs(f - lastFade) >= 0.008 || Math.abs(ps - lastPinScale) >= 0.008 || Math.abs(ra - lastRingAmt) >= 0.02;
+    dirty = lastFade < 0 || Math.abs(f - lastFade) >= 0.008 || Math.abs(ps - lastPinScale) >= 0.0005 || Math.abs(ra - lastRingAmt) >= 0.02;
     if (!dirty) return f;
     lastFade = f;
     lastPinScale = ps;
@@ -1119,6 +1141,9 @@
       applyTo(el);
       applyTo(el.closest ? el.closest(".globe-wrap") : el.parentNode);
     } catch (e) {}
+    try {
+      if (typeof window !== "undefined" && typeof window.__ewSyncPins === "function") window.__ewSyncPins();
+    } catch (eS) {}
     try {
       if (map.getLayer && map.getLayer("uav-pin")) {
         map.setPaintProperty("uav-pin", "icon-opacity", ["*", f, ["interpolate", ["linear"], ["zoom"], 3, 0, 3.5, 1]]);
