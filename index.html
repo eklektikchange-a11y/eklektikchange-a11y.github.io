@@ -161,8 +161,8 @@ button{-webkit-appearance:none;appearance:none}
 <style id="wx-rt">
 /* t555u: animated weather glyph on the current-weather card, and tiny
    path-mode figures beside «Шлях з Одеси» row labels. CSS/SVG only. */
-.wx-ico{width:46px;height:44px;flex:0 0 46px;display:block;line-height:0;pointer-events:none;overflow:hidden}
-.wx-ico svg{display:block;width:46px;height:44px;overflow:hidden}
+.wx-ico{width:64px;height:64px;flex:0 0 64px;display:block;line-height:0;pointer-events:none;overflow:hidden}
+.wx-ico svg{display:block;width:64px;height:64px;overflow:hidden}
 .wx-ico .wx-spin,.wx-ico .wx-rays{transform-box:view-box;transform-origin:24px 24px;animation:wx-spin 36s linear infinite}
 .wx-ico .wx-glow{transform-box:view-box;transform-origin:24px 24px;animation:wx-glow 3.4s ease-in-out infinite}
 .wx-ico .wx-cloud{animation:wx-drift 8s ease-in-out infinite}
@@ -208,8 +208,8 @@ div:has(>.rt-ico)>div:last-child{flex:0 1 auto;min-width:0}
 .rt-ico.rt-train .rt-track{height:5px;bottom:1px;border:none;background-image:repeating-linear-gradient(90deg,rgba(168,158,138,.42) 0 2.5px,transparent 2.5px 7px),linear-gradient(180deg,transparent 0 1px,rgba(196,214,204,.75) 1px 2px,transparent 2px 3.4px,rgba(196,214,204,.75) 3.4px 4.4px,transparent 4.4px);background-size:100% 2.6px,100% 5px;background-position:0 1.2px,0 0;background-repeat:repeat-x,no-repeat}
 .rt-ico.rt-bus .rt-track,.rt-ico.rt-car .rt-track{height:6px;bottom:1px;border:none;border-radius:1px;background-image:repeating-linear-gradient(90deg,rgba(236,240,244,.88) 0 5px,transparent 5px 9px),linear-gradient(180deg,rgba(102,110,120,.7) 0 1px,#2c333c 1px 2.4px,#2c333c 3.6px 5px,rgba(102,110,120,.7) 5px 6px);background-size:100% 1.2px,100% 6px;background-position:0 2.4px,0 0;background-repeat:repeat-x,no-repeat}
 .rt-ico.rt-walk .rt-track{height:5px;bottom:1px;border:none;border-radius:1px;background-image:repeating-linear-gradient(90deg,rgba(200,198,190,.58) 0 7px,rgba(180,178,170,.55) 7px 14px,rgba(58,62,70,.4) 14px 15px),linear-gradient(180deg,rgba(222,220,212,.45) 0 1px,transparent 1px 4px,rgba(80,80,76,.38) 4px 5px);background-size:15px 5px,100% 5px;background-repeat:repeat-x,no-repeat}
-.rt-ico.rt-plane .rt-track{height:6px;bottom:1px;border:none;background-image:repeating-linear-gradient(90deg,rgba(236,240,244,.92) 0 1.5px,transparent 1.5px 2.7px),repeating-linear-gradient(90deg,rgba(232,214,120,.7) 0 1.4px,transparent 1.4px 7px),repeating-linear-gradient(90deg,rgba(232,214,120,.7) 0 1.4px,transparent 1.4px 7px),repeating-linear-gradient(90deg,rgba(236,240,244,.88) 0 4px,transparent 4px 8px),linear-gradient(180deg,rgba(110,118,128,.65) 0 .8px,#2a3138 .8px 2.4px,#2a3138 3.6px 5.2px,rgba(110,118,128,.65) 5.2px 6px);background-size:12px 4px,42% 1.4px,42% 1.4px,calc(42% - 15px) 1.2px,42% 6px;background-position:2px 1px,0 0,0 4.6px,15px 2.4px,0 0;background-repeat:no-repeat}
-.rt-ico.rt-plane .rt-track::after{content:"";position:absolute;left:42%;right:0;top:2px;height:0;border-bottom:1.5px dotted rgba(159,232,200,.4)}
+.rt-ico.rt-plane .rt-track{height:6px;bottom:1px;border:none;background-image:repeating-linear-gradient(90deg,rgba(236,240,244,.92) 0 1.5px,transparent 1.5px 2.7px),repeating-linear-gradient(90deg,rgba(232,214,120,.7) 0 1.4px,transparent 1.4px 7px),repeating-linear-gradient(90deg,rgba(232,214,120,.7) 0 1.4px,transparent 1.4px 7px),repeating-linear-gradient(90deg,rgba(236,240,244,.88) 0 4px,transparent 4px 8px),linear-gradient(180deg,rgba(110,118,128,.65) 0 .8px,#2a3138 .8px 2.4px,#2a3138 3.6px 5.2px,rgba(110,118,128,.65) 5.2px 6px),repeating-linear-gradient(90deg,rgba(236,240,244,.92) 0 1.5px,transparent 1.5px 2.7px);background-size:12px 4px,100% 1.4px,100% 1.4px,calc(100% - 18px) 1.2px,100% 6px,12px 4px;background-position:2px 1px,0 0,0 4.6px,9px 2.4px,0 0,right 2px top 1px;background-repeat:no-repeat}
+.rt-ico.rt-plane .rt-track::after{content:none;display:none}
 .rt-ico.rt-boat .rt-track{height:5px;bottom:1px;border:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='5' viewBox='0 0 20 5'%3E%3Cpath fill='none' stroke='rgba(130,186,196,0.58)' stroke-width='1.15' stroke-linecap='round' d='M0 2.8c2.5 0 2.5-1.15 5-1.15s2.5 1.15 5 1.15 2.5-1.15 5-1.15 2.5 1.15 5 1.15'/%3E%3Cpath fill='none' stroke='rgba(72,132,152,0.34)' stroke-width='1' stroke-linecap='round' d='M0 3.85c2.5 0 2.5-0.8 5-0.8s2.5 0.8 5 0.8 2.5-0.8 5-0.8 2.5 0.8 5 0.8'/%3E%3C/svg%3E");background-size:20px 5px;background-repeat:repeat-x;background-position:0 0}
 .rt-ico .rt-move{position:absolute;top:1px;left:2px;width:calc(100% - 22px);height:18px;animation:rt-go 6.5s linear infinite;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .rt-ico.rt-plane .rt-move,.rt-ico.rt-bus .rt-move,.rt-ico.rt-car .rt-move,.rt-ico.rt-train .rt-move,.rt-ico.rt-boat .rt-move{width:calc(100% - 32px);height:16px;top:2px}
@@ -292,9 +292,13 @@ div:has(>.rt-ico)>div:last-child{flex:0 1 auto;min-width:0}
 .trip-val{margin-top:4px;line-height:1.15;display:flex;align-items:baseline;flex-wrap:wrap}
 .trip-led{font-family:"DSEG7 Classic",ui-monospace,monospace;font-weight:700;font-style:normal;font-size:24px;line-height:1.1;letter-spacing:.04em;font-variant-ligatures:none;white-space:nowrap;color:#4fe6ef;text-shadow:0 0 1px #b9fbff,0 0 4px #4fe6ef,0 0 10px rgba(79,230,239,.75),0 0 18px rgba(79,230,239,.35)}
 .trip-led.trip-led-time,.lt23-v .trip-led{color:#3ef08a;text-shadow:0 0 1px #c8ffd9,0 0 4px #3ef08a,0 0 10px rgba(62,240,138,.75),0 0 18px rgba(62,240,138,.35)}
-.lt23-v .trip-led{font-size:26px}
+.lt23-v .trip-led{font-size:clamp(40px,12.8vw,52px);line-height:1}
+.trip-led-colon{display:inline-block;animation:ledColonBlink 1s ease-in-out infinite;animation-delay:var(--led-colon-delay,0ms)}
+@keyframes ledColonBlink{0%,10%{opacity:1}50%{opacity:.16}90%,100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.trip-led-colon{animation-timing-function:ease-in-out}@keyframes ledColonBlink{0%,10%{opacity:1}50%{opacity:.45}90%,100%{opacity:1}}}
 .trip-led-unit{font-family:inherit;font-style:normal;font-weight:700;font-size:15px;color:#e8eef9;line-height:1.2;white-space:pre}
 .trip-led-gap{display:inline-block;width:.32em}
+.vis-tr .vis-ico{width:1em;height:1em;display:block;flex-shrink:0;fill:currentColor}
 </style>
 </head>
 <body>
@@ -337,7 +341,7 @@ function late(){pf("music-b64");setTimeout(grb,1500);window.__loadTR();setTimeou
 fetch("a/cur-img.json").then(function(r){return r.text()}).then(function(t){var e=document.createElement("script");e.type="application/json";e.id="cur-img";e.text=t;document.body.appendChild(e);window.dispatchEvent(new Event("asset:cur-img"))}).catch(function(){})},400)}
 var TRL=0;window.__loadTR=function(){if(TRL)return;TRL=1;var e=document.createElement("script");e.src="a/tr.js";e.async=true;document.body.appendChild(e)};
 var lg="ru";try{lg=localStorage.getItem("ew_lang")||"ru"}catch(e){}
-var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).concat(["ewpins.js","ewcompass.js","app.js","baikonur23.js","iss23.js"]);if(lg!="ru")TRL=1;L.forEach(function(f,i){var e=document.createElement("script");e.src="a/"+f+(f==="app.js"||f==="tr.js"||f==="ewpins.js"||f==="ewcompass.js"?"?v=t635u":(f==="iss23.js"?"?v=t628u":(f==="baikonur23.js"?"?v=t558u":"")));e.async=false;if(i==L.length-1)e.onload=after;document.body.appendChild(e)});})();</script>
+var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).concat(["ewpins.js","ewcompass.js","app.js","baikonur23.js","iss23.js"]);if(lg!="ru")TRL=1;L.forEach(function(f,i){var e=document.createElement("script");e.src="a/"+f+(f==="app.js"?"?v=t642u":(f==="tr.js"||f==="ewpins.js"||f==="ewcompass.js"?"?v=t635u":(f==="iss23.js"?"?v=t628u":(f==="baikonur23.js"?"?v=t558u":""))));e.async=false;if(i==L.length-1)e.onload=after;document.body.appendChild(e)});})();</script>
 <script>window.__ewAstroTap=function(){
   try{if(window.J&&J.unlock)J.unlock()}catch(e){}
   var go=function(){window.__astro23&&window.__astro23.onHelmet()};
@@ -350,7 +354,7 @@ var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).conca
   s.onerror=function(){window.__astroLd=null};
   document.head.appendChild(s);
 };
-window.__ewBuild='t635u';
+window.__ewBuild='t642u';
 if('serviceWorker' in navigator){
   var __ewReloading=false;
   navigator.serviceWorker.addEventListener('controllerchange',function(){
