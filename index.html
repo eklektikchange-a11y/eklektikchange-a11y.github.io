@@ -330,7 +330,7 @@ function late(){pf("music-b64");setTimeout(grb,1500);window.__loadTR();setTimeou
 fetch("a/cur-img.json").then(function(r){return r.text()}).then(function(t){var e=document.createElement("script");e.type="application/json";e.id="cur-img";e.text=t;document.body.appendChild(e);window.dispatchEvent(new Event("asset:cur-img"))}).catch(function(){})},400)}
 var TRL=0;window.__loadTR=function(){if(TRL)return;TRL=1;var e=document.createElement("script");e.src="a/tr.js";e.async=true;document.body.appendChild(e)};
 var lg="ru";try{lg=localStorage.getItem("ew_lang")||"ru"}catch(e){}
-var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).concat(["ewpins.js","ewcompass.js","app.js","baikonur23.js","iss23.js"]);if(lg!="ru")TRL=1;L.forEach(function(f,i){var e=document.createElement("script");e.src="a/"+f+(f==="app.js"||f==="tr.js"||f==="ewpins.js"||f==="ewcompass.js"?"?v=t569u":(f==="iss23.js"?"?v=t576u":(f==="baikonur23.js"?"?v=t558u":"")));e.async=false;if(i==L.length-1)e.onload=after;document.body.appendChild(e)});})();</script>
+var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).concat(["ewpins.js","ewcompass.js","app.js","baikonur23.js","iss23.js"]);if(lg!="ru")TRL=1;L.forEach(function(f,i){var e=document.createElement("script");e.src="a/"+f+(f==="app.js"||f==="tr.js"||f==="ewpins.js"||f==="ewcompass.js"?"?v=t569u2":(f==="iss23.js"?"?v=t576u":(f==="baikonur23.js"?"?v=t558u":"")));e.async=false;if(i==L.length-1)e.onload=after;document.body.appendChild(e)});})();</script>
 <script>window.__ewAstroTap=function(){
   try{if(window.J&&J.unlock)J.unlock()}catch(e){}
   var go=function(){window.__astro23&&window.__astro23.onHelmet()};
@@ -343,7 +343,7 @@ var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).conca
   s.onerror=function(){window.__astroLd=null};
   document.head.appendChild(s);
 };
-window.__ewBuild='t569u';
+window.__ewBuild='t569u2';
 if('serviceWorker' in navigator){
   var __ewReloading=false;
   navigator.serviceWorker.addEventListener('controllerchange',function(){

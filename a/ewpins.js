@@ -2,6 +2,7 @@
    t562u: Odesa house glyph scale 1.5; disc is a slightly taller oval so it fits.
    t563u: all visited pins fade out when Earth diameter < ~60% of the map width.
    t569u: fade starts at ~80% of the narrow viewport width and is gone by ~65% (CSS-px limb diameter); world pins shrink and cluster below zoom 4 so they do not pile on the Odesa house; rings attenuate below zoom 4 and hide by ~1.6.
+   t569u2: fade starts at ~88% of the narrow viewport width and is fully gone by ~76%, so pins are hidden when the globe is ~290px on a 390px portrait iPhone (~75%).
    t549u: Odesa .gm-badge follows the home-pin bob; house glyph scale 1.3; world pins soft scale pulse with the spin.
    t540u: UA visited circles recolored to the world-pin green family (#78d282→#22c55e→#18602c, mint flares/glints); home house glyph ~18% taller, same width.
    t532u: UA pink circles darker & muted (deep dusty magenta #a8327f→#6f1a5c, softer glow/rings/glints).
@@ -1083,7 +1084,7 @@
     try {
       var w = viewWidthPx(map), d = earthDiameterPx(map);
       if (!d || !w || d > 1e8) return 1;
-      var q = d / w, a = 0.65, b = 0.80;
+      var q = d / w, a = 0.76, b = 0.88;
       if (q <= a) return 0;
       if (q >= b) return 1;
       return (q - a) / (b - a);
