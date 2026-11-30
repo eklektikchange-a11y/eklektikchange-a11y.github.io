@@ -118,7 +118,6 @@
   }
   function quietClick() {
     try {
-      if (opts.muted && opts.muted()) return;
       var ac = (opts.ctx && opts.ctx()) || window.__ewAC;
       if (!ac) return;
       var t = ac.currentTime;
