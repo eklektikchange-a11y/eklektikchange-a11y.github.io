@@ -1,0 +1,57 @@
+# Live air / sea traffic counts for the Earth card (aircraft in the sky, ships at sea).
+# Writes a/data/traffic_now.json only. Normal commit + push (no force, no SW bump):
+# the app fetches this file with cache: no-store and sw.js treats it as live data.
+# Ships are counted only when the repository secret AISSTREAM_KEY (free key from
+# https://aisstream.io) is set; without it the ships row stays hidden.
+name: traffic-now
+on:
+  schedule:
+    - cron: "5,35 * * * *"
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/traffic-now.yml", "tools/traffic_now.py"]
+concurrency:
+  group: traffic-now
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch counts
+        env:
+          AISSTREAM_KEY: ${{ secrets.AISSTREAM_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -n "${AISSTREAM_KEY:-}" ]; then pip install --quiet "websockets>=12"; fi
+          python3 tools/traffic_now.py a/data/traffic_now.json
+      - name: Commit and push (no force)
+        run: |
+          set -e
+          git config user.name "eklektikchange-a11y"
+          git config user.email "eklektikchange-a11y@users.noreply.github.com"
+          git add a/data/traffic_now.json
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          SUM=$(python3 -c "import json;d=json.load(open('a/data/traffic_now.json'));print(d.get('updated_utc',''),'planes',(d.get('planes') or {}).get('n','-'),'ships',(d.get('ships') or {}).get('n','-'))")
+          git commit -m "Traffic now: ${SUM}"
+          i=1
+          while [ $i -le 6 ]; do
+            git fetch origin main
+            if git pull --rebase origin main && git push origin HEAD:main; then echo "pushed"; exit 0; fi
+            echo "push/rebase failed, retry $i"
+            git rebase --abort || true
+            sleep $((i * 15))
+            i=$((i + 1))
+          done
+          echo "gave up after retries" >&2
+          exit 1

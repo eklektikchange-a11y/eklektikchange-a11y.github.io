@@ -1,5 +1,5 @@
 /* Eklektik World app-shell cache. Live tiles and APIs are never cached. */
-const CACHE = 'eklektik-world-v23-t524u';
+const CACHE = 'eklektik-world-v23-t521u';
 const SHELL = [
   './',
   './index.html',
@@ -12,10 +12,10 @@ const SHELL = [
   './a/maplibre.js',
   './a/liberty.js',
   './a/limb.js',
-  './a/tr.js?v=t524u',
-  './a/app.js?v=t524u',
-  './a/ewpins.js?v=t524u',
-  './a/ewcompass.js?v=t524u',
+  './a/tr.js?v=t521u',
+  './a/app.js?v=t521u',
+  './a/ewpins.js?v=t521u',
+  './a/ewcompass.js?v=t521u',
   './a/poleN.png',
   './a/poleS.png',
   './a/gr.json',
@@ -45,7 +45,7 @@ self.addEventListener('activate', function (event) {
 
 function isLiveData(url) {
   const s = url.href;
-  return /\/tiles?\b|arcgisonline|openstreetmap|tile\.|mapbox|nominatim|photon|open-meteo|weather|geocod|wikimedia|wikipedia|\/a\/sun_(today\.(webp|json)|white\.webp)|\/a\/ind\.json|\/a\/front\.json|\/a\/sats\.json|\/a\/live\.json|\/a\/telimg\/latest\.json|\/a\/rovers\/latest\.json|cyclones_now\.json/i.test(s);
+  return /\/tiles?\b|arcgisonline|openstreetmap|tile\.|mapbox|nominatim|photon|open-meteo|weather|geocod|wikimedia|wikipedia|\/a\/sun_(today\.(webp|json)|white\.webp)|\/a\/ind\.json|\/a\/front\.json|\/a\/sats\.json|\/a\/live\.json|\/a\/telimg\/latest\.json|\/a\/rovers\/latest\.json|cyclones_now\.json|traffic_now\.json/i.test(s);
 }
 
 async function networkFirst(req) {
