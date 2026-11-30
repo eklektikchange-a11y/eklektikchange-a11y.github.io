@@ -1,9 +1,10 @@
-/*! Eklektik World t576u — fly up to the ISS in astronaut free-flight and inspect the NASA 3D model. */
+/*! Eklektik World t597u — first-person EVA free-flight around the ISS in astronaut mode. */
 (function () {
-  if (window.__iss23 && window.__iss23._v === "t576u") return;
+  if (window.__iss23 && window.__iss23._v === "t597u") return;
   var ISS = 25544;
   var FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif";
   var opening = false, inspectOn = false, hint = null, chip = null, scanT = 0, srcObs = null;
+  var stick = null, knob = null, vert = null, stickPid = -1;
 
   function lang() {
     try {
@@ -21,7 +22,8 @@
 
   var TXT = {
     chip: { uk: "МКС", ru: "МКС", en: "ISS" },
-    go: { uk: "Розглянути МКС зблизька", ru: "Рассмотреть МКС вплотную", en: "Inspect the ISS up close" },
+    go: { uk: "Політати біля МКС", ru: "Полетать у МКС", en: "Fly around the ISS" },
+    leave: { uk: "Вийти від МКС до польоту в скафандрі", ru: "Выйти от МКС в полёт в скафандре", en: "Leave the ISS and return to spaceflight" },
     wait: { uk: "Наближаємось до МКС…", ru: "Приближаемся к МКС…", en: "Approaching the ISS…" },
     src: {
       uk: "3D-модель МКС: NASA Visualization Technology Applications and Development (ISS_stationary), NASA 3D Resources. Орбітальне положення — CelesTrak / TLE NORAD 25544.",
@@ -29,6 +31,14 @@
       en: "ISS 3D model: NASA Visualization Technology Applications and Development (ISS_stationary), NASA 3D Resources. Orbit position from CelesTrak / TLE NORAD 25544."
     }
   };
+
+  function setInput(x, y, u) {
+    var cur = window.__issEvaIn || { x: 0, y: 0, u: 0 };
+    if (x != null) cur.x = x;
+    if (y != null) cur.y = y;
+    if (u != null) cur.u = u;
+    window.__issEvaIn = cur;
+  }
 
   function ensureCss() {
     if (document.getElementById("iss23-css")) return;
@@ -47,8 +57,34 @@
         "pointer-events:none;display:none;max-width:86vw;padding:8px 14px;border-radius:14px;" +
         "color:#e8eef9;font:600 14px/1.3 " + FONT + ";text-align:center;" +
         "background:rgba(8,14,32,0.62);border:1px solid rgba(130,170,230,0.22);" +
-        "backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}";
+        "backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}" +
+      ".ew-iss-stick{position:fixed;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(22% + env(safe-area-inset-bottom,0px));" +
+        "z-index:45;display:none;width:118px;height:118px;border-radius:50%;box-sizing:border-box;padding:0;" +
+        "background:rgba(12,22,44,0.42);border:1px solid rgba(130,170,230,0.22);" +
+        "backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);touch-action:none;" +
+        "-webkit-user-select:none;user-select:none;pointer-events:auto}" +
+      ".ew-iss-stick i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;" +
+        "background:rgba(180,220,255,0.28);box-shadow:inset 0 0 0 1px rgba(200,230,255,.3),0 2px 10px rgba(0,0,0,.25);pointer-events:none}" +
+      ".ew-iss-vert{position:fixed;left:calc(132px + env(safe-area-inset-left,0px));bottom:calc(20% + env(safe-area-inset-bottom,0px));" +
+        "z-index:45;display:none;width:46px;height:156px;border-radius:23px;padding:4px;box-sizing:border-box;" +
+        "flex-direction:column;gap:4px;" +
+        "background:rgba(12,22,44,0.48);border:1px solid rgba(130,170,230,0.22);" +
+        "backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);touch-action:none;" +
+        "-webkit-user-select:none;user-select:none;pointer-events:auto}" +
+      ".ew-iss-vert b{flex:1;display:flex;align-items:center;justify-content:center;border-radius:19px;cursor:pointer}" +
+      ".ew-iss-vert b.on{background:rgba(180,220,255,0.22);box-shadow:inset 0 0 0 1px rgba(200,230,255,.28)}" +
+      ".ew-iss-vert b svg{display:block;opacity:.78}" +
+      "@media (orientation:landscape){" +
+        ".ew-iss-stick{left:calc(14% + env(safe-area-inset-left,0px));bottom:calc(28% + env(safe-area-inset-bottom,0px))}" +
+        ".ew-iss-vert{left:calc(14% + 124px + env(safe-area-inset-left,0px));bottom:calc(22% + env(safe-area-inset-bottom,0px))}" +
+      "}";
     document.head.appendChild(s);
+  }
+
+  function chevron(up) {
+    return '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="' +
+      (up ? "M4 10l4-4 4 4" : "M4 6l4 4 4-4") +
+      '" stroke="rgba(220,235,255,.9)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   }
 
   function ensureChip() {
@@ -79,10 +115,126 @@
     return d;
   }
 
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+
+  function setKnob(nx, ny) {
+    if (!knob) return;
+    knob.style.transform = "translate(" + (nx * 32).toFixed(1) + "px," + (-ny * 32).toFixed(1) + "px)";
+  }
+
+  function bindStick(el) {
+    function fromEv(e) {
+      var r = el.getBoundingClientRect();
+      var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      var dx = (e.clientX - cx) / (r.width * 0.42);
+      var dy = (cy - e.clientY) / (r.height * 0.42);
+      var len = Math.hypot(dx, dy);
+      if (len > 1) { dx /= len; dy /= len; }
+      setInput(clamp(dx, -1, 1), clamp(dy, -1, 1), null);
+      setKnob(clamp(dx, -1, 1), clamp(dy, -1, 1));
+    }
+    function down(e) {
+      try { e.preventDefault(); e.stopPropagation(); } catch (err) {}
+      stickPid = e.pointerId != null ? e.pointerId : 1;
+      try { el.setPointerCapture(stickPid); } catch (err) {}
+      fromEv(e);
+    }
+    function move(e) {
+      if (stickPid < 0) return;
+      if (e.pointerId != null && e.pointerId !== stickPid) return;
+      fromEv(e);
+    }
+    function up(e) {
+      if (e && stickPid >= 0 && e.pointerId != null && e.pointerId !== stickPid) return;
+      stickPid = -1;
+      setInput(0, 0, null);
+      setKnob(0, 0);
+    }
+    el.addEventListener("pointerdown", down);
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerup", up);
+    el.addEventListener("pointercancel", up);
+  }
+
+  function bindVert(el) {
+    var hold = 0, pid = -1;
+    function valFrom(e) {
+      var r = el.getBoundingClientRect();
+      var y = (e.clientY - r.top) / Math.max(1, r.height);
+      return y < 0.5 ? 1 : -1;
+    }
+    function paint(v) {
+      var bs = el.querySelectorAll("b");
+      if (bs[0]) bs[0].classList.toggle("on", v > 0);
+      if (bs[1]) bs[1].classList.toggle("on", v < 0);
+    }
+    function down(e) {
+      try { e.preventDefault(); e.stopPropagation(); } catch (err) {}
+      pid = e.pointerId != null ? e.pointerId : 1;
+      try { el.setPointerCapture(pid); } catch (err) {}
+      hold = valFrom(e);
+      setInput(null, null, hold);
+      paint(hold);
+    }
+    function move(e) {
+      if (!hold) return;
+      if (e.pointerId != null && e.pointerId !== pid) return;
+      hold = valFrom(e);
+      setInput(null, null, hold);
+      paint(hold);
+    }
+    function up(e) {
+      if (e && pid >= 0 && e.pointerId != null && e.pointerId !== pid) return;
+      hold = 0; pid = -1;
+      setInput(null, null, 0);
+      paint(0);
+    }
+    el.addEventListener("pointerdown", down);
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerup", up);
+    el.addEventListener("pointercancel", up);
+  }
+
+  function ensureControls() {
+    ensureCss();
+    if (!stick) {
+      stick = document.createElement("div");
+      stick.className = "ew-iss-stick notr";
+      stick.setAttribute("role", "slider");
+      stick.setAttribute("aria-label", "EVA translate");
+      knob = document.createElement("i");
+      stick.appendChild(knob);
+      bindStick(stick);
+      document.body.appendChild(stick);
+    }
+    if (!vert) {
+      vert = document.createElement("div");
+      vert.className = "ew-iss-vert notr";
+      vert.innerHTML = "<b>" + chevron(true) + "</b><b>" + chevron(false) + "</b>";
+      bindVert(vert);
+      document.body.appendChild(vert);
+    }
+  }
+
+  function showControls(on) {
+    ensureControls();
+    stick.style.display = on ? "block" : "none";
+    vert.style.display = on ? "flex" : "none";
+    if (!on) {
+      setInput(0, 0, 0);
+      setKnob(0, 0);
+      if (vert) {
+        var bs = vert.querySelectorAll("b");
+        if (bs[0]) bs[0].classList.remove("on");
+        if (bs[1]) bs[1].classList.remove("on");
+      }
+    }
+  }
+
   function relabel() {
     if (chip) {
       var lab = tr(TXT.chip);
-      chip.setAttribute("aria-label", tr(TXT.go));
+      chip.setAttribute("aria-label", inspectOn ? tr(TXT.leave) : tr(TXT.go));
       var sp = chip.querySelector("span");
       if (sp) sp.textContent = lab;
     }
@@ -133,7 +285,8 @@
   }
 
   function go() {
-    if (!astroOn() || inspectOn || opening) return;
+    if (inspectOn) { closeInspect(); return; }
+    if (!astroOn() || opening) return;
     prefetch();
     showHint(true);
     var S = window.__sats23;
@@ -182,7 +335,9 @@
       inspectOn = true;
       opening = false;
       showHint(false);
-      showChip(false);
+      showChip(true);
+      showControls(true);
+      relabel();
     } catch (e) {
       opening = false;
       showHint(false);
@@ -193,6 +348,8 @@
     inspectOn = false;
     opening = false;
     showHint(false);
+    showControls(false);
+    setInput(0, 0, 0);
     try { window.__ewSat3d && window.__ewSat3d.close && window.__ewSat3d.close(); } catch (e) { /* */ }
     sync();
   }
@@ -232,9 +389,10 @@
   }
 
   function sync() {
-    var on = astroOn() && inSpace() && !inspectOn;
+    var on = astroOn() && inSpace();
     showChip(on);
-    if (on) prefetch();
+    if (on && !inspectOn) prefetch();
+    showControls(inspectOn && on);
     if (!astroOn() && inspectOn) closeInspect();
     relabel();
   }
@@ -247,6 +405,8 @@
       inspectOn = false;
       opening = false;
       showHint(false);
+      showControls(false);
+      setInput(0, 0, 0);
       sync();
     });
     window.addEventListener("ew-lang", relabel);
@@ -256,7 +416,7 @@
   }
 
   window.__ewIssApproach = afterFly;
-  window.__iss23 = { _v: "t576u", go: go, close: closeInspect };
+  window.__iss23 = { _v: "t597u", go: go, close: closeInspect };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 })();
