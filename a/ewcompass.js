@@ -52,25 +52,34 @@
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
     ctx.lineCap = "round";
-    ctx.shadowColor = "rgba(0,0,0,0.72)";
-    ctx.shadowBlur = 2.5;
+    ctx.lineJoin = "round";
+    ctx.miterLimit = 2;
+    ctx.shadowColor = "rgba(0,0,0,0)";
+    ctx.shadowBlur = 0;
     ctx.shadowOffsetX = 0;
-    ctx.shadowOffsetY = 1;
-    ctx.fillStyle = "rgba(255,255,255,0.96)";
-    ctx.strokeStyle = "rgba(255,255,255,0.94)";
+    ctx.shadowOffsetY = 0;
     for (var d = start; d <= end; d += 5) {
       var ang = ((d % 360) + 360) % 360;
       var x = mid + norm180(d - hdg) * px;
       if (x < -10 || x > w + 10) continue;
       var major = ang % 90 === 0, ten = ang % 10 === 0;
       var len = major ? 11 : ten ? 8 : 5;
-      ctx.lineWidth = major ? 1.55 : ten ? 1.15 : 0.95;
+      var lw = major ? 1.55 : ten ? 1.15 : 0.95;
       ctx.beginPath();
       ctx.moveTo(x, tickTop);
       ctx.lineTo(x, tickTop + len);
+      ctx.strokeStyle = "#000";
+      ctx.lineWidth = lw + 2.5;
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,0.94)";
+      ctx.lineWidth = lw;
       ctx.stroke();
       if (major && cards[ang] != null) {
         ctx.font = "600 11px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif";
+        ctx.strokeStyle = "#000";
+        ctx.lineWidth = 3;
+        ctx.strokeText(cards[ang], x, tickTop + len + 2);
+        ctx.fillStyle = "rgba(255,255,255,0.96)";
         ctx.fillText(cards[ang], x, tickTop + len + 2);
       }
     }
@@ -79,12 +88,11 @@
     ctx.lineTo(mid - 5.2, 1);
     ctx.lineTo(mid + 5.2, 1);
     ctx.closePath();
+    ctx.strokeStyle = "#000";
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
     ctx.fillStyle = "#fff";
     ctx.fill();
-    ctx.shadowBlur = 0;
-    ctx.strokeStyle = "rgba(0,0,0,0.28)";
-    ctx.lineWidth = 0.55;
-    ctx.stroke();
   }
   function requestDraw() { if (!raf) raf = requestAnimationFrame(draw); }
 
