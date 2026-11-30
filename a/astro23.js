@@ -1,7 +1,7 @@
 /*! Eklektik World T-616u astronaut mode — 3/4 FPS rest gloves, gold visor from helmet shell, breath loop, helmet latch. Lazy-loaded on enter. */
 (function () {
-  if (window.__astro23 && window.__astro23._v === "t616u") return;
-  var VER = "t616u";
+  if (window.__astro23 && window.__astro23._v === "t622u") return;
+  var VER = "t622u";
   var on = false, visorOn = true, sunOn = false, sunBusy = false, root = null, backEl = null, visorEl = null, btn = null, sunBtn = null, sunEl = null;
   var thrustEl = null, dust = null, dctx = null, hands = null, hctx = null, dustRaf = 0, parts = [], cloudParts = [];
   var ctx = null, audioQueued = false;
@@ -164,7 +164,8 @@
 
   function resizeCanvas(el) {
     if (!el) return;
-    var dpr = Math.min(3, window.devicePixelRatio || 1);
+    var ph = Math.min(screen.width, screen.height) <= 500 || /iPhone|iPod/i.test(navigator.userAgent || "");
+    var dpr = Math.min(ph ? 2 : 3, window.devicePixelRatio || 1);
     var w = el.clientWidth || window.innerWidth;
     var h = el.clientHeight || window.innerHeight;
     var W = Math.max(1, Math.round(w * dpr)), H = Math.max(1, Math.round(h * dpr));
@@ -704,6 +705,7 @@
     relabel();
     if (dustRaf) { cancelAnimationFrame(dustRaf); dustRaf = 0; }
     if (dctx && dust) dctx.clearRect(0, 0, dust.width, dust.height);
+    if (dust) { dust.width = 1; dust.height = 1; }
     if (window.__astroArms && window.__astroArms.destroy) window.__astroArms.destroy();
   }
 

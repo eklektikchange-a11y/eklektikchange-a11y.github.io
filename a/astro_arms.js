@@ -1,6 +1,6 @@
 /*! Eklektik World T-616u — first-person EVA arms: quilted gloves, 3/4 FPS rest idle, landscape 30/70. Lazy-loaded with astronaut mode. */
 (function () {
-  if (window.__astroArms && window.__astroArms._v === "t616u") return;
+  if (window.__astroArms && window.__astroArms._v === "t622u") return;
 
   var gl = null, canvas = null, prog = null;
   var meshes = {};
@@ -924,7 +924,9 @@
 
   function resize() {
     if (!canvas || !gl) return;
-    var dpr = Math.min(3, window.devicePixelRatio || 1);
+    /* t622u: cap at 2x on phones — a 3x antialiased full-screen WebGL
+       buffer next to the EVA renderer pushed iOS past its memory limit. */
+    var dpr = Math.min(phone ? 2 : 3, window.devicePixelRatio || 1);
     var w = canvas.clientWidth || window.innerWidth;
     var h = canvas.clientHeight || window.innerHeight;
     var W = Math.max(1, Math.round(w * dpr)), H = Math.max(1, Math.round(h * dpr));
@@ -1072,8 +1074,24 @@
   }
 
   function init(el) {
+    if (!el) return false;
+    /* t622u: re-entry reuses the same canvas/context — do not rebuild the
+       program and meshes (each entry used to leak a full set of buffers). */
+    var reuse = !!(gl && prog && meshes.cyl && canvas === el && !(gl.isContextLost && gl.isContextLost()));
     canvas = el;
-    if (!canvas) return false;
+    if (reuse) {
+      ready = true;
+      lastT = 0;
+      backX = 0; backV = 0;
+      applyLayout(true);
+      refreshIdle();
+      VISOR_HIGH = VISOR_LOW = VISOR_HIGH_OPEN = VISOR_LOW_OPEN = null;
+      cancelVisor(false);
+      poseL = copyPose(IDLE_L, idlePose()); poseR = copyPose(IDLE_R, idlePose());
+      resetGesture(0, 8 + Math.random() * 12);
+      resize();
+      return true;
+    }
     try {
       gl = canvas.getContext("webgl", { alpha: true, depth: true, antialias: true, premultipliedAlpha: true, stencil: false, preserveDrawingBuffer: !!window.__ASTRO_ARMS_PREVIEW })
         || canvas.getContext("experimental-webgl", { alpha: true, depth: true, antialias: false, premultipliedAlpha: true });
@@ -1111,6 +1129,8 @@
     ready = false;
     if (gl && canvas) {
       try { gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); } catch (e) {}
+      /* t622u: release the full-screen drawing buffer while the suit is off. */
+      try { canvas.width = 1; canvas.height = 1; } catch (e) {}
     }
   }
 
@@ -1178,7 +1198,7 @@
   }
 
   window.__astroArms = {
-    _v: "t616u",
+    _v: "t622u",
     init: init,
     frame: frame,
     snap: snap,
