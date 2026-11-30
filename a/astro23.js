@@ -1,7 +1,7 @@
-/*! Eklektik World T-616u astronaut mode — 3/4 FPS rest gloves, gold visor from helmet shell, breath loop, helmet latch. Lazy-loaded on enter. */
+/*! Eklektik World T-625u astronaut mode — Apollo-era cream bellows gloves, gold visor, breath loop, helmet latch. Lazy-loaded on enter. */
 (function () {
-  if (window.__astro23 && window.__astro23._v === "t622u") return;
-  var VER = "t622u";
+  if (window.__astro23 && window.__astro23._v === "t625u") return;
+  var VER = "t625u";
   var on = false, visorOn = true, sunOn = false, sunBusy = false, root = null, backEl = null, visorEl = null, btn = null, sunBtn = null, sunEl = null;
   var thrustEl = null, dust = null, dctx = null, hands = null, hctx = null, dustRaf = 0, parts = [], cloudParts = [];
   var ctx = null, audioQueued = false;
