@@ -1,4 +1,5 @@
-/* t525u: Ukraine markers = the original pink circles (#f0abfc) with the world-pin flare effect (expanding fading rings + small glints), no sway; drawn into the uav-pin sprites (8 staggered phases).
+/* t532u: UA pink circles darker & muted (deep dusty magenta #a8327f→#6f1a5c, softer glow/rings/glints).
+   t525u: Ukraine markers = the original pink circles (#f0abfc) with the world-pin flare effect (expanding fading rings + small glints), no sway; drawn into the uav-pin sprites (8 staggered phases).
    t515u: world pins spin on their own axis (no float/tilt) with fading ground flares; UA pins stand still, brighter gem glow with gentle pulse + twinkle; home pin = white house on emerald disc.
    t429u–t496u: 3D visited-place pins. t496u: real 3D (SDF ray-marched once into sprite frames with studio env reflections) — UA glossy emerald sphere in a chrome ring on a chrome needle cone; world thick glossy green teardrop with a see-through hole. Fishing-float motion (bob + precessing tilt + pulse). Home unchanged. 2D fallback without WebGL. */
 (function (root) {
@@ -646,13 +647,13 @@
     if (!still) {
       x.globalCompositeOperation = "lighter";
       var gp = 0.5 + 0.5 * Math.sin(u * Math.PI * 4);
-      x.globalAlpha = 0.35 + 0.25 * gp;
+      x.globalAlpha = 0.18 + 0.12 * gp;
       x.drawImage(GLOWP, cx - dr * 2.4, cy - dr * 2.4, dr * 4.8, dr * 4.8);
-      x.strokeStyle = "rgb(250,195,255)";
+      x.strokeStyle = "rgb(196,110,170)";
       for (j = 0; j < RINGS; j++) {
         ur = (u * 2 + j / RINGS) % 1;
         rx = dr + 13.5 * px * (1 - (1 - ur) * (1 - ur));
-        al = 0.65 * (1 - ur) * (1 - ur);
+        al = 0.42 * (1 - ur) * (1 - ur);
         x.globalAlpha = al; x.lineWidth = (0.35 + 1.1 * (1 - ur)) * px;
         x.beginPath(); x.ellipse(cx, cy + 1.2 * px, rx, rx * 0.55, 0, 0, Math.PI * 2); x.stroke();
       }
@@ -660,8 +661,10 @@
     }
     // the original pink circle
     x.beginPath(); x.arc(cx, cy, dr, 0, Math.PI * 2);
-    x.globalAlpha = 0.95; x.fillStyle = "#f0abfc"; x.fill();
-    x.lineWidth = 1 * px; x.strokeStyle = "#3b0764"; x.stroke();
+    var fg = x.createRadialGradient(cx - dr * 0.35, cy - dr * 0.4, dr * 0.1, cx, cy, dr);
+    fg.addColorStop(0, "#b8468f"); fg.addColorStop(0.55, "#a8327f"); fg.addColorStop(1, "#6f1a5c");
+    x.globalAlpha = 0.95; x.fillStyle = fg; x.fill();
+    x.lineWidth = 1 * px; x.strokeStyle = "#2a0522"; x.stroke();
     x.globalAlpha = 1;
     if (still) return;
     x.globalCompositeOperation = "lighter";
@@ -670,17 +673,17 @@
       var ang = hash01(ci * 7 + j * 3 + 0.37) * Math.PI * 2, d = dr + 12 * px * us;
       var a = Math.sin(Math.PI * Math.min(1, us * 1.6)) * (1 - us), sz = (1.4 + 2.2 * (1 - us)) * px;
       if (a <= 0.01) continue;
-      x.globalAlpha = a * 0.9;
+      x.globalAlpha = a * 0.55;
       x.drawImage(SPARKP, cx + Math.cos(ang) * d - sz, cy + 1.2 * px + Math.sin(ang) * d * 0.55 - us * 3 * px - sz, sz * 2, sz * 2);
     }
     x.globalAlpha = 1; x.globalCompositeOperation = "source-over";
   }
   function buildPink() {
     var px = UP_PX, r = 8 * px;
-    SPARKP = radialSprite(r, [[0, "rgba(255,255,255,1)"], [0.22, "rgba(255,225,255,0.85)"], [0.55, "rgba(240,150,250,0.28)"], [1, "rgba(220,120,240,0)"]]);
-    (function () { var x = SPARKP.getContext("2d"); x.globalCompositeOperation = "lighter"; x.strokeStyle = "rgba(255,240,255,0.9)"; x.lineCap = "round";
+    SPARKP = radialSprite(r, [[0, "rgba(250,225,240,0.9)"], [0.22, "rgba(225,160,205,0.65)"], [0.55, "rgba(180,80,150,0.2)"], [1, "rgba(150,60,130,0)"]]);
+    (function () { var x = SPARKP.getContext("2d"); x.globalCompositeOperation = "lighter"; x.strokeStyle = "rgba(240,200,230,0.6)"; x.lineCap = "round";
       x.lineWidth = 0.55 * px; x.beginPath(); x.moveTo(r, r * 0.12); x.lineTo(r, r * 1.88); x.moveTo(r * 0.12, r); x.lineTo(r * 1.88, r); x.stroke(); })();
-    GLOWP = radialSprite(24 * px, [[0, "rgba(250,190,255,0.6)"], [0.45, "rgba(232,121,249,0.22)"], [1, "rgba(200,90,230,0)"]]);
+    GLOWP = radialSprite(24 * px, [[0, "rgba(200,95,165,0.45)"], [0.45, "rgba(160,50,125,0.16)"], [1, "rgba(120,30,100,0)"]]);
     var out = [], k, s;
     for (k = 0; k < UP_FR; k++) { s = makeCanvas(UP_CSS, UP_CSS, px); composePink(s.x, s.w, s.h, px, k, false); out.push(s.x.getImageData(0, 0, s.w, s.h)); }
     s = makeCanvas(UP_CSS, UP_CSS, px); composePink(s.x, s.w, s.h, px, 0, true); uaStatic = s.x.getImageData(0, 0, s.w, s.h);
