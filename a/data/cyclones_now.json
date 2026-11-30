@@ -1,6 +1,6 @@
 {
-  "updated_utc": "2026-11-30T16:18:38Z",
-  "updated_kyiv": "2026-11-30T18:18:38+02:00",
+  "updated_utc": "2026-11-30T18:11:20Z",
+  "updated_kyiv": "2026-11-30T20:11:20+02:00",
   "active": [],
   "active_count": 0,
   "outlook": {
@@ -11,15 +11,15 @@
   "basins": {
     "atlantic": {
       "active": 0,
-      "note": "NHC Atlantic: NHC Atlantic Active tropical cyclones in the Atlantic, Caribbean, and the Gulf of America NHC Atlantic NOAA logo Atlantic Tropical Weather Outlook 000<br />ABNT20 KNHC 301114<br />TWOAT <br /><br />Tropical Weather Outlook<br />NWS National"
+      "note": "NHC Atlantic: NHC Atlantic Active tropical cyclones in the Atlantic, Caribbean, and the Gulf of America NHC Atlantic NOAA logo Atlantic Tropical Weather Outlook 000<br />ABNT20 KNHC 301710<br />TWOAT <br /><br />Tropical Weather Outlook<br />NWS National"
     },
     "east_pacific": {
       "active": 0,
-      "note": "NHC East Pacific: NHC Eastern North Pacific Active tropical cyclones in the Eastern North Pacific NHC Eastern North Pacific NOAA logo Eastern North Pacific Tropical Weather Outlook 000<br />ABPZ20 KNHC 301116<br />TWOEP <br /><br />Tropical Weather Outlook<b"
+      "note": "NHC East Pacific: NHC Eastern North Pacific Active tropical cyclones in the Eastern North Pacific NHC Eastern North Pacific NOAA logo Eastern North Pacific Tropical Weather Outlook 000<br />ABPZ20 KNHC 301716<br />TWOEP <br /><br />Tropical Weather Outlook<b"
     },
     "central_pacific": {
       "active": 0,
-      "note": "NHC Central Pacific: CPHC Central North Pacific Active tropical cyclones in the Central North Pacific CPHC Central North Pacific NOAA logo Central North Pacific Tropical Weather Outlook 000<br />ACPN50 PHFO 301116<br />TWOCP <br /><br />Tropical Weather Outlook"
+      "note": "NHC Central Pacific: CPHC Central North Pacific Active tropical cyclones in the Central North Pacific CPHC Central North Pacific NOAA logo Central North Pacific Tropical Weather Outlook 000<br />ACPN50 PHFO 301716<br />TWOCP <br /><br />Tropical Weather Outlook"
     },
     "west_north_pacific": {
       "active": 0,
@@ -31,11 +31,11 @@
     },
     "north_indian": {
       "active": 0,
-      "note": "ABIO10 PGTW 291800 MSGID/GENADMIN/JOINT TYPHOON WRNCEN PEARL HARBOR HI// SUBJ/SIGNIFICANT TROPICAL WEATHER ADVISORY FOR THE INDIAN OCEAN/291800Z-301800ZNOV2026// RMKS/ 1. NORTH INDIAN OCEAN AREA (MALAY PENINSULA WEST TO COAST OF AFRICA): A. TROPICAL CYCLONE SUMMARY: NONE. B. TROP"
+      "note": "ABIO10 PGTW 301800 MSGID/GENADMIN/JOINT TYPHOON WRNCEN PEARL HARBOR HI// SUBJ/SIGNIFICANT TROPICAL WEATHER ADVISORY FOR THE INDIAN OCEAN/301800ZNOV2026-011800ZDEC2026// RMKS/ 1. NORTH INDIAN OCEAN AREA (MALAY PENINSULA WEST TO COAST OF AFRICA): A. TROPICAL CYCLONE SUMMARY: NONE. "
     },
     "south_indian": {
       "active": 0,
-      "note": "ABIO10 PGTW 291800 MSGID/GENADMIN/JOINT TYPHOON WRNCEN PEARL HARBOR HI// SUBJ/SIGNIFICANT TROPICAL WEATHER ADVISORY FOR THE INDIAN OCEAN/291800Z-301800ZNOV2026// RMKS/ 1. NORTH INDIAN OCEAN AREA (MALAY PENINSULA WEST TO COAST OF AFRICA): A. TROPICAL CYCLONE SUMMARY: NONE. B. TROP"
+      "note": "ABIO10 PGTW 301800 MSGID/GENADMIN/JOINT TYPHOON WRNCEN PEARL HARBOR HI// SUBJ/SIGNIFICANT TROPICAL WEATHER ADVISORY FOR THE INDIAN OCEAN/301800ZNOV2026-011800ZDEC2026// RMKS/ 1. NORTH INDIAN OCEAN AREA (MALAY PENINSULA WEST TO COAST OF AFRICA): A. TROPICAL CYCLONE SUMMARY: NONE. "
     }
   },
   "sources": [
