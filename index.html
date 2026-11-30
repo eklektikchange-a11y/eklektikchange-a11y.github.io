@@ -216,34 +216,31 @@ button{-webkit-appearance:none;appearance:none}
 @keyframes wx-bolt{0%,74%,100%{opacity:.15}78%{opacity:1}84%{opacity:.25}88%{opacity:.95}94%{opacity:.2}}
 @keyframes wx-flash{0%,74%,100%{opacity:.95}78%{opacity:1}84%{opacity:.95}88%{opacity:1}}
 @keyframes wx-fog{0%,100%{transform:translateX(0);opacity:.45}50%{transform:translateX(3px);opacity:.8}}
-
-.rt-ico{position:relative;display:block;width:40px;height:18px;flex:0 0 40px;line-height:0;pointer-events:none;overflow:hidden}
-.rt-ico svg{display:block;width:40px;height:18px;overflow:hidden}
-.st-k:has(.rt-ico){display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}
-.rt-ico .rt-move{animation:rt-go 3.2s linear infinite;animation-delay:-1.15s}
+/* t573u: colourful Twemoji path-mode figures after the row label, on a short track. */
+.rt-ico{position:relative;display:block;width:48px;height:22px;flex:0 0 48px;line-height:0;pointer-events:none;overflow:hidden}
+.rt-ico .rt-track{position:absolute;left:1px;right:1px;bottom:3px;height:0;border-bottom:1.5px dotted rgba(159,232,200,.55)}
+.rt-ico .rt-move{position:absolute;left:50%;bottom:3px;width:18px;height:18px;margin-left:-9px;animation:rt-go 3.2s linear infinite;animation-delay:-1.15s}
 .rt-ico.rt-walk .rt-move{animation-duration:2.6s}
 .rt-ico.rt-plane .rt-move{animation-duration:3.4s}
 .rt-ico.rt-bus .rt-move,.rt-ico.rt-car .rt-move{animation-duration:2.8s}
 .rt-ico.rt-train .rt-move{animation-duration:3.1s}
 .rt-ico.rt-boat .rt-move{animation-duration:3.6s}
-.rt-ico .rt-wheel{transform-box:fill-box;transform-origin:center;animation:rt-wheel .55s linear infinite}
-.rt-ico .rt-bob{animation:rt-bob 2.4s ease-in-out infinite}
-.rt-ico .rt-leg-a,.rt-ico .rt-leg-b,.rt-ico .rt-arm-a,.rt-ico .rt-arm-b{transform-box:view-box}
-.rt-ico .rt-leg-a{transform-origin:12px 9.5px;animation:rt-leg .52s ease-in-out infinite}
-.rt-ico .rt-leg-b{transform-origin:12px 9.5px;animation:rt-leg .52s ease-in-out infinite reverse}
-.rt-ico .rt-arm-a{transform-origin:12px 7.6px;animation:rt-arm .52s ease-in-out infinite}
-.rt-ico .rt-arm-b{transform-origin:12px 7.6px;animation:rt-arm .52s ease-in-out infinite reverse}
-@keyframes rt-go{0%{transform:translateX(-8px);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translateX(8px);opacity:0}}
-@keyframes rt-wheel{to{transform:rotate(360deg)}}
-@keyframes rt-bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-1.2px) rotate(3deg)}}
-@keyframes rt-leg{0%{transform:rotate(26deg)}100%{transform:rotate(-26deg)}}
-@keyframes rt-arm{0%{transform:rotate(-22deg)}100%{transform:rotate(22deg)}}
+.rt-ico .rt-act,.rt-ico .rt-emo{display:block;width:18px;height:18px}
+.rt-ico .rt-emo{width:18px;height:18px}
+.rt-ico.rt-plane .rt-act{transform:rotate(-12deg);transform-origin:center center}
+.rt-ico.rt-bus .rt-act,.rt-ico.rt-car .rt-act,.rt-ico.rt-train .rt-act,.rt-ico.rt-boat .rt-act{transform:scaleX(-1);transform-origin:center center}
+.rt-ico.rt-walk .rt-emo{animation:rt-bob .46s ease-in-out infinite}
+.rt-ico.rt-plane .rt-emo{animation:rt-bob 1.8s ease-in-out infinite}
+.rt-ico.rt-bus .rt-emo,.rt-ico.rt-car .rt-emo,.rt-ico.rt-train .rt-emo{animation:rt-bounce .42s ease-in-out infinite}
+.rt-ico.rt-boat .rt-emo{animation:rt-bob 1.6s ease-in-out infinite}
+.st-k:has(.rt-ico){display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}
+@keyframes rt-go{0%{transform:translateX(-13px);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translateX(13px);opacity:0}}
+@keyframes rt-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes rt-bounce{0%,100%{transform:translateY(0)}35%{transform:translateY(-1.8px)}70%{transform:translateY(0)}}
 @media (prefers-reduced-motion:reduce){
-  .wx-ico .wx-spin,.wx-ico .wx-rays,.wx-ico .wx-glow,.wx-ico .wx-cloud,.wx-ico .wx-cloud-b,
-  .wx-ico .wx-star,.wx-ico .wx-drop,.wx-ico .wx-flake,.wx-ico .wx-bolt,.wx-ico .wx-flash,
-  .wx-ico .wx-fog,.wx-ico .wx-fog2,.wx-ico .wx-fog3,
-  .rt-ico .rt-move,.rt-ico .rt-wheel,.rt-ico .rt-bob,
-  .rt-ico .rt-leg-a,.rt-ico .rt-leg-b,.rt-ico .rt-arm-a,.rt-ico .rt-arm-b{animation:none!important;opacity:1!important;transform:none!important}
+  .wx-ico .wx-spin,.wx-ico .wx-rays,.wx-ico .wx-glow,.wx-ico .wx-cloud,.wx-ico .wx-cloud-b,.wx-ico .wx-star,.wx-ico .wx-drop,.wx-ico .wx-flake,.wx-ico .wx-bolt,.wx-ico .wx-flash,.wx-ico .wx-fog,.wx-ico .wx-fog2,.wx-ico .wx-fog3{animation:none!important;opacity:1!important;transform:none!important}
+  .rt-ico .rt-move,.rt-ico .rt-emo{animation:none!important;opacity:1!important}
+  .rt-ico .rt-move{transform:none!important}
 }
 </style>
 
@@ -329,7 +326,7 @@ function late(){pf("music-b64");setTimeout(grb,1500);window.__loadTR();setTimeou
 fetch("a/cur-img.json").then(function(r){return r.text()}).then(function(t){var e=document.createElement("script");e.type="application/json";e.id="cur-img";e.text=t;document.body.appendChild(e);window.dispatchEvent(new Event("asset:cur-img"))}).catch(function(){})},400)}
 var TRL=0;window.__loadTR=function(){if(TRL)return;TRL=1;var e=document.createElement("script");e.src="a/tr.js";e.async=true;document.body.appendChild(e)};
 var lg="ru";try{lg=localStorage.getItem("ew_lang")||"ru"}catch(e){}
-var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).concat(["ewpins.js","ewcompass.js","app.js","baikonur23.js"]);if(lg!="ru")TRL=1;L.forEach(function(f,i){var e=document.createElement("script");e.src="a/"+f+(f==="app.js"||f==="tr.js"||f==="ewpins.js"||f==="ewcompass.js"?"?v=t572u":(f==="baikonur23.js"?"?v=t558u":""));e.async=false;if(i==L.length-1)e.onload=after;document.body.appendChild(e)});})();</script>
+var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).concat(["ewpins.js","ewcompass.js","app.js","baikonur23.js"]);if(lg!="ru")TRL=1;L.forEach(function(f,i){var e=document.createElement("script");e.src="a/"+f+(f==="app.js"||f==="tr.js"||f==="ewpins.js"||f==="ewcompass.js"?"?v=t573u":(f==="baikonur23.js"?"?v=t558u":""));e.async=false;if(i==L.length-1)e.onload=after;document.body.appendChild(e)});})();</script>
 <script>window.__ewAstroTap=function(){
   try{if(window.J&&J.unlock)J.unlock()}catch(e){}
   var go=function(){window.__astro23&&window.__astro23.onHelmet()};
@@ -342,7 +339,7 @@ var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).conca
   s.onerror=function(){window.__astroLd=null};
   document.head.appendChild(s);
 };
-window.__ewBuild='t572u';
+window.__ewBuild='t573u';
 if('serviceWorker' in navigator){
   var __ewReloading=false;
   navigator.serviceWorker.addEventListener('controllerchange',function(){
