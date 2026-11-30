@@ -58,14 +58,14 @@
         "color:#e8eef9;font:600 14px/1.3 " + FONT + ";text-align:center;" +
         "background:rgba(8,14,32,0.62);border:1px solid rgba(130,170,230,0.22);" +
         "backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}" +
-      ".ew-iss-stick{position:fixed;left:calc(6px + env(safe-area-inset-left,0px));bottom:calc(40% + env(safe-area-inset-bottom,0px));" +
+      ".ew-iss-stick{position:fixed;left:calc(6px + env(safe-area-inset-left,0px));bottom:calc(26% + env(safe-area-inset-bottom,0px));" +
         "z-index:45;display:none;width:118px;height:118px;border-radius:50%;box-sizing:border-box;padding:0;" +
         "background:rgba(12,22,44,0.42);border:1px solid rgba(130,170,230,0.22);" +
         "backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);touch-action:none;" +
         "-webkit-user-select:none;user-select:none;pointer-events:auto}" +
       ".ew-iss-stick i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;" +
         "background:rgba(180,220,255,0.28);box-shadow:inset 0 0 0 1px rgba(200,230,255,.3),0 2px 10px rgba(0,0,0,.25);pointer-events:none}" +
-      ".ew-iss-vert{position:fixed;left:calc(128px + env(safe-area-inset-left,0px));bottom:calc(36% + env(safe-area-inset-bottom,0px));" +
+      ".ew-iss-vert{position:fixed;left:calc(146px + env(safe-area-inset-left,0px));bottom:calc(22% + env(safe-area-inset-bottom,0px));" +
         "z-index:45;display:none;width:46px;height:156px;border-radius:23px;padding:4px;box-sizing:border-box;" +
         "flex-direction:column;gap:4px;" +
         "background:rgba(12,22,44,0.48);border:1px solid rgba(130,170,230,0.22);" +
@@ -75,8 +75,8 @@
       ".ew-iss-vert b.on{background:rgba(180,220,255,0.22);box-shadow:inset 0 0 0 1px rgba(200,230,255,.28)}" +
       ".ew-iss-vert b svg{display:block;opacity:.78}" +
       "@media (orientation:landscape){" +
-        ".ew-iss-stick{left:calc(8px + env(safe-area-inset-left,0px));bottom:calc(30% + env(safe-area-inset-bottom,0px))}" +
-        ".ew-iss-vert{left:calc(130px + env(safe-area-inset-left,0px));bottom:calc(24% + env(safe-area-inset-bottom,0px))}" +
+        ".ew-iss-stick{left:calc(8px + env(safe-area-inset-left,0px));bottom:calc(18% + env(safe-area-inset-bottom,0px))}" +
+        ".ew-iss-vert{left:calc(148px + env(safe-area-inset-left,0px));bottom:calc(14% + env(safe-area-inset-bottom,0px))}" +
       "}";
     document.head.appendChild(s);
   }
