@@ -1,4 +1,5 @@
-/* t532u: UA pink circles darker & muted (deep dusty magenta #a8327f→#6f1a5c, softer glow/rings/glints).
+/* t540u: UA visited circles recolored to the world-pin green family (#78d282→#22c55e→#18602c, mint flares/glints); home house glyph ~18% taller, same width.
+   t532u: UA pink circles darker & muted (deep dusty magenta #a8327f→#6f1a5c, softer glow/rings/glints).
    t525u: Ukraine markers = the original pink circles (#f0abfc) with the world-pin flare effect (expanding fading rings + small glints), no sway; drawn into the uav-pin sprites (8 staggered phases).
    t515u: world pins spin on their own axis (no float/tilt) with fading ground flares; UA pins stand still, brighter gem glow with gentle pulse + twinkle; home pin = white house on emerald disc.
    t429u–t496u: 3D visited-place pins. t496u: real 3D (SDF ray-marched once into sprite frames with studio env reflections) — UA glossy emerald sphere in a chrome ring on a chrome needle cone; world thick glossy green teardrop with a see-through hole. Fishing-float motion (bob + precessing tilt + pulse). Home unchanged. 2D fallback without WebGL. */
@@ -403,10 +404,11 @@
     var gl = x.createLinearGradient(0, cy - r, 0, cy + r * 0.1);
     gl.addColorStop(0, "rgba(255,255,255,0.28)"); gl.addColorStop(1, "rgba(255,255,255,0)");
     x.fillStyle = gl; x.fillRect(cx - r, cy - r, r * 2, r * 1.1); x.restore();
-    // white house
+    // white house (t540u: ~18% taller, same width)
     var hs = 15.5 * px;
     x.save();
     x.translate(cx, cy + 0.9 * px);
+    x.scale(1, 1.18);
     x.shadowColor = "rgba(0,35,15,0.65)"; x.shadowBlur = 1.6 * px; x.shadowOffsetY = 0.5 * px;
     x.fillStyle = "#ffffff";
     x.lineJoin = "round";
@@ -640,7 +642,7 @@
     return { world: wb, ua: [] };
   }
 
-  /* t525u: pink UA dot + flares (rings expand & fade, glints drift out & fade) */
+  /* t540u: green UA dot (world-pin family) + flares (rings expand & fade, glints drift out & fade) */
   function composePink(x, w, h, px, k, still) {
     var u = k / UP_FR, cx = w * 0.5, cy = h * 0.5, dr = UP_DOT * px, j, ur, rx, al;
     x.clearRect(0, 0, w, h);
@@ -649,7 +651,7 @@
       var gp = 0.5 + 0.5 * Math.sin(u * Math.PI * 4);
       x.globalAlpha = 0.18 + 0.12 * gp;
       x.drawImage(GLOWP, cx - dr * 2.4, cy - dr * 2.4, dr * 4.8, dr * 4.8);
-      x.strokeStyle = "rgb(196,110,170)";
+      x.strokeStyle = "rgb(130,255,175)";
       for (j = 0; j < RINGS; j++) {
         ur = (u * 2 + j / RINGS) % 1;
         rx = dr + 13.5 * px * (1 - (1 - ur) * (1 - ur));
@@ -659,12 +661,12 @@
       }
       x.globalAlpha = 1; x.globalCompositeOperation = "source-over";
     }
-    // the original pink circle
+    // green circle, same family as the world teardrops
     x.beginPath(); x.arc(cx, cy, dr, 0, Math.PI * 2);
     var fg = x.createRadialGradient(cx - dr * 0.35, cy - dr * 0.4, dr * 0.1, cx, cy, dr);
-    fg.addColorStop(0, "#b8468f"); fg.addColorStop(0.55, "#a8327f"); fg.addColorStop(1, "#6f1a5c");
+    fg.addColorStop(0, "#78d282"); fg.addColorStop(0.55, "#22c55e"); fg.addColorStop(1, "#18602c");
     x.globalAlpha = 0.95; x.fillStyle = fg; x.fill();
-    x.lineWidth = 1 * px; x.strokeStyle = "#2a0522"; x.stroke();
+    x.lineWidth = 1 * px; x.strokeStyle = "#0a2816"; x.stroke();
     x.globalAlpha = 1;
     if (still) return;
     x.globalCompositeOperation = "lighter";
@@ -680,10 +682,10 @@
   }
   function buildPink() {
     var px = UP_PX, r = 8 * px;
-    SPARKP = radialSprite(r, [[0, "rgba(250,225,240,0.9)"], [0.22, "rgba(225,160,205,0.65)"], [0.55, "rgba(180,80,150,0.2)"], [1, "rgba(150,60,130,0)"]]);
-    (function () { var x = SPARKP.getContext("2d"); x.globalCompositeOperation = "lighter"; x.strokeStyle = "rgba(240,200,230,0.6)"; x.lineCap = "round";
+    SPARKP = radialSprite(r, [[0, "rgba(245,255,248,0.9)"], [0.22, "rgba(180,255,210,0.65)"], [0.55, "rgba(70,220,130,0.2)"], [1, "rgba(40,160,90,0)"]]);
+    (function () { var x = SPARKP.getContext("2d"); x.globalCompositeOperation = "lighter"; x.strokeStyle = "rgba(220,255,230,0.6)"; x.lineCap = "round";
       x.lineWidth = 0.55 * px; x.beginPath(); x.moveTo(r, r * 0.12); x.lineTo(r, r * 1.88); x.moveTo(r * 0.12, r); x.lineTo(r * 1.88, r); x.stroke(); })();
-    GLOWP = radialSprite(24 * px, [[0, "rgba(200,95,165,0.45)"], [0.45, "rgba(160,50,125,0.16)"], [1, "rgba(120,30,100,0)"]]);
+    GLOWP = radialSprite(24 * px, [[0, "rgba(80,230,140,0.45)"], [0.45, "rgba(34,180,80,0.16)"], [1, "rgba(16,100,50,0)"]]);
     var out = [], k, s;
     for (k = 0; k < UP_FR; k++) { s = makeCanvas(UP_CSS, UP_CSS, px); composePink(s.x, s.w, s.h, px, k, false); out.push(s.x.getImageData(0, 0, s.w, s.h)); }
     s = makeCanvas(UP_CSS, UP_CSS, px); composePink(s.x, s.w, s.h, px, 0, true); uaStatic = s.x.getImageData(0, 0, s.w, s.h);
@@ -949,11 +951,11 @@
         }, map.getLayer("uav-sel") ? "uav-sel" : undefined);
       } catch (e) { console.warn("uav-pin", e); }
     }
-    // selection halo: pink again, matching the pink UA circles (t525u)
+    // selection halo: mint, matching the green UA circles (t540u)
     try {
       if (map.getLayer("uav-sel")) {
-        map.setPaintProperty("uav-sel", "circle-color", "rgba(240,171,252,0.18)");
-        map.setPaintProperty("uav-sel", "circle-stroke-color", "#f0abfc");
+        map.setPaintProperty("uav-sel", "circle-color", "rgba(130,255,175,0.18)");
+        map.setPaintProperty("uav-sel", "circle-stroke-color", "#4ade80");
       }
     } catch (e) {}
     startLoop();

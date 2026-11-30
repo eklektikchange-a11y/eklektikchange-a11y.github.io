@@ -1,4 +1,5 @@
-/* t459u–t479u: heading tape — Earth map, Moon/Mars geographic poles, sat ground-track. No plate. */
+/* t540u: richer gold ticks/letters and a red caret; black outlines from t527u kept.
+   t459u–t479u: heading tape — Earth map, Moon/Mars geographic poles, sat ground-track. No plate. */
 (function () {
   var CARD = {
     ru: { 0: "С", 90: "В", 180: "Ю", 270: "З" },
@@ -64,34 +65,35 @@
       if (x < -10 || x > w + 10) continue;
       var major = ang % 90 === 0, ten = ang % 10 === 0;
       var len = major ? 11 : ten ? 8 : 5;
-      var lw = major ? 1.55 : ten ? 1.15 : 0.95;
+      var lw = major ? 1.8 : ten ? 1.35 : 1.1;
+      var tickCol = major ? "#FFD400" : ten ? "#FFDF3A" : "#FFE566";
       ctx.beginPath();
       ctx.moveTo(x, tickTop);
       ctx.lineTo(x, tickTop + len);
       ctx.strokeStyle = "#000";
       ctx.lineWidth = lw + 2.5;
       ctx.stroke();
-      ctx.strokeStyle = "rgba(255,255,255,0.94)";
+      ctx.strokeStyle = tickCol;
       ctx.lineWidth = lw;
       ctx.stroke();
       if (major && cards[ang] != null) {
-        ctx.font = "600 11px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif";
+        ctx.font = "700 12px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif";
         ctx.strokeStyle = "#000";
-        ctx.lineWidth = 3;
+        ctx.lineWidth = 3.4;
         ctx.strokeText(cards[ang], x, tickTop + len + 2);
-        ctx.fillStyle = "rgba(255,255,255,0.96)";
+        ctx.fillStyle = "#FFD400";
         ctx.fillText(cards[ang], x, tickTop + len + 2);
       }
     }
     ctx.beginPath();
     ctx.moveTo(mid, tickTop + 7);
-    ctx.lineTo(mid - 5.2, 1);
-    ctx.lineTo(mid + 5.2, 1);
+    ctx.lineTo(mid - 5.6, 1);
+    ctx.lineTo(mid + 5.6, 1);
     ctx.closePath();
     ctx.strokeStyle = "#000";
     ctx.lineWidth = 2.6;
     ctx.stroke();
-    ctx.fillStyle = "#fff";
+    ctx.fillStyle = "#FF2A1F";
     ctx.fill();
   }
   function requestDraw() { if (!raf) raf = requestAnimationFrame(draw); }
