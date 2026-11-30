@@ -1,7 +1,7 @@
-/*! Eklektik World T-528u/T-529u astronaut mode — atmosphere entry, hands, sun visor, HUD thrusters, helmet sounds. Lazy-loaded on enter. */
+/*! Eklektik World T-531u/T-536u/T-539u astronaut mode — rigid EMU arms, helmet-off sound, smooth Earth tiles. Lazy-loaded on enter. */
 (function () {
-  if (window.__astro23 && window.__astro23._v === "t528u") return;
-  var VER = "t528u";
+  if (window.__astro23 && window.__astro23._v === "t531u") return;
+  var VER = "t531u";
   var on = false, visorOn = true, sunOn = false, root = null, backEl = null, visorEl = null, btn = null, sunBtn = null, sunEl = null;
   var thrustEl = null, dust = null, dctx = null, hands = null, hctx = null, dustRaf = 0, parts = [], cloudParts = [];
   var ctx = null, bufOpen = null, bufClose = null, audioQueued = false, decOpen = null, decClose = null;
@@ -54,7 +54,7 @@
       ".rail-astro[aria-pressed=\"true\"]{box-shadow:0 0 0 1.5px rgba(180,220,255,.55),0 0 14px rgba(140,200,255,.35)}" +
       ".astro-root{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}" +
       ".astro-dust,.astro-hands{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}" +
-      ".astro-hands{top:auto;height:48%;}" +
+      ".astro-hands{inset:0;width:100%;height:100%;}" +
       ".astro-visor{position:absolute;inset:0;transform-origin:50% -8%;transition:transform .72s cubic-bezier(.22,.82,.26,1),opacity .62s ease}" +
       ".astro-visor.off{transform:translateY(-112%) scale(.96);opacity:0}" +
       ".astro-glass{position:absolute;inset:0;background:" +
@@ -184,12 +184,25 @@
     }
   }
 
-  function loadHeavy() {
-    if (!handsImg) {
-      handsImg = new Image();
-      handsImg.onload = function () { handsReady = 1; };
-      handsImg.src = "a/astro_hands.webp?v=" + VER;
+  function loadArms() {
+    if (window.__astroArms && window.__astroArms.init) {
+      if (!window.__astroArms.ready()) window.__astroArms.init(hands);
+      return;
     }
+    if (window.__astroArmsLoading) return;
+    window.__astroArmsLoading = 1;
+    var s = document.createElement("script");
+    s.src = "a/astro_arms.js?v=" + VER;
+    s.async = true;
+    s.onload = function () {
+      if (hands && window.__astroArms && window.__astroArms.init) window.__astroArms.init(hands);
+    };
+    s.onerror = function () { window.__astroArmsLoading = 0; };
+    document.head.appendChild(s);
+  }
+
+  function loadHeavy() {
+    loadArms();
     if (!cloudImg) {
       cloudImg = new Image();
       cloudImg.onload = function () { cloudReady = 1; };
@@ -288,44 +301,12 @@
   }
 
   function drawHands() {
-    if (!hctx || !hands || !handsReady || !handsImg) return;
-    resizeCanvas(hands);
-    var W = hands.width, H = hands.height;
-    hctx.clearRect(0, 0, W, H);
-    var target = window.__astroThr || 0;
-    poseSmoothed += (target - poseSmoothed) * 0.14;
-    var t = (typeof performance !== "undefined" ? performance.now() : Date.now()) * 0.001;
-    // gentle zero-g sway, slightly stronger when idle
-    var idle = 1 - Math.min(1, Math.abs(poseSmoothed) * 1.4);
-    var ox = Math.sin(t * 0.7) * 0.012 * W * (0.45 + 0.55 * idle);
-    var oy = Math.sin(t * 0.95 + 1.1) * 0.016 * H * (0.45 + 0.55 * idle);
-    var rot = Math.sin(t * 0.55) * 0.018 * idle;
-    var rowH = handsImg.naturalHeight / 3;
-    var rowW = handsImg.naturalWidth;
-    hctx.save();
-    hctx.translate(W * 0.5 + ox, H * 0.5 + oy);
-    hctx.rotate(rot);
-    hctx.translate(-W * 0.5, -H * 0.5);
-    // reach lifts slightly, brace settles / comes closer (scale up)
-    var lift = Math.max(0, poseSmoothed) * -0.04 * H;
-    var sc = 1 + Math.max(0, -poseSmoothed) * 0.08;
-    hctx.translate(W * 0.5, H * 0.55 + lift);
-    hctx.scale(sc, sc);
-    hctx.translate(-W * 0.5, -H * 0.55);
-    function blit(row, alpha) {
-      if (alpha < 0.02) return;
-      hctx.globalAlpha = alpha;
-      hctx.drawImage(handsImg, 0, row * rowH, rowW, rowH, 0, 0, W, H);
+    if (!hands) return;
+    if (window.__astroArms && window.__astroArms.ready()) {
+      window.__astroArms.frame(window.__astroThr || 0);
+      return;
     }
-    if (poseSmoothed >= 0) {
-      blit(0, 1 - poseSmoothed);
-      blit(1, poseSmoothed);
-    } else {
-      blit(0, 1 + poseSmoothed);
-      blit(2, -poseSmoothed);
-    }
-    hctx.restore();
-    hctx.globalAlpha = 1;
+    loadArms();
   }
 
   function tickFx() {
@@ -401,7 +382,7 @@
     dust = root.querySelector(".astro-dust");
     dctx = dust.getContext("2d", { alpha: true });
     hands = root.querySelector(".astro-hands");
-    hctx = hands.getContext("2d", { alpha: true });
+    hctx = null;
     document.body.appendChild(root);
     var wrap = document.createElement("div");
     wrap.className = "astro-backwrap";
@@ -586,7 +567,7 @@
     relabel();
     if (dustRaf) { cancelAnimationFrame(dustRaf); dustRaf = 0; }
     if (dctx && dust) dctx.clearRect(0, 0, dust.width, dust.height);
-    if (hctx && hands) hctx.clearRect(0, 0, hands.width, hands.height);
+    if (window.__astroArms && window.__astroArms.destroy) window.__astroArms.destroy();
   }
 
   function exit() {
