@@ -1,10 +1,14 @@
-/*! Eklektik World T-591u astronaut mode — wide landscape arms, no back button, helmet lock-on sound. Lazy-loaded on enter. */
+/*! Eklektik World T-601u astronaut mode — restore suit inhale/exhale loop, keep helmet latch. Lazy-loaded on enter. */
 (function () {
-  if (window.__astro23 && window.__astro23._v === "t591u") return;
-  var VER = "t591u";
+  if (window.__astro23 && window.__astro23._v === "t601u") return;
+  var VER = "t601u";
   var on = false, visorOn = true, sunOn = false, sunBusy = false, root = null, backEl = null, visorEl = null, btn = null, sunBtn = null, sunEl = null;
   var thrustEl = null, dust = null, dctx = null, hands = null, hctx = null, dustRaf = 0, parts = [], cloudParts = [];
-  var ctx = null, bufOpen = null, bufClose = null, audioQueued = false, decOpen = null, decClose = null;
+  var ctx = null, audioQueued = false;
+  var bufs = { open: null, close: null, in: null, ex: null };
+  var decs = { open: null, close: null, in: null, ex: null };
+  var bufOpen = null, bufClose = null; /* aliases kept in playToggle */
+  var breath = { on: false, src: null, timer: 0, next: "in" };
   var handsImg = null, handsReady = 0, cloudImg = null, cloudReady = 0, poseSmoothed = 0, cloudT = 0;
   var phone = Math.min(screen.width, screen.height) <= 500 || /iPhone|iPod|Android.+Mobile/i.test(navigator.userAgent || "");
 
@@ -454,10 +458,9 @@
 
   function loadSound(kind) {
     if (!ctx) return Promise.resolve();
-    var p = kind === "open" ? decOpen : decClose;
-    if (p) return p;
+    if (decs[kind]) return decs[kind];
     var urls = ["a/astro_" + kind + ".m4a?v=" + VER, "a/astro_" + kind + ".mp3?v=" + VER];
-    p = (function next(i) {
+    var p = (function next(i) {
       if (i >= urls.length) return Promise.resolve();
       return fetch(urls[i]).then(function (r) {
         if (!r.ok) throw new Error("bad");
@@ -465,10 +468,12 @@
       }).then(function (ab) {
         return ctx.decodeAudioData(ab.slice ? ab.slice(0) : ab);
       }).then(function (buf) {
-        if (kind === "open") bufOpen = buf; else bufClose = buf;
+        bufs[kind] = buf;
+        if (kind === "open") bufOpen = buf;
+        if (kind === "close") bufClose = buf;
       }).catch(function () { return next(i + 1); });
     })(0);
-    if (kind === "open") decOpen = p; else decClose = p;
+    decs[kind] = p;
     return p;
   }
 
@@ -478,20 +483,23 @@
     unlockAudio();
     loadSound("open");
     loadSound("close");
+    loadSound("in");
+    loadSound("ex");
   }
 
-  function playBuf(buf) {
-    if (!ctx || !buf || isMuted()) return;
+  function playBuf(buf, gain) {
+    if (!ctx || !buf || isMuted()) return null;
     try {
       if (ctx.state === "suspended") ctx.resume();
       var src = ctx.createBufferSource();
       var g = ctx.createGain();
-      g.gain.value = 0.95;
+      g.gain.value = gain == null ? 0.95 : gain;
       src.buffer = buf;
       src.connect(g);
       g.connect(ctx.destination);
       src.start();
-    } catch (e) {}
+      return src;
+    } catch (e) { return null; }
   }
 
   function playToggle(takingOff) {
@@ -499,8 +507,56 @@
     if (isMuted()) return;
     var kind = takingOff ? "open" : "close";
     loadSound(kind).then(function () {
-      playBuf(takingOff ? bufOpen : bufClose);
+      playBuf(takingOff ? bufs.open : bufs.close);
     });
+  }
+
+  /* Suit breathing: original astro_in (inhale ~1.55s) then astro_ex
+     (exhale ~2.15s), gain 0.9 as in the first astronaut-mode player.
+     Starts after the helmet latch on enter; stops on exit. */
+  function stopBreath() {
+    breath.on = false;
+    if (breath.timer) {
+      clearTimeout(breath.timer);
+      breath.timer = 0;
+    }
+    try { if (breath.src) breath.src.stop(); } catch (e) {}
+    breath.src = null;
+  }
+  function playBreathOne(kind) {
+    if (!breath.on || !ctx || isMuted()) return;
+    var buf = bufs[kind];
+    if (!buf) return;
+    var src = playBuf(buf, 0.9);
+    if (!src) return;
+    breath.src = src;
+    breath.next = kind === "in" ? "ex" : "in";
+    src.onended = function () {
+      if (breath.src === src) breath.src = null;
+      if (!breath.on) return;
+      /* Short rest after inhale, slightly longer after exhale. */
+      var gap = kind === "in" ? 120 : 450;
+      breath.timer = setTimeout(function () {
+        breath.timer = 0;
+        playBreathOne(breath.next);
+      }, gap);
+    };
+  }
+  function startBreath(delayMs) {
+    unlockAudio();
+    stopBreath();
+    if (isMuted()) return;
+    breath.on = true;
+    breath.next = "in";
+    var go = function () {
+      if (!breath.on) return;
+      Promise.all([loadSound("in"), loadSound("ex")]).then(function () {
+        if (!breath.on) return;
+        playBreathOne("in");
+      });
+    };
+    if (delayMs && delayMs > 0) breath.timer = setTimeout(go, delayMs);
+    else go();
   }
 
   /* Helmet lock-on: short mechanical latch + pressurization hiss, ~0.8s,
@@ -627,9 +683,11 @@
     preloadAudio();
     loadHeavy();
     if (!dustRaf) dustRaf = requestAnimationFrame(tickFx);
+    startBreath(850);
   }
 
   function teardown() {
+    stopBreath();
     on = false;
     visorOn = true;
     sunOn = false;
