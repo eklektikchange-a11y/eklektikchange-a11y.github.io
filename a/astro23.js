@@ -1,7 +1,7 @@
-/*! Eklektik World T-625u astronaut mode — Apollo-era cream bellows gloves, gold visor, breath loop, helmet latch. Lazy-loaded on enter. */
+/*! Eklektik World T-647u astronaut mode — gold visor, breath loop, helmet latch; EVA hands temporarily removed. Lazy-loaded on enter. */
 (function () {
-  if (window.__astro23 && window.__astro23._v === "t628u") return;
-  var VER = "t628u";
+  if (window.__astro23 && window.__astro23._v === "t647u") return;
+  var VER = "t647u";
   var on = false, visorOn = true, sunOn = false, sunBusy = false, root = null, backEl = null, visorEl = null, btn = null, sunBtn = null, sunEl = null;
   var thrustEl = null, dust = null, dctx = null, hands = null, hctx = null, dustRaf = 0, parts = [], cloudParts = [];
   var ctx = null, audioQueued = false;
@@ -175,25 +175,10 @@
     }
   }
 
-  function loadArms() {
-    if (window.__astroArms && window.__astroArms.init) {
-      if (!window.__astroArms.ready()) window.__astroArms.init(hands);
-      return;
-    }
-    if (window.__astroArmsLoading) return;
-    window.__astroArmsLoading = 1;
-    var s = document.createElement("script");
-    s.src = "a/astro_arms.js?v=" + VER;
-    s.async = true;
-    s.onload = function () {
-      if (hands && window.__astroArms && window.__astroArms.init) window.__astroArms.init(hands);
-    };
-    s.onerror = function () { window.__astroArmsLoading = 0; };
-    document.head.appendChild(s);
-  }
+  /* t647u: EVA hands are temporarily removed — do not load or init astro_arms.js. */
+  function loadArms() {}
 
   function loadHeavy() {
-    loadArms();
     if (!cloudImg) {
       cloudImg = new Image();
       cloudImg.onload = function () { cloudReady = 1; };
@@ -291,14 +276,7 @@
     }
   }
 
-  function drawHands() {
-    if (!hands) return;
-    if (window.__astroArms && window.__astroArms.ready()) {
-      window.__astroArms.frame(window.__astroThr || 0);
-      return;
-    }
-    loadArms();
-  }
+  function drawHands() {}
 
   function tickFx() {
     dustRaf = 0;
@@ -358,7 +336,6 @@
     root.setAttribute("aria-hidden", "true");
     root.innerHTML =
       '<canvas class="astro-dust"></canvas>' +
-      '<canvas class="astro-hands"></canvas>' +
       '<div class="astro-visor" data-visor>' +
         '<div class="astro-glass"></div>' +
         '<div class="astro-sun" data-sun><div class="astro-sunrefl"></div><div class="astro-sun-edge"></div><div class="astro-sun-lip"></div></div>' +
@@ -373,7 +350,7 @@
     sunEl = root.querySelector("[data-sun]");
     dust = root.querySelector(".astro-dust");
     dctx = dust.getContext("2d", { alpha: true });
-    hands = root.querySelector(".astro-hands");
+    hands = null;
     hctx = null;
     document.body.appendChild(root);
     var wrap = document.createElement("div");
@@ -706,15 +683,6 @@
     if (dustRaf) { cancelAnimationFrame(dustRaf); dustRaf = 0; }
     if (dctx && dust) dctx.clearRect(0, 0, dust.width, dust.height);
     if (dust) { dust.width = 1; dust.height = 1; }
-    if (window.__astroArms && window.__astroArms.destroy) window.__astroArms.destroy();
-    /* t628u: the glove context is lost on destroy; give the next entry a fresh canvas. */
-    try {
-      if (hands && hands.parentNode) {
-        var nh = hands.cloneNode(false);
-        hands.parentNode.replaceChild(nh, hands);
-        hands = nh;
-      }
-    } catch (e) {}
     /* t628u: drop decoded sounds and the cloud bitmap; reloaded on the next entry. */
     bufs = { open: null, close: null, in: null, ex: null };
     decs = { open: null, close: null, in: null, ex: null };
@@ -735,9 +703,6 @@
   function setVisor(next, withSound) {
     visorOn = !!next;
     if (visorEl) visorEl.classList.toggle("off", !visorOn);
-    if (!visorOn && window.__astroArms && window.__astroArms.cancelVisor) {
-      window.__astroArms.cancelVisor();
-    }
     if (!visorOn) sunBusy = false;
     applySun(true);
     relabel();
@@ -764,19 +729,7 @@
     },
     onSunVisor: function () {
       if (!on || !visorOn || sunBusy) return;
-      if (window.__astroArms && window.__astroArms.isVisorBusy && window.__astroArms.isVisorBusy()) return;
-      var closing = !sunOn;
-      var arms = window.__astroArms;
-      if (arms && arms.playVisor) {
-        sunBusy = true;
-        arms.playVisor(closing, function () {
-          setSun(closing);
-        }, function () {
-          sunBusy = false;
-        });
-      } else {
-        setSun(closing);
-      }
+      setSun(!sunOn);
     },
     enter: enter,
     exit: exit,
