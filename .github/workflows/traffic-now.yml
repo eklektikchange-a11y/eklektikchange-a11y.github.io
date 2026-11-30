@@ -30,7 +30,7 @@ jobs:
           python-version: "3.12"
       - name: Fetch counts
         env:
-          AISSTREAM_KEY: ${{ secrets.AISSTREAM_KEY }}
+          AISSTREAM_KEY: ${{ secrets.AISSTREAM_KEY || secrets.AISSSTREA_KEY }}
         run: |
           set -euo pipefail
           if [ -n "${AISSTREAM_KEY:-}" ]; then pip install --quiet "websockets>=12"; fi
