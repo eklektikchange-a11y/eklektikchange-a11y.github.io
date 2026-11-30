@@ -113,7 +113,8 @@ def aisstream_ships(key, seconds):
     print("aisstream unique vessels", n, "in", seconds, "s")
     if n < 1000:
         raise RuntimeError("implausible aisstream count %r" % n)
-    return {"n": n, "src": "aisstream", "at": ISO, "window_min": round(seconds / 60)}
+    at = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")  # end of listening window
+    return {"n": n, "src": "aisstream", "at": at, "window_min": round(seconds / 60)}
 
 
 def main():
