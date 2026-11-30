@@ -1,6 +1,6 @@
 /*! Eklektik World T-625u — first-person EVA arms: Apollo-era cream bellows gloves, 3/4 rest, landscape 30/70. Lazy-loaded with astronaut mode. */
 (function () {
-  if (window.__astroArms && window.__astroArms._v === "t625u") return;
+  if (window.__astroArms && window.__astroArms._v === "t628u") return;
 
   var gl = null, canvas = null, prog = null;
   var meshes = {};
@@ -955,7 +955,7 @@
     if (!canvas || !gl) return;
     /* t622u: cap at 2x on phones — a 3x antialiased full-screen WebGL
        buffer next to the EVA renderer pushed iOS past its memory limit. */
-    var dpr = Math.min(phone ? 2 : 3, window.devicePixelRatio || 1);
+    var dpr = Math.min(phone ? 1.5 : 3, window.devicePixelRatio || 1);
     var w = canvas.clientWidth || window.innerWidth;
     var h = canvas.clientHeight || window.innerHeight;
     var W = Math.max(1, Math.round(w * dpr)), H = Math.max(1, Math.round(h * dpr));
@@ -1156,11 +1156,25 @@
   function destroy() {
     cancelVisor(true);
     ready = false;
-    if (gl && canvas) {
-      try { gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); } catch (e) {}
-      /* t622u: release the full-screen drawing buffer while the suit is off. */
-      try { canvas.width = 1; canvas.height = 1; } catch (e) {}
+    /* t628u: free the glove WebGL context completely when the suit comes off
+       (buffers, program, context). astro23 swaps in a fresh canvas and the
+       next entry builds everything again. */
+    if (gl) {
+      try {
+        for (var k in meshes) {
+          var m = meshes[k];
+          if (m) { gl.deleteBuffer(m.v); gl.deleteBuffer(m.n); gl.deleteBuffer(m.i); }
+        }
+        if (prog) gl.deleteProgram(prog);
+        var lc = gl.getExtension("WEBGL_lose_context");
+        if (lc) lc.loseContext();
+      } catch (e) {}
     }
+    try { if (canvas) { canvas.width = 1; canvas.height = 1; } } catch (e) {}
+    meshes = {};
+    prog = null;
+    gl = null;
+    canvas = null;
   }
 
   function snap(thr) {
@@ -1227,7 +1241,7 @@
   }
 
   window.__astroArms = {
-    _v: "t625u",
+    _v: "t628u",
     init: init,
     frame: frame,
     snap: snap,

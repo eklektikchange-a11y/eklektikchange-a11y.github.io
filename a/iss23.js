@@ -1,6 +1,6 @@
 /*! Eklektik World t597u — first-person EVA free-flight around the ISS in astronaut mode. */
 (function () {
-  if (window.__iss23 && window.__iss23._v === "t597u") return;
+  if (window.__iss23 && window.__iss23._v === "t628u") return;
   var ISS = 25544;
   var FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif";
   var opening = false, inspectOn = false, hint = null, chip = null, scanT = 0, srcObs = null;
@@ -277,11 +277,16 @@
     setTimeout(function () { waitSat3d(cb, n + 1); }, 50);
   }
 
+  /* t628u: prefetch once per astronaut session. sync() runs every 400 ms and
+     used to fire two unread 4.9 MB iss.glb fetches each time — on iOS those
+     bodies piled up until WebKit killed the page. */
+  var prefDone = false;
   function prefetch() {
+    if (prefDone) return;
+    prefDone = true;
     loadSatview(function () {
       try { window.__ewSat3d && window.__ewSat3d.prefetchIss && window.__ewSat3d.prefetchIss(); } catch (e) { /* */ }
     });
-    try { fetch("a/satv/iss.glb", { credentials: "same-origin" }); } catch (e) { /* */ }
   }
 
   function go() {
@@ -394,6 +399,7 @@
     if (on && !inspectOn) prefetch();
     showControls(inspectOn && on);
     if (!astroOn() && inspectOn) closeInspect();
+    if (!astroOn()) prefDone = false;
     relabel();
   }
 
@@ -416,7 +422,7 @@
   }
 
   window.__ewIssApproach = afterFly;
-  window.__iss23 = { _v: "t597u", go: go, close: closeInspect };
+  window.__iss23 = { _v: "t628u", go: go, close: closeInspect };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 })();

@@ -1,7 +1,7 @@
 /*! Eklektik World T-625u astronaut mode — Apollo-era cream bellows gloves, gold visor, breath loop, helmet latch. Lazy-loaded on enter. */
 (function () {
-  if (window.__astro23 && window.__astro23._v === "t625u") return;
-  var VER = "t625u";
+  if (window.__astro23 && window.__astro23._v === "t628u") return;
+  var VER = "t628u";
   var on = false, visorOn = true, sunOn = false, sunBusy = false, root = null, backEl = null, visorEl = null, btn = null, sunBtn = null, sunEl = null;
   var thrustEl = null, dust = null, dctx = null, hands = null, hctx = null, dustRaf = 0, parts = [], cloudParts = [];
   var ctx = null, audioQueued = false;
@@ -165,7 +165,7 @@
   function resizeCanvas(el) {
     if (!el) return;
     var ph = Math.min(screen.width, screen.height) <= 500 || /iPhone|iPod/i.test(navigator.userAgent || "");
-    var dpr = Math.min(ph ? 2 : 3, window.devicePixelRatio || 1);
+    var dpr = Math.min(ph ? 1.5 : 3, window.devicePixelRatio || 1);
     var w = el.clientWidth || window.innerWidth;
     var h = el.clientHeight || window.innerHeight;
     var W = Math.max(1, Math.round(w * dpr)), H = Math.max(1, Math.round(h * dpr));
@@ -707,6 +707,21 @@
     if (dctx && dust) dctx.clearRect(0, 0, dust.width, dust.height);
     if (dust) { dust.width = 1; dust.height = 1; }
     if (window.__astroArms && window.__astroArms.destroy) window.__astroArms.destroy();
+    /* t628u: the glove context is lost on destroy; give the next entry a fresh canvas. */
+    try {
+      if (hands && hands.parentNode) {
+        var nh = hands.cloneNode(false);
+        hands.parentNode.replaceChild(nh, hands);
+        hands = nh;
+      }
+    } catch (e) {}
+    /* t628u: drop decoded sounds and the cloud bitmap; reloaded on the next entry. */
+    bufs = { open: null, close: null, in: null, ex: null };
+    decs = { open: null, close: null, in: null, ex: null };
+    bufOpen = bufClose = null;
+    audioQueued = false;
+    cloudImg = null; cloudReady = 0;
+    try { if (window.__ewSat3d && window.__ewSat3d.purge) window.__ewSat3d.purge(); } catch (e) {}
   }
 
   function exit() {
