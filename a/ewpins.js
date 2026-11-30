@@ -1,4 +1,5 @@
-/* t429u–t496u: 3D visited-place pins. t496u: real 3D (SDF ray-marched once into sprite frames with studio env reflections) — UA glossy emerald sphere in a chrome ring on a chrome needle cone; world thick glossy green teardrop with a see-through hole. Fishing-float motion (bob + precessing tilt + pulse). Home unchanged. 2D fallback without WebGL. */
+/* t515u: world pins spin on their own axis (no float/tilt) with fading ground flares; UA pins stand still, brighter gem glow with gentle pulse + twinkle; home pin = white house on emerald disc.
+   t429u–t496u: 3D visited-place pins. t496u: real 3D (SDF ray-marched once into sprite frames with studio env reflections) — UA glossy emerald sphere in a chrome ring on a chrome needle cone; world thick glossy green teardrop with a see-through hole. Fishing-float motion (bob + precessing tilt + pulse). Home unchanged. 2D fallback without WebGL. */
 (function (root) {
   "use strict";
   var UA_BB = [[22.13, 44.38], [40.23, 52.38]];
@@ -9,7 +10,7 @@
   var ROT_N = 36;
   var BOB_N = 20;
   var PHASES = 8;
-  var SPIN_MS = 7200;
+  var SPIN_MS = 6400;
   var BOB_MS = 2600;
   var HOME_BOB_MS = 2400;
   var UA_BOB_MS = 2200;
@@ -385,77 +386,56 @@
     x.lineWidth = 0.5 * px;
     x.stroke();
 
-    // disc + ring
-    x.beginPath();
-    x.arc(cx, cy, r, 0, Math.PI * 2);
-    x.fillStyle = "#f8fafc";
-    x.fill();
-    // 3D green ring
+    // t515u: emerald disc, white ring, bold white house (high contrast at any zoom)
+    var dg = x.createRadialGradient(cx - r * 0.35, cy - r * 0.45, r * 0.1, cx, cy, r);
+    dg.addColorStop(0, "#4ade80");
+    dg.addColorStop(0.55, "#16a34a");
+    dg.addColorStop(1, "#0b5d2c");
+    x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fillStyle = dg; x.fill();
+    x.beginPath(); x.arc(cx, cy, r - 1.25 * px, 0, Math.PI * 2);
+    x.strokeStyle = "#ffffff"; x.lineWidth = 2.1 * px; x.stroke();
+    x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2);
+    x.strokeStyle = "rgba(4,40,18,0.7)"; x.lineWidth = 0.7 * px; x.stroke();
+    // gloss
+    x.save(); x.beginPath(); x.arc(cx, cy, r - 2.4 * px, 0, Math.PI * 2); x.clip();
+    var gl = x.createLinearGradient(0, cy - r, 0, cy + r * 0.1);
+    gl.addColorStop(0, "rgba(255,255,255,0.28)"); gl.addColorStop(1, "rgba(255,255,255,0)");
+    x.fillStyle = gl; x.fillRect(cx - r, cy - r, r * 2, r * 1.1); x.restore();
+    // white house
+    var hs = 15.5 * px;
     x.save();
-    x.beginPath();
-    x.arc(cx, cy, r, 0, Math.PI * 2);
-    x.arc(cx, cy, r - 3.3 * px, 0, Math.PI * 2, true);
-    var rg = x.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
-    rg.addColorStop(0, "#86efac");
-    rg.addColorStop(0.25, "#22c55e");
-    rg.addColorStop(0.55, "#16a34a");
-    rg.addColorStop(0.85, "#146c36");
-    rg.addColorStop(1, "#4ade80");
-    x.fillStyle = rg;
-    x.fill();
-    x.restore();
-    // inner lip
-    x.beginPath();
-    x.arc(cx, cy, r - 3.3 * px, 0, Math.PI * 2);
-    x.strokeStyle = "rgba(255,255,255,0.7)";
-    x.lineWidth = 0.7 * px;
-    x.stroke();
-    // outer edge
-    x.beginPath();
-    x.arc(cx, cy, r, 0, Math.PI * 2);
-    x.strokeStyle = "rgba(8,40,16,0.45)";
-    x.lineWidth = 0.7 * px;
-    x.stroke();
-
-    // green house icon
-    var hs = 11.2 * px;
-    x.save();
-    x.translate(cx, cy + 0.6 * px);
-    x.fillStyle = "#15803d";
-    x.strokeStyle = "#15803d";
-    x.lineWidth = 1.15 * px;
+    x.translate(cx, cy + 0.9 * px);
+    x.shadowColor = "rgba(0,35,15,0.65)"; x.shadowBlur = 1.6 * px; x.shadowOffsetY = 0.5 * px;
+    x.fillStyle = "#ffffff";
     x.lineJoin = "round";
-    x.lineCap = "round";
-    // roof
     x.beginPath();
-    x.moveTo(-hs * 0.62, -hs * 0.05);
-    x.lineTo(0, -hs * 0.62);
-    x.lineTo(hs * 0.62, -hs * 0.05);
-    x.stroke();
-    // body
-    x.beginPath();
-    x.moveTo(-hs * 0.42, -hs * 0.02);
-    x.lineTo(-hs * 0.42, hs * 0.48);
-    x.lineTo(hs * 0.42, hs * 0.48);
-    x.lineTo(hs * 0.42, -hs * 0.02);
+    x.moveTo(-hs * 0.60, -hs * 0.04);
+    x.lineTo(0, -hs * 0.60);
+    x.lineTo(hs * 0.60, -hs * 0.04);
+    x.lineTo(hs * 0.42, -hs * 0.04);
+    x.lineTo(hs * 0.42, hs * 0.44);
+    x.lineTo(-hs * 0.42, hs * 0.44);
+    x.lineTo(-hs * 0.42, -hs * 0.04);
     x.closePath();
     x.fill();
-    // door (cut as white)
-    x.fillStyle = "#f8fafc";
-    x.fillRect(-hs * 0.12, hs * 0.14, hs * 0.24, hs * 0.34);
+    x.shadowColor = "rgba(0,0,0,0)";
+    x.fillStyle = "#0f7a3a";
+    x.fillRect(-hs * 0.11, hs * 0.12, hs * 0.22, hs * 0.32);
     x.restore();
 
     x.restore();
   }
 
   /* ---------- t496u: real 3D pins (SDF ray-marched once into sprite atlases, env-map reflections) ---------- */
-  var W_FR = 64, UA_FR = 60, UA_LOOP_MS = 4400;
+  var W_FR = 80, UA_FR = 60, UA_LOOP_MS = 4400;
+  var WC_W = 56, WC_PB = 9; /* world canvas: wider + bottom pad for flares */
+  var RING_MS = 2600, RINGS = 3, SPARKS = 5, SPARK_MS = 2100;
   var GL3D = false;
   var VIEW = { ylo: -0.04, yhi: 1.06 };
   var FS3D = [
     "precision highp float;",
     "uniform vec2 uRes, uTile; uniform float uCols, uN, uMode, uHalfW, uYlo, uYhi;",
-    "const float TILT = 0.13; const float ELEV = 0.26;",
+    "const float TILT = 0.0; const float ELEV = 0.26;",
     "vec3 rotA(vec3 v, vec3 k, float a){ float c=cos(a), s=sin(a); return v*c + cross(k,v)*s + k*dot(k,v)*(1.0-c); }",
     "float sdRC(vec3 p, float r1, float r2, float h){ vec2 q=vec2(length(p.xz),p.y); float b=(r1-r2)/h; float a=sqrt(1.0-b*b); float k=dot(q,vec2(-b,a));",
     "  if(k<0.0) return length(q)-r1; if(k>a*h) return length(q-vec2(0.0,h))-r2; return dot(q,vec2(a,b))-r1; }",
@@ -507,7 +487,7 @@
     "    col=env(R)*F*(0.55+0.45*occ);",
     "    col+=vec3(9.0)*pow(max(dot(R,KEY),0.0),220.0);",
     "  } else {",
-    "    vec3 alb = uMode<0.5 ? lin(vec3(0.30,0.80,0.40)) : lin(vec3(0.161,0.498,0.467));",
+    "    vec3 alb = uMode<0.5 ? lin(vec3(0.30,0.80,0.40)) : lin(vec3(0.21,0.65,0.61));",
     "    float wrap=max((dot(n,KEY)+0.35)/1.35,0.0);",
     "    vec3 amb=mix(vec3(0.05,0.06,0.07),vec3(0.42,0.47,0.55),n.y*0.5+0.5);",
     "    vec3 dif=alb*(wrap*1.15+amb*0.9)*occ;",
@@ -518,6 +498,7 @@
     "    float hs=pow(max(dot(R,KEY),0.0),uMode<0.5?160.0:260.0)*(uMode<0.5?7.0:10.0);",
     "    float rim=pow(1.0-ndv,3.0)*0.35;",
     "    col=dif+glow+spec+vec3(hs)+vec3(0.6,0.9,0.85)*rim*alb*2.0;",
+    "    if(uMode>0.5){ col+=lin(vec3(0.30,0.98,0.86))*(0.16+0.40*pow(ndv,1.6)); }",
     "  }",
     "  col=1.0-exp(-col*1.15); col=pow(col,vec3(1.0/2.2));",
     "  gl_FragColor=vec4(col,1.0);",
@@ -599,30 +580,64 @@
     x.beginPath(); x.arc(0, 0, r, 0, Math.PI * 2); x.fill();
     x.restore();
   }
-  /* compose a UA loop frame: base 3D tilt frame + bob lift + pulse + ground shadow */
+  /* t515u: UA loop frame — pin stands still; halo breathes, gem glows, a star glint twinkles */
+  var UA_HALO = null, SPARK = null, GLOWB = null, SHADOWB = null;
+  function radialSprite(r, stops) {
+    var c = document.createElement("canvas"); c.width = c.height = Math.max(2, Math.ceil(r * 2));
+    var x = c.getContext("2d"), g = x.createRadialGradient(r, r, 0, r, r, r), i;
+    for (i = 0; i < stops.length; i++) g.addColorStop(stops[i][0], stops[i][1]);
+    x.fillStyle = g; x.fillRect(0, 0, c.width, c.height); return c;
+  }
+  function sprites(px) {
+    UA_HALO = radialSprite(32 * px, [[0, "rgba(150,255,235,0.95)"], [0.5, "rgba(80,240,205,0.6)"], [0.72, "rgba(40,210,180,0.26)"], [1, "rgba(20,160,140,0)"]]);
+    SPARK = (function () {
+      var r = 8 * px, c = radialSprite(r, [[0, "rgba(255,255,255,1)"], [0.22, "rgba(200,255,220,0.85)"], [0.55, "rgba(90,240,150,0.25)"], [1, "rgba(60,220,120,0)"]]);
+      var x = c.getContext("2d"); x.globalCompositeOperation = "lighter"; x.strokeStyle = "rgba(235,255,240,0.9)"; x.lineCap = "round";
+      x.lineWidth = 0.55 * px; x.beginPath(); x.moveTo(r, r * 0.12); x.lineTo(r, r * 1.88); x.moveTo(r * 0.12, r); x.lineTo(r * 1.88, r); x.stroke();
+      return c;
+    })();
+    GLOWB = radialSprite(24 * px, [[0, "rgba(140,255,180,0.55)"], [0.4, "rgba(60,220,120,0.22)"], [1, "rgba(30,180,90,0)"]]);
+    SHADOWB = radialSprite(24 * px, [[0, "rgba(0,0,0,0.5)"], [0.55, "rgba(0,0,0,0.2)"], [1, "rgba(0,0,0,0)"]]);
+  }
   function composeUa(x, w, h, px, base, k) {
     var u = k / UA_FR;
-    var bob = springBob(u * 2);
-    var lift01 = bob * 0.5 + 0.5;
-    var pulse = 1 + 0.035 * Math.sin(u * Math.PI * 6);
-    var ty = tipY(h);
+    var p = 0.5 + 0.5 * Math.sin(u * Math.PI * 2);
+    var ty = tipY(h), unit = h / (VIEW.yhi - VIEW.ylo);
+    var bcx = w * 0.5, bcy = ty - 0.70 * Math.cos(0.26) * unit, br = 0.2 * unit;
     x.clearRect(0, 0, w, h);
-    groundShadow(x, w * 0.5, ty, px, 6.5, lift01);
-    x.save();
-    x.translate(w * 0.5, ty);
-    x.scale(pulse, pulse);
-    x.translate(-w * 0.5, -ty - lift01 * 2.2 * px);
+    groundShadow(x, w * 0.5, ty, px, 6.5, 0);
+    var hr = Math.min(w * 0.5, br * (1.5 + 0.35 * p));
+    x.globalAlpha = 0.45 + 0.55 * p;
+    x.drawImage(UA_HALO, bcx - hr, bcy - hr, hr * 2, hr * 2);
+    x.globalAlpha = 1;
     x.drawImage(base, 0, 0);
+    // inner glow breathing on the gem only
+    x.save();
+    x.globalCompositeOperation = "source-atop";
+    var g = x.createRadialGradient(bcx, bcy, 0, bcx, bcy, br * 1.05);
+    g.addColorStop(0, "rgba(150,255,230," + (0.10 + 0.22 * p).toFixed(3) + ")");
+    g.addColorStop(0.7, "rgba(90,240,200," + (0.06 + 0.12 * p).toFixed(3) + ")");
+    g.addColorStop(1, "rgba(60,220,180,0)");
+    x.fillStyle = g; x.fillRect(bcx - br * 1.1, bcy - br * 1.1, br * 2.2, br * 2.2);
     x.restore();
+    // twinkle: a short star glint on the highlight once per loop
+    var tw = (u - 0.60) / 0.16;
+    if (tw > 0 && tw < 1) {
+      var a = Math.sin(tw * Math.PI), sz = br * (0.55 + 0.75 * a);
+      x.save(); x.globalCompositeOperation = "lighter"; x.globalAlpha = a;
+      x.drawImage(SPARK, bcx - br * 0.38 - sz, bcy - br * 0.42 - sz, sz * 2, sz * 2);
+      x.restore();
+    }
   }
   function prerender3D() {
     var wb = render3D(0, W_FR, W_CSS, W_H, dpr);
-    var ub = render3D(1, UA_FR, U_CSS, U_H, dpr);
+    var ub = render3D(1, 1, U_CSS, U_H, dpr);
     freeGL();
+    if (!UA_HALO) sprites(dpr);
     var uf = [], k, s;
     for (k = 0; k < UA_FR; k++) {
       s = makeCanvas(U_CSS, U_H, dpr);
-      composeUa(s.x, s.w, s.h, dpr, ub[k], k);
+      composeUa(s.x, s.w, s.h, dpr, ub[0], k);
       uf.push(s.x.getImageData(0, 0, s.w, s.h));
     }
     return { world: wb, ua: uf };
@@ -644,6 +659,7 @@
   }
   function prerender2D() {
     dpr = Math.max(2, Math.min(3, (typeof window !== "undefined" && window.devicePixelRatio) || 2));
+    sprites(dpr);
     worldFrames = [];
     uaFrames = [];
     homeFrames = [];
@@ -655,10 +671,10 @@
     }
     for (i = 0; i < BOB_N; i++) {
       bob = springBob(i / BOB_N);
-      var u = i / BOB_N, az = u * Math.PI * 2 + 0.85;
-      var mot = { leanX: Math.sin(az) * 0.15, leanY: Math.cos(az) * 0.065, pulse: 1 + 0.038 * Math.sin(u * Math.PI * 4), driftX: Math.sin(az) * 1.6 };
+      var u = i / BOB_N;
+      var mot = { leanX: 0, leanY: 0, pulse: 1 + 0.03 * Math.sin(u * Math.PI * 2), driftX: 0 };
       s = makeCanvas(U_CSS, U_H, dpr);
-      drawUa(s.x, s.w, s.h, dpr, bob, mot);
+      drawUa(s.x, s.w, s.h, dpr, 0, mot);
       uaFrames.push(s.x.getImageData(0, 0, s.w, s.h));
       s = makeCanvas(H_CSS, H_H, dpr);
       drawHome(s.x, s.w, s.h, dpr, bob);
@@ -684,37 +700,49 @@
     return ctx;
   }
 
+  /* t515u: world pin = steady spin on own axis + ground flares (rings + glints) that expand and fade */
+  function worldTipCss() { return GL3D ? tipY(W_H) : W_H - 1.5; }
+  function hash01(n) { var v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); }
   function drawWorldTo(ctx, cv, phase, t, frozen) {
-    if (GL3D) {
-      var m3 = frozen ? { bob: 0, pulse: 1 } : floatMotion(t, phase);
-      var fi = frozen ? 0 : Math.floor(((t / SPIN_MS + phase) % 1) * W_FR + W_FR) % W_FR;
-      var tw3 = cv.width, th3 = cv.height, px3 = tw3 / W_CSS, ty3 = tipY(th3);
-      var l01 = clamp(m3.bob * 0.5 + 0.5, 0, 1.15);
-      ctx.clearRect(0, 0, tw3, th3);
-      groundShadow(ctx, tw3 * 0.5, ty3, px3, 8.5, l01);
-      ctx.save();
-      ctx.translate(tw3 * 0.5, ty3);
-      ctx.scale(m3.pulse, m3.pulse);
-      ctx.translate(-tw3 * 0.5, -ty3 - l01 * 2.6 * px3);
-      ctx.drawImage(worldFrames[fi], 0, 0);
-      ctx.restore();
-      return;
+    var W = cv.width, H = cv.height, px = W / WC_W;
+    var tx = W * 0.5, ty = worldTipCss() * px, ox = (WC_W - W_CSS) * 0.5 * px;
+    var n = worldFrames.length, f = frozen ? 0 : ((t / SPIN_MS + phase) % 1) * n;
+    var fi = Math.floor(f) % n, fr = f - Math.floor(f), j, u, rx, al;
+    ctx.clearRect(0, 0, W, H);
+    var sw = 9.5 * px * 1.2, sh = 9.5 * px * 0.34;
+    ctx.drawImage(SHADOWB, tx - sw, ty - sh, sw * 2, sh * 2);
+    if (!frozen) {
+      ctx.globalCompositeOperation = "lighter";
+      var gp = 0.5 + 0.5 * Math.sin((t / RING_MS + phase) * Math.PI * 2);
+      ctx.globalAlpha = 0.45 + 0.25 * gp;
+      ctx.drawImage(GLOWB, tx - 13 * px, ty - 4 * px, 26 * px, 8 * px);
+      ctx.strokeStyle = "rgb(130,255,175)";
+      for (j = 0; j < RINGS; j++) { // back halves (behind the pin)
+        u = (t / RING_MS + phase + j / RINGS) % 1; rx = (2.5 + 17.5 * (1 - (1 - u) * (1 - u))) * px; al = 0.6 * (1 - u) * (1 - u);
+        ctx.globalAlpha = al * 0.7; ctx.lineWidth = (0.35 + 1.1 * (1 - u)) * px;
+        ctx.beginPath(); ctx.ellipse(tx, ty, rx, rx * 0.3, 0, Math.PI, Math.PI * 2); ctx.stroke();
+      }
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
     }
-    var yawI = frozen ? 0 : Math.floor(((t / SPIN_MS + phase) % 1) * ROT_N + ROT_N) % ROT_N;
-    var mot = frozen ? { bob: 0, leanX: 0, leanY: 0, pulse: 1, driftX: 0 } : floatMotion(t, phase);
-    var bob = mot.bob;
-    var src = worldFrames[yawI];
-    ctx.clearRect(0, 0, cv.width, cv.height);
-    // fishing-float: bob + precessing tilt + slight circular drift + pulse, tip stays put
-    var sq = frozen ? 1 : (1 + bob * 0.045);
-    var tw = cv.width, th = cv.height, px = tw / W_CSS;
-    ctx.save();
-    ctx.translate(tw * 0.5, th - 1);
-    ctx.transform(1, mot.leanY, mot.leanX, 1, mot.driftX * px, 0);
-    ctx.scale(mot.pulse, mot.pulse * sq);
-    ctx.translate(-tw * 0.5, -(th - 1));
-    ctx.drawImage(src, 0, 0);
-    ctx.restore();
+    ctx.drawImage(worldFrames[fi], ox, 0);
+    if (!frozen && fr > 0.02) { ctx.globalAlpha = fr; ctx.drawImage(worldFrames[(fi + 1) % n], ox, 0); ctx.globalAlpha = 1; }
+    if (frozen) return;
+    ctx.globalCompositeOperation = "lighter";
+    for (j = 0; j < RINGS; j++) { // front halves
+      u = (t / RING_MS + phase + j / RINGS) % 1; rx = (2.5 + 17.5 * (1 - (1 - u) * (1 - u))) * px; al = 0.6 * (1 - u) * (1 - u);
+      ctx.globalAlpha = al; ctx.lineWidth = (0.35 + 1.1 * (1 - u)) * px;
+      ctx.beginPath(); ctx.ellipse(tx, ty, rx, rx * 0.3, 0, 0, Math.PI); ctx.stroke();
+    }
+    for (j = 0; j < SPARKS; j++) { // small glints drifting out from the base and fading
+      var per = SPARK_MS * (0.8 + 0.4 * hash01(j + phase * 13));
+      var cyc = t / per + phase * 3 + j / SPARKS, ci = Math.floor(cyc); u = cyc - ci;
+      var ang = hash01(ci * 7 + j * 3 + phase * 91) * Math.PI * 2, d = (3 + 13 * u) * px;
+      var a = Math.sin(Math.PI * Math.min(1, u * 1.6)) * (1 - u), sz = (1.6 + 2.4 * (1 - u)) * px;
+      if (a <= 0.01) continue;
+      ctx.globalAlpha = a * 0.9;
+      ctx.drawImage(SPARK, tx + Math.cos(ang) * d - sz, ty + Math.sin(ang) * d * 0.3 - u * 3 * px - sz, sz * 2, sz * 2);
+    }
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
   }
   function drawHomeTo(ctx, cv, phase, t, frozen) {
     var src = frozen ? homeFrames[0] : frameAt(homeFrames, t, HOME_BOB_MS, phase);
@@ -796,7 +824,12 @@
 
   function bindWorld(cv, phase) {
     if (!worldFrames.length) prerender();
-    var ctx = bindCanvas(cv, W_CSS, W_H);
+    var tipC = worldTipCss();
+    var ctx = bindCanvas(cv, WC_W, Math.ceil(tipC + WC_PB));
+    cv.style.left = (-WC_W / 2) + "px";
+    cv.style.top = (-tipC).toFixed(2) + "px";
+    cv.style.transformOrigin = (WC_W / 2) + "px " + tipC.toFixed(2) + "px";
+    cv.style.filter = "drop-shadow(0 2px 3px rgba(0,0,0,.55))";
     var rec = { cv: cv, ctx: ctx, phase: phase || Math.random(), last: -1 };
     worldPins.push(rec);
     drawWorldTo(ctx, cv, rec.phase, 0, reduced);
