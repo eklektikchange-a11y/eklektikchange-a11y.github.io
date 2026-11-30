@@ -1,7 +1,7 @@
-/*! Eklektik World T-513u astronaut mode — atmosphere entry, hands, sun visor, HUD thrusters, helmet sounds. Lazy-loaded on enter. */
+/*! Eklektik World T-528u/T-529u astronaut mode — atmosphere entry, hands, sun visor, HUD thrusters, helmet sounds. Lazy-loaded on enter. */
 (function () {
-  if (window.__astro23 && window.__astro23._v === "t513u") return;
-  var VER = "t513u";
+  if (window.__astro23 && window.__astro23._v === "t528u") return;
+  var VER = "t528u";
   var on = false, visorOn = true, sunOn = false, root = null, backEl = null, visorEl = null, btn = null, sunBtn = null, sunEl = null;
   var thrustEl = null, dust = null, dctx = null, hands = null, hctx = null, dustRaf = 0, parts = [], cloudParts = [];
   var ctx = null, bufOpen = null, bufClose = null, audioQueued = false, decOpen = null, decClose = null;
@@ -52,9 +52,6 @@
     s.id = "astro23-css";
     s.textContent =
       ".rail-astro[aria-pressed=\"true\"]{box-shadow:0 0 0 1.5px rgba(180,220,255,.55),0 0 14px rgba(140,200,255,.35)}" +
-      ".rail-sunvis{display:none}" +
-      "body.astro-on .rail-sunvis{display:flex}" +
-      ".rail-sunvis[aria-pressed=\"true\"]{box-shadow:0 0 0 1.5px rgba(255,200,80,.7),0 0 14px rgba(255,170,40,.45)}" +
       ".astro-root{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}" +
       ".astro-dust,.astro-hands{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}" +
       ".astro-hands{top:auto;height:48%;}" +
@@ -80,15 +77,17 @@
       ".astro-sunrefl{position:absolute;left:8%;right:18%;top:4%;height:34%;border-radius:50% 50% 40% 40%/90% 90% 30% 30%;" +
         "background:linear-gradient(180deg,rgba(255,236,170,.34),rgba(255,200,80,.05) 55%,transparent);" +
         "transform:rotate(-8deg);filter:blur(1.4px);opacity:.8;mix-blend-mode:screen}" +
-      ".astro-backwrap{position:fixed;top:0;left:0;z-index:46;pointer-events:none;" +
+      ".astro-backwrap{position:fixed;top:0;left:0;z-index:46;pointer-events:none;display:flex;align-items:center;gap:8px;" +
         "padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px calc(14px + env(safe-area-inset-left,0px))}" +
+      ".astro-sunbtn{pointer-events:auto;flex:0 0 40px;width:40px;height:40px;padding:0;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(12,22,44,0.74);border:1px solid rgba(130,170,230,0.2);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer;touch-action:manipulation;-webkit-appearance:none;appearance:none}" +
+      ".astro-sunbtn[aria-pressed=\"true\"]{box-shadow:0 0 0 1.5px rgba(255,200,80,.7),0 0 14px rgba(255,170,40,.45)}" +
       ".astro-back{pointer-events:auto;display:flex;align-items:center;gap:6px;height:40px;padding:0 14px 0 10px;" +
         "border-radius:12px;color:#e8eef9;font:600 15px/1 system-ui,-apple-system,Segoe UI,sans-serif;" +
         "background:rgba(12,22,44,0.74);border:1px solid rgba(130,170,230,0.2);" +
         "backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer;" +
         "touch-action:manipulation;-webkit-appearance:none;appearance:none}" +
       ".astro-back span{font-size:18px;line-height:1}" +
-      ".astro-thrust{position:fixed;left:calc(8px + env(safe-area-inset-left,0px));top:50%;transform:translateY(-40%);" +
+      ".astro-thrust{position:fixed;left:calc(8px + env(safe-area-inset-left,0px));top:58%;transform:translateY(-50%);" +
         "z-index:45;pointer-events:auto;width:58px;height:158px;border-radius:6px;padding:6px 2px;box-sizing:border-box;" +
         "display:flex;flex-direction:column;gap:2px;" +
         "background:rgba(2,12,24,0.42);border:1px solid rgba(80,220,255,0.28);" +
@@ -413,8 +412,16 @@
     b.innerHTML = "<span>←</span>Назад";
     b.addEventListener("click", function () { api.exit(); });
     wrap.appendChild(b);
+    var sb = document.createElement("button");
+    sb.type = "button";
+    sb.className = "astro-sunbtn";
+    sb.setAttribute("aria-pressed", "false");
+    sb.innerHTML = '<svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M4.4 12.4C4.4 7.4 7.2 4 11 4s6.6 3.4 6.6 8.4" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/><path d="M5.6 12.2h10.8c0 1.15-1.15 2.05-2.7 2.55-.85.28-1.85.45-2.7.45s-1.85-.17-2.7-.45c-1.55-.5-2.7-1.4-2.7-2.55z" fill="#e8b84a" stroke="#f0d080" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+    sb.addEventListener("click", function () { api.onSunVisor(); });
+    wrap.appendChild(sb);
     document.body.appendChild(wrap);
     backEl = wrap;
+    sunBtn = sb;
     var th = document.createElement("div");
     th.className = "astro-thrust";
     th.setAttribute("role", "group");
@@ -423,7 +430,6 @@
     document.body.appendChild(th);
     thrustEl = th;
     btn = document.querySelector(".rail-astro");
-    sunBtn = document.querySelector(".rail-sunvis");
     seedDust();
     seedClouds();
   }
@@ -431,7 +437,7 @@
   function relabel() {
     if (backEl) {
       var lab = T("Назад");
-      var b = backEl.querySelector("button");
+      var b = backEl.querySelector(".astro-back");
       if (b) {
         b.setAttribute("aria-label", lab);
         b.innerHTML = "<span>←</span>" + lab;
@@ -447,7 +453,7 @@
       el.setAttribute("aria-label", title);
       el.setAttribute("aria-pressed", pressed ? "true" : "false");
     }
-    var sb = sunBtn || document.querySelector(".rail-sunvis");
+    var sb = sunBtn || (backEl && backEl.querySelector(".astro-sunbtn"));
     sunBtn = sb;
     if (sb) {
       var st = sunOn ? T("Поднять солнечное забрало") : T("Опустить солнечное забрало");

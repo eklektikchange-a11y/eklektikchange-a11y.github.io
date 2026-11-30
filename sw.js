@@ -1,5 +1,5 @@
 /* Eklektik World app-shell cache. Live tiles and APIs are never cached. */
-const CACHE = 'eklektik-world-v23-t523u';
+const CACHE = 'eklektik-world-v23-t528u';
 const SHELL = [
   './',
   './index.html',
@@ -12,10 +12,10 @@ const SHELL = [
   './a/maplibre.js',
   './a/liberty.js',
   './a/limb.js',
-  './a/tr.js?v=t523u',
-  './a/app.js?v=t523u',
-  './a/ewpins.js?v=t523u',
-  './a/ewcompass.js?v=t523u',
+  './a/tr.js?v=t528u',
+  './a/app.js?v=t528u',
+  './a/ewpins.js?v=t528u',
+  './a/ewcompass.js?v=t528u',
   './a/poleN.png',
   './a/poleS.png',
   './a/gr.json',
