@@ -807,11 +807,11 @@
       ctx.globalCompositeOperation = "lighter";
       var gp = 0.5 + 0.5 * Math.sin((t / RING_MS + phase) * Math.PI * 2);
       ctx.globalAlpha = (0.7 + 0.28 * gp) * ra;
-      ctx.drawImage(GLOWB, tx - 15 * px, ty - 5 * px, 30 * px, 10 * px);
+      ctx.drawImage(GLOWB, tx - 8 * px, ty - 3 * px, 16 * px, 6 * px);
       ctx.strokeStyle = "rgb(170,255,210)";
       for (j = 0; j < RINGS; j++) { // back halves (behind the pin)
-        u = (t / RING_MS + phase + j / RINGS) % 1; rx = (2.5 + 19 * (1 - (1 - u) * (1 - u))) * px * (0.55 + 0.45 * ra); al = 0.95 * (1 - u) * (1 - u) * ra;
-        ctx.globalAlpha = al * 0.8; ctx.lineWidth = (0.55 + 1.5 * (1 - u)) * px * (0.65 + 0.35 * ra);
+        u = (t / RING_MS + phase + j / RINGS) % 1; rx = (1.2 + 9 * (1 - (1 - u) * (1 - u))) * px * (0.55 + 0.45 * ra); al = 0.50 * (1 - u) * (1 - u) * ra;
+        ctx.globalAlpha = al * 0.8; ctx.lineWidth = (0.35 + 0.9 * (1 - u)) * px * (0.65 + 0.35 * ra);
         ctx.beginPath(); ctx.ellipse(tx, ty, rx, rx * 0.32, 0, Math.PI, Math.PI * 2); ctx.stroke();
       }
       ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
@@ -840,8 +840,8 @@
     ctx.globalCompositeOperation = "lighter";
     if (ra > 0.02) {
     for (j = 0; j < RINGS; j++) { // front halves
-      u = (t / RING_MS + phase + j / RINGS) % 1; rx = (2.5 + 19 * (1 - (1 - u) * (1 - u))) * px * (0.55 + 0.45 * ra); al = 0.95 * (1 - u) * (1 - u) * ra;
-      ctx.globalAlpha = al; ctx.lineWidth = (0.55 + 1.5 * (1 - u)) * px * (0.65 + 0.35 * ra);
+      u = (t / RING_MS + phase + j / RINGS) % 1; rx = (1.2 + 9 * (1 - (1 - u) * (1 - u))) * px * (0.55 + 0.45 * ra); al = 0.50 * (1 - u) * (1 - u) * ra;
+      ctx.globalAlpha = al; ctx.lineWidth = (0.35 + 0.9 * (1 - u)) * px * (0.65 + 0.35 * ra);
       ctx.beginPath(); ctx.ellipse(tx, ty, rx, rx * 0.32, 0, 0, Math.PI); ctx.stroke();
     }
     for (j = 0; j < SPARKS; j++) { // small glints drifting out from the base and fading
@@ -1089,12 +1089,12 @@
     return 1e9;
   }
   function pinScaleOf(z) {
-    /* t604u: continuous zoom scale — ~0.32 at globe (z<=1.5), 0.40 at z=2, 1 at z>=5. */
+    /* t635u: t604u curve +45% — ~0.46 at globe (z<=1.5), 0.58 at z=2, 1.45 at z>=5. */
     if (!(z > 0) && z !== 0) return 1;
-    if (z >= 5) return 1;
-    if (z <= 1.5) return 0.32;
-    if (z <= 2) return 0.32 + 0.08 * (z - 1.5) / 0.5;
-    return 0.40 + 0.60 * (z - 2) / 3;
+    if (z >= 5) return 1.45;
+    if (z <= 1.5) return 0.464;
+    if (z <= 2) return 0.464 + 0.116 * (z - 1.5) / 0.5;
+    return 0.58 + 0.87 * (z - 2) / 3;
   }
   function ringAmtOf(z) {
     if (!(z > 0) && z !== 0) return 1;

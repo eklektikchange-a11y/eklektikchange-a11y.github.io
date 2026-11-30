@@ -30,10 +30,15 @@ button{-webkit-appearance:none;appearance:none}
 .gm{position:relative;width:0;height:0;cursor:pointer}
 .gm-pin{position:absolute;left:-16px;top:-47px;width:32px;height:48px;display:block;filter:none;transform-origin:50% 100%;transition:transform .2s}
 .gm-pin path{transition:fill .2s}
-.gm-label{position:absolute;left:17px;top:-42px;white-space:nowrap;font:700 15px/20px "Avenir Next","Avenir","Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Arial,sans-serif;letter-spacing:.03em;color:#fff;text-shadow:0 0 1px #000,0 0 3px #000,0 0 6px #000,0 0 12px rgba(0,0,0,.95),0 1px 3px #000,0 2px 6px rgba(0,0,0,.85);transition:opacity .2s;pointer-events:none}
+.gm-label{position:absolute;left:18px;top:-50px;white-space:nowrap;font:700 16px/20px "Avenir Next","Avenir","Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Arial,sans-serif;letter-spacing:.02em;color:#fff;padding:2px 8px 3px;border-radius:10px;background:rgba(6,16,12,.78);box-shadow:0 0 0 1px rgba(46,200,110,.5),0 0 12px rgba(34,197,94,.22),0 2px 8px rgba(0,0,0,.4);text-shadow:0 1px 2px rgba(0,0,0,.85);transition:opacity .2s;pointer-events:none;z-index:6}
 .gm-label .gm-ch{display:inline-block;will-change:transform;animation:gmlw 2.4s ease-in-out infinite;animation-delay:calc(var(--i,0)*-.1s)}
 @keyframes gmlw{0%,100%{transform:translateY(0)}45%{transform:translateY(-1.6px)}70%{transform:translateY(.35px)}}
 .gm-nolabel .gm-label{opacity:0}
+.gm-lab-left .gm-label{left:auto;right:18px}
+.gm-lab-up .gm-label{top:-72px}
+.gm-home .gm-label,.gm-home .gm-badge{background:none;box-shadow:none;padding:0;border-radius:0;z-index:6}
+.gm-bp{z-index:0}
+
 .gm-hidden{display:none!important}
 .gm-rings-off .gm:not(.gm-home) .gm-bp{display:none!important;animation:none}
 
@@ -100,7 +105,7 @@ button{-webkit-appearance:none;appearance:none}
 .gm-pulse{position:absolute;left:-11px;top:-11px;width:22px;height:22px;border-radius:50%;border:2px solid rgba(74,222,128,.95);box-shadow:0 0 6px rgba(74,222,128,.45);pointer-events:none;will-change:transform,opacity;transform:scale(.35);opacity:0;animation:gmp 1.8s cubic-bezier(.22,.61,.36,1) infinite}
 .gm-pulse.gm-p2{animation-delay:-.6s}
 .gm-pulse.gm-p3{animation-delay:-1.2s}
-.gm-bp{position:absolute;left:-13px;top:-13px;width:26px;height:26px;border-radius:50%;border:2px solid rgba(170,255,210,.9);box-shadow:0 0 10px rgba(100,255,180,.55);pointer-events:none;will-change:transform,opacity;transform:scale(.45);opacity:0;display:block;animation:gmbp calc(var(--pd,1.2s)*2) ease-in-out infinite;animation-delay:var(--pdl,0s)}
+.gm-bp{position:absolute;left:-13px;top:-13px;width:26px;height:26px;border-radius:50%;border:1.5px solid rgba(170,255,210,.7);box-shadow:0 0 5px rgba(100,255,180,.35);pointer-events:none;will-change:transform,opacity;transform:scale(.45);opacity:0;display:block;animation:gmbp calc(var(--pd,1.2s)*2) ease-in-out infinite;animation-delay:var(--pdl,0s);z-index:0}
 .gm-bp.gm-p2{animation-delay:calc(var(--pdl,0s) - .7s)}
 .gm-bp.gm-p3{animation-delay:calc(var(--pdl,0s) - 1.4s)}
 @keyframes gmbp{0%,100%{transform:scale(var(--bps0,.45));opacity:var(--bpo0,.28)}50%{transform:scale(var(--bps1,1.55));opacity:var(--bpo1,.8)}}
@@ -129,7 +134,7 @@ button{-webkit-appearance:none;appearance:none}
 .gm-small:not(.gm-home) .gm-pin{transform:scale(calc(var(--ewps,1)*0.7));transform-origin:50% 100%;transition:none}
 .gm-small .gm-label{font-size:13px;left:12px;top:-36px}
 .gm-sel:not(.gm-home) .gm-pin{transform:scale(calc(var(--ewps,1)*1.28));transform-origin:50% 100%;transition:none}
-.gm:not(.gm-home){opacity:calc((1 - .65*var(--spk,0)) * var(--ewvf,1));transition:opacity .2s linear;--bps0:calc(.45 * var(--ewring,1));--bps1:calc(1.55 * var(--ewring,1));--bpo0:calc(.28 * var(--ewring,1));--bpo1:calc(.8 * var(--ewring,1))}
+.gm:not(.gm-home){opacity:calc((1 - .65*var(--spk,0)) * var(--ewvf,1));transition:opacity .2s linear;--bps0:calc(.22 * var(--ewring,1) * var(--ewps,1));--bps1:calc(.78 * var(--ewring,1) * var(--ewps,1));--bpo0:calc(.14 * var(--ewring,1));--bpo1:calc(.38 * var(--ewring,1))}
 .ew-visit-far .gm,.ew-visit-far .gm-home{pointer-events:none!important}
 .gm:not(.gm-home) .gm-pin{animation:none}
 @keyframes gmbreath{0%{scale:.8}100%{scale:1.25}}
@@ -332,7 +337,7 @@ function late(){pf("music-b64");setTimeout(grb,1500);window.__loadTR();setTimeou
 fetch("a/cur-img.json").then(function(r){return r.text()}).then(function(t){var e=document.createElement("script");e.type="application/json";e.id="cur-img";e.text=t;document.body.appendChild(e);window.dispatchEvent(new Event("asset:cur-img"))}).catch(function(){})},400)}
 var TRL=0;window.__loadTR=function(){if(TRL)return;TRL=1;var e=document.createElement("script");e.src="a/tr.js";e.async=true;document.body.appendChild(e)};
 var lg="ru";try{lg=localStorage.getItem("ew_lang")||"ru"}catch(e){}
-var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).concat(["ewpins.js","ewcompass.js","app.js","baikonur23.js","iss23.js"]);if(lg!="ru")TRL=1;L.forEach(function(f,i){var e=document.createElement("script");e.src="a/"+f+(f==="app.js"?"?v=t637u":(f==="tr.js"||f==="ewpins.js"||f==="ewcompass.js"?"?v=t613u":(f==="iss23.js"?"?v=t628u":(f==="baikonur23.js"?"?v=t558u":""))));e.async=false;if(i==L.length-1)e.onload=after;document.body.appendChild(e)});})();</script>
+var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).concat(["ewpins.js","ewcompass.js","app.js","baikonur23.js","iss23.js"]);if(lg!="ru")TRL=1;L.forEach(function(f,i){var e=document.createElement("script");e.src="a/"+f+(f==="app.js"||f==="tr.js"||f==="ewpins.js"||f==="ewcompass.js"?"?v=t635u":(f==="iss23.js"?"?v=t628u":(f==="baikonur23.js"?"?v=t558u":"")));e.async=false;if(i==L.length-1)e.onload=after;document.body.appendChild(e)});})();</script>
 <script>window.__ewAstroTap=function(){
   try{if(window.J&&J.unlock)J.unlock()}catch(e){}
   var go=function(){window.__astro23&&window.__astro23.onHelmet()};
@@ -345,7 +350,7 @@ var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).conca
   s.onerror=function(){window.__astroLd=null};
   document.head.appendChild(s);
 };
-window.__ewBuild='t637u';
+window.__ewBuild='t635u';
 if('serviceWorker' in navigator){
   var __ewReloading=false;
   navigator.serviceWorker.addEventListener('controllerchange',function(){
