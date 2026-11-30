@@ -1,6 +1,6 @@
-/*! Eklektik World T-607u — first-person EVA arms: worn cream quilted gloves, landscape 30/70, palm idle. Lazy-loaded with astronaut mode. */
+/*! Eklektik World T-616u — first-person EVA arms: quilted gloves, 3/4 FPS rest idle, landscape 30/70. Lazy-loaded with astronaut mode. */
 (function () {
-  if (window.__astroArms && window.__astroArms._v === "t607u") return;
+  if (window.__astroArms && window.__astroArms._v === "t616u") return;
 
   var gl = null, canvas = null, prog = null;
   var meshes = {};
@@ -92,9 +92,23 @@
        that same NDC (~20/80) and read too wide; pull in to ~30/70. */
     var k = 1, key;
     if (land) k = (a / DESIGN_ASPECT) * (0.40 / 0.603);
-    ARM.shX = SH_X0 + TGT0.idle[0] * (k - 1);
-    for (key in TGT0) TGT[key] = [TGT0[key][0] * k, TGT0[key][1], TGT0[key][2]];
-    IDLE = idlePoseSolved();
+    /* Portrait: translate the rest pose outward (same IK shape) so the
+       inward 3/4 fingers leave a gap instead of meeting at the midline.
+       Landscape already sits at ~30/70. Visor targets stay on the design X. */
+    var xOff = land ? 0 : 0.040;
+    ARM.shX = SH_X0 + TGT0.idle[0] * (k - 1) + xOff;
+    for (key in TGT0) {
+      var off = (key === "visorH" || key === "visorL") ? 0 : xOff;
+      TGT[key] = [TGT0[key][0] * k + off, TGT0[key][1], TGT0[key][2]];
+    }
+    if (typeof POLE_REST0 !== "undefined") {
+      POLE_REST[0] = POLE_REST0[0] + xOff;
+      POLE_BACK[0] = POLE_BACK0[0] + xOff;
+      POLE_WATCH[0] = POLE_WATCH0[0] + xOff;
+      POLE_PALM[0] = POLE_PALM0[0] + xOff;
+      POLE_CROSS[0] = POLE_CROSS0[0] + xOff;
+    }
+    refreshIdle();
     VISOR_HIGH = VISOR_LOW = VISOR_HIGH_OPEN = VISOR_LOW_OPEN = null;
     return true;
   }
@@ -640,12 +654,12 @@
 
     /* Chunky quilted fingers (3 fabric segments) + worn tan/leather caps. */
     var bases = [
-      { x: -0.036, z: 0.078, len: [0.036, 0.032, 0.026], r: [0.0160, 0.0150, 0.0136], curl: 0.90 },
-      { x: -0.012, z: 0.086, len: [0.038, 0.034, 0.028], r: [0.0168, 0.0156, 0.0140], curl: 1.00 },
-      { x:  0.012, z: 0.084, len: [0.036, 0.032, 0.026], r: [0.0160, 0.0150, 0.0136], curl: 1.06 },
-      { x:  0.036, z: 0.072, len: [0.030, 0.026, 0.022], r: [0.0144, 0.0134, 0.0122], curl: 1.14 }
+      { x: -0.036, z: 0.078, len: [0.036, 0.032, 0.026], r: [0.0160, 0.0150, 0.0136], curl: 0.68 },
+      { x: -0.012, z: 0.086, len: [0.038, 0.034, 0.028], r: [0.0168, 0.0156, 0.0140], curl: 0.94 },
+      { x:  0.012, z: 0.084, len: [0.036, 0.032, 0.026], r: [0.0160, 0.0150, 0.0136], curl: 1.20 },
+      { x:  0.036, z: 0.072, len: [0.030, 0.026, 0.022], r: [0.0144, 0.0134, 0.0122], curl: 1.44 }
     ];
-    var spreads = [-0.18, -0.05, 0.08, 0.24];
+    var spreads = [-0.16, -0.04, 0.07, 0.22];
     for (var i = 0; i < 4; i++) {
       var f = bases[i];
       var fx = f.x, fy = 0.004, fz = f.z;
@@ -664,46 +678,62 @@
       ellipAt(fm, 0, 0, fz + 0.011, f.r[2] * 1.08, f.r[2] * 0.78, f.r[2] * 1.62, MAT.tip);
     }
 
-    /* Thumb tucked along the palm — not a thumbs-up. Quilted + tan cap. */
-    var tm = joint(hand, -0.036, -0.002, 0.024, 0.46 + P.th * 0.22, -0.38, 0.18);
+    /* Relaxed thumb along the radial side — not a thumbs-up, not palmar-tucked. */
+    var tm = joint(hand, -0.034, 0.002, 0.026, 0.32 + P.th * 0.18, -0.24, 0.10);
     ellipAt(tm, 0, 0, 0.024, 0.0160, 0.0144, 0.030, MAT.quilt);
-    tm = joint(tm, 0, 0, 0.034, 0.50 + P.th * 0.28, -0.08, 0.02);
+    tm = joint(tm, 0, 0, 0.034, 0.34 + P.th * 0.20, -0.05, 0.02);
     ellipAt(tm, 0, 0, 0.020, 0.0148, 0.0132, 0.026, MAT.quilt);
     ellipAt(tm, 0, 0, 0.040, 0.0136, 0.0104, 0.018, MAT.tip);
   }
 
   /* ---------- poses (IK from the shoulder, then clamped wrist/fingers) ---------- */
-  var POLE_REST = [0.25, -1.00, 0.20];
-  var POLE_PALM = [-0.20, -1.00, 0.30];
-  var POLE_CROSS = [0.15, -0.50, 0.50];
-  var POLE_WATCH = [0.30, -0.80, 0.30];
-  var POLE_BACK = [0.70, -0.60, 0.20];
-  function idlePoseSolved() {
-    /* Lower-left / lower-right corners. Idle presents the PALM toward the
-       visor via forearm supination; wrist stays nearly straight.
-       World X follows TGT (widened in landscape). */
-    var t = TGT.idle;
-    return poseFromIk(t[0], t[1], t[2], POLE_REST, {
-      wrP: 0.12, wrY: 0, wrR: 0, curl: 0.38, th: 0.40, spread: 1.08, palm: 1
-    });
+  var POLE_REST0 = [0.48, -0.88, 0.14], POLE_REST = POLE_REST0.slice();
+  var POLE_PALM0 = [-0.20, -1.00, 0.30], POLE_PALM = POLE_PALM0.slice();
+  var POLE_CROSS0 = [0.15, -0.50, 0.50], POLE_CROSS = POLE_CROSS0.slice();
+  var POLE_WATCH0 = [0.30, -0.80, 0.30], POLE_WATCH = POLE_WATCH0.slice();
+  var POLE_BACK0 = [0.70, -0.60, 0.20], POLE_BACK = POLE_BACK0.slice();
+  /* 3/4 FPS rest: slightly pronated so the camera sees the thumb-side / back
+     of the glove and a sliver of the palm edge — not flat palmar, not flat
+     dorsal, not edge-on. Kind "L"/"R" is in unmirrored (right-arm) space;
+     drawArm mirrors the left. Soft L/R asymmetry. */
+  function restWrist() {
+    /* Identical unmirrored rest for both arms — drawArm's X-mirror makes
+       a true left/right pair. Thumb sits on −X (toward the chest / other
+       hand). palm~0.22 is a 3/4: thumb-side up-inward, a little of the back. */
+    return { wrP: 0.18, wrY: 0, wrR: 0, curl: 0.50, th: 0.22, spread: 1.00, palm: 0.08 };
   }
-  var IDLE = idlePoseSolved();
-  function reachPose(t) {
-    var a = IDLE, p = TGT.reach;
+  function idlePoseSolved() {
+    var t = TGT.idle;
+    return poseFromIk(t[0], t[1], t[2], POLE_REST, restWrist());
+  }
+  var IDLE_L = idlePoseSolved(), IDLE_R = idlePoseSolved();
+  var IDLE = IDLE_R;
+  function refreshIdle() {
+    var p = idlePoseSolved();
+    IDLE_L = copyPose(p, idlePose());
+    IDLE_R = copyPose(p, idlePose());
+    IDLE = IDLE_R;
+  }
+  function reachPose(t, kind) {
+    var a = kind === "L" ? IDLE_L : IDLE_R;
+    var wr = restWrist();
+    var p = TGT.reach;
     var b = poseFromIk(p[0], p[1], p[2], POLE_REST, {
-      wrP: 0.10, wrY: 0, wrR: 0, curl: 0.26, th: 0.20, spread: 1.16, palm: 1
+      wrP: wr.wrP, wrY: wr.wrY, wrR: wr.wrR, curl: 0.28, th: 0.18, spread: 1.12, palm: wr.palm
     });
     return clampPose(lerpPose(a, b, t, {}));
   }
   /* Backward thrust: falling-back reflex, but weightless — arms drift
      forward and up, spread outward, fingers open. Legal joints only;
      hands stay in the lower third, never a vertical forearm at the edge. */
-  function backPose(b) {
+  function backPose(b, kind) {
+    var a = kind === "L" ? IDLE_L : IDLE_R;
+    var wr = restWrist();
     var p = TGT.back;
     var tgt = poseFromIk(p[0], p[1], p[2], POLE_BACK, {
-      wrP: 0.10, wrY: 0, wrR: 0, curl: 0.22, th: 0.18, spread: 1.22, palm: 1
+      wrP: wr.wrP, wrY: wr.wrY, wrR: wr.wrR, curl: 0.24, th: 0.16, spread: 1.16, palm: wr.palm
     });
-    return clampPose(lerpPose(IDLE, tgt, b, {}));
+    return clampPose(lerpPose(a, tgt, b, {}));
   }
 
   var POLE_VISOR = [0.35, -0.15, 0.65];
@@ -778,7 +808,7 @@
     resetGesture(0, 30);
     var p = visorPose(!!closing, tNorm);
     copyPose(p, poseR);
-    copyPose(IDLE, poseL);
+    copyPose(IDLE_L, poseL);
     copyPose(poseR, tmpPR);
     copyPose(poseL, tmpPL);
   }
@@ -802,21 +832,22 @@
   }
 
   var GESTURE_IDS = ["flexBoth","flexL","flexR"];
-  function flexPose() {
-    var t = TGT.flex;
-    return poseFromIk(t[0], t[1], t[2], POLE_REST, {
-      wrP: 0.12, wrY: 0, wrR: 0, curl: 0.22, th: 0.36, spread: 1.12, palm: 1
-    });
+  function flexPose(kind) {
+    var src = kind === "L" ? IDLE_L : IDLE_R;
+    var o = copyPose(src, idlePose());
+    o.curl = 0.34;
+    o.th = 0.18;
+    o.spread = 1.06;
+    return clampPose(o);
   }
   function gesturePair(id, now) {
-    var L = copyPose(IDLE, tmpQL), R = copyPose(IDLE, tmpQR);
+    var L = copyPose(IDLE_L, tmpQL), R = copyPose(IDLE_R, tmpQR);
     /* Subtle in-place gestures. Idle/flex/cuff keep palms toward the visor;
        watch (and visor reach) stay dorsal. Never cross the center line. */
     if (id === "flexBoth" || id === "flexL" || id === "flexR" ||
         id === "palmsBoth" || id === "palmL" || id === "palmR") {
-      var fl = flexPose();
-      if (id !== "flexR" && id !== "palmR") copyPose(fl, L);
-      if (id !== "flexL" && id !== "palmL") copyPose(fl, R);
+      if (id !== "flexR" && id !== "palmR") copyPose(flexPose("L"), L);
+      if (id !== "flexL" && id !== "palmL") copyPose(flexPose("R"), R);
     } else if (id === "watchL") {
       var tw = TGT.watch;
       copyPose(poseFromIk(tw[0], tw[1], tw[2], POLE_WATCH, {
@@ -904,6 +935,21 @@
     applyLayout();
   }
 
+  function applySway(src, out, now, phase, amt) {
+    var d = copyPose(src, out || idlePose());
+    var a = amt == null ? 1 : amt;
+    var br = Math.sin(now * 1.31 + phase);
+    var br2 = Math.sin(now * 0.62 + phase * 0.7);
+    var micro = Math.sin(now * 0.41 + phase);
+    d.shP += (0.018 * br + 0.006 * micro) * a;
+    d.shY += 0.008 * Math.sin(now * 0.33 + 1.1 + phase) * a;
+    d.shR += (0.010 * br2 + 0.005 * Math.sin(now * 0.29 + 0.4 + phase)) * a;
+    d.el  += (-0.014 * br + 0.005 * Math.sin(now * 0.37 + 0.7 + phase)) * a;
+    d.wrP += 0.010 * br * a;
+    d.curl = clampf(d.curl + 0.025 * br * a, 0, 1);
+    d.palm = clampf(d.palm + 0.02 * br2 * a, 0, 1);
+    return clampPose(d);
+  }
   function frame(thr) {
     if (!gl || !prog || !ready) return;
     var now = (typeof performance !== "undefined" ? performance.now() : Date.now()) * 0.001;
@@ -949,12 +995,12 @@
         }
       }
       if (vt >= VISOR_DUR) {
-        copyPose(IDLE, tmpPL);
-        copyPose(IDLE, tmpPR);
+        copyPose(IDLE_L, tmpPL);
+        copyPose(IDLE_R, tmpPR);
         cancelVisor(true);
         visorActive = false;
       } else {
-        copyPose(IDLE, tmpPL);
+        copyPose(IDLE_L, tmpPL);
         copyPose(visorPose(visor.closing, vt / VISOR_DUR), tmpPR);
       }
       damp(poseL, tmpPL, dt, 0.16);
@@ -965,10 +1011,18 @@
     var backW = backX < 0 ? 0 : backX > 1.15 ? 1.15 : backX;
 
     gW = stepGesture(now, dt, hasInput);
-    /* Drive both arms from idle → reach, then overlay back-thrust, then a gesture. */
-    var base = reachT > 0 ? reachPose(reachT) : copyPose(IDLE, tmpPL);
-    if (backW > 0.001) base = lerpPose(base, backPose(1), Math.min(1, backW), tmpPL);
-    copyPose(base, tmpPR);
+    /* Drive both arms from the 3/4 rest → reach, then overlay back-thrust, then a gesture. */
+    if (reachT > 0) {
+      copyPose(reachPose(reachT, "L"), tmpPL);
+      copyPose(reachPose(reachT, "R"), tmpPR);
+    } else {
+      copyPose(IDLE_L, tmpPL);
+      copyPose(IDLE_R, tmpPR);
+    }
+    if (backW > 0.001) {
+      lerpPose(tmpPL, backPose(1, "L"), Math.min(1, backW), tmpPL);
+      lerpPose(tmpPR, backPose(1, "R"), Math.min(1, backW), tmpPR);
+    }
     if (gW > 0.001 && gest.id && !hasInput) {
       var gp = gesturePair(gest.id, now);
       lerpPose(tmpPL, clampPose(gp.L), gW, tmpPL);
@@ -980,25 +1034,12 @@
     damp(poseR, tmpPR, dt, tau);
     }
 
-    /* almost-still residual — pressurized suit in zero-g, not a swim */
+    /* Subtle breathing sway (~4.8s) plus a tiny residual — like a suit at rest,
+       not a swim. Left and right are slightly out of phase. */
     var idle = visor.on ? 0.15 : (1 - Math.min(1, Math.abs(thrCl) * 1.6));
     if (gW > 0.4) idle *= 0.35;
-    function jitter(src, phase) {
-      return {
-        shP: src.shP + 0.010 * Math.sin(now * 0.41 + phase) * idle,
-        shY: src.shY + 0.007 * Math.sin(now * 0.33 + 1.1 + phase) * idle,
-        shR: src.shR + 0.008 * Math.sin(now * 0.29 + 0.4 + phase) * idle,
-        el:  src.el  + 0.008 * Math.sin(now * 0.37 + 0.7 + phase) * idle,
-        wrP: src.wrP + 0.006 * Math.sin(now * 0.45 + 1.8 + phase) * idle,
-        wrY: src.wrY,
-        wrR: src.wrR,
-        curl: src.curl,
-        th: src.th,
-        spread: src.spread
-      };
-    }
-    var jR = clampPose(jitter(poseR, 0));
-    var jL = clampPose(jitter(poseL, 1.7));
+    var jR = applySway(poseR, tmpQR, now, 0.00, idle);
+    var jL = applySway(poseL, tmpQL, now, 0.42, idle);
 
     resize();
     gl.clearColor(0, 0, 0, 0);
@@ -1052,10 +1093,10 @@
     lastT = 0;
     backX = 0; backV = 0;
     applyLayout(true);
-    IDLE = idlePoseSolved();
+    refreshIdle();
     VISOR_HIGH = VISOR_LOW = VISOR_HIGH_OPEN = VISOR_LOW_OPEN = null;
     cancelVisor(false);
-    poseL = copyPose(IDLE, idlePose()); poseR = copyPose(IDLE, idlePose());
+    poseL = copyPose(IDLE_L, idlePose()); poseR = copyPose(IDLE_R, idlePose());
     resetGesture(0, 8 + Math.random() * 12);
     if (!layoutBound && typeof window !== "undefined") {
       layoutBound = true;
@@ -1080,9 +1121,10 @@
     backX = Math.max(0, -thrCl);
     backV = 0;
     resetGesture(0, 30);
-    var base = clampPose(thrCl >= 0 ? reachPose(thrCl) : backPose(-thrCl));
-    copyPose(base, poseL);
-    copyPose(base, poseR);
+    var kindThr = thrCl >= 0 ? "reach" : "back";
+    var u = thrCl >= 0 ? thrCl : -thrCl;
+    copyPose(clampPose(kindThr === "reach" ? reachPose(u, "L") : backPose(u, "L")), poseL);
+    copyPose(clampPose(kindThr === "reach" ? reachPose(u, "R") : backPose(u, "R")), poseR);
     lastT = 0;
   }
   function playGesture(id) {
@@ -1097,22 +1139,34 @@
     gest.hold = id === "watchL" ? 1.5 : 2.0;
   }
 
+  function holdSway(tSec) {
+    refreshIdle();
+    cancelVisor(false);
+    backX = 0; backV = 0;
+    resetGesture(0, 30);
+    var t = tSec == null ? 0 : tSec;
+    applySway(IDLE_L, poseL, t, 0.42, 1);
+    applySway(IDLE_R, poseR, t, 0.00, 1);
+    copyPose(poseL, tmpPL); copyPose(poseR, tmpPR);
+    lastT = 0;
+    still = true;
+  }
   function holdGesture(id) {
     cancelVisor(false);
     backX = 0; backV = 0;
     if (!id || id === "idle") {
       resetGesture(0, 30);
-      IDLE = idlePoseSolved();
-      copyPose(IDLE, poseL); copyPose(IDLE, poseR);
-      copyPose(IDLE, tmpPL); copyPose(IDLE, tmpPR);
+      refreshIdle();
+      copyPose(IDLE_L, poseL); copyPose(IDLE_R, poseR);
+      copyPose(IDLE_L, tmpPL); copyPose(IDLE_R, tmpPR);
       lastT = 0;
       still = true;
       return;
     }
     if (id === "reach") { snap(1); still = true; return; }
-    if (id === "back") { snap(-1); backX = 1; backV = 0; copyPose(backPose(1), poseL); copyPose(poseL, poseR); copyPose(poseL, tmpPL); copyPose(poseR, tmpPR); lastT = 0; still = true; return; }
-    if (id === "backMid") { snap(0); backX = 0.55; backV = 0; copyPose(backPose(0.55), poseL); copyPose(poseL, poseR); copyPose(poseL, tmpPL); copyPose(poseR, tmpPR); lastT = 0; still = true; return; }
-    if (id === "backHold") { snap(-1); backX = 1.15; backV = 0; copyPose(backPose(1.15), poseL); copyPose(poseL, poseR); copyPose(poseL, tmpPL); copyPose(poseR, tmpPR); lastT = 0; still = true; return; }
+    if (id === "back") { snap(-1); backX = 1; backV = 0; copyPose(backPose(1, "L"), poseL); copyPose(backPose(1, "R"), poseR); copyPose(poseL, tmpPL); copyPose(poseR, tmpPR); lastT = 0; still = true; return; }
+    if (id === "backMid") { snap(0); backX = 0.55; backV = 0; copyPose(backPose(0.55, "L"), poseL); copyPose(backPose(0.55, "R"), poseR); copyPose(poseL, tmpPL); copyPose(poseR, tmpPR); lastT = 0; still = true; return; }
+    if (id === "backHold") { snap(-1); backX = 1.15; backV = 0; copyPose(backPose(1.15, "L"), poseL); copyPose(backPose(1.15, "R"), poseR); copyPose(poseL, tmpPL); copyPose(poseR, tmpPR); lastT = 0; still = true; return; }
     playGesture(id);
     gest.phase = "hold";
     var gp = gesturePair(id, 0);
@@ -1124,12 +1178,13 @@
   }
 
   window.__astroArms = {
-    _v: "t607u",
+    _v: "t616u",
     init: init,
     frame: frame,
     snap: snap,
     playGesture: playGesture,
     holdGesture: holdGesture,
+    holdSway: holdSway,
     playVisor: playVisor,
     holdVisor: holdVisor,
     isVisorBusy: isVisorBusy,
