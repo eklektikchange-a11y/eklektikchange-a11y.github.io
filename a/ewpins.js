@@ -1089,12 +1089,12 @@
     return 1e9;
   }
   function pinScaleOf(z) {
-    /* t635u: t604u curve +45% — ~0.46 at globe (z<=1.5), 0.58 at z=2, 1.45 at z>=5. */
+    /* t648u: t604u curve +30% — ~0.42 at globe, 0.52 at z=2, 1.30 at z>=5. */
     if (!(z > 0) && z !== 0) return 1;
-    if (z >= 5) return 1.45;
-    if (z <= 1.5) return 0.464;
-    if (z <= 2) return 0.464 + 0.116 * (z - 1.5) / 0.5;
-    return 0.58 + 0.87 * (z - 2) / 3;
+    if (z >= 5) return 1.30;
+    if (z <= 1.5) return 0.416;
+    if (z <= 2) return 0.416 + 0.104 * (z - 1.5) / 0.5;
+    return 0.52 + 0.78 * (z - 2) / 3;
   }
   function ringAmtOf(z) {
     if (!(z > 0) && z !== 0) return 1;
