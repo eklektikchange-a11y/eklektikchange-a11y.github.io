@@ -1,13 +1,13 @@
-/*! Eklektik World T-586u — first-person Orlan-style EVA arms: dorsal glove view, straight wrist, visor grab. Lazy-loaded with astronaut mode. */
+/*! Eklektik World T-591u — first-person Orlan-style EVA arms: wide landscape placement, palm-facing idle, visor/watch stay dorsal. Lazy-loaded with astronaut mode. */
 (function () {
-  if (window.__astroArms && window.__astroArms._v === "t586u") return;
+  if (window.__astroArms && window.__astroArms._v === "t591u") return;
 
   var gl = null, canvas = null, prog = null;
   var meshes = {};
-  var POSE_KEYS = ["shP","shY","shR","el","wrP","wrY","wrR","curl","th","spread","shLift"];
+  var POSE_KEYS = ["shP","shY","shR","el","wrP","wrY","wrR","curl","th","spread","shLift","palm"];
   function idlePose() {
     return { shP: 0.25, shY: -0.08, shR: 0.08, el: -0.75,
-      wrP: 0.10, wrY: 0, wrR: 0.04, curl: 0.44, th: 0.40, spread: 1, shLift: 0 };
+      wrP: 0.10, wrY: 0, wrR: 0, curl: 0.36, th: 0.22, spread: 1, shLift: 0, palm: 1 };
   }
   function copyPose(s, o) {
     var d = o || {};
@@ -32,7 +32,7 @@
     el:  [-140 * DEG, 0],
     wrP: [-60 * DEG, 60 * DEG],
     wrY: [-20 * DEG, 20 * DEG],
-    wrR: [-90 * DEG, 90 * DEG],
+    wrR: [-30 * DEG, 30 * DEG],
     curl: [0, 1],
     th: [0, 1],
     spread: [0.35, 2]
@@ -47,6 +47,58 @@
     faZ0: 0.016, faLen: 0.195, faR0: 0.050, faR1: 0.040,
     wristExtra: 0.022
   };
+  /* Portrait world-X is designed for a phone aspect (~390/844). In landscape
+     (width>height) the same NDC corners need a wider world X because the
+     horizontal FOV grows with aspect — otherwise both gloves collapse to
+     bottom-center over the Earth. Y/Z (and portrait) stay unchanged. */
+  var SH_X0 = 0.20;
+  var DESIGN_ASPECT = 390 / 844;
+  var TGT0 = {
+    idle:   [0.10, -0.11, 0.70],
+    reach:  [0.11, -0.08, 0.66],
+    back:   [0.14, -0.07, 0.66],
+    flex:   [0.10, -0.10, 0.68],
+    watch:  [0.10, -0.06, 0.66],
+    cuff:   [0.10, -0.10, 0.68],
+    visorH: [0.08,  0.22, 0.44],
+    visorL: [0.10,  0.20, 0.60]
+  };
+  function cloneTgt() {
+    var n = {}, k;
+    for (k in TGT0) n[k] = TGT0[k].slice();
+    return n;
+  }
+  var TGT = cloneTgt();
+  var layoutLand = false, layoutAspect = DESIGN_ASPECT, layoutBound = false;
+  function viewSize() {
+    var w, h;
+    if (canvas && (canvas.clientWidth || canvas.clientHeight)) {
+      w = canvas.clientWidth;
+      h = canvas.clientHeight;
+    } else if (typeof window !== "undefined") {
+      w = window.innerWidth;
+      h = window.innerHeight;
+    } else {
+      w = 390; h = 844;
+    }
+    return [w, Math.max(1, h)];
+  }
+  function applyLayout(force) {
+    var vh = viewSize(), a = vh[0] / vh[1], land = a > 1;
+    if (!force && land === layoutLand && Math.abs(a - layoutAspect) < 0.02) return false;
+    layoutLand = land;
+    layoutAspect = a;
+    var k = land ? a / DESIGN_ASPECT : 1, key;
+    ARM.shX = SH_X0 + TGT0.idle[0] * (k - 1);
+    for (key in TGT0) TGT[key] = [TGT0[key][0] * k, TGT0[key][1], TGT0[key][2]];
+    IDLE = idlePoseSolved();
+    VISOR_HIGH = VISOR_LOW = VISOR_HIGH_OPEN = VISOR_LOW_OPEN = null;
+    return true;
+  }
+  function onWinLayout() {
+    if (!ready || !canvas) return;
+    applyLayout();
+  }
   /* Visor reach only: raise the shoulder root so the glove can meet the brow
      handle. Sleeve start stays off the bottom of the frame. Idle/thrust/gestures
      keep the default shoulder height (shLift = 0). */
@@ -70,6 +122,7 @@
     p.th = clampf(p.th, LIM.th[0], LIM.th[1]);
     p.spread = clampf(p.spread == null ? 1 : p.spread, LIM.spread[0], LIM.spread[1]);
     p.shLift = clampf(p.shLift == null ? 0 : p.shLift, 0, 1);
+    p.palm = clampf(p.palm == null ? 1 : p.palm, 0, 1);
     return p;
   }
   function len3(x, y, z) { return Math.sqrt(x * x + y * y + z * z); }
@@ -139,6 +192,7 @@
       if (wr.curl != null) o.curl = wr.curl;
       if (wr.th != null) o.th = wr.th;
       if (wr.spread != null) o.spread = wr.spread;
+      if (wr.palm != null) o.palm = wr.palm;
     }
     return clampPose(o);
   }
@@ -333,7 +387,9 @@
     "void main(){vec4 w=uM*vec4(aP,1.0);vW=w.xyz;vN=normalize(uN*aN);vL=aP;gl_Position=uMVP*vec4(aP,1.0);}";
   var FS = "precision mediump float;varying vec3 vN,vW,vL;uniform vec3 uAlbedo,uL,uFill;uniform float uMetal,uRough,uAmbient,uFabric;" +
     "void main(){vec3 N=normalize(vN);" +
-    "if(uFabric>0.5){float w1=sin(vL.x*18.0+vL.z*11.0)*sin(vL.y*14.0);float w2=sin(vL.z*7.0+vL.x*5.0);N=normalize(N+vec3(w1*0.10+w2*0.05, w1*0.08, -w1*0.05));}" +
+    "float grip=0.0;" +
+    "if(uFabric>1.5){float gx=fract(vL.x*36.0);float gz=fract(vL.z*24.0);grip=step(0.28,gx)*step(0.28,gz);N=normalize(N+vec3((gx-0.5)*0.28,0.40*grip,-(gz-0.5)*0.22));}" +
+    "else if(uFabric>0.5){float w1=sin(vL.x*18.0+vL.z*11.0)*sin(vL.y*14.0);float w2=sin(vL.z*7.0+vL.x*5.0);N=normalize(N+vec3(w1*0.10+w2*0.05, w1*0.08, -w1*0.05));}" +
     "vec3 V=normalize(-vW);vec3 L=normalize(uL);vec3 F=normalize(uFill);" +
     "float ndl=max(dot(N,L),0.0);float wrap=max(dot(N,L)*0.5+0.5,0.0);" +
     "float ndf=max(dot(N,F),0.0);" +
@@ -343,6 +399,7 @@
     "vec3 col=uAlbedo*(amb + wrap*0.72 + ndl*0.40 + ndf*0.18);" +
     "col+=vec3(1.0,0.97,0.90)*sp*mix(0.10,0.85,uMetal);" +
     "float rim=pow(1.0-max(dot(N,V),0.0),2.0);col+=vec3(0.22,0.36,0.52)*rim*0.22;" +
+    "if(uFabric>1.5)col*=mix(0.72,1.10,grip);" +
     "col=col/(vec3(1.0)+col*0.18);" +
     "gl_FragColor=vec4(col,1.0);}";
 
@@ -388,6 +445,7 @@
     joint:  { c: [0.72, 0.68, 0.60], metal: 0.14, rough: 0.58, fabric: 0.35 },
     metal:  { c: [0.72, 0.78, 0.86], metal: 0.92, rough: 0.16, fabric: 0 },
     palm:   { c: [0.70, 0.64, 0.54], metal: 0.04, rough: 0.75, fabric: 1 },
+    grip:   { c: [0.36, 0.34, 0.32], metal: 0.03, rough: 0.88, fabric: 2 },
     plate:  { c: [0.78, 0.84, 0.90], metal: 0.96, rough: 0.10, fabric: 0 }
   };
 
@@ -483,19 +541,24 @@
     return m;
   }
 
-  /* Roll the wrist so the back of the glove (+Y, the plate) faces the visor.
-     wrR on the pose is a small offset from that, not an absolute roll.
-     This keeps 4 fingers side-by-side in a true first-person dorsal view
-     even as the forearm changes direction (idle, thrust, visor reach). */
-  function dorsalWrR(forearmM) {
-    var px = forearmM[12], py = forearmM[13], pz = forearmM[14];
-    var tx = -px, ty = -py, tz = -pz;
+  /* Forearm roll that points +Y (dorsal / plate) or -Y (palm) at the visor.
+     Applied to the whole forearm (supination/pronation), not the wrist.
+     wrR on the pose is only a small residual, clamped to ±30°. */
+  function viewRoll(forearmM, palm) {
+    var tx = -forearmM[12], ty = -forearmM[13], tz = -forearmM[14];
     var lx = tx * forearmM[0] + ty * forearmM[1] + tz * forearmM[2];
     var ly = tx * forearmM[4] + ty * forearmM[5] + tz * forearmM[6];
-    var wr = Math.atan2(-lx, ly);
-    if (wr > Math.PI * 0.5) wr -= Math.PI;
-    if (wr < -Math.PI * 0.5) wr += Math.PI;
-    return wr;
+    return palm ? Math.atan2(-lx, -ly) : Math.atan2(-lx, ly);
+  }
+  function lerpAng(a, b, u) {
+    var d = b - a;
+    while (d > Math.PI) d -= Math.PI * 2;
+    while (d < -Math.PI) d += Math.PI * 2;
+    return a + d * u;
+  }
+  function forearmRoll(forearmM, palmAmt) {
+    var u = palmAmt == null ? 1 : (palmAmt < 0 ? 0 : palmAmt > 1 ? 1 : palmAmt);
+    return lerpAng(viewRoll(forearmM, 0), viewRoll(forearmM, 1), u);
   }
 
   /* ---------- one arm ---------- */
@@ -518,9 +581,15 @@
     stripeAt(r, ARM.uaZ0 + 0.02, ARM.uaLen - ARM.uaZ0 - 0.04, ARM.uaR0, MAT.red);
 
     var elbow = joint(r, 0, 0, ARM.uaLen, P.el, 0, 0);
-    /* Blue Orlan elbow band */
+    /* Blue Orlan elbow band — stays with the upper-arm side of the joint. */
     torusAt(elbow, -0.004, 0.056, 0.012, 0, MAT.blue);
     torusAt(elbow, 0.010, 0.054, 0.009, 0, MAT.blue);
+
+    /* Supinate / pronate the whole forearm so the glove faces palm or dorsum
+       without breaking the wrist. */
+    var faR = forearmRoll(elbow, P.palm);
+    rotZ(faR, tmpA);
+    elbow = mul(elbow, tmpA, new Float32Array(16));
 
     /* Forearm fabric runs through the wrist into the glove — no sweater cuff. */
     var wristZ = ARM.faZ0 + ARM.faLen;
@@ -532,15 +601,21 @@
     torusAt(elbow, wristZ + 0.006, 0.046, 0.012, 0, MAT.blue);
     torusAt(elbow, wristZ + 0.016, 0.042, 0.007, 0, MAT.knit);
 
-    var wrR = clampf(dorsalWrR(elbow) + (P.wrR || 0), LIM.wrR[0], LIM.wrR[1]);
+    var wrR = clampf(P.wrR || 0, LIM.wrR[0], LIM.wrR[1]);
     var hand = joint(elbow, 0, 0, wristZ + ARM.wristExtra, P.wrP, P.wrY, wrR);
 
-    /* Cream glove body; palm is a slightly darker cream, not a dark oval. */
+    /* Cream glove body; darker rubberized palm pad with grip cells. */
     ellipAt(hand, 0, 0.002, 0.046, 0.042, 0.020, 0.050, MAT.glove);
     ellipAt(hand, 0, 0.002, 0.010, 0.040, 0.020, 0.026, MAT.glove);
     ellipAt(hand, 0, 0.002, 0.078, 0.038, 0.017, 0.018, MAT.glove);
-    ellipAt(hand, 0, -0.016, 0.048, 0.034, 0.007, 0.036, MAT.palm);
+    ellipAt(hand, 0, -0.017, 0.050, 0.034, 0.008, 0.036, MAT.grip);
+    ellipAt(hand, 0, -0.015, 0.052, 0.028, 0.005, 0.030, MAT.palm);
+    ellipAt(hand, -0.018, -0.016, 0.028, 0.016, 0.008, 0.018, MAT.grip);
+    ellipAt(hand,  0.016, -0.016, 0.032, 0.014, 0.007, 0.018, MAT.grip);
     ellipAt(hand, -0.026, -0.002, 0.028, 0.016, 0.013, 0.020, MAT.glove);
+    boxAt(hand, 0.0, -0.022, 0.048, 0.020, 0.0022, 0.022, MAT.grip);
+    boxAt(hand, -0.012, -0.021, 0.062, 0.008, 0.0020, 0.010, MAT.grip);
+    boxAt(hand,  0.012, -0.021, 0.060, 0.008, 0.0020, 0.010, MAT.grip);
 
     /* Rectangular silver / mirror plate on the back of the glove */
     boxAt(hand, 0.0, 0.022, 0.050, 0.022, 0.0045, 0.018, MAT.plate);
@@ -586,17 +661,19 @@
   var POLE_WATCH = [0.30, -0.80, 0.30];
   var POLE_BACK = [0.70, -0.60, 0.20];
   function idlePoseSolved() {
-    /* Lower-left / lower-right corners, back of glove toward the visor,
-       relaxed curl, never crossing the center or covering the Earth. */
-    return poseFromIk(0.10, -0.11, 0.70, POLE_REST, {
-      wrP: 0.18, wrY: 0, wrR: 0, curl: 0.40, th: 0.28, spread: 1.10
+    /* Lower-left / lower-right corners. Idle presents the PALM toward the
+       visor via forearm supination; wrist stays nearly straight.
+       World X follows TGT (widened in landscape). */
+    var t = TGT.idle;
+    return poseFromIk(t[0], t[1], t[2], POLE_REST, {
+      wrP: 0.12, wrY: 0, wrR: 0, curl: 0.34, th: 0.22, spread: 1.12, palm: 1
     });
   }
   var IDLE = idlePoseSolved();
   function reachPose(t) {
-    var a = IDLE;
-    var b = poseFromIk(0.11, -0.08, 0.66, POLE_REST, {
-      wrP: 0.12, wrY: 0, wrR: 0, curl: 0.28, th: 0.22, spread: 1.15
+    var a = IDLE, p = TGT.reach;
+    var b = poseFromIk(p[0], p[1], p[2], POLE_REST, {
+      wrP: 0.10, wrY: 0, wrR: 0, curl: 0.26, th: 0.20, spread: 1.16, palm: 1
     });
     return clampPose(lerpPose(a, b, t, {}));
   }
@@ -604,24 +681,26 @@
      forward and up, spread outward, fingers open. Legal joints only;
      hands stay in the lower third, never a vertical forearm at the edge. */
   function backPose(b) {
-    var tgt = poseFromIk(0.14, -0.07, 0.66, POLE_BACK, {
-      wrP: 0.10, wrY: 0, wrR: 0, curl: 0.22, th: 0.18, spread: 1.22
+    var p = TGT.back;
+    var tgt = poseFromIk(p[0], p[1], p[2], POLE_BACK, {
+      wrP: 0.10, wrY: 0, wrR: 0, curl: 0.22, th: 0.18, spread: 1.22, palm: 1
     });
     return clampPose(lerpPose(IDLE, tgt, b, {}));
   }
 
   var POLE_VISOR = [0.35, -0.15, 0.65];
-  var WR_REACH = { wrP: 0.16, wrY: 0, wrR: 0, curl: 0.30, th: 0.28, spread: 1.05 };
-  var WR_GRIP  = { wrP: 0.18, wrY: 0.04, wrR: 0, curl: 0.70, th: 0.50, spread: 0.85 };
+  var WR_REACH = { wrP: 0.16, wrY: 0, wrR: 0, curl: 0.30, th: 0.28, spread: 1.05, palm: 0 };
+  var WR_GRIP  = { wrP: 0.18, wrY: 0.04, wrR: 0, curl: 0.70, th: 0.50, spread: 0.85, palm: 0 };
   var VISOR_HIGH = null, VISOR_LOW = null, VISOR_HIGH_OPEN = null, VISOR_LOW_OPEN = null;
   var VISOR_DUR = 1.45, VISOR_CONTACT = 0.38, VISOR_SLIDE_END = 1.12;
   var visor = { on: false, closing: false, t0: 0, contacted: false, onContact: null, onDone: null };
   function ensureVisorTargets() {
     if (VISOR_HIGH) return;
-    VISOR_HIGH = poseFromIk(0.08, 0.22, 0.44, POLE_VISOR, WR_GRIP, 1);
-    VISOR_LOW  = poseFromIk(0.10, 0.20, 0.60, POLE_VISOR, WR_GRIP, 1);
-    VISOR_HIGH_OPEN = poseFromIk(0.08, 0.22, 0.44, POLE_VISOR, WR_REACH, 1);
-    VISOR_LOW_OPEN  = poseFromIk(0.10, 0.20, 0.60, POLE_VISOR, WR_REACH, 1);
+    var hi = TGT.visorH, lo = TGT.visorL;
+    VISOR_HIGH = poseFromIk(hi[0], hi[1], hi[2], POLE_VISOR, WR_GRIP, 1);
+    VISOR_LOW  = poseFromIk(lo[0], lo[1], lo[2], POLE_VISOR, WR_GRIP, 1);
+    VISOR_HIGH_OPEN = poseFromIk(hi[0], hi[1], hi[2], POLE_VISOR, WR_REACH, 1);
+    VISOR_LOW_OPEN  = poseFromIk(lo[0], lo[1], lo[2], POLE_VISOR, WR_REACH, 1);
   }
   function smoothu(t) {
     var u = t < 0 ? 0 : t > 1 ? 1 : t;
@@ -706,28 +785,31 @@
 
   var GESTURE_IDS = ["flexBoth","flexL","flexR","watchL","cuffR","cuffL"];
   function flexPose() {
-    return poseFromIk(0.10, -0.10, 0.68, POLE_REST, {
-      wrP: 0.16, wrY: 0, wrR: 0, curl: 0.18, th: 0.20, spread: 1.22
+    var t = TGT.flex;
+    return poseFromIk(t[0], t[1], t[2], POLE_REST, {
+      wrP: 0.12, wrY: 0, wrR: 0, curl: 0.18, th: 0.18, spread: 1.22, palm: 1
     });
   }
   function gesturePair(id, now) {
     var L = copyPose(IDLE, tmpQL), R = copyPose(IDLE, tmpQR);
-    /* Subtle in-place gestures only: stay in the corners, back of glove visible,
-       never a palm-to-camera wall, never crossing the center line. */
+    /* Subtle in-place gestures. Idle/flex/cuff keep palms toward the visor;
+       watch (and visor reach) stay dorsal. Never cross the center line. */
     if (id === "flexBoth" || id === "flexL" || id === "flexR" ||
         id === "palmsBoth" || id === "palmL" || id === "palmR") {
       var fl = flexPose();
       if (id !== "flexR" && id !== "palmR") copyPose(fl, L);
       if (id !== "flexL" && id !== "palmL") copyPose(fl, R);
     } else if (id === "watchL") {
-      copyPose(poseFromIk(0.10, -0.06, 0.66, POLE_WATCH, {
-        wrP: 0.16, wrY: 0.10, wrR: 0, curl: 0.34, th: 0.24, spread: 1.0
+      var tw = TGT.watch;
+      copyPose(poseFromIk(tw[0], tw[1], tw[2], POLE_WATCH, {
+        wrP: 0.16, wrY: 0.10, wrR: 0, curl: 0.34, th: 0.24, spread: 1.0, palm: 0
       }), L);
     } else if (id === "cuffR" || id === "cuffL" || id === "adjustRL" || id === "adjustLR") {
       var wiggle = 0.06 * Math.sin((now || 0) * 3.2);
-      var cuff = poseFromIk(0.10, -0.10, 0.68, POLE_REST, {
-        wrP: 0.18, wrY: clampf(0.08 + wiggle, LIM.wrY[0], LIM.wrY[1]), wrR: 0,
-        curl: clampf(0.50 + wiggle * 0.3, 0, 1), th: 0.32, spread: 0.8
+      var tc = TGT.cuff;
+      var cuff = poseFromIk(tc[0], tc[1], tc[2], POLE_REST, {
+        wrP: 0.16, wrY: clampf(0.08 + wiggle, LIM.wrY[0], LIM.wrY[1]), wrR: 0,
+        curl: clampf(0.50 + wiggle * 0.3, 0, 1), th: 0.28, spread: 0.85, palm: 1
       });
       if (id === "cuffR" || id === "adjustRL") copyPose(cuff, R);
       else copyPose(cuff, L);
@@ -801,6 +883,7 @@
       canvas.width = W; canvas.height = H;
     }
     gl.viewport(0, 0, canvas.width, canvas.height);
+    applyLayout();
   }
 
   function frame(thr) {
@@ -950,11 +1033,17 @@
     ready = true;
     lastT = 0;
     backX = 0; backV = 0;
+    applyLayout(true);
     IDLE = idlePoseSolved();
     VISOR_HIGH = VISOR_LOW = VISOR_HIGH_OPEN = VISOR_LOW_OPEN = null;
     cancelVisor(false);
     poseL = copyPose(IDLE, idlePose()); poseR = copyPose(IDLE, idlePose());
     resetGesture(0, 8 + Math.random() * 12);
+    if (!layoutBound && typeof window !== "undefined") {
+      layoutBound = true;
+      window.addEventListener("resize", onWinLayout);
+      window.addEventListener("orientationchange", onWinLayout);
+    }
     resize();
     return true;
   }
@@ -1017,7 +1106,7 @@
   }
 
   window.__astroArms = {
-    _v: "t586u",
+    _v: "t591u",
     init: init,
     frame: frame,
     snap: snap,

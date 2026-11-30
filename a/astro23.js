@@ -1,7 +1,7 @@
-/*! Eklektik World T-586u astronaut mode — Orlan EVA arms (dorsal view), sun-visor grab, original thruster rocker. Lazy-loaded on enter. */
+/*! Eklektik World T-591u astronaut mode — wide landscape arms, no back button, helmet lock-on sound. Lazy-loaded on enter. */
 (function () {
-  if (window.__astro23 && window.__astro23._v === "t586u") return;
-  var VER = "t586u";
+  if (window.__astro23 && window.__astro23._v === "t591u") return;
+  var VER = "t591u";
   var on = false, visorOn = true, sunOn = false, sunBusy = false, root = null, backEl = null, visorEl = null, btn = null, sunBtn = null, sunEl = null;
   var thrustEl = null, dust = null, dctx = null, hands = null, hctx = null, dustRaf = 0, parts = [], cloudParts = [];
   var ctx = null, bufOpen = null, bufClose = null, audioQueued = false, decOpen = null, decClose = null;
@@ -63,6 +63,7 @@
       ".astro-sunrefl{position:absolute;left:8%;right:18%;top:4%;height:34%;border-radius:50% 50% 40% 40%/90% 90% 30% 30%;" +
         "background:linear-gradient(180deg,rgba(255,236,170,.34),rgba(255,200,80,.05) 55%,transparent);" +
         "transform:rotate(-8deg);filter:blur(1.4px);opacity:.8;mix-blend-mode:screen}" +
+      "body.astro-on .sp23-back{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}" +
       ".astro-backwrap{position:fixed;top:0;left:0;z-index:46;pointer-events:none;display:flex;align-items:center;gap:8px;" +
         "padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px calc(14px + env(safe-area-inset-left,0px))}" +
       ".astro-sunbtn{pointer-events:auto;flex:0 0 40px;width:40px;height:40px;padding:0;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(12,22,44,0.74);border:1px solid rgba(130,170,230,0.2);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer;touch-action:manipulation;-webkit-appearance:none;appearance:none}" +
@@ -367,13 +368,6 @@
     document.body.appendChild(root);
     var wrap = document.createElement("div");
     wrap.className = "astro-backwrap";
-    var b = document.createElement("button");
-    b.type = "button";
-    b.className = "astro-back";
-    b.setAttribute("aria-label", "Назад");
-    b.innerHTML = "<span>←</span>Назад";
-    b.addEventListener("click", function () { api.exit(); });
-    wrap.appendChild(b);
     var sb = document.createElement("button");
     sb.type = "button";
     sb.className = "astro-sunbtn";
@@ -397,20 +391,11 @@
   }
 
   function relabel() {
-    if (backEl) {
-      var lab = T("Назад");
-      var b = backEl.querySelector(".astro-back");
-      if (b) {
-        b.setAttribute("aria-label", lab);
-        b.innerHTML = "<span>←</span>" + lab;
-      }
-    }
     var el = btn || document.querySelector(".rail-astro");
     if (el) {
       var title, pressed = on;
       if (!on) title = T("Режим астронавта");
-      else if (visorOn) title = T("Снять шлем");
-      else title = T("Надеть шлем");
+      else title = T("Снять шлем");
       el.title = title;
       el.setAttribute("aria-label", title);
       el.setAttribute("aria-pressed", pressed ? "true" : "false");
@@ -450,10 +435,19 @@
     applySun(true);
   }
 
+  function isMuted() {
+    try { return !!(window.J && J.muted); } catch (e) { return false; }
+  }
   function unlockAudio() {
+    try { if (window.J && J.unlock) J.unlock(true); } catch (e) {}
     try {
+      if (window.J && J.ctx) ctx = J.ctx;
+      else if (window.__ewAC) ctx = window.__ewAC;
       var AC = window.AudioContext || window.webkitAudioContext;
-      if (AC && !ctx) ctx = new AC();
+      if (AC && !ctx) {
+        ctx = new AC();
+        if (!window.__ewAC) window.__ewAC = ctx;
+      }
       if (ctx && ctx.state === "suspended") ctx.resume();
     } catch (e) {}
   }
@@ -487,7 +481,7 @@
   }
 
   function playBuf(buf) {
-    if (!ctx || !buf) return;
+    if (!ctx || !buf || isMuted()) return;
     try {
       if (ctx.state === "suspended") ctx.resume();
       var src = ctx.createBufferSource();
@@ -502,10 +496,102 @@
 
   function playToggle(takingOff) {
     unlockAudio();
+    if (isMuted()) return;
     var kind = takingOff ? "open" : "close";
     loadSound(kind).then(function () {
       playBuf(takingOff ? bufOpen : bufClose);
     });
+  }
+
+  /* Helmet lock-on: short mechanical latch + pressurization hiss, ~0.8s,
+     synthesized so it can start inside the same iOS tap that unlocked the ctx.
+     Take-off is a softer reverse (hiss leak, then quieter unlatch). */
+  function noiseBuf(dur) {
+    var sr = ctx.sampleRate, n = Math.max(1, Math.floor(sr * dur));
+    var b = ctx.createBuffer(1, n, sr), d = b.getChannelData(0), i;
+    for (i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    return b;
+  }
+  function clickAt(t, amp) {
+    var src = ctx.createBufferSource();
+    src.buffer = noiseBuf(0.08);
+    var bp = ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.value = 2400;
+    bp.Q.value = 4.5;
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.001, amp * 0.9), t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+    src.connect(bp); bp.connect(g); g.connect(ctx.destination);
+    src.start(t); src.stop(t + 0.08);
+    var osc = ctx.createOscillator();
+    osc.type = "square";
+    osc.frequency.setValueAtTime(1900, t);
+    osc.frequency.exponentialRampToValueAtTime(420, t + 0.045);
+    var og = ctx.createGain();
+    og.gain.setValueAtTime(0.0001, t);
+    og.gain.exponentialRampToValueAtTime(Math.max(0.001, amp * 0.28), t + 0.003);
+    og.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+    osc.connect(og); og.connect(ctx.destination);
+    osc.start(t); osc.stop(t + 0.06);
+  }
+  function thudAt(t, amp) {
+    var osc = ctx.createOscillator();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(140, t);
+    osc.frequency.exponentialRampToValueAtTime(55, t + 0.12);
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.001, amp), t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(t); osc.stop(t + 0.18);
+  }
+  function hissAt(t, dur, reverse) {
+    var src = ctx.createBufferSource();
+    src.buffer = noiseBuf(dur + 0.05);
+    var hp = ctx.createBiquadFilter();
+    hp.type = "highpass";
+    hp.frequency.value = reverse ? 900 : 700;
+    var lp = ctx.createBiquadFilter();
+    lp.type = "lowpass";
+    var g = ctx.createGain();
+    if (reverse) {
+      lp.frequency.setValueAtTime(2800, t);
+      lp.frequency.exponentialRampToValueAtTime(900, t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.16, t + 0.04);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    } else {
+      lp.frequency.setValueAtTime(1200, t);
+      lp.frequency.exponentialRampToValueAtTime(3400, t + dur * 0.55);
+      lp.frequency.exponentialRampToValueAtTime(1600, t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.22, t + 0.06);
+      g.gain.setValueAtTime(0.18, t + dur * 0.45);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    }
+    src.connect(hp); hp.connect(lp); lp.connect(g); g.connect(ctx.destination);
+    src.start(t); src.stop(t + dur + 0.02);
+  }
+  function playHelmetLock(puttingOn) {
+    unlockAudio();
+    if (!ctx || isMuted()) return;
+    try {
+      if (ctx.state === "suspended") ctx.resume();
+      var t0 = ctx.currentTime;
+      if (puttingOn) {
+        clickAt(t0 + 0.02, 1.0);
+        thudAt(t0 + 0.04, 0.32);
+        clickAt(t0 + 0.12, 0.7);
+        hissAt(t0 + 0.08, 0.78, false);
+      } else {
+        hissAt(t0 + 0.00, 0.52, true);
+        clickAt(t0 + 0.26, 0.42);
+        clickAt(t0 + 0.36, 0.26);
+      }
+    } catch (e) {}
   }
 
   function clearFly() {
@@ -588,8 +674,13 @@
     _v: VER,
     onHelmet: function () {
       unlockAudio();
-      if (!on) { enter(); return; }
-      setVisor(!visorOn, true);
+      if (!on) {
+        enter();
+        playHelmetLock(true);
+        return;
+      }
+      playHelmetLock(false);
+      exit();
     },
     onSunVisor: function () {
       if (!on || !visorOn || sunBusy) return;
