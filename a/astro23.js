@@ -1,7 +1,7 @@
-/*! Eklektik World T-541u astronaut mode — rigid EMU arms, helmet-off sound, smooth Earth tiles. Lazy-loaded on enter. */
+/*! Eklektik World T-557u astronaut mode — legal EMU joints/IK, continuous sleeves, original thruster rocker. Lazy-loaded on enter. */
 (function () {
-  if (window.__astro23 && window.__astro23._v === "t541u") return;
-  var VER = "t541u";
+  if (window.__astro23 && window.__astro23._v === "t557u") return;
+  var VER = "t557u";
   var on = false, visorOn = true, sunOn = false, root = null, backEl = null, visorEl = null, btn = null, sunBtn = null, sunEl = null;
   var thrustEl = null, dust = null, dctx = null, hands = null, hctx = null, dustRaf = 0, parts = [], cloudParts = [];
   var ctx = null, bufOpen = null, bufClose = null, audioQueued = false, decOpen = null, decClose = null;
@@ -17,33 +17,11 @@
     return L === "en" ? row[0] : row[1];
   }
 
-  function chevronSvg(up) {
-    var id = up ? "af" : "ab";
-    var rot = up ? "" : ' transform="rotate(180 32 32)"';
-    return '<svg width="52" height="52" viewBox="0 0 64 64" fill="none" aria-hidden="true">' +
-      "<defs>" +
-      '<linearGradient id="' + id + 'g" x1="32" y1="8" x2="32" y2="52" gradientUnits="userSpaceOnUse">' +
-      '<stop offset="0" stop-color="#e8ffff"/><stop offset=".35" stop-color="#7cf6ff"/><stop offset="1" stop-color="#1ad0e8"/>' +
-      "</linearGradient>" +
-      '<filter id="' + id + 'b" x="-40%" y="-40%" width="180%" height="180%">' +
-      '<feGaussianBlur stdDeviation="1.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>' +
-      "</filter>" +
-      "</defs>" +
-      '<g filter="url(#' + id + 'b)"' + rot + ">" +
-      // outer wide angular chevron
-      '<path d="M10 42 L32 16 L54 42 L48.2 42 L32 24.2 L15.8 42 Z" fill="url(#' + id + 'g)" fill-opacity=".22" stroke="url(#' + id + 'g)" stroke-width="1.35" stroke-linejoin="miter"/>' +
-      // mid chevron
-      '<path d="M16 44.5 L32 25.8 L48 44.5 L43.4 44.5 L32 31.2 L20.6 44.5 Z" fill="url(#' + id + 'g)" fill-opacity=".38" stroke="#b9ffff" stroke-width="1.15" stroke-linejoin="miter"/>' +
-      // inner core chevron
-      '<path d="M22.5 46.2 L32 35 L41.5 46.2 L37.6 46.2 L32 39.6 L26.4 46.2 Z" fill="#e7ffff" fill-opacity=".92" stroke="#ffffff" stroke-width=".7" stroke-linejoin="miter"/>' +
-      // tech ticks — left
-      '<path d="M8 40.5 H14 M9.5 37.2 H13.2" stroke="#7cf6ff" stroke-width="1" stroke-linecap="square" opacity=".85"/>' +
-      // tech ticks — right
-      '<path d="M50 40.5 H56 M50.8 37.2 H54.5" stroke="#7cf6ff" stroke-width="1" stroke-linecap="square" opacity=".85"/>' +
-      // hairline rails
-      '<path d="M18 48.8 H46" stroke="#5eefff" stroke-width=".7" opacity=".55"/>' +
-      '<path d="M24 51 H40" stroke="#5eefff" stroke-width=".55" opacity=".4"/>' +
-      "</g></svg>";
+  /* Original t510u rocker (commit da5011f). Position stays t528u (top:58%). Height +18%. */
+  function chevron(up) {
+    return up
+      ? '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4.5 11.2L9 6.8l4.5 4.4" stroke="#e8eef9" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+      : '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4.5 6.8L9 11.2l4.5-4.4" stroke="#e8eef9" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   }
 
   function ensureCss() {
@@ -88,18 +66,13 @@
         "touch-action:manipulation;-webkit-appearance:none;appearance:none}" +
       ".astro-back span{font-size:18px;line-height:1}" +
       ".astro-thrust{position:fixed;left:calc(8px + env(safe-area-inset-left,0px));top:58%;transform:translateY(-50%);" +
-        "z-index:45;pointer-events:auto;width:58px;height:158px;border-radius:6px;padding:6px 2px;box-sizing:border-box;" +
-        "display:flex;flex-direction:column;gap:2px;" +
-        "background:rgba(2,12,24,0.42);border:1px solid rgba(80,220,255,0.28);" +
-        "box-shadow:0 0 0 1px rgba(0,20,40,.45),inset 0 0 12px rgba(40,200,255,.08);" +
-        "backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);touch-action:none;-webkit-user-select:none;user-select:none}" +
-      ".astro-thrust:before,.astro-thrust:after{content:\"\";position:absolute;width:8px;height:8px;border-color:#5eefff;border-style:solid;opacity:.7;pointer-events:none}" +
-      ".astro-thrust:before{top:-1px;left:-1px;border-width:1.5px 0 0 1.5px}" +
-      ".astro-thrust:after{bottom:-1px;right:-1px;border-width:0 1.5px 1.5px 0}" +
-      ".astro-thrust b{flex:1;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative}" +
-      ".astro-thrust b svg{display:block;opacity:.82;transition:opacity .15s ease,filter .15s ease}" +
-      ".astro-thrust b.on svg{opacity:1;filter:drop-shadow(0 0 5px #3ee7ff) drop-shadow(0 0 12px #1ad0e8);animation:astroThrustPulse .85s ease-in-out infinite}" +
-      "@keyframes astroThrustPulse{0%,100%{filter:drop-shadow(0 0 4px #3ee7ff) drop-shadow(0 0 9px #19b8d0)}50%{filter:drop-shadow(0 0 8px #bfffff) drop-shadow(0 0 16px #3ee7ff)}}";
+        "z-index:45;pointer-events:auto;width:46px;height:156px;border-radius:23px;padding:4px;box-sizing:border-box;" +
+        "display:flex;flex-direction:column;gap:4px;" +
+        "background:rgba(12,22,44,0.48);border:1px solid rgba(130,170,230,0.22);" +
+        "backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);touch-action:none;-webkit-user-select:none;user-select:none}" +
+      ".astro-thrust b{flex:1;display:flex;align-items:center;justify-content:center;border-radius:19px;cursor:pointer}" +
+      ".astro-thrust b.on{background:rgba(180,220,255,0.22);box-shadow:inset 0 0 0 1px rgba(200,230,255,.28)}" +
+      ".astro-thrust b svg{display:block;opacity:.78}";
     document.head.appendChild(s);
   }
 
@@ -406,7 +379,7 @@
     var th = document.createElement("div");
     th.className = "astro-thrust";
     th.setAttribute("role", "group");
-    th.innerHTML = "<b data-dir='1'>" + chevronSvg(true) + "</b><b data-dir='-1'>" + chevronSvg(false) + "</b>";
+    th.innerHTML = "<b data-dir='1'>" + chevron(true) + "</b><b data-dir='-1'>" + chevron(false) + "</b>";
     bindThrust(th);
     document.body.appendChild(th);
     thrustEl = th;
