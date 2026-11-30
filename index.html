@@ -157,40 +157,14 @@ button{-webkit-appearance:none;appearance:none}
 .lang-flag-en{background-image:linear-gradient(to bottom,#1A4BB0 33.333%,#fff 33.333% 66.666%,#C8102E 66.666%)}
 </style>
 <style id="fl-wave">
-/* t594u: stronger wind, ~1.75 ripples, 1.5s; per-strip shade; pixel strip offsets (t565u). */
-.fl-wave{position:relative;display:inline-block;line-height:0;overflow:hidden;vertical-align:middle}
+/* t598u: canvas column-wave at 1 device px (no 12-strip stairs). Wind = t594u: 1.5s, 1.75 ripples, ~5px. */
+.fl-wave{position:relative;display:inline-block;line-height:0;overflow:visible;vertical-align:middle}
 .fl-wave>img{display:block}
-.fl-wave-cloth{position:absolute;inset:0;display:flex;pointer-events:none;overflow:hidden;opacity:0}
-.fl-wave.fl-on .fl-wave-cloth{opacity:1}
-.fl-wave-sl{position:relative;overflow:hidden;flex:0 0 auto;height:calc(100% + 14px);margin-top:-7px}
-.fl-wave-sl>img{position:absolute;top:7px;left:0;display:block;border:0;max-width:none;transform:translateX(var(--fl-x,0px));animation:fl-ripple 1.5s linear infinite;animation-delay:calc(var(--fl-d,0s) + var(--fl-i,0) * 1.5s * 1.75 / 12);--fl-amp:calc(0.72 + var(--fl-i,0) * 0.40);-webkit-backface-visibility:hidden;backface-visibility:hidden}
-.fl-wave-sl::after{content:"";position:absolute;inset:0;pointer-events:none;animation:fl-shade 1.5s linear infinite;animation-delay:calc(var(--fl-d,0s) + var(--fl-i,0) * 1.5s * 1.75 / 12)}
-.fl-wave-sm .fl-wave-sl{height:calc(100% + 8px);margin-top:-4px}
-.fl-wave-sm .fl-wave-sl>img{top:4px;--fl-amp:calc(0.35 + var(--fl-i,0) * 0.20)}
-@keyframes fl-ripple{
-  0%{transform:translateX(var(--fl-x,0px)) translateY(0)}
-  12.5%{transform:translateX(var(--fl-x,0px)) translateY(calc(var(--fl-amp) * 0.707px))}
-  25%{transform:translateX(var(--fl-x,0px)) translateY(calc(var(--fl-amp) * 1px))}
-  37.5%{transform:translateX(var(--fl-x,0px)) translateY(calc(var(--fl-amp) * 0.707px))}
-  50%{transform:translateX(var(--fl-x,0px)) translateY(0)}
-  62.5%{transform:translateX(var(--fl-x,0px)) translateY(calc(var(--fl-amp) * -0.707px))}
-  75%{transform:translateX(var(--fl-x,0px)) translateY(calc(var(--fl-amp) * -1px))}
-  87.5%{transform:translateX(var(--fl-x,0px)) translateY(calc(var(--fl-amp) * -0.707px))}
-  100%{transform:translateX(var(--fl-x,0px)) translateY(0)}
-}
-@keyframes fl-shade{
-  0%,100%{background:rgba(255,255,255,.04)}
-  12.5%{background:rgba(255,255,255,.16)}
-  25%{background:rgba(255,255,255,.28)}
-  37.5%{background:rgba(255,255,255,.16)}
-  50%{background:rgba(255,255,255,.04)}
-  62.5%{background:rgba(0,0,0,.10)}
-  75%{background:rgba(0,0,0,.22)}
-  87.5%{background:rgba(0,0,0,.10)}
-}
-.fl-wave::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.22) 25%,rgba(255,255,255,0) 45%,rgba(0,0,0,.12) 75%,rgba(255,255,255,0) 100%);background-size:100% 100%;animation:fl-shine 1.5s linear infinite;animation-delay:var(--fl-d,0s)}
-@keyframes fl-shine{from{background-position:0 0}to{background-position:100% 0}}
-@media (prefers-reduced-motion:reduce){.fl-wave-cloth,.fl-wave::after,.fl-wave-sl::after{display:none}}
+.fl-wave>canvas.fl-wave-cv{position:absolute;left:0;top:0;display:block;pointer-events:none;opacity:0}
+.fl-wave.fl-on>canvas.fl-wave-cv{opacity:1}
+.fl-wave.fl-on>img{opacity:0}
+.fl-wave-sm{overflow:hidden}
+@media (prefers-reduced-motion:reduce){.fl-wave>canvas.fl-wave-cv{display:none!important}.fl-wave.fl-on>img{opacity:1}}
 </style>
 <style id="wx-rt">
 /* t555u: animated weather glyph on the current-weather card, and tiny
@@ -353,7 +327,7 @@ function late(){pf("music-b64");setTimeout(grb,1500);window.__loadTR();setTimeou
 fetch("a/cur-img.json").then(function(r){return r.text()}).then(function(t){var e=document.createElement("script");e.type="application/json";e.id="cur-img";e.text=t;document.body.appendChild(e);window.dispatchEvent(new Event("asset:cur-img"))}).catch(function(){})},400)}
 var TRL=0;window.__loadTR=function(){if(TRL)return;TRL=1;var e=document.createElement("script");e.src="a/tr.js";e.async=true;document.body.appendChild(e)};
 var lg="ru";try{lg=localStorage.getItem("ew_lang")||"ru"}catch(e){}
-var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).concat(["ewpins.js","ewcompass.js","app.js","baikonur23.js","iss23.js"]);if(lg!="ru")TRL=1;L.forEach(function(f,i){var e=document.createElement("script");e.src="a/"+f+(f==="app.js"?"?v=t596u":(f==="tr.js"||f==="ewpins.js"||f==="ewcompass.js"?"?v=t593u":(f==="iss23.js"?"?v=t576u":(f==="baikonur23.js"?"?v=t558u":""))));e.async=false;if(i==L.length-1)e.onload=after;document.body.appendChild(e)});})();</script>
+var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).concat(["ewpins.js","ewcompass.js","app.js","baikonur23.js","iss23.js"]);if(lg!="ru")TRL=1;L.forEach(function(f,i){var e=document.createElement("script");e.src="a/"+f+(f==="app.js"||f==="tr.js"||f==="ewpins.js"||f==="ewcompass.js"?"?v=t598u":(f==="iss23.js"?"?v=t576u":(f==="baikonur23.js"?"?v=t558u":"")));e.async=false;if(i==L.length-1)e.onload=after;document.body.appendChild(e)});})();</script>
 <script>window.__ewAstroTap=function(){
   try{if(window.J&&J.unlock)J.unlock()}catch(e){}
   var go=function(){window.__astro23&&window.__astro23.onHelmet()};
@@ -366,7 +340,7 @@ var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).conca
   s.onerror=function(){window.__astroLd=null};
   document.head.appendChild(s);
 };
-window.__ewBuild='t596u';
+window.__ewBuild='t598u';
 if('serviceWorker' in navigator){
   var __ewReloading=false;
   navigator.serviceWorker.addEventListener('controllerchange',function(){
