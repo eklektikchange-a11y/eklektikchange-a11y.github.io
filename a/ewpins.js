@@ -1,4 +1,5 @@
-/* t540u: UA visited circles recolored to the world-pin green family (#78d282→#22c55e→#18602c, mint flares/glints); home house glyph ~18% taller, same width.
+/* t549u: Odesa .gm-badge follows the home-pin bob; house glyph scale 1.3; world pins soft scale pulse with the spin.
+   t540u: UA visited circles recolored to the world-pin green family (#78d282→#22c55e→#18602c, mint flares/glints); home house glyph ~18% taller, same width.
    t532u: UA pink circles darker & muted (deep dusty magenta #a8327f→#6f1a5c, softer glow/rings/glints).
    t525u: Ukraine markers = the original pink circles (#f0abfc) with the world-pin flare effect (expanding fading rings + small glints), no sway; drawn into the uav-pin sprites (8 staggered phases).
    t515u: world pins spin on their own axis (no float/tilt) with fading ground flares; UA pins stand still, brighter gem glow with gentle pulse + twinkle; home pin = white house on emerald disc.
@@ -404,11 +405,11 @@
     var gl = x.createLinearGradient(0, cy - r, 0, cy + r * 0.1);
     gl.addColorStop(0, "rgba(255,255,255,0.28)"); gl.addColorStop(1, "rgba(255,255,255,0)");
     x.fillStyle = gl; x.fillRect(cx - r, cy - r, r * 2, r * 1.1); x.restore();
-    // white house (t540u: ~18% taller, same width)
+    // white house (t549u: ~30% taller, same width, stays inside the disc)
     var hs = 15.5 * px;
     x.save();
     x.translate(cx, cy + 0.9 * px);
-    x.scale(1, 1.18);
+    x.scale(1, 1.3);
     x.shadowColor = "rgba(0,35,15,0.65)"; x.shadowBlur = 1.6 * px; x.shadowOffsetY = 0.5 * px;
     x.fillStyle = "#ffffff";
     x.lineJoin = "round";
@@ -761,6 +762,7 @@
     var tx = W * 0.5, ty = worldTipCss() * px, ox = (WC_W - W_CSS) * 0.5 * px;
     var n = worldFrames.length, f = frozen ? 0 : ((t / SPIN_MS + phase) % 1) * n;
     var fi = Math.floor(f) % n, fr = f - Math.floor(f), j, u, rx, al;
+    var pulse = frozen ? 1 : (1 + 0.05 * Math.sin((t / 2200 + phase) * Math.PI * 2));
     ctx.clearRect(0, 0, W, H);
     var sw = 9.5 * px * 1.2, sh = 9.5 * px * 0.34;
     ctx.drawImage(SHADOWB, tx - sw, ty - sh, sw * 2, sh * 2);
@@ -777,8 +779,13 @@
       }
       ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
     }
+    ctx.save();
+    ctx.translate(tx, ty);
+    ctx.scale(pulse, pulse);
+    ctx.translate(-tx, -ty);
     ctx.drawImage(worldFrames[fi], ox, 0);
     if (!frozen && fr > 0.02) { ctx.globalAlpha = fr; ctx.drawImage(worldFrames[(fi + 1) % n], ox, 0); ctx.globalAlpha = 1; }
+    ctx.restore();
     if (frozen) return;
     ctx.globalCompositeOperation = "lighter";
     for (j = 0; j < RINGS; j++) { // front halves
@@ -797,10 +804,23 @@
     }
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
   }
+  function homeBobAt(t, phase, frozen) {
+    if (frozen || !homeFrames.length) return 0;
+    var u = (t / HOME_BOB_MS + (phase || 0)) % 1;
+    if (u < 0) u += 1;
+    var idx = Math.floor(u * homeFrames.length) % homeFrames.length;
+    return springBob(idx / BOB_N);
+  }
+  function syncHomeBadge(t, frozen) {
+    if (!homePin || !homePin.badge) return;
+    var bob = homeBobAt(t, homePin.phase, frozen);
+    homePin.badge.style.transform = "translateY(" + (-bob * 1.3).toFixed(2) + "px)";
+  }
   function drawHomeTo(ctx, cv, phase, t, frozen) {
     var src = frozen ? homeFrames[0] : frameAt(homeFrames, t, HOME_BOB_MS, phase);
     ctx.clearRect(0, 0, cv.width, cv.height);
     ctx.drawImage(src, 0, 0);
+    syncHomeBadge(t, frozen);
   }
 
   function spaceHidden() {
@@ -892,7 +912,9 @@
   function bindHome(cv) {
     if (!homeFrames.length) prerender();
     var ctx = bindCanvas(cv, H_CSS, H_H);
-    homePin = { cv: cv, ctx: ctx, phase: Math.random() * 0.8 };
+    var badge = null;
+    try { badge = cv.parentNode && cv.parentNode.querySelector(".gm-badge"); } catch (e) {}
+    homePin = { cv: cv, ctx: ctx, phase: Math.random() * 0.8, badge: badge };
     drawHomeTo(ctx, cv, homePin.phase, 0, reduced);
     startLoop();
     return homePin;
