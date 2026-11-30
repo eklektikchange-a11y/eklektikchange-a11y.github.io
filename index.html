@@ -177,6 +177,73 @@ button{-webkit-appearance:none;appearance:none}
 @keyframes fl-shine{from{background-position:0 0}to{background-position:100% 0}}
 @media (prefers-reduced-motion:reduce){.fl-wave-cloth,.fl-wave::after{display:none}}
 </style>
+<style id="wx-rt">
+/* t555u: animated weather glyph on the current-weather card, and tiny
+   path-mode figures beside «Шлях з Одеси» row labels. CSS/SVG only. */
+.wx-ico{width:46px;height:44px;flex:0 0 46px;display:block;line-height:0;pointer-events:none;overflow:hidden}
+.wx-ico svg{display:block;width:46px;height:44px;overflow:hidden}
+.wx-ico .wx-spin,.wx-ico .wx-rays{transform-box:view-box;transform-origin:24px 24px;animation:wx-spin 36s linear infinite}
+.wx-ico .wx-glow{transform-box:view-box;transform-origin:24px 24px;animation:wx-glow 3.4s ease-in-out infinite}
+.wx-ico .wx-cloud{animation:wx-drift 8s ease-in-out infinite}
+.wx-ico .wx-cloud-b{animation:wx-drift2 12s ease-in-out infinite}
+.wx-ico .wx-star{transform-box:fill-box;transform-origin:center;animation:wx-twinkle 2.6s ease-in-out infinite}
+.wx-ico .wx-star2{animation-delay:-.9s}
+.wx-ico .wx-star3{animation-delay:-1.7s}
+.wx-ico .wx-drop{animation:wx-drop 1.15s linear infinite}
+.wx-ico .wx-d2{animation-delay:-.28s}
+.wx-ico .wx-d3{animation-delay:-.55s}
+.wx-ico .wx-d4{animation-delay:-.72s}
+.wx-ico .wx-d5{animation-delay:-.95s}
+.wx-ico .wx-flake{animation:wx-flake 2.3s linear infinite}
+.wx-ico .wx-f2{animation-delay:-.6s}
+.wx-ico .wx-f3{animation-delay:-1.1s}
+.wx-ico .wx-f4{animation-delay:-1.55s}
+.wx-ico .wx-f5{animation-delay:-1.9s}
+.wx-ico .wx-bolt{transform-box:fill-box;transform-origin:center;animation:wx-bolt 2.8s ease-in-out infinite}
+.wx-ico .wx-flash{animation:wx-flash 2.8s ease-in-out infinite}
+.wx-ico .wx-fog{animation:wx-fog 9s ease-in-out infinite}
+.wx-ico .wx-fog2{animation:wx-fog 11s ease-in-out infinite reverse;animation-delay:-3s}
+.wx-ico .wx-fog3{animation:wx-fog 13s ease-in-out infinite;animation-delay:-6s}
+@keyframes wx-spin{to{transform:rotate(360deg)}}
+@keyframes wx-glow{0%,100%{opacity:.14;transform:scale(1)}50%{opacity:.3;transform:scale(1.06)}}
+@keyframes wx-drift{0%,100%{transform:translateX(0)}50%{transform:translateX(2.4px)}}
+@keyframes wx-drift2{0%,100%{transform:translateX(.6px)}50%{transform:translateX(-2.2px)}}
+@keyframes wx-twinkle{0%,100%{opacity:.25;transform:scale(.82)}50%{opacity:1;transform:scale(1)}}
+@keyframes wx-drop{0%{transform:translateY(-5px);opacity:0}12%{opacity:.9}80%{opacity:.85}100%{transform:translateY(14px);opacity:0}}
+@keyframes wx-flake{0%{transform:translateY(-4px) rotate(0deg);opacity:0}15%{opacity:.95}85%{opacity:.9}100%{transform:translateY(15px) rotate(80deg);opacity:0}}
+@keyframes wx-bolt{0%,74%,100%{opacity:.15}78%{opacity:1}84%{opacity:.25}88%{opacity:.95}94%{opacity:.2}}
+@keyframes wx-flash{0%,74%,100%{opacity:.95}78%{opacity:1}84%{opacity:.95}88%{opacity:1}}
+@keyframes wx-fog{0%,100%{transform:translateX(0);opacity:.45}50%{transform:translateX(3px);opacity:.8}}
+
+.rt-ico{position:relative;display:block;width:40px;height:18px;flex:0 0 40px;line-height:0;pointer-events:none;overflow:hidden}
+.rt-ico svg{display:block;width:40px;height:18px;overflow:hidden}
+.st-k:has(.rt-ico){display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}
+.rt-ico .rt-move{animation:rt-go 3.2s linear infinite;animation-delay:-1.15s}
+.rt-ico.rt-walk .rt-move{animation-duration:2.6s}
+.rt-ico.rt-plane .rt-move{animation-duration:3.4s}
+.rt-ico.rt-bus .rt-move,.rt-ico.rt-car .rt-move{animation-duration:2.8s}
+.rt-ico.rt-train .rt-move{animation-duration:3.1s}
+.rt-ico.rt-boat .rt-move{animation-duration:3.6s}
+.rt-ico .rt-wheel{transform-box:fill-box;transform-origin:center;animation:rt-wheel .55s linear infinite}
+.rt-ico .rt-bob{animation:rt-bob 2.4s ease-in-out infinite}
+.rt-ico .rt-leg-a,.rt-ico .rt-leg-b,.rt-ico .rt-arm-a,.rt-ico .rt-arm-b{transform-box:view-box}
+.rt-ico .rt-leg-a{transform-origin:12px 9.5px;animation:rt-leg .52s ease-in-out infinite}
+.rt-ico .rt-leg-b{transform-origin:12px 9.5px;animation:rt-leg .52s ease-in-out infinite reverse}
+.rt-ico .rt-arm-a{transform-origin:12px 7.6px;animation:rt-arm .52s ease-in-out infinite}
+.rt-ico .rt-arm-b{transform-origin:12px 7.6px;animation:rt-arm .52s ease-in-out infinite reverse}
+@keyframes rt-go{0%{transform:translateX(-8px);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translateX(8px);opacity:0}}
+@keyframes rt-wheel{to{transform:rotate(360deg)}}
+@keyframes rt-bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-1.2px) rotate(3deg)}}
+@keyframes rt-leg{0%{transform:rotate(26deg)}100%{transform:rotate(-26deg)}}
+@keyframes rt-arm{0%{transform:rotate(-22deg)}100%{transform:rotate(22deg)}}
+@media (prefers-reduced-motion:reduce){
+  .wx-ico .wx-spin,.wx-ico .wx-rays,.wx-ico .wx-glow,.wx-ico .wx-cloud,.wx-ico .wx-cloud-b,
+  .wx-ico .wx-star,.wx-ico .wx-drop,.wx-ico .wx-flake,.wx-ico .wx-bolt,.wx-ico .wx-flash,
+  .wx-ico .wx-fog,.wx-ico .wx-fog2,.wx-ico .wx-fog3,
+  .rt-ico .rt-move,.rt-ico .rt-wheel,.rt-ico .rt-bob,
+  .rt-ico .rt-leg-a,.rt-ico .rt-leg-b,.rt-ico .rt-arm-a,.rt-ico .rt-arm-b{animation:none!important;opacity:1!important;transform:none!important}
+}
+</style>
 
 <style id="pre-css">.pre-load{position:absolute;left:50%;bottom:calc(98px + env(safe-area-inset-bottom,0px));width:120px;height:2px;margin-left:-60px;background:rgba(255,255,255,.12);overflow:hidden;border-radius:1px}
 .pre-load i{position:absolute;top:0;bottom:0;width:40%;background:rgba(170,215,255,.75);animation:preld 1.3s ease-in-out infinite}
@@ -260,7 +327,7 @@ function late(){pf("music-b64");setTimeout(grb,1500);window.__loadTR();setTimeou
 fetch("a/cur-img.json").then(function(r){return r.text()}).then(function(t){var e=document.createElement("script");e.type="application/json";e.id="cur-img";e.text=t;document.body.appendChild(e);window.dispatchEvent(new Event("asset:cur-img"))}).catch(function(){})},400)}
 var TRL=0;window.__loadTR=function(){if(TRL)return;TRL=1;var e=document.createElement("script");e.src="a/tr.js";e.async=true;document.body.appendChild(e)};
 var lg="ru";try{lg=localStorage.getItem("ew_lang")||"ru"}catch(e){}
-var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).concat(["ewpins.js","ewcompass.js","app.js"]);if(lg!="ru")TRL=1;L.forEach(function(f,i){var e=document.createElement("script");e.src="a/"+f+(f==="app.js"||f==="tr.js"||f==="ewpins.js"||f==="ewcompass.js"?"?v=t556u":"");e.async=false;if(i==L.length-1)e.onload=after;document.body.appendChild(e)});})();</script>
+var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).concat(["ewpins.js","ewcompass.js","app.js"]);if(lg!="ru")TRL=1;L.forEach(function(f,i){var e=document.createElement("script");e.src="a/"+f+(f==="app.js"||f==="tr.js"||f==="ewpins.js"||f==="ewcompass.js"?"?v=t557u":"");e.async=false;if(i==L.length-1)e.onload=after;document.body.appendChild(e)});})();</script>
 <script>window.__ewAstroTap=function(){
   try{if(window.J&&J.unlock)J.unlock()}catch(e){}
   var go=function(){window.__astro23&&window.__astro23.onHelmet()};
@@ -274,7 +341,7 @@ var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).conca
   s.onerror=function(){window.__astroLd=null};
   document.head.appendChild(s);
 };
-window.__ewBuild='t556u';
+window.__ewBuild='t557u';
 if('serviceWorker' in navigator){
   var __ewReloading=false;
   navigator.serviceWorker.addEventListener('controllerchange',function(){
