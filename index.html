@@ -223,12 +223,15 @@ button{-webkit-appearance:none;appearance:none}
 @keyframes wx-fog{0%,100%{transform:translateX(0);opacity:.45}50%{transform:translateX(3px);opacity:.8}}
 /* t573u: colourful Twemoji path-mode figures after the row label, on a short track. */
 /* t578u: colourful Twemoji travels the full gap between the label and the value. No bounce. */
+/* t583u: compositor-only linear translateX glide across the label→value gap.
+   Shuttle width is the travel distance; the emoji sits at its left edge.
+   No left/top animation, no stepped timing, no bounce, no restart flicker. */
 div:has(>.rt-ico)>.st-k{flex:0 0 auto;white-space:nowrap}
 div:has(>.rt-ico)>.rt-ico{flex:1 1 auto}
 div:has(>.rt-ico)>div:last-child{flex:0 1 auto;min-width:0}
 .rt-ico{position:relative;display:block;flex:1 1 auto;min-width:28px;height:22px;align-self:flex-start;margin-top:1px;line-height:0;pointer-events:none;overflow:hidden}
 .rt-ico .rt-track{position:absolute;left:2px;right:2px;bottom:3px;height:0;border-bottom:1.5px dotted rgba(159,232,200,.55)}
-.rt-ico .rt-move{position:absolute;top:1px;left:2px;width:18px;height:18px;animation:rt-go 5s linear infinite}
+.rt-ico .rt-move{position:absolute;top:1px;left:2px;width:calc(100% - 22px);height:18px;animation:rt-go 5s linear infinite;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .rt-ico.rt-walk .rt-move{animation-duration:5.6s}
 .rt-ico.rt-plane .rt-move{animation-duration:4.4s}
 .rt-ico.rt-bus .rt-move,.rt-ico.rt-car .rt-move{animation-duration:5s}
@@ -238,13 +241,11 @@ div:has(>.rt-ico)>div:last-child{flex:0 1 auto;min-width:0}
 .rt-ico .rt-emo{width:18px;height:18px}
 .rt-ico.rt-plane .rt-act{transform:none;transform-origin:center center}
 .rt-ico.rt-bus .rt-act,.rt-ico.rt-car .rt-act,.rt-ico.rt-train .rt-act,.rt-ico.rt-boat .rt-act{transform:scaleX(-1);transform-origin:center center}
-.rt-ico.rt-walk .rt-emo{animation:rt-sway .5s ease-in-out infinite}
-@keyframes rt-go{0%{left:2px;opacity:0}8%{opacity:1}90%{opacity:1}100%{left:calc(100% - 20px);opacity:0}}
-@keyframes rt-sway{0%,100%{transform:translateY(0)}50%{transform:translateY(-0.6px)}}
+@keyframes rt-go{0%{transform:translate3d(0,0,0);opacity:0}8%{opacity:1}92%{opacity:1}100%{transform:translate3d(100%,0,0);opacity:0}}
 @media (prefers-reduced-motion:reduce){
   .wx-ico .wx-spin,.wx-ico .wx-rays,.wx-ico .wx-glow,.wx-ico .wx-cloud,.wx-ico .wx-cloud-b,.wx-ico .wx-star,.wx-ico .wx-drop,.wx-ico .wx-flake,.wx-ico .wx-bolt,.wx-ico .wx-flash,.wx-ico .wx-fog,.wx-ico .wx-fog2,.wx-ico .wx-fog3{animation:none!important;opacity:1!important;transform:none!important}
   .rt-ico .rt-move,.rt-ico .rt-emo{animation:none!important;opacity:1!important}
-  .rt-ico .rt-move{left:calc(50% - 9px)!important}
+  .rt-ico .rt-move{width:18px!important;left:50%!important;margin-left:-9px;transform:none!important}
 }
 </style>
 
@@ -330,7 +331,7 @@ function late(){pf("music-b64");setTimeout(grb,1500);window.__loadTR();setTimeou
 fetch("a/cur-img.json").then(function(r){return r.text()}).then(function(t){var e=document.createElement("script");e.type="application/json";e.id="cur-img";e.text=t;document.body.appendChild(e);window.dispatchEvent(new Event("asset:cur-img"))}).catch(function(){})},400)}
 var TRL=0;window.__loadTR=function(){if(TRL)return;TRL=1;var e=document.createElement("script");e.src="a/tr.js";e.async=true;document.body.appendChild(e)};
 var lg="ru";try{lg=localStorage.getItem("ew_lang")||"ru"}catch(e){}
-var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).concat(["ewpins.js","ewcompass.js","app.js","baikonur23.js","iss23.js"]);if(lg!="ru")TRL=1;L.forEach(function(f,i){var e=document.createElement("script");e.src="a/"+f+(f==="app.js"||f==="tr.js"||f==="ewpins.js"||f==="ewcompass.js"?"?v=t569u2":(f==="iss23.js"?"?v=t576u":(f==="baikonur23.js"?"?v=t558u":"")));e.async=false;if(i==L.length-1)e.onload=after;document.body.appendChild(e)});})();</script>
+var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).concat(["ewpins.js","ewcompass.js","app.js","baikonur23.js","iss23.js"]);if(lg!="ru")TRL=1;L.forEach(function(f,i){var e=document.createElement("script");e.src="a/"+f+(f==="app.js"||f==="tr.js"||f==="ewpins.js"||f==="ewcompass.js"?"?v=t583u":(f==="iss23.js"?"?v=t576u":(f==="baikonur23.js"?"?v=t558u":"")));e.async=false;if(i==L.length-1)e.onload=after;document.body.appendChild(e)});})();</script>
 <script>window.__ewAstroTap=function(){
   try{if(window.J&&J.unlock)J.unlock()}catch(e){}
   var go=function(){window.__astro23&&window.__astro23.onHelmet()};
@@ -343,7 +344,7 @@ var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).conca
   s.onerror=function(){window.__astroLd=null};
   document.head.appendChild(s);
 };
-window.__ewBuild='t569u2';
+window.__ewBuild='t583u';
 if('serviceWorker' in navigator){
   var __ewReloading=false;
   navigator.serviceWorker.addEventListener('controllerchange',function(){
