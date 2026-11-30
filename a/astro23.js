@@ -1,8 +1,8 @@
-/*! Eklektik World T-557u astronaut mode — legal EMU joints/IK, continuous sleeves, original thruster rocker. Lazy-loaded on enter. */
+/*! Eklektik World T-577u astronaut mode — Orlan EVA arms, sun-visor grab, original thruster rocker. Lazy-loaded on enter. */
 (function () {
-  if (window.__astro23 && window.__astro23._v === "t557u") return;
-  var VER = "t557u";
-  var on = false, visorOn = true, sunOn = false, root = null, backEl = null, visorEl = null, btn = null, sunBtn = null, sunEl = null;
+  if (window.__astro23 && window.__astro23._v === "t577u") return;
+  var VER = "t577u";
+  var on = false, visorOn = true, sunOn = false, sunBusy = false, root = null, backEl = null, visorEl = null, btn = null, sunBtn = null, sunEl = null;
   var thrustEl = null, dust = null, dctx = null, hands = null, hctx = null, dustRaf = 0, parts = [], cloudParts = [];
   var ctx = null, bufOpen = null, bufClose = null, audioQueued = false, decOpen = null, decClose = null;
   var handsImg = null, handsReady = 0, cloudImg = null, cloudReady = 0, poseSmoothed = 0, cloudT = 0;
@@ -48,10 +48,18 @@
       ".astro-hud i{display:block;width:1px;height:8px;background:rgba(210,230,255,.85);border-radius:1px}" +
       ".astro-hud i.c{height:13px;width:1.5px}" +
       ".astro-horizon{position:absolute;left:22%;right:22%;bottom:18%;height:10px;border:1px solid rgba(200,220,255,.16);border-top:none;border-radius:0 0 50% 50%;opacity:.35}" +
-      ".astro-sun{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .48s ease;" +
+      ".astro-sun{position:absolute;inset:0;pointer-events:none;opacity:0;transform:translateY(-16%);" +
+        "transition:transform .72s cubic-bezier(.25,.82,.26,1),opacity .62s ease;" +
         "background:linear-gradient(165deg,rgba(255,210,90,.30) 0%,rgba(212,140,28,.20) 42%,rgba(140,78,12,.28) 100%);" +
         "box-shadow:inset 0 0 90px rgba(255,186,50,.16)}" +
-      ".astro-sun.on{opacity:1}" +
+      ".astro-sun.on{opacity:1;transform:translateY(0)}" +
+      ".astro-sun.snap{transition:none}" +
+      ".astro-sun-lip{position:absolute;left:60%;width:28%;top:36%;height:11px;border-radius:6px;" +
+        "background:linear-gradient(180deg,rgba(255,226,130,.88),rgba(186,112,22,.78) 55%,rgba(120,70,10,.72));" +
+        "box-shadow:0 1px 0 rgba(255,230,160,.45),0 3px 8px rgba(40,20,0,.35),inset 0 1px 0 rgba(255,240,180,.5)}" +
+      ".astro-sun-lip:after{content:\'\';position:absolute;left:70%;top:-5px;width:20px;height:14px;margin-left:-10px;border-radius:4px;" +
+        "background:linear-gradient(180deg,rgba(255,230,150,.95),rgba(190,120,30,.9));" +
+        "box-shadow:0 1px 2px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,245,200,.6)}" +
       ".astro-sunrefl{position:absolute;left:8%;right:18%;top:4%;height:34%;border-radius:50% 50% 40% 40%/90% 90% 30% 30%;" +
         "background:linear-gradient(180deg,rgba(255,236,170,.34),rgba(255,200,80,.05) 55%,transparent);" +
         "transform:rotate(-8deg);filter:blur(1.4px);opacity:.8;mix-blend-mode:screen}" +
@@ -343,7 +351,7 @@
       '<canvas class="astro-hands"></canvas>' +
       '<div class="astro-visor" data-visor>' +
         '<div class="astro-glass"></div>' +
-        '<div class="astro-sun" data-sun><div class="astro-sunrefl"></div></div>' +
+        '<div class="astro-sun" data-sun><div class="astro-sunrefl"></div><div class="astro-sun-lip"></div></div>' +
         '<div class="astro-rim"></div>' +
         '<div class="astro-reflect"></div>' +
         '<div class="astro-glint"></div>' +
@@ -423,8 +431,14 @@
     }
   }
 
-  function applySun() {
-    if (sunEl) sunEl.classList.toggle("on", !!(sunOn && visorOn));
+  function applySun(snap) {
+    if (!sunEl) return;
+    if (snap) sunEl.classList.add("snap");
+    sunEl.classList.toggle("on", !!(sunOn && visorOn));
+    if (snap) {
+      void sunEl.offsetWidth;
+      sunEl.classList.remove("snap");
+    }
   }
 
   function showUi(v) {
@@ -433,7 +447,7 @@
     if (backEl) backEl.style.display = v ? "" : "none";
     if (thrustEl) thrustEl.style.display = v ? "" : "none";
     if (visorEl) visorEl.classList.toggle("off", !(v && visorOn));
-    applySun();
+    applySun(true);
   }
 
   function unlockAudio() {
@@ -522,7 +536,7 @@
     if (mode === "map" && window.__spaceEnter) window.__spaceEnter();
     showUi(true);
     if (visorEl) visorEl.classList.remove("off");
-    applySun();
+    applySun(true);
     relabel();
     preloadAudio();
     loadHeavy();
@@ -533,6 +547,7 @@
     on = false;
     visorOn = true;
     sunOn = false;
+    sunBusy = false;
     window.__astroOn = 0;
     setThr(0);
     clearFly();
@@ -554,14 +569,18 @@
   function setVisor(next, withSound) {
     visorOn = !!next;
     if (visorEl) visorEl.classList.toggle("off", !visorOn);
-    applySun();
+    if (!visorOn && window.__astroArms && window.__astroArms.cancelVisor) {
+      window.__astroArms.cancelVisor();
+    }
+    if (!visorOn) sunBusy = false;
+    applySun(true);
     relabel();
     if (withSound) playToggle(!visorOn);
   }
 
-  function setSun(next) {
+  function setSun(next, snap) {
     sunOn = !!next;
-    applySun();
+    applySun(!!snap);
     relabel();
   }
 
@@ -573,8 +592,20 @@
       setVisor(!visorOn, true);
     },
     onSunVisor: function () {
-      if (!on) return;
-      setSun(!sunOn);
+      if (!on || !visorOn || sunBusy) return;
+      if (window.__astroArms && window.__astroArms.isVisorBusy && window.__astroArms.isVisorBusy()) return;
+      var closing = !sunOn;
+      var arms = window.__astroArms;
+      if (arms && arms.playVisor) {
+        sunBusy = true;
+        arms.playVisor(closing, function () {
+          setSun(closing);
+        }, function () {
+          sunBusy = false;
+        });
+      } else {
+        setSun(closing);
+      }
     },
     enter: enter,
     exit: exit,
