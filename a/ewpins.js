@@ -3,6 +3,7 @@
    t563u: all visited pins fade out when Earth diameter < ~60% of the map width.
    t569u: fade starts at ~80% of the narrow viewport width and is gone by ~65% (CSS-px limb diameter); world pins shrink and cluster below zoom 4 so they do not pile on the Odesa house; rings attenuate below zoom 4 and hide by ~1.6.
    t569u2: fade starts at ~88% of the narrow viewport width and is fully gone by ~76%, so pins are hidden when the globe is ~290px on a 390px portrait iPhone (~75%).
+   t584u: no cluster count badges; below zoom 4 every world pin stays individual, shrinks with zoom and further with screen density so neighbours do not overlap (min ~0.35x); labels hide on collision only.
    t549u: Odesa .gm-badge follows the home-pin bob; house glyph scale 1.3; world pins soft scale pulse with the spin.
    t540u: UA visited circles recolored to the world-pin green family (#78d282→#22c55e→#18602c, mint flares/glints); home house glyph ~18% taller, same width.
    t532u: UA pink circles darker & muted (deep dusty magenta #a8327f→#6f1a5c, softer glow/rings/glints).
