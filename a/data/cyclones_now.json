@@ -1,6 +1,6 @@
 {
-  "updated_utc": "2026-12-01T09:47:22Z",
-  "updated_kyiv": "2026-12-01T11:47:22+02:00",
+  "updated_utc": "2026-12-01T12:20:36Z",
+  "updated_kyiv": "2026-12-01T14:20:36+02:00",
   "active": [],
   "active_count": 0,
   "outlook": {
@@ -19,7 +19,7 @@
     },
     "central_pacific": {
       "active": 1,
-      "note": "NHC Central Pacific: CPHC Central North Pacific Active tropical cyclones in the Central North Pacific CPHC Central North Pacific NOAA logo Central North Pacific Tropical Weather Outlook 185 <br />ACPN50 PHFO 010558<br />TWOCP <br /><br />Tropical Weather Outloo"
+      "note": "NHC Central Pacific: CPHC Central North Pacific Active tropical cyclones in the Central North Pacific CPHC Central North Pacific NOAA logo Central North Pacific Tropical Weather Outlook 000<br />ACPN50 PHFO 011128<br />TWOCP <br /><br />Tropical Weather Outlook"
     },
     "west_north_pacific": {
       "active": 0,
