@@ -1,6 +1,6 @@
 {
-  "updated_utc": "2026-12-02T10:39:04Z",
-  "updated_kyiv": "2026-12-02T12:39:04+02:00",
+  "updated_utc": "2026-12-02T13:15:21Z",
+  "updated_kyiv": "2026-12-02T15:15:21+02:00",
   "active": [],
   "active_count": 0,
   "outlook": {
@@ -11,7 +11,7 @@
   "basins": {
     "atlantic": {
       "active": 1,
-      "note": "NHC Atlantic: NHC Atlantic Active tropical cyclones in the Atlantic, Caribbean, and the Gulf of America NHC Atlantic NOAA logo Atlantic Tropical Weather Outlook 000<br />ABNT20 KNHC 302309<br />TWOAT <br /><br />Tropical Weather Outlook<br />NWS National"
+      "note": "NHC Atlantic: NHC Atlantic Active tropical cyclones in the Atlantic, Caribbean, and the Gulf of America NHC Atlantic NOAA logo The Atlantic hurricane season runs from June 1st through November 30th. The Atlantic hurricane season runs from June 1st throug"
     },
     "east_pacific": {
       "active": 1,
