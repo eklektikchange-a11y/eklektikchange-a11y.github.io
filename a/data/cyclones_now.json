@@ -1,6 +1,6 @@
 {
-  "updated_utc": "2026-12-02T13:15:21Z",
-  "updated_kyiv": "2026-12-02T15:15:21+02:00",
+  "updated_utc": "2026-12-02T16:25:28Z",
+  "updated_kyiv": "2026-12-02T18:25:28+02:00",
   "active": [],
   "active_count": 0,
   "outlook": {
@@ -15,11 +15,11 @@
     },
     "east_pacific": {
       "active": 1,
-      "note": "NHC East Pacific: NHC Eastern North Pacific Active tropical cyclones in the Eastern North Pacific NHC Eastern North Pacific NOAA logo Eastern North Pacific Tropical Weather Outlook 000<br />ABPZ20 KNHC 010516<br />TWOEP <br /><br />Tropical Weather Outlook<b"
+      "note": "NHC East Pacific: NHC Eastern North Pacific Active tropical cyclones in the Eastern North Pacific NHC Eastern North Pacific NOAA logo The Eastern North Pacific hurricane season runs from May 15th through November 30th. The Eastern North Pacific hurricane sea"
     },
     "central_pacific": {
       "active": 1,
-      "note": "NHC Central Pacific: CPHC Central North Pacific Active tropical cyclones in the Central North Pacific CPHC Central North Pacific NOAA logo Central North Pacific Tropical Weather Outlook 000<br />ACPN50 PHFO 011128<br />TWOCP <br /><br />Tropical Weather Outlook"
+      "note": "NHC Central Pacific: CPHC Central North Pacific Active tropical cyclones in the Central North Pacific CPHC Central North Pacific NOAA logo The Central North Pacific hurricane season runs from June 1st through November 30th. The Central North Pacific hurricane s"
     },
     "west_north_pacific": {
       "active": 0,
