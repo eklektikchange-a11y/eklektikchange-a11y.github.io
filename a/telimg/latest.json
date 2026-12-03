@@ -1,5 +1,5 @@
 {
-  "t": "2026-12-02T21:40:28Z",
+  "t": "2026-12-03T10:17:33Z",
   "src": "ESA/Hubble, ESA/Webb official image feeds",
   "hst": [
     {
@@ -185,6 +185,24 @@
   ],
   "jwst": [
     {
+      "id": "potm2611e",
+      "date": "2026-12-03",
+      "link": "https://esawebb.org/images/potm2611e/",
+      "src": "https://cdn.esawebb.org/archives/images/screen/potm2611e.jpg",
+      "thumb": "a/telimg/jwst/potm2611e.webp",
+      "thumbCdn": "https://cdn.esawebb.org/archives/images/thumb700x/potm2611e.jpg",
+      "title": [
+        "",
+        "Pillars of gas protecting protostars",
+        ""
+      ],
+      "sub": [
+        "",
+        "",
+        ""
+      ]
+    },
+    {
       "id": "weic2624a",
       "date": "2026-11-23",
       "link": "https://esawebb.org/images/weic2624a/",
@@ -326,24 +344,6 @@
         "Снимок месяца «Уэбба»: галактики искажены и размножены, словно попали в дом зеркал. Золотистые галактики принадлежат скоплению MACS J0454.1-0300.",
         "A Webb Picture of the Month: galaxies warped and multiplied as if they had stepped into a house of mirrors. The golden galaxies belong to the cluster MACS J0454.1-0300.",
         "Знімок місяця «Вебба»: галактики викривлені й розмножені, наче потрапили до будинку дзеркал. Золотаві галактики належать до скупчення MACS J0454.1-0300."
-      ]
-    },
-    {
-      "id": "weic2619a",
-      "date": "2026-09-15",
-      "link": "https://esawebb.org/images/weic2619a/",
-      "src": "https://cdn.esawebb.org/archives/images/screen/weic2619a.jpg",
-      "thumb": "a/telimg/jwst/weic2619a.webp",
-      "thumbCdn": "https://cdn.esawebb.org/archives/images/thumb700x/weic2619a.jpg",
-      "title": [
-        "Область звездообразования IC 348",
-        "Star-forming region IC 348 (NIRCam image)",
-        "Область зореутворення IC 348"
-      ],
-      "sub": [
-        "«Уэбб» снял область звездообразования IC 348 всего в 1000 световых годах от нас. Это один из самых крупных снимков «Уэбба», опубликованных для широкой аудитории.",
-        "Webb observed the star-forming region IC 348, only 1,000 light-years away. This is one of the largest Webb images released to the public so far.",
-        "«Вебб» зняв область зореутворення IC 348 лише за 1000 світлових років від нас. Це один із найбільших знімків «Вебба», оприлюднених для широкої аудиторії."
       ]
     }
   ]
