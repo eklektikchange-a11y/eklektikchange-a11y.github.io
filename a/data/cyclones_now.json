@@ -1,6 +1,6 @@
 {
-  "updated_utc": "2026-12-03T18:04:21Z",
-  "updated_kyiv": "2026-12-03T20:04:21+02:00",
+  "updated_utc": "2026-12-03T20:00:44Z",
+  "updated_kyiv": "2026-12-03T22:00:44+02:00",
   "active": [
     {
       "name": "INFORMATION FEED\nJTWC Tropical Cyclone In",
@@ -30,7 +30,7 @@
       "source": "JTWC RSS"
     },
     {
-      "name": "Five",
+      "name": "Bertrand",
       "basin": "jtwc",
       "kind": "tropical cyclone",
       "advisory_time": "",
