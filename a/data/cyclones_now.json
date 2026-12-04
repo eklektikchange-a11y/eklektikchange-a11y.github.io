@@ -1,6 +1,6 @@
 {
-  "updated_utc": "2026-12-03T23:53:45Z",
-  "updated_kyiv": "2026-12-04T01:53:45+02:00",
+  "updated_utc": "2026-12-04T02:22:54Z",
+  "updated_kyiv": "2026-12-04T04:22:54+02:00",
   "active": [
     {
       "name": "INFORMATION FEED\nJTWC Tropical Cyclone In",
@@ -39,7 +39,7 @@
       "source": "JTWC RSS"
     },
     {
-      "name": "Six",
+      "name": "Xavier",
       "basin": "jtwc",
       "kind": "tropical cyclone",
       "advisory_time": "",
