@@ -1,7 +1,7 @@
-/*! Eklektik World T-649u astronaut mode — restore the user's original EVA breathing loop; gold visor, helmet latch; EVA hands still removed. Lazy-loaded on enter. */
+/*! Eklektik World T-658u astronaut mode — enter plays only the pressurization hiss (no latch clicks/thud); gold visor, exit latch, t649u breathing loop; EVA hands still removed. Lazy-loaded on enter. */
 (function () {
-  if (window.__astro23 && window.__astro23._v === "t649u") return;
-  var VER = "t649u";
+  if (window.__astro23 && window.__astro23._v === "t658u") return;
+  var VER = "t658u";
   var on = false, visorOn = true, sunOn = false, sunBusy = false, root = null, backEl = null, visorEl = null, btn = null, sunBtn = null, sunEl = null;
   var thrustEl = null, dust = null, dctx = null, hands = null, hctx = null, dustRaf = 0, parts = [], cloudParts = [];
   var ctx = null, audioQueued = false;
@@ -525,9 +525,10 @@
     else go();
   }
 
-  /* Helmet lock-on: short mechanical latch + pressurization hiss, ~0.8s,
-     synthesized so it can start inside the same iOS tap that unlocked the ctx.
-     Take-off is a softer reverse (hiss leak, then quieter unlatch). */
+  /* Helmet lock-on: on enter, pressurization hiss only (~0.8s; t658u removed
+     the latch clicks and thud). Synthesized so it can start inside the same
+     iOS tap that unlocked the ctx. Take-off is a softer reverse (hiss leak,
+     then quieter unlatch). */
   function noiseBuf(dur) {
     var sr = ctx.sampleRate, n = Math.max(1, Math.floor(sr * dur));
     var b = ctx.createBuffer(1, n, sr), d = b.getChannelData(0), i;
@@ -604,10 +605,7 @@
       if (ctx.state === "suspended") ctx.resume();
       var t0 = ctx.currentTime;
       if (puttingOn) {
-        clickAt(t0 + 0.02, 1.0);
-        thudAt(t0 + 0.04, 0.32);
-        clickAt(t0 + 0.12, 0.7);
-        hissAt(t0 + 0.08, 0.78, false);
+        hissAt(t0 + 0.00, 0.78, false);
       } else {
         hissAt(t0 + 0.00, 0.52, true);
         clickAt(t0 + 0.26, 0.42);
