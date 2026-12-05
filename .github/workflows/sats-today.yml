@@ -1,5 +1,5 @@
 # Daily CelesTrak active-satellite catalog for the space view.
-# Commits a/sats.json only when the object set or TLEs changed.
+# Commits a/sats.json (and a/data/sats_now.json count snapshot) when the object set or TLEs changed.
 # Normal commit + push only (no force, no SW bump): the app fetches
 # a/sats.json with cache: no-store and sw.js never caches it.
 name: sats-today
@@ -41,7 +41,7 @@ jobs:
           set -e
           git config user.name "eklektikchange-a11y"
           git config user.email "eklektikchange-a11y@users.noreply.github.com"
-          git add a/sats.json a/live.json
+          git add a/sats.json a/data/sats_now.json a/live.json
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
           MSG=""
           if ! git diff --cached --quiet -- a/sats.json; then

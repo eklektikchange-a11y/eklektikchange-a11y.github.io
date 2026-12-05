@@ -233,6 +233,37 @@ def pack(sats, cat, fetched_at: str) -> dict:
     }
 
 
+
+def write_count(data: dict, dest: Path = Path("a/data/sats_now.json")) -> None:
+    """Tiny snapshot of the catalog count for the Earth-facts sheet (no 2.7 MB download)."""
+    rec = {
+        "v": 1,
+        "n": int(data.get("n") or 0),
+        "t": data.get("t") or "",
+        "fetched_at": data.get("fetched_at") or "",
+        "src": data.get("src") or "CelesTrak GP GROUP=active + SATCAT",
+    }
+    if rec["n"] <= 0:
+        return
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    blob = json.dumps(rec, ensure_ascii=True, separators=(",", ":")) + "\n"
+    fd, tmp = tempfile.mkstemp(prefix="sats_now.", suffix=".json", dir=str(dest.parent))
+    try:
+        os.write(fd, blob.encode("utf-8"))
+        os.close(fd)
+        os.replace(tmp, dest)
+    except Exception:
+        try:
+            os.close(fd)
+        except Exception:
+            pass
+        try:
+            os.remove(tmp)
+        except Exception:
+            pass
+        raise
+    sys.stderr.write("wrote %s  n=%d  fetched_at=%s\n" % (dest, rec["n"], rec["fetched_at"]))
+
 def essential(d: dict) -> dict:
     """Fields that should trigger a rewrite (ignore fetched_at)."""
     return {k: d[k] for k in ("t", "n", "iss", "o", "p", "m", "tle") if k in d}
@@ -284,6 +315,7 @@ def main():
             old = json.loads(out.read_text())
             if essential(old) == essential(data):
                 sys.stderr.write("unchanged, skip write (%s)\n" % out)
+                write_count(old)
                 return 0
         except Exception:
             pass
@@ -305,6 +337,7 @@ def main():
             pass
         raise
     sys.stderr.write("wrote %s  %d bytes  n=%d  t=%s\n" % (out, len(blob), data["n"], data["t"]))
+    write_count(data)
     return 0
 
 
