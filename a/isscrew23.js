@@ -1,7 +1,7 @@
-/* t673u — ISS current crew on the satellite info sheet, with a fullscreen bio viewer. */
+/* t674u — ISS crew ages + station purpose section on the ISS info sheet. */
 (function () {
   "use strict";
-  var SNAP = "a/data/iss_crew.json?v=t673u";
+  var SNAP = "a/data/iss_crew.json?v=t674u";
   var API = "https://corquaid.github.io/international-space-station-APIs/JSON/people-in-space.json";
   var LS = "ew_iss_crew_v1";
   var INK = "#e8eef9";
@@ -24,7 +24,84 @@
     career: ["Всего в космосе", "Career time in space", "Усього в космосі"],
     role: ["Должность", "Role", "Посада"],
     agency: ["Агентство", "Agency", "Агентство"],
-    craft: ["Корабль", "Spacecraft", "Корабель"]
+    craft: ["Корабль", "Spacecraft", "Корабель"],
+    age: ["Возраст", "Age", "Вік"],
+    purpose: ["Назначение и задачи", "Purpose and goals", "Призначення і завдання"],
+    purposeBody: [
+      "Международная космическая станция — постоянно обитаемая орбитальная лаборатория, которую совместно эксплуатируют NASA, Роскосмос, ESA, JAXA и Канадское космическое агентство. В условиях длительной микрогравитации здесь проводят исследования, которые нельзя выполнить на Земле, испытывают технологии для полётов к Луне и Марсу и отрабатывают совместную работу экипажей на орбите.",
+      "The International Space Station is a permanently crewed orbital laboratory operated by NASA, Roscosmos, ESA, JAXA and the Canadian Space Agency. In long-duration microgravity, crews run research that cannot be done on Earth, test technologies for missions to the Moon and Mars, and practise international operations in orbit.",
+      "Міжнародна космічна станція — постійно населена орбітальна лабораторія, яку спільно експлуатують NASA, Роскосмос, ESA, JAXA і Канадське космічне агентство. В умовах тривалої мікрогравітації тут проводять дослідження, які неможливо виконати на Землі, випробовують технології для польотів до Місяця і Марса та відпрацьовують спільну роботу екіпажів на орбіті."
+    ],
+    nowOn: ["Сейчас на станции", "Now on the station", "Зараз на станції"],
+    docked: ["Стыкованные корабли", "Docked spacecraft", "Пристиковані кораблі"],
+    typCrew: ["Экипаж", "Crew", "Екіпаж"],
+    typCargo: ["Груз", "Cargo", "Вантаж"]
+  };
+  var AREAS = [
+    {
+      t: ["Микрогравитация", "Microgravity research", "Мікрогравітація"],
+      d: [
+        "Уникальная лаборатория для длительных экспериментов в невесомости.",
+        "A unique laboratory for long-duration experiments in weightlessness.",
+        "Унікальна лабораторія для тривалих експериментів у невагомості."
+      ]
+    },
+    {
+      t: ["Биология и медицина", "Biology and medicine", "Біологія і медицина"],
+      d: [
+        "Как живые организмы и здоровье экипажа реагируют на космический полёт.",
+        "How living organisms and crew health respond to spaceflight.",
+        "Як живі організми та здоров’я екіпажу реагують на космічний політ."
+      ]
+    },
+    {
+      t: ["Физика и материалы", "Physics and materials", "Фізика і матеріали"],
+      d: [
+        "Жидкости, горение, кристаллы и материалы без влияния земной тяжести.",
+        "Fluids, combustion, crystals and materials without Earth’s gravity in the way.",
+        "Рідини, горіння, кристали й матеріали без впливу земної гравітації."
+      ]
+    },
+    {
+      t: ["Наблюдение Земли", "Earth observation", "Спостереження Землі"],
+      d: [
+        "Съёмка суши, атмосферы и стихийных явлений с орбиты около 400 км.",
+        "Views of land, the atmosphere and natural events from an orbit of about 400 km.",
+        "Зйомка суходолу, атмосфери та стихійних явищ з орбіти близько 400 км."
+      ]
+    },
+    {
+      t: ["Технологии для Луны и Марса", "Technology for the Moon and Mars", "Технології для Місяця і Марса"],
+      d: [
+        "Испытания систем и процедур для дальних полётов за пределы низкой орбиты.",
+        "Testing systems and procedures for missions beyond low Earth orbit.",
+        "Випробування систем і процедур для дальніх польотів за межі низької орбіти."
+      ]
+    },
+    {
+      t: ["Международное сотрудничество", "International cooperation", "Міжнародна співпраця"],
+      d: [
+        "Совместная эксплуатация станции пятью агентствами-партнёрами.",
+        "Joint operation of the station by five partner agencies.",
+        "Спільна експлуатація станції п’ятьма агентствами-партнерами."
+      ]
+    },
+    {
+      t: ["Экипаж и грузы", "Crew and cargo missions", "Екіпаж і вантажі"],
+      d: [
+        "Ротация экипажей и снабжение кораблями «Союз», Crew Dragon, «Прогресс», Cygnus и другими.",
+        "Crew rotation and resupply by Soyuz, Crew Dragon, Progress, Cygnus and other vehicles.",
+        "Ротація екіпажів і постачання кораблями «Союз», Crew Dragon, «Прогрес», Cygnus та іншими."
+      ]
+    }
+  ];
+  var PORTS = {
+    "prichal-nadir": ["«Причал», надир", "Prichal, nadir", "«Причал», надир"],
+    "harmony-forward": ["Harmony, нос", "Harmony, forward", "Harmony, ніс"],
+    "zvezda-aft": ["«Звезда», корма", "Zvezda, aft", "«Звезда», корма"],
+    "poisk-zenith": ["«Поиск», зенит", "Poisk, zenith", "«Пошук», зеніт"],
+    "rassvet-nadir": ["«Рассвет», надир", "Rassvet, nadir", "«Рассвет», надир"],
+    "unity-nadir": ["Unity, надир", "Unity, nadir", "Unity, надир"]
   };
   var ROLE = {
     commander: ["Командир", "Commander", "Командир"],
@@ -126,6 +203,55 @@
     }
     return "";
   }
+  function slav(n, one, few, many) {
+    var n10 = n % 10, n100 = n % 100;
+    if (n10 === 1 && n100 !== 11) return one;
+    if (n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)) return few;
+    return many;
+  }
+  function parseBorn(iso) {
+    var m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return null;
+    return { y: +m[1], mo: +m[2], d: +m[3] };
+  }
+  function ageYears(iso, now) {
+    var a = parseBorn(iso);
+    if (!a) return null;
+    now = now || new Date();
+    var cy = now.getFullYear(), cm = now.getMonth() + 1, cd = now.getDate();
+    if (a.y < 1800 || a.y > cy) return null;
+    var n = cy - a.y - ((cm > a.mo || (cm === a.mo && cd >= a.d)) ? 0 : 1);
+    return (n < 15 || n > 120) ? null : n;
+  }
+  function ageWord(n) {
+    if (n == null) return "";
+    var L = lang();
+    if (L === "en") return "age " + n;
+    if (L === "uk") return n + " " + slav(n, "рік", "роки", "років");
+    return n + " " + slav(n, "год", "года", "лет");
+  }
+  function bornText(iso) {
+    var a = parseBorn(iso);
+    if (!a) return "";
+    return formatDay(new Date(Date.UTC(a.y, a.mo - 1, a.d)));
+  }
+  function ageViewerText(iso) {
+    var n = ageYears(iso);
+    if (n == null) return "";
+    var b = bornText(iso);
+    return b ? ageWord(n) + " · " + b : ageWord(n);
+  }
+  function portOf(code) {
+    var a = PORTS[code];
+    return a ? a[idx()] : (code || "");
+  }
+  function craftLabel(v) {
+    if (!v) return "";
+    var name = v.name || "";
+    var extra = v.mission || v.ship || "";
+    if (extra && name) return name + " (" + extra + ")";
+    return name || extra;
+  }
   function photoHi(p) {
     var u = (p && (p.photo_remote || p.photo)) || "";
     if (/upload\.wikimedia\.org\/wikipedia\/commons\/thumb\//.test(u)) {
@@ -174,7 +300,17 @@
       ".sats23-isspv-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:11px 0;border-top:1px solid " + LINE + "}" +
       ".sats23-isspv-lab{color:" + SUB + ";font-size:13px;padding-top:2px;flex:0 1 auto}" +
       ".sats23-isspv-val{color:" + INK + ";font-size:15px;font-weight:600;text-align:right;max-width:62%;line-height:1.35}" +
-      ".sats23-isspv-val .iss-flag{font-style:normal;font-weight:400}";
+      ".sats23-isspv-val .iss-flag{font-style:normal;font-weight:400}" +
+      ".sats23-isscm-age{color:" + MUTED + ";font-size:11.5px;margin-top:2px;line-height:1.35}" +
+      ".sats23-issabout{margin:4px 0 8px;font-family:" + FONT + "}" +
+      ".sats23-issabout-h{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#8fdcff;font-weight:600;margin:14px 0 8px}" +
+      ".sats23-issabout-p{color:" + SUB + ";font-size:14px;line-height:1.45;margin:0 0 8px}" +
+      ".sats23-issabout-item{padding:9px 0;border-top:1px solid " + LINE + "}" +
+      ".sats23-issabout-k{color:" + INK + ";font-size:14px;font-weight:600;line-height:1.3}" +
+      ".sats23-issabout-v{color:" + SUB + ";font-size:13px;line-height:1.4;margin-top:2px}" +
+      ".sats23-issabout-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:10px 0;border-top:1px solid " + LINE + "}" +
+      ".sats23-issabout-lab{color:" + INK + ";font-size:14px;font-weight:600;line-height:1.35;flex:1 1 auto;min-width:0}" +
+      ".sats23-issabout-val{color:" + SUB + ";font-size:13px;text-align:right;line-height:1.35;flex:0 1 auto;max-width:48%}";
     document.head.appendChild(s);
   }
 
@@ -215,7 +351,8 @@
         spacecraft: a.spacecraft || loc.spacecraft || "",
         photo: loc.photo || "",
         photo_remote: a.image || loc.photo_remote || "",
-        career_prior: (typeof a.days_in_space === "number" ? a.days_in_space : (loc.career_prior || 0))
+        career_prior: (typeof a.days_in_space === "number" ? a.days_in_space : (loc.career_prior || 0)),
+        born: loc.born || ""
       };
       if (rec.name || rec.photo) list.push(rec);
     }
@@ -225,7 +362,9 @@
       snapshot: (snap && snap.snapshot) || "",
       fetched: new Date().toISOString().slice(0, 10),
       expedition: exp,
-      people: list
+      people: list,
+      docked: (snap && snap.docked) || [],
+      docked_asof: (snap && snap.docked_asof) || ""
     };
   }
   function parseSnap(raw) {
@@ -242,12 +381,26 @@
   function writeLs(data) {
     try { localStorage.setItem(LS, JSON.stringify(data)); } catch (e) {}
   }
+  function overlayLocal(data, snap) {
+    if (!data) return data;
+    if (!data.docked && snap && snap.docked) data.docked = snap.docked;
+    if (!data.docked_asof && snap && snap.docked_asof) data.docked_asof = snap.docked_asof;
+    if (!snap || !snap.people || !data.people) return data;
+    for (var i = 0; i < data.people.length; i++) {
+      var p = data.people[i];
+      var loc = (p.id && snap.people.filter(function (x) { return x.id === p.id; })[0]) || findLocal(snap, p.name) || {};
+      if (!p.born && loc.born) p.born = loc.born;
+      if (!p.arrived && loc.arrived) p.arrived = loc.arrived;
+      if (p.career_prior == null && loc.career_prior != null) p.career_prior = loc.career_prior;
+    }
+    return data;
+  }
   function pickInitial(snap) {
     var ls = readLs();
-    if (!ls) return snap;
+    if (!ls) return overlayLocal(snap, snap);
     if (!snap) return ls;
-    if (ls.fetched && snap.snapshot && ls.fetched >= snap.snapshot) return ls;
-    return snap;
+    if (ls.fetched && snap.snapshot && ls.fetched >= snap.snapshot) return overlayLocal(ls, snap);
+    return overlayLocal(snap, snap);
   }
   function fetchJson(url, timeoutMs, cacheMode) {
     var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
@@ -271,6 +424,7 @@
       return fetchJson(API, 7000, "no-store").then(function (api) {
         var merged = fromApi(api, snap || first);
         if (merged) {
+          merged = overlayLocal(merged, snap || first);
           writeLs(merged);
           return merged;
         }
@@ -411,6 +565,9 @@
       body.appendChild(tit);
     }
 
+    var ageVal = ageViewerText(p.born);
+    if (ageVal) addRow(body, t("age"), ageVal);
+
     if (fl || ag) {
       var agHtml = (fl ? "<span class=\"iss-flag\">" + fl + "</span>  " : "") + (ag ? ag.replace(/&/g, "&amp;").replace(/</g, "&lt;") : "");
       addRow(body, t("agency"), "", agHtml);
@@ -464,11 +621,98 @@
     }
   }
 
+  function addAboutItem(box, title, sub) {
+    if (!title) return;
+    var it = document.createElement("div");
+    it.className = "sats23-issabout-item";
+    var k = document.createElement("div");
+    k.className = "sats23-issabout-k notr";
+    k.textContent = title;
+    it.appendChild(k);
+    if (sub) {
+      var v = document.createElement("div");
+      v.className = "sats23-issabout-v notr";
+      v.textContent = sub;
+      it.appendChild(v);
+    }
+    box.appendChild(it);
+  }
+  function addAboutRow(box, lab, val) {
+    if (!lab && !val) return;
+    var row = document.createElement("div");
+    row.className = "sats23-issabout-row";
+    var l = document.createElement("div");
+    l.className = "sats23-issabout-lab notr";
+    l.textContent = lab || "";
+    var v = document.createElement("div");
+    v.className = "sats23-issabout-val notr";
+    v.textContent = val || "";
+    row.appendChild(l);
+    row.appendChild(v);
+    box.appendChild(row);
+  }
+  function fillAbout(box, data) {
+    box.innerHTML = "";
+    var h = document.createElement("div");
+    h.className = "sats23-issabout-h";
+    h.textContent = t("purpose");
+    box.appendChild(h);
+    var p = document.createElement("div");
+    p.className = "sats23-issabout-p notr";
+    p.textContent = t("purposeBody");
+    box.appendChild(p);
+    for (var i = 0; i < AREAS.length; i++) {
+      addAboutItem(box, AREAS[i].t[idx()], AREAS[i].d[idx()]);
+    }
+    var docked = (data && data.docked) || [];
+    var exp = data && data.expedition;
+    if (exp || docked.length) {
+      var h2 = document.createElement("div");
+      h2.className = "sats23-issabout-h";
+      h2.textContent = t("nowOn");
+      box.appendChild(h2);
+      if (exp) addAboutRow(box, t("exp"), String(exp));
+      if (docked.length) {
+        var h3 = document.createElement("div");
+        h3.className = "sats23-issabout-h";
+        h3.style.marginTop = "10px";
+        h3.textContent = t("docked");
+        box.appendChild(h3);
+        for (var j = 0; j < docked.length; j++) {
+          var v = docked[j];
+          var lab = craftLabel(v);
+          if (!lab) continue;
+          var bits = [];
+          if (v.type === "crew") bits.push(t("typCrew"));
+          else if (v.type === "cargo") bits.push(t("typCargo"));
+          var port = portOf(v.port);
+          if (port) bits.push(port);
+          addAboutRow(box, lab, bits.join(" · "));
+        }
+      }
+    }
+  }
+  function ensureAbout(crewEl, data) {
+    var parent = crewEl && crewEl.parentNode;
+    if (!parent) return;
+    var box = null;
+    var kids = parent.children;
+    for (var i = 0; i < kids.length; i++) {
+      if (kids[i].className && String(kids[i].className).indexOf("sats23-issabout") >= 0) { box = kids[i]; break; }
+    }
+    if (!box) {
+      box = document.createElement("div");
+      box.className = "sats23-issabout";
+      parent.insertBefore(box, crewEl);
+    }
+    fillAbout(box, data);
+  }
   function render(el, data) {
     if (!el) return;
     el.innerHTML = "";
     if (!data || !data.people || !data.people.length) return;
     ensureCss();
+    ensureAbout(el, data);
     var h = document.createElement("div");
     h.className = "sats23-isscrew-h";
     var title = t("title");
@@ -528,6 +772,8 @@
         nm.textContent = name;
         bd.appendChild(nm);
       }
+      var ageList = ageWord(ageYears(p.born));
+      if (ageList) addText(bd, "sats23-isscm-age notr ld-age", ageList);
       var mid = [];
       if (fl || ag) mid.push((fl ? fl + "  " : "") + ag);
       if (role) mid.push(role);
@@ -559,9 +805,9 @@
   function sources(L) {
     var i = L === "uk" ? 1 : L === "en" ? 2 : 0;
     return [
-      "Экипаж МКС: состав текущей экспедиции — NASA и Роскосмос; оперативные данные — People in Space API (C. Quaid), сверка с таблицей текущего экипажа МКС в Википедии; фото — официальные портреты агентств (Wikimedia Commons). Дни на орбите считаются с момента старта текущей миссии (поле launched того же API); прибытие на МКС — день стыковки по сообщениям NASA (для текущих экипажей совпадает с календарным днём старта). Предыдущий лётный стаж — days_in_space того же API. Список обновляется при открытии карточки МКС; если сети нет — снимок на 30 ноября 2026 г.",
-      "Екіпаж МКС: склад поточної експедиції — NASA і Роскосмос; оперативні дані — People in Space API (C. Quaid), звірка з таблицею поточного екіпажу МКС у Вікіпедії; фото — офіційні портрети агентств (Wikimedia Commons). Дні на орбіті рахуються від старту поточної місії (поле launched того самого API); прибуття на МКС — день стикування за повідомленнями NASA (для поточних екіпажів збігається з календарним днем старту). Попередній льотний стаж — days_in_space того самого API. Список оновлюється при відкритті картки МКС; якщо мережі немає — знімок на 30 листопада 2026 р.",
-      "ISS crew: current expedition roster from NASA and Roscosmos; live data from the People in Space API (C. Quaid), checked against Wikipedia’s current ISS crew table; photos are official agency portraits (Wikimedia Commons). Days in orbit are counted from the current mission’s launch (the API launched field); arrival at the ISS is the docking calendar day from NASA (for the current crews, the same calendar day as launch). Prior flight time is the API days_in_space figure. The list refreshes when the ISS card is opened; if the network is unavailable, a 30 November 2026 snapshot is shown."
+      "Экипаж МКС: состав текущей экспедиции — NASA и Роскосмос; оперативные данные — People in Space API (C. Quaid), сверка с таблицей текущего экипажа МКС в Википедии; фото — официальные портреты агентств (Wikimedia Commons). Дни на орбите считаются с момента старта текущей миссии (поле launched того же API); прибытие на МКС — день стыковки по сообщениям NASA (для текущих экипажей совпадает с календарным днём старта). Предыдущий лётный стаж — days_in_space того же API. Возраст считается по проверенной дате рождения (официальные биографии ЦПК / Роскосмоса и CSA; Wikidata — для астронавтов NASA, в чьих официальных справках указано только место рождения) и не показывается без такой даты. Назначение и задачи станции — NASA (Why Do Research on the ISS; партнёры программы). Стыкованные корабли — таблица visiting vehicles английской Википедии на 1 декабря 2026 г., сверка 5 декабря 2026 г. Список обновляется при открытии карточки МКС; если сети нет — снимок на 30 ноября 2026 г.",
+      "Екіпаж МКС: склад поточної експедиції — NASA і Роскосмос; оперативні дані — People in Space API (C. Quaid), звірка з таблицею поточного екіпажу МКС у Вікіпедії; фото — офіційні портрети агентств (Wikimedia Commons). Дні на орбіті рахуються від старту поточної місії (поле launched того самого API); прибуття на МКС — день стикування за повідомленнями NASA (для поточних екіпажів збігається з календарним днем старту). Попередній льотний стаж — days_in_space того самого API. Вік рахується за перевіреною датою народження (офіційні біографії ЦПК / Роскосмосу та CSA; Wikidata — для астронавтів NASA, в офіційних довідках яких зазначено лише місце народження) і не показується без такої дати. Призначення і завдання станції — NASA (Why Do Research on the ISS; партнери програми). Пристиковані кораблі — таблиця visiting vehicles англійської Вікіпедії на 1 грудня 2026 р., звірка 5 грудня 2026 р. Список оновлюється при відкритті картки МКС; якщо мережі немає — знімок на 30 листопада 2026 р.",
+      "ISS crew: current expedition roster from NASA and Roscosmos; live data from the People in Space API (C. Quaid), checked against Wikipedia’s current ISS crew table; photos are official agency portraits (Wikimedia Commons). Days in orbit are counted from the current mission’s launch (the API launched field); arrival at the ISS is the docking calendar day from NASA (for the current crews, the same calendar day as launch). Prior flight time is the API days_in_space figure. Age is computed from a verified birth date (official GCTC / Roscosmos and CSA biographies; Wikidata for NASA astronauts whose official bios give only a place of birth) and is hidden without one. Station purpose and goals: NASA (Why Do Research on the ISS; program partners). Docked spacecraft: the English Wikipedia visiting-vehicles table as of 1 December 2026, checked on 5 December 2026. The list refreshes when the ISS card is opened; if the network is unavailable, a 30 November 2026 snapshot is shown."
     ][i];
   }
   window.__ewIssCrew = { mount: mount, sources: sources, close: hideViewer };
