@@ -1,5 +1,5 @@
 /* Eklektik World app-shell cache. Live tiles and APIs are never cached. */
-const CACHE = 'eklektik-world-v23-t659u';
+const CACHE = 'eklektik-world-v23-t661u';
 const SHELL = [
   './',
   './index.html',

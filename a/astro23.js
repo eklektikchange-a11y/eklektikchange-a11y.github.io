@@ -1,7 +1,7 @@
-/*! Eklektik World T-658u astronaut mode — enter plays only the pressurization hiss (no latch clicks/thud); gold visor, exit latch, t649u breathing loop; EVA hands still removed. Lazy-loaded on enter. */
+/*! Eklektik World T-661u astronaut mode — quieter breath (~-3 dB), longer octave-down enter hiss; gold visor, exit latch, EVA hands still removed. Lazy-loaded on enter. */
 (function () {
-  if (window.__astro23 && window.__astro23._v === "t658u") return;
-  var VER = "t658u";
+  if (window.__astro23 && window.__astro23._v === "t661u") return;
+  var VER = "t661u";
   var on = false, visorOn = true, sunOn = false, sunBusy = false, root = null, backEl = null, visorEl = null, btn = null, sunBtn = null, sunEl = null;
   var thrustEl = null, dust = null, dctx = null, hands = null, hctx = null, dustRaf = 0, parts = [], cloudParts = [];
   var ctx = null, audioQueued = false;
@@ -497,8 +497,8 @@
   /* Suit breathing: the user's original loop (t513u attachment 6456d0…,
      23.54 s of in-helmet breath pulses). t53's synthetic astro_in/ex and
      the later t601u in/ex alternation are not used. Gain 0.9 as in the
-     first astronaut-mode player. Starts after the helmet latch on enter;
-     loops until exit. */
+     first astronaut-mode player. t661u: gain 0.64 (~-3 dB from 0.9).
+     Starts after the helmet latch on enter; loops until exit. */
   function stopBreath() {
     breath.on = false;
     if (breath.timer) {
@@ -517,7 +517,7 @@
       if (!breath.on) return;
       loadSound("breath").then(function () {
         if (!breath.on || !ctx || isMuted()) return;
-        var src = playBuf(bufs.breath, 0.9, true);
+        var src = playBuf(bufs.breath, 0.64, true);
         if (src) breath.src = src;
       });
     };
@@ -525,10 +525,11 @@
     else go();
   }
 
-  /* Helmet lock-on: on enter, pressurization hiss only (~0.8s; t658u removed
-     the latch clicks and thud). Synthesized so it can start inside the same
-     iOS tap that unlocked the ctx. Take-off is a softer reverse (hiss leak,
-     then quieter unlatch). */
+  /* Helmet lock-on: on enter, pressurization hiss only (t658u removed the
+     latch clicks and thud; t661u: ~1.8s, one octave lower, smooth attack and
+     long decay). Synthesized so it can start inside the same iOS tap that
+     unlocked the ctx. Take-off is a softer reverse (hiss leak, then quieter
+     unlatch) and is unchanged. */
   function noiseBuf(dur) {
     var sr = ctx.sampleRate, n = Math.max(1, Math.floor(sr * dur));
     var b = ctx.createBuffer(1, n, sr), d = b.getChannelData(0), i;
@@ -576,7 +577,7 @@
     src.buffer = noiseBuf(dur + 0.05);
     var hp = ctx.createBiquadFilter();
     hp.type = "highpass";
-    hp.frequency.value = reverse ? 900 : 700;
+    hp.frequency.value = reverse ? 900 : 350;
     var lp = ctx.createBiquadFilter();
     lp.type = "lowpass";
     var g = ctx.createGain();
@@ -587,12 +588,15 @@
       g.gain.exponentialRampToValueAtTime(0.16, t + 0.04);
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     } else {
-      lp.frequency.setValueAtTime(1200, t);
-      lp.frequency.exponentialRampToValueAtTime(3400, t + dur * 0.55);
-      lp.frequency.exponentialRampToValueAtTime(1600, t + dur);
+      /* t661u: one octave below the t658u band (halved corner freqs),
+         longer event, smooth attack, long natural decay. Peak slightly
+         up so the darker band stays similarly loud. */
+      lp.frequency.setValueAtTime(600, t);
+      lp.frequency.exponentialRampToValueAtTime(1700, t + dur * 0.35);
+      lp.frequency.exponentialRampToValueAtTime(800, t + dur);
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.22, t + 0.06);
-      g.gain.setValueAtTime(0.18, t + dur * 0.45);
+      g.gain.exponentialRampToValueAtTime(0.24, t + 0.15);
+      g.gain.exponentialRampToValueAtTime(0.20, t + 0.50);
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     }
     src.connect(hp); hp.connect(lp); lp.connect(g); g.connect(ctx.destination);
@@ -605,7 +609,7 @@
       if (ctx.state === "suspended") ctx.resume();
       var t0 = ctx.currentTime;
       if (puttingOn) {
-        hissAt(t0 + 0.00, 0.78, false);
+        hissAt(t0 + 0.00, 1.8, false);
       } else {
         hissAt(t0 + 0.00, 0.52, true);
         clickAt(t0 + 0.26, 0.42);
