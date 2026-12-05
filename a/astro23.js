@@ -1,8 +1,8 @@
-/*! Eklektik World T-661u astronaut mode — quieter breath (~-3 dB), longer octave-down enter hiss; gold visor, exit latch, EVA hands still removed. Lazy-loaded on enter. */
+/*! Eklektik World T-664u astronaut mode — exit uses the same t661u enter hiss (no breath); visor/map transition mirrors entry; hands still removed. Lazy-loaded on enter. */
 (function () {
-  if (window.__astro23 && window.__astro23._v === "t661u") return;
-  var VER = "t661u";
-  var on = false, visorOn = true, sunOn = false, sunBusy = false, root = null, backEl = null, visorEl = null, btn = null, sunBtn = null, sunEl = null;
+  if (window.__astro23 && window.__astro23._v === "t664u") return;
+  var VER = "t664u";
+  var on = false, visorOn = true, sunOn = false, sunBusy = false, enteredFromMap = false, root = null, backEl = null, visorEl = null, btn = null, sunBtn = null, sunEl = null;
   var thrustEl = null, dust = null, dctx = null, hands = null, hctx = null, dustRaf = 0, parts = [], cloudParts = [];
   var ctx = null, audioQueued = false;
   var bufs = { open: null, close: null, breath: null };
@@ -481,6 +481,7 @@
       src.connect(g);
       g.connect(ctx.destination);
       src.start();
+      src._gain = g;
       return src;
     } catch (e) { return null; }
   }
@@ -505,8 +506,23 @@
       clearTimeout(breath.timer);
       breath.timer = 0;
     }
-    try { if (breath.src) breath.src.stop(); } catch (e) {}
+    var src = breath.src, g = breath.g;
     breath.src = null;
+    breath.g = null;
+    if (!src) return;
+    try {
+      if (ctx && g) {
+        var t = ctx.currentTime, fd = 0.3;
+        g.gain.cancelScheduledValues(t);
+        var cur = g.gain.value;
+        if (!(cur > 0.0001)) cur = 0.0001;
+        g.gain.setValueAtTime(cur, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + fd);
+        setTimeout(function () { try { src.stop(); } catch (e) {} }, fd * 1000 + 20);
+      } else {
+        src.stop();
+      }
+    } catch (e) {}
   }
   function startBreath(delayMs) {
     unlockAudio();
@@ -518,18 +534,16 @@
       loadSound("breath").then(function () {
         if (!breath.on || !ctx || isMuted()) return;
         var src = playBuf(bufs.breath, 0.64, true);
-        if (src) breath.src = src;
+        if (src) { breath.src = src; breath.g = src._gain || null; }
       });
     };
     if (delayMs && delayMs > 0) breath.timer = setTimeout(go, delayMs);
     else go();
   }
 
-  /* Helmet lock-on: on enter, pressurization hiss only (t658u removed the
-     latch clicks and thud; t661u: ~1.8s, one octave lower, smooth attack and
-     long decay). Synthesized so it can start inside the same iOS tap that
-     unlocked the ctx. Take-off is a softer reverse (hiss leak, then quieter
-     unlatch) and is unchanged. */
+  /* Helmet lock: t661u enter hiss (~1.8s, one octave lower, smooth attack,
+     long decay). t664u: exit plays this same hiss (no clicks, no reverse).
+     Synthesized so it can start inside the same iOS tap that unlocked the ctx. */
   function noiseBuf(dur) {
     var sr = ctx.sampleRate, n = Math.max(1, Math.floor(sr * dur));
     var b = ctx.createBuffer(1, n, sr), d = b.getChannelData(0), i;
@@ -608,13 +622,8 @@
     try {
       if (ctx.state === "suspended") ctx.resume();
       var t0 = ctx.currentTime;
-      if (puttingOn) {
-        hissAt(t0 + 0.00, 1.8, false);
-      } else {
-        hissAt(t0 + 0.00, 0.52, true);
-        clickAt(t0 + 0.26, 0.42);
-        clickAt(t0 + 0.36, 0.26);
-      }
+      /* t664u: put-on and take-off both use the t661u enter hiss. */
+      hissAt(t0 + 0.00, 1.8, false);
     } catch (e) {}
   }
 
@@ -643,7 +652,8 @@
     var mode = window.__spaceMode;
     if (typeof mode === "function") mode = mode();
     mode = mode || "map";
-    if (mode === "map" && window.__spaceEnter) window.__spaceEnter();
+    enteredFromMap = mode === "map";
+    if (enteredFromMap && window.__spaceEnter) window.__spaceEnter();
     showUi(true);
     if (visorEl) visorEl.classList.remove("off");
     applySun(true);
@@ -679,9 +689,17 @@
 
   function exit() {
     if (!on) return;
+    var toMap = enteredFromMap;
     teardown();
+    enteredFromMap = false;
     try {
-      if (window.__spaceExit) window.__spaceExit();
+      /* Mirror of entry: if we snapped into space from the map, snap back
+         (no 1.1s bare-space fly). If the helmet was put on already in space,
+         stay in space. */
+      if (toMap) {
+        if (window.__spaceExitSnap) window.__spaceExitSnap();
+        else if (window.__spaceExit) window.__spaceExit();
+      }
     } catch (e) {}
   }
 
