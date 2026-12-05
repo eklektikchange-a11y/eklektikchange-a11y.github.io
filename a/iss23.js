@@ -26,9 +26,9 @@
     leave: { uk: "Вийти від МКС до польоту в скафандрі", ru: "Выйти от МКС в полёт в скафандре", en: "Leave the ISS and return to spaceflight" },
     wait: { uk: "Наближаємось до МКС…", ru: "Приближаемся к МКС…", en: "Approaching the ISS…" },
     src: {
-      uk: "3D-модель МКС: NASA Visualization Technology Applications and Development (ISS_stationary), NASA 3D Resources. Орбітальне положення — CelesTrak / TLE NORAD 25544. Знімки Землі — © Esri, Maxar, Earthstar Geographics (той самий шар, що й карта «Спутник»).",
-      ru: "3D-модель МКС: NASA Visualization Technology Applications and Development (ISS_stationary), NASA 3D Resources. Орбитальное положение — CelesTrak / TLE NORAD 25544. Снимки Земли — © Esri, Maxar, Earthstar Geographics (тот же слой, что и карта «Спутник»).",
-      en: "ISS 3D model: NASA Visualization Technology Applications and Development (ISS_stationary), NASA 3D Resources. Orbit position from CelesTrak / TLE NORAD 25544. Earth imagery © Esri, Maxar, Earthstar Geographics (same layer as the Satellite map)."
+      uk: "3D-модель МКС: NASA Visualization Technology Applications and Development (ISS_stationary), NASA 3D Resources. Орбітальне положення — CelesTrak / TLE NORAD 25544. Знімки Землі — NASA Blue Marble Next Generation (NASA Earth Observatory, сервіс NASA GIBS; суспільне надбання).",
+      ru: "3D-модель МКС: NASA Visualization Technology Applications and Development (ISS_stationary), NASA 3D Resources. Орбитальное положение — CelesTrak / TLE NORAD 25544. Снимки Земли — NASA Blue Marble Next Generation (NASA Earth Observatory, сервис NASA GIBS; общественное достояние).",
+      en: "ISS 3D model: NASA Visualization Technology Applications and Development (ISS_stationary), NASA 3D Resources. Orbit position from CelesTrak / TLE NORAD 25544. Earth imagery: NASA Blue Marble Next Generation (NASA Earth Observatory, served by NASA GIBS; public domain)."
     }
   };
 
@@ -46,6 +46,8 @@
     s.id = "iss23-css";
     s.textContent =
       ".ew-iss-inspect .astro-thrust{visibility:hidden!important;pointer-events:none!important}" +
+      /* t666u: no satellite-count pill while in astronaut mode (it popped up after tapping МКС) */
+      "body.astro-on .sats23-cnt{display:none!important}" +
       ".ew-iss-chip{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));z-index:46;" +
         "pointer-events:auto;display:none;align-items:center;gap:8px;height:48px;min-height:48px;padding:0 16px 0 12px;border-radius:12px;" +
         "color:#ffe9a8;font:800 14px/1 " + FONT + ";letter-spacing:.06em;" +
@@ -422,7 +424,7 @@
   }
 
   window.__ewIssApproach = afterFly;
-  window.__iss23 = { _v: "t628u", go: go, close: closeInspect };
+  window.__iss23 = { _v: "t666u", go: go, close: closeInspect };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 })();
