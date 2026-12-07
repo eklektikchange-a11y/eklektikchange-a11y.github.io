@@ -164,6 +164,13 @@ button{-webkit-appearance:none;appearance:none}
 .lang-flag-ru{background-image:linear-gradient(to bottom,#fff 33.333%,#0039A6 33.333% 66.666%,#D52B1E 66.666%)}
 .lang-flag-en{background-image:linear-gradient(to bottom,#1A4BB0 33.333%,#fff 33.333% 66.666%,#C8102E 66.666%)}
 </style>
+<style id="ods-city">
+/* t681u: Odesa city card — arms get a slow gold sheen masked to the arms silhouette (no motion for reduced-motion). */
+.ods-arms{position:relative;display:inline-block;line-height:0;isolation:isolate;filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}
+.ods-arms::after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;background-image:linear-gradient(105deg,rgba(255,255,255,0) 38%,rgba(255,244,205,.5) 50%,rgba(255,255,255,0) 62%);background-repeat:no-repeat;background-size:260% 100%;background-position:130% 0;-webkit-mask:url(a/ods/arms_th.webp) center/100% 100% no-repeat;mask:url(a/ods/arms_th.webp) center/100% 100% no-repeat;animation:ods-sheen 7s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes ods-sheen{0%,62%{background-position:130% 0}100%{background-position:-30% 0}}
+@media (prefers-reduced-motion:reduce){.ods-arms::after{animation:none;opacity:0}}
+</style>
 <style id="fl-wave">
 /* t598u: canvas column-wave at 1 device px (no 12-strip stairs). Wind = t594u: 1.5s, 1.75 ripples, ~5px. */
 .fl-wave{position:relative;display:inline-block;line-height:0;overflow:visible;vertical-align:middle}
@@ -359,7 +366,7 @@ function late(){pf("music-b64");setTimeout(grb,1500);window.__loadTR();setTimeou
 fetch("a/cur-img.json").then(function(r){return r.text()}).then(function(t){var e=document.createElement("script");e.type="application/json";e.id="cur-img";e.text=t;document.body.appendChild(e);window.dispatchEvent(new Event("asset:cur-img"))}).catch(function(){})},400)}
 var TRL=0;window.__loadTR=function(){if(TRL)return;TRL=1;var e=document.createElement("script");e.src="a/tr.js";e.async=true;document.body.appendChild(e)};
 var lg="ru";try{lg=localStorage.getItem("ew_lang")||"ru"}catch(e){}
-var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).concat(["ewpins.js","ewcompass.js","app.js","baikonur23.js","iss23.js"]);if(lg!="ru")TRL=1;L.forEach(function(f,i){var e=document.createElement("script");e.src="a/"+f+(f==="app.js"?"?v=t685u":(f==="tr.js"||f==="ewpins.js"||f==="ewcompass.js"?"?v=t648u":(f==="iss23.js"?"?v=t666u":(f==="baikonur23.js"?"?v=t558u":""))));e.async=false;if(i==L.length-1)e.onload=after;document.body.appendChild(e)});})();</script><script>window.__ewAstroTap=function(){
+var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).concat(["ewpins.js","ewcompass.js","app.js","baikonur23.js","iss23.js"]);if(lg!="ru")TRL=1;L.forEach(function(f,i){var e=document.createElement("script");e.src="a/"+f+(f==="app.js"?"?v=t681u":(f==="tr.js"||f==="ewpins.js"||f==="ewcompass.js"?"?v=t648u":(f==="iss23.js"?"?v=t666u":(f==="baikonur23.js"?"?v=t558u":""))));e.async=false;if(i==L.length-1)e.onload=after;document.body.appendChild(e)});})();</script><script>window.__ewAstroTap=function(){
   try{if(window.J&&J.unlock)J.unlock()}catch(e){}
   var go=function(){window.__astro23&&window.__astro23.onHelmet()};
   if(window.__astro23){go();return}
@@ -371,7 +378,7 @@ var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).conca
   s.onerror=function(){window.__astroLd=null};
   document.head.appendChild(s);
 };
-window.__ewBuild='t685u';if('serviceWorker' in navigator){
+window.__ewBuild='t681u';if('serviceWorker' in navigator){
   var __ewReloading=false;
   navigator.serviceWorker.addEventListener('controllerchange',function(){
     if(__ewReloading)return;__ewReloading=true;location.reload();
