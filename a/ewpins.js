@@ -867,7 +867,7 @@
   function syncHomeBadge(t, frozen) {
     if (!homePin || !homePin.badge) return;
     var bob = homeBobAt(t, homePin.phase, frozen);
-    homePin.badge.style.transform = "translateY(" + (-bob * 1.3).toFixed(2) + "px)";
+    homePin.badge.style.transform = "translateX(-50%) translateY(" + (-bob * 1.3).toFixed(2) + "px)";
   }
   function drawHomeTo(ctx, cv, phase, t, frozen) {
     var src = frozen ? homeFrames[0] : frameAt(homeFrames, t, HOME_BOB_MS, phase);
