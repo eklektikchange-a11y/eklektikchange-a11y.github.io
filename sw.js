@@ -1,5 +1,5 @@
 /* Eklektik World app-shell cache. Live tiles and APIs are never cached. */
-const CACHE = 'eklektik-world-v23-t678v';
+const CACHE = 'eklektik-world-v23-t679u';
 const SHELL = [
   './',
   './index.html',
@@ -13,7 +13,7 @@ const SHELL = [
   './a/liberty.js',
   './a/limb.js',
   './a/tr.js?v=t648u',
-  './a/app.js?v=t678v',
+  './a/app.js?v=t679u',
   './a/dseg7.woff2',
   './a/ewpins.js?v=t648u',
   './a/ewcompass.js?v=t648u',
@@ -22,7 +22,8 @@ const SHELL = [
   './a/poleN.png',
   './a/poleS.png',
   './a/gr.json',
-  './a/ph.json'
+  './a/ph.json',
+  './a/data/crime.json?v=t679u'
 ];
 
 self.addEventListener('install', function (event) {
