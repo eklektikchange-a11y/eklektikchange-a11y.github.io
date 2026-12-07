@@ -1,7 +1,7 @@
 /* t690w — Odesa Oblast networks & services: counts on the Odesa / raion cards, lazy per-category 3D pins on the map, tap → info card. */
 (function () {
   "use strict";
-  var V = "t690w";
+  var V = "t698u";
   var BASE = "a/data/poi/";
   var INK = "#e8eef9", SUB = "#a3b3cf", MUTED = "#7a8bab", LINE = "rgba(140,175,230,0.16)";
   var FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif";
@@ -20,10 +20,20 @@
     { id: "metro", c: "#0b3a82", g: "#ffe34a", n: ["METRO", "METRO", "METRO"], u: "st" },
     { id: "ukrtelecom", c: "#0a8fd6", g: "#6cc9ff", n: ["Укртелеком", "Укртелеком", "Ukrtelecom"], u: "ob" },
     { id: "tenet", c: "#1aa36f", g: "#6ee7b7", n: ["Tenet", "Tenet", "Tenet"], u: "of" },
+    { id: "privat", c: "#3f9b2a", g: "#9be37c", n: ["ПриватБанк · отделения", "ПриватБанк · відділення", "PrivatBank · branches"], u: "br" },
+    { id: "privatatm", c: "#2f7d22", g: "#b5f29a", n: ["ПриватБанк · банкоматы и терминалы", "ПриватБанк · банкомати й термінали", "PrivatBank · ATMs & terminals"], u: "at" },
+    { id: "ukrnafta", c: "#c8102e", g: "#ff6b7d", n: ["УКРНАФТА", "УКРНАФТА", "UKRNAFTA"], u: "fs" },
+    { id: "okko", c: "#0f8a43", g: "#ffd23f", n: ["OKKO", "OKKO", "OKKO"], u: "fs" },
+    { id: "wog", c: "#00a651", g: "#8ef0b6", n: ["WOG", "WOG", "WOG"], u: "fs" },
     { id: "market", c: "#f08a24", g: "#ffc078", n: ["Базары и рынки", "Базари та ринки", "Bazaars & markets"], u: "mk", poly: 1 },
     { id: "pharmacy", c: "#16a34a", g: "#5ee08d", n: ["Аптеки", "Аптеки", "Pharmacies"], u: "ph" },
     { id: "pet", c: "#d97706", g: "#fbbf5a", n: ["Зоомагазины", "Зоомагазини", "Pet shops"], u: "st" },
     { id: "hotel", c: "#7c5cf0", g: "#b7a4ff", n: ["Гостиницы", "Готелі", "Hotels"], u: "ht" },
+    { id: "museum", c: "#b8892b", g: "#f3d27a", n: ["Музеи", "Музеї", "Museums"], u: "mu" },
+    { id: "park", c: "#1f9d55", g: "#86efac", n: ["Парки", "Парки", "Parks"], u: "pa", poly: 1 },
+    { id: "parking", c: "#2b5fd9", g: "#8fb2ff", n: ["Автостоянки", "Автостоянки", "Car parks"], u: "pk" },
+    { id: "carwash", c: "#0891b2", g: "#7ee3f7", n: ["Автомойки", "Автомийки", "Car washes"], u: "cw" },
+    { id: "carrepair", c: "#5b6b82", g: "#b8c4d6", n: ["СТО", "СТО", "Car repair (STO)"], u: "sr" },
     { id: "cemetery", c: "#7d8ba3", g: "#c3cede", n: ["Кладбища Одессы", "Кладовища Одеси", "Odesa cemeteries"], u: "cm", poly: 1 },
     { id: "wwtp", c: "#0ea5c6", g: "#67e0f5", n: ["Очистные сооружения", "Очисні споруди", "Sewage treatment plants"], u: "ww", poly: 1 }
   ];
@@ -44,6 +54,13 @@
     ph: { ru: ["аптека", "аптеки", "аптек"], uk: ["аптека", "аптеки", "аптек"], en: ["pharmacy", "pharmacies"] },
     ht: { ru: ["гостиница", "гостиницы", "гостиниц"], uk: ["готель", "готелі", "готелів"], en: ["hotel", "hotels"] },
     cm: { ru: ["кладбище", "кладбища", "кладбищ"], uk: ["кладовище", "кладовища", "кладовищ"], en: ["cemetery", "cemeteries"] },
+    at: { ru: ["устройство", "устройства", "устройств"], uk: ["пристрій", "пристрої", "пристроїв"], en: ["device", "devices"] },
+    fs: { ru: ["АЗС", "АЗС", "АЗС"], uk: ["АЗС", "АЗС", "АЗС"], en: ["station", "stations"] },
+    mu: { ru: ["музей", "музея", "музеев"], uk: ["музей", "музеї", "музеїв"], en: ["museum", "museums"] },
+    pa: { ru: ["парк", "парка", "парков"], uk: ["парк", "парки", "парків"], en: ["park", "parks"] },
+    pk: { ru: ["стоянка", "стоянки", "стоянок"], uk: ["стоянка", "стоянки", "стоянок"], en: ["car park", "car parks"] },
+    cw: { ru: ["мойка", "мойки", "моек"], uk: ["мийка", "мийки", "мийок"], en: ["car wash", "car washes"] },
+    sr: { ru: ["СТО", "СТО", "СТО"], uk: ["СТО", "СТО", "СТО"], en: ["shop", "shops"] },
     ww: { ru: ["сооружение", "сооружения", "сооружений"], uk: ["споруда", "споруди", "споруд"], en: ["plant", "plants"] }
   };
   function unit(u, n) { var l = L(), a = UNITS[u][l]; return l === "en" ? (n === 1 ? a[0] : a[1]) : slav(n, a); }
@@ -91,6 +108,22 @@
     oper: ["Оператор", "Оператор", "Operator"],
     cap: ["Мощность", "Потужність", "Capacity"],
     raion: ["Район", "Район", "Raion"],
+    services: ["Услуги", "Послуги", "Services"],
+    fuels: ["Топливо", "Пальне", "Fuel"],
+    allday2: ["Круглосуточно", "Цілодобово", "Open 24/7"],
+    netPrice: ["Цены сети", "Ціни мережі", "Network prices"],
+    netPriceSub: ["средние по сети, на АЗС могут отличаться", "середні по мережі, на АЗС можуть відрізнятися", "network average, may differ by station"],
+    entry: ["Вход", "Вхід", "Admission"],
+    free: ["бесплатно", "безкоштовно", "free"],
+    ticket: ["Цена билета", "Ціна квитка", "Ticket price"],
+    tariff: ["Тариф", "Тариф", "Rate"],
+    paid: ["Оплата", "Оплата", "Payment"],
+    paidY: ["платная", "платна", "paid"],
+    paidN: ["бесплатная", "безкоштовна", "free"],
+    capP: ["Вместимость", "Місткість", "Capacity"],
+    places: ["мест", "місць", "spaces"],
+    guard: ["Охрана", "Охорона", "Guarded"],
+    selfS: ["Самообслуживание", "Самообслуговування", "Self-service"],
     kg: ["кг", "кг", "kg"], cm: ["см", "см", "cm"], t: ["т", "т", "t"]
   };
   function t(k) { return T[k][li()]; }
@@ -104,6 +137,7 @@
     food: ["продукты", "продукти", "groceries"],
     second: ["вещи б/у", "речі б/в", "second-hand goods"]
   };
+  var SVC = { cashin: ["пополнение наличными", "поповнення готівкою", "cash deposit"], fx: ["валюта", "валюта", "foreign currency"] };
   var RELI = { christian: ["христианское", "християнське", "Christian"], jewish: ["иудейское", "юдейське", "Jewish"], muslim: ["мусульманское", "мусульманське", "Muslim"], multifaith: ["межконфессиональное", "міжконфесійне", "multi-faith"] };
   var DN = [["Пн", "Пн", "Mon"], ["Вт", "Вт", "Tue"], ["Ср", "Ср", "Wed"], ["Чт", "Чт", "Thu"], ["Пт", "Пт", "Fri"], ["Сб", "Сб", "Sat"], ["Вс", "Нд", "Sun"]];
 
@@ -241,6 +275,8 @@
     if (cat === "np") return (L() === "en" ? "Nova Poshta " : "Нова пошта ") + (it.t || "");
     if (cat === "meest") return "Meest " + (it.t || "");
     if (cat === "ukrposhta") return it.zip ? (tr(CM.ukrposhta.n) + " " + it.zip) : tr(CM.ukrposhta.n);
+    if (cat === "privat" || cat === "privatatm") return ({ ru: "ПриватБанк", uk: "ПриватБанк", en: "PrivatBank" })[L()];
+    if (cat === "ukrnafta" || cat === "okko" || cat === "wog") return tr(CM[cat].n);
     if (cat === "silpo" || cat === "atb" || cat === "tavria" || cat === "metro" || cat === "ukrtelecom" || cat === "tenet") return tr(CM[cat].n);
     var n = it.nm ? loc(it.nm) : it.t;
     return n || "";
@@ -400,6 +436,13 @@
       add(t("priceCity"), line("city"), t("priceSub"));
       add(t("priceUa"), line("ua"), t("priceSub"));
     }
+    if (it.sv && it.sv.length) add(t("services"), it.sv.map(function (x) { return SVC[x] ? tr(SVC[x]) : x; }).join(", "));
+    if (it.tf) add(t("allday2"), t("yes"));
+    if (it.fl && it.fl.length) add(t("fuels"), it.fl.join(" · "));
+    if (cat === "okko" && IDX && IDX.okko_price) add(t("netPrice"), IDX.okko_price.map(function (p) { return p[0] + " — " + p[1].toFixed(2).replace(".", L() === "en" ? "." : ",") + " ₴/" + (L() === "en" ? "L" : "л"); }).join("\n"), t("netPriceSub"));
+    if (cat === "museum") { if (it.fee === "no") add(t("entry"), t("free")); if (it.chg) add(t("ticket"), it.chg); }
+    if (cat === "parking") { if (it.fee) add(t("paid"), it.fee === "yes" ? t("paidY") : t("paidN")); if (it.chg) add(t("tariff"), it.chg); if (it.cap) add(t("capP"), fmtN(+it.cap) + " " + t("places")); if (it.sup) add(t("guard"), t("yes")); }
+    if (it.ss) add(t("selfS"), t("yes"));
     if (it.pos) add(t("pos"), t("yes"));
     if (it.intl) add(t("intl"), t("yes"));
     if (it.pf && PROF[it.pf]) add(t("sell"), tr(PROF[it.pf]));
@@ -408,7 +451,7 @@
     if (it.rel) add(t("rel"), RELI[it.rel] ? tr(RELI[it.rel]) : it.rel);
     if (it.sd) add(t("since"), it.sd);
     if (it.op) add(t("oper"), it.op);
-    if (it.cap) add(t("cap"), it.cap);
+    if (it.cap && cat !== "parking") add(t("cap"), it.cap);
     if (it.ha) add(t("area"), (it.ha >= 10 ? fmtN(Math.round(it.ha)) : String(it.ha).replace(".", L() === "en" ? "." : ",")) + " " + t("ha"));
     if (it.ph) add(t("phone"), it.ph.replace(/^380(\d{2})(\d{3})(\d{2})(\d{2})$/, "+380 $1 $2 $3 $4"));
     if (it.web) R.push({ k: t("web"), v: it.web, link: 1 });
@@ -436,6 +479,8 @@
     if (!ttl) ttl = tr(c.n);
     title.textContent = ttl;
     body.appendChild(kick); body.appendChild(title);
+    var dsc = it.ds ? (it.ds[L()] || "") : "";
+    if (dsc) { var dp = document.createElement("div"); dp.style.cssText = "color:" + SUB + ";font-size:13.5px;line-height:1.5;margin-top:8px"; dp.textContent = dsc; body.appendChild(dp); }
     rowsFor(cat, it).forEach(function (r) {
       var row = document.createElement("div"); row.className = "ewpoi-r";
       var k = document.createElement("div"); k.className = "ewpoi-rk"; k.textContent = r.k;
