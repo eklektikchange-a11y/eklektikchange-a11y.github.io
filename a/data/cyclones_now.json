@@ -1,76 +1,76 @@
 {
-  "updated_utc": "2026-12-09T07:54:28Z",
-  "updated_kyiv": "2026-12-09T09:54:28+02:00",
+  "updated_utc": "2026-12-09T09:59:14Z",
+  "updated_kyiv": "2026-12-09T11:59:14+02:00",
   "active": [
     {
       "name": "Kaani",
       "id": "06B",
       "kind": "tropical cyclone",
       "basin": "north_indian",
-      "advisory_time": "2026-12-09T00:00:00Z",
-      "lat": 2.8,
-      "lon": 79.1,
+      "advisory_time": "2026-12-09T06:00:00Z",
+      "lat": 1.4,
+      "lon": 78.9,
       "wind_kt": 45,
       "gust_kt": 55,
       "pressure_mb": 996,
-      "movement_deg": 245,
-      "movement_kt": 7,
+      "movement_deg": 195,
+      "movement_kt": 9,
       "final_warning": false,
       "dissipating": true,
       "forecast": [
         {
           "tau_h": 12,
-          "time": "2026-12-09T12:00:00Z",
-          "lat": 2.4,
-          "lon": 78.1,
+          "time": "2026-12-09T18:00:00Z",
+          "lat": 1.0,
+          "lon": 77.8,
           "wind_kt": 55,
           "gust_kt": 70
         },
         {
           "tau_h": 24,
-          "time": "2026-12-10T00:00:00Z",
-          "lat": 2.4,
-          "lon": 76.5,
+          "time": "2026-12-10T06:00:00Z",
+          "lat": 1.1,
+          "lon": 76.2,
           "wind_kt": 65,
           "gust_kt": 80
         },
         {
           "tau_h": 36,
-          "time": "2026-12-10T12:00:00Z",
-          "lat": 2.6,
-          "lon": 74.8,
-          "wind_kt": 70,
-          "gust_kt": 85
-        },
-        {
-          "tau_h": 48,
-          "time": "2026-12-11T00:00:00Z",
-          "lat": 2.9,
-          "lon": 73.4,
+          "time": "2026-12-10T18:00:00Z",
+          "lat": 1.3,
+          "lon": 74.6,
           "wind_kt": 65,
           "gust_kt": 80
         },
         {
+          "tau_h": 48,
+          "time": "2026-12-11T06:00:00Z",
+          "lat": 1.7,
+          "lon": 72.9,
+          "wind_kt": 60,
+          "gust_kt": 75
+        },
+        {
           "tau_h": 60,
-          "time": "2026-12-11T12:00:00Z",
-          "lat": 3.2,
-          "lon": 71.7,
-          "wind_kt": 55,
-          "gust_kt": 70
+          "time": "2026-12-11T18:00:00Z",
+          "lat": 2.1,
+          "lon": 71.1,
+          "wind_kt": 50,
+          "gust_kt": 65
         },
         {
           "tau_h": 72,
-          "time": "2026-12-12T00:00:00Z",
-          "lat": 3.5,
-          "lon": 70.1,
-          "wind_kt": 45,
-          "gust_kt": 55
+          "time": "2026-12-12T06:00:00Z",
+          "lat": 2.6,
+          "lon": 69.3,
+          "wind_kt": 40,
+          "gust_kt": 50
         },
         {
           "tau_h": 96,
-          "time": "2026-12-13T00:00:00Z",
-          "lat": 3.9,
-          "lon": 67.1,
+          "time": "2026-12-13T06:00:00Z",
+          "lat": 2.5,
+          "lon": 66.5,
           "wind_kt": 30,
           "gust_kt": 40
         }
@@ -222,34 +222,41 @@
         },
         {
           "time": "2026-12-08T18:00:00Z",
-          "lat": 3.1,
+          "lat": 3.4,
           "lon": 79.7,
-          "wind_kt": 45
+          "wind_kt": 40
         },
         {
           "time": "2026-12-09T00:00:00Z",
-          "lat": 2.8,
+          "lat": 2.3,
           "lon": 79.1,
+          "wind_kt": 45
+        },
+        {
+          "time": "2026-12-09T06:00:00Z",
+          "lat": 1.4,
+          "lon": 78.9,
           "wind_kt": 45
         }
       ],
-      "r34_nm": 35,
+      "r34_nm": 90,
       "r50_nm": 20,
       "r64_nm": 10,
       "source": "JTWC warning",
       "source_url": "https://www.metoc.navy.mil/jtwc/products/io0626web.txt",
-      "warning_nr": 4
+      "warning_nr": 5
     },
     {
       "name": "Bertrand",
       "id": "05S",
       "kind": "tropical cyclone",
       "basin": "south_indian",
-      "advisory_time": "2026-12-08T18:00:00Z",
-      "lat": -6.9,
-      "lon": 80.4,
-      "wind_kt": 125,
-      "gust_kt": 150,
+      "advisory_time": "2026-12-09T06:00:00Z",
+      "lat": -7.4,
+      "lon": 79.8,
+      "wind_kt": 130,
+      "gust_kt": 160,
+      "pressure_mb": 930,
       "movement_deg": 225,
       "movement_kt": 4,
       "final_warning": false,
@@ -257,67 +264,67 @@
       "forecast": [
         {
           "tau_h": 12,
-          "time": "2026-12-09T06:00:00Z",
-          "lat": -7.4,
-          "lon": 79.7,
+          "time": "2026-12-09T18:00:00Z",
+          "lat": -7.9,
+          "lon": 79.2,
           "wind_kt": 120,
           "gust_kt": 145
         },
         {
           "tau_h": 24,
-          "time": "2026-12-09T18:00:00Z",
-          "lat": -7.9,
-          "lon": 79.0,
-          "wind_kt": 115,
-          "gust_kt": 140
+          "time": "2026-12-10T06:00:00Z",
+          "lat": -8.4,
+          "lon": 78.4,
+          "wind_kt": 110,
+          "gust_kt": 135
         },
         {
           "tau_h": 36,
-          "time": "2026-12-10T06:00:00Z",
-          "lat": -8.4,
-          "lon": 78.1,
+          "time": "2026-12-10T18:00:00Z",
+          "lat": -9.1,
+          "lon": 77.3,
           "wind_kt": 115,
           "gust_kt": 140
         },
         {
           "tau_h": 48,
-          "time": "2026-12-10T18:00:00Z",
-          "lat": -9.0,
-          "lon": 77.0,
+          "time": "2026-12-11T06:00:00Z",
+          "lat": -9.9,
+          "lon": 76.0,
           "wind_kt": 115,
           "gust_kt": 140
         },
         {
           "tau_h": 60,
-          "time": "2026-12-11T06:00:00Z",
-          "lat": -9.8,
-          "lon": 75.7,
+          "time": "2026-12-11T18:00:00Z",
+          "lat": -11.2,
+          "lon": 74.4,
           "wind_kt": 120,
           "gust_kt": 145
         },
         {
           "tau_h": 72,
-          "time": "2026-12-11T18:00:00Z",
-          "lat": -10.9,
-          "lon": 74.0,
+          "time": "2026-12-12T06:00:00Z",
+          "lat": -12.3,
+          "lon": 72.8,
           "wind_kt": 120,
           "gust_kt": 145
         },
         {
           "tau_h": 96,
-          "time": "2026-12-12T18:00:00Z",
-          "lat": -12.9,
-          "lon": 70.7,
+          "time": "2026-12-13T06:00:00Z",
+          "lat": -14.7,
+          "lon": 69.5,
           "wind_kt": 120,
           "gust_kt": 145
         },
         {
           "tau_h": 120,
-          "time": "2026-12-13T18:00:00Z",
-          "lat": -15.1,
-          "lon": 67.9,
-          "wind_kt": 110,
-          "gust_kt": 135
+          "time": "2026-12-14T06:00:00Z",
+          "lat": -17.1,
+          "lon": 67.8,
+          "wind_kt": 105,
+          "gust_kt": 130
         }
       ],
       "track": [
@@ -599,9 +606,21 @@
         },
         {
           "time": "2026-12-08T18:00:00Z",
-          "lat": -6.9,
-          "lon": 80.4,
+          "lat": -6.8,
+          "lon": 80.5,
           "wind_kt": 125
+        },
+        {
+          "time": "2026-12-09T00:00:00Z",
+          "lat": -7.1,
+          "lon": 80.1,
+          "wind_kt": 130
+        },
+        {
+          "time": "2026-12-09T06:00:00Z",
+          "lat": -7.4,
+          "lon": 79.8,
+          "wind_kt": 130
         }
       ],
       "r34_nm": 75,
@@ -609,7 +628,7 @@
       "r64_nm": 25,
       "source": "JTWC warning",
       "source_url": "https://www.metoc.navy.mil/jtwc/products/sh0527web.txt",
-      "warning_nr": 13
+      "warning_nr": 14
     }
   ],
   "active_count": 2,
