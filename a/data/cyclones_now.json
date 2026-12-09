@@ -1,6 +1,6 @@
 {
-  "updated_utc": "2026-12-09T11:46:35Z",
-  "updated_kyiv": "2026-12-09T13:46:35+02:00",
+  "updated_utc": "2026-12-09T13:44:20Z",
+  "updated_kyiv": "2026-12-09T15:44:20+02:00",
   "active": [
     {
       "name": "Kaani",
@@ -251,80 +251,80 @@
       "id": "05S",
       "kind": "tropical cyclone",
       "basin": "south_indian",
-      "advisory_time": "2026-12-09T06:00:00Z",
-      "lat": -7.4,
-      "lon": 79.8,
-      "wind_kt": 130,
-      "gust_kt": 160,
-      "pressure_mb": 930,
+      "advisory_time": "2026-12-09T12:00:00Z",
+      "lat": -7.5,
+      "lon": 79.6,
+      "wind_kt": 120,
+      "gust_kt": 145,
+      "pressure_mb": 939,
       "movement_deg": 225,
-      "movement_kt": 4,
+      "movement_kt": 3,
       "final_warning": false,
       "dissipating": false,
       "forecast": [
         {
           "tau_h": 12,
-          "time": "2026-12-09T18:00:00Z",
+          "time": "2026-12-10T00:00:00Z",
           "lat": -7.9,
-          "lon": 79.2,
-          "wind_kt": 120,
-          "gust_kt": 145
-        },
-        {
-          "tau_h": 24,
-          "time": "2026-12-10T06:00:00Z",
-          "lat": -8.4,
-          "lon": 78.4,
+          "lon": 79.0,
           "wind_kt": 110,
           "gust_kt": 135
         },
         {
+          "tau_h": 24,
+          "time": "2026-12-10T12:00:00Z",
+          "lat": -8.6,
+          "lon": 78.0,
+          "wind_kt": 105,
+          "gust_kt": 130
+        },
+        {
           "tau_h": 36,
-          "time": "2026-12-10T18:00:00Z",
-          "lat": -9.1,
-          "lon": 77.3,
-          "wind_kt": 115,
-          "gust_kt": 140
+          "time": "2026-12-11T00:00:00Z",
+          "lat": -9.4,
+          "lon": 76.9,
+          "wind_kt": 105,
+          "gust_kt": 130
         },
         {
           "tau_h": 48,
-          "time": "2026-12-11T06:00:00Z",
-          "lat": -9.9,
-          "lon": 76.0,
+          "time": "2026-12-11T12:00:00Z",
+          "lat": -10.5,
+          "lon": 75.3,
+          "wind_kt": 110,
+          "gust_kt": 135
+        },
+        {
+          "tau_h": 60,
+          "time": "2026-12-12T00:00:00Z",
+          "lat": -11.8,
+          "lon": 73.7,
           "wind_kt": 115,
           "gust_kt": 140
         },
         {
-          "tau_h": 60,
-          "time": "2026-12-11T18:00:00Z",
-          "lat": -11.2,
-          "lon": 74.4,
-          "wind_kt": 120,
-          "gust_kt": 145
-        },
-        {
           "tau_h": 72,
-          "time": "2026-12-12T06:00:00Z",
-          "lat": -12.3,
-          "lon": 72.8,
+          "time": "2026-12-12T12:00:00Z",
+          "lat": -12.9,
+          "lon": 72.0,
           "wind_kt": 120,
           "gust_kt": 145
         },
         {
           "tau_h": 96,
-          "time": "2026-12-13T06:00:00Z",
-          "lat": -14.7,
-          "lon": 69.5,
-          "wind_kt": 120,
-          "gust_kt": 145
+          "time": "2026-12-13T12:00:00Z",
+          "lat": -15.2,
+          "lon": 69.3,
+          "wind_kt": 115,
+          "gust_kt": 140
         },
         {
           "tau_h": 120,
-          "time": "2026-12-14T06:00:00Z",
-          "lat": -17.1,
-          "lon": 67.8,
-          "wind_kt": 105,
-          "gust_kt": 130
+          "time": "2026-12-14T12:00:00Z",
+          "lat": -17.9,
+          "lon": 68.0,
+          "wind_kt": 95,
+          "gust_kt": 115
         }
       ],
       "track": [
@@ -618,17 +618,23 @@
         },
         {
           "time": "2026-12-09T06:00:00Z",
-          "lat": -7.4,
+          "lat": -7.3,
           "lon": 79.8,
           "wind_kt": 130
+        },
+        {
+          "time": "2026-12-09T12:00:00Z",
+          "lat": -7.5,
+          "lon": 79.6,
+          "wind_kt": 120
         }
       ],
-      "r34_nm": 75,
-      "r50_nm": 40,
-      "r64_nm": 25,
+      "r34_nm": 80,
+      "r50_nm": 60,
+      "r64_nm": 30,
       "source": "JTWC warning",
       "source_url": "https://www.metoc.navy.mil/jtwc/products/sh0527web.txt",
-      "warning_nr": 14
+      "warning_nr": 15
     }
   ],
   "active_count": 2,
