@@ -1,52 +1,44 @@
 {
-  "updated_utc": "2026-12-10T19:32:23Z",
-  "updated_kyiv": "2026-12-10T21:32:23+02:00",
+  "updated_utc": "2026-12-10T21:24:36Z",
+  "updated_kyiv": "2026-12-10T23:24:36+02:00",
   "active": [
     {
       "name": "Kaani",
       "id": "06B",
       "kind": "tropical cyclone",
       "basin": "north_indian",
-      "advisory_time": "2026-12-10T12:00:00Z",
-      "lat": 1.5,
-      "lon": 74.3,
-      "wind_kt": 60,
-      "gust_kt": 75,
-      "pressure_mb": 989,
-      "movement_deg": 270,
-      "movement_kt": 11,
+      "advisory_time": "2026-12-10T18:00:00Z",
+      "lat": 1.9,
+      "lon": 73.7,
+      "wind_kt": 45,
+      "gust_kt": 55,
+      "pressure_mb": 997,
+      "movement_deg": 290,
+      "movement_kt": 9,
       "final_warning": false,
       "dissipating": true,
       "forecast": [
         {
           "tau_h": 12,
-          "time": "2026-12-11T00:00:00Z",
-          "lat": 1.7,
-          "lon": 72.6,
-          "wind_kt": 50,
-          "gust_kt": 65
-        },
-        {
-          "tau_h": 24,
-          "time": "2026-12-11T12:00:00Z",
-          "lat": 1.9,
-          "lon": 71.0,
+          "time": "2026-12-11T06:00:00Z",
+          "lat": 2.2,
+          "lon": 72.1,
           "wind_kt": 40,
           "gust_kt": 50
         },
         {
-          "tau_h": 36,
-          "time": "2026-12-12T00:00:00Z",
-          "lat": 2.2,
-          "lon": 69.5,
+          "tau_h": 24,
+          "time": "2026-12-11T18:00:00Z",
+          "lat": 2.5,
+          "lon": 70.5,
           "wind_kt": 35,
           "gust_kt": 45
         },
         {
-          "tau_h": 48,
-          "time": "2026-12-12T12:00:00Z",
-          "lat": 2.6,
-          "lon": 68.0,
+          "tau_h": 36,
+          "time": "2026-12-12T06:00:00Z",
+          "lat": 2.9,
+          "lon": 68.9,
           "wind_kt": 30,
           "gust_kt": 40
         }
@@ -236,100 +228,104 @@
           "time": "2026-12-10T06:00:00Z",
           "lat": 1.5,
           "lon": 75.4,
-          "wind_kt": 65
+          "wind_kt": 70
         },
         {
           "time": "2026-12-10T12:00:00Z",
-          "lat": 1.5,
-          "lon": 74.3,
+          "lat": 1.6,
+          "lon": 74.5,
           "wind_kt": 60
+        },
+        {
+          "time": "2026-12-10T18:00:00Z",
+          "lat": 1.9,
+          "lon": 73.7,
+          "wind_kt": 45
         }
       ],
       "r34_nm": 60,
-      "r50_nm": 30,
       "source": "JTWC warning",
       "source_url": "https://www.metoc.navy.mil/jtwc/products/io0626web.txt",
-      "warning_nr": 10
+      "warning_nr": 11
     },
     {
       "name": "Bertrand",
       "id": "05S",
       "kind": "tropical cyclone",
       "basin": "south_indian",
-      "advisory_time": "2026-12-10T12:00:00Z",
-      "lat": -8.3,
-      "lon": 78.0,
-      "wind_kt": 80,
-      "gust_kt": 100,
-      "pressure_mb": 974,
-      "movement_deg": 250,
-      "movement_kt": 6,
+      "advisory_time": "2026-12-10T18:00:00Z",
+      "lat": -8.6,
+      "lon": 77.4,
+      "wind_kt": 105,
+      "gust_kt": 130,
+      "movement_deg": 245,
+      "movement_kt": 7,
       "final_warning": false,
       "dissipating": false,
       "forecast": [
         {
           "tau_h": 12,
-          "time": "2026-12-11T00:00:00Z",
-          "lat": -9.3,
-          "lon": 76.6,
-          "wind_kt": 90,
-          "gust_kt": 110
+          "time": "2026-12-11T06:00:00Z",
+          "lat": -9.6,
+          "lon": 76.0,
+          "wind_kt": 115,
+          "gust_kt": 140
         },
         {
           "tau_h": 24,
-          "time": "2026-12-11T12:00:00Z",
-          "lat": -10.3,
-          "lon": 75.2,
-          "wind_kt": 105,
-          "gust_kt": 130
+          "time": "2026-12-11T18:00:00Z",
+          "lat": -10.7,
+          "lon": 74.5,
+          "wind_kt": 125,
+          "gust_kt": 150
         },
         {
           "tau_h": 36,
-          "time": "2026-12-12T00:00:00Z",
-          "lat": -11.4,
-          "lon": 73.7,
-          "wind_kt": 115,
-          "gust_kt": 140
+          "time": "2026-12-12T06:00:00Z",
+          "lat": -12.0,
+          "lon": 72.8,
+          "wind_kt": 130,
+          "gust_kt": 160
         },
         {
           "tau_h": 48,
-          "time": "2026-12-12T12:00:00Z",
-          "lat": -12.6,
-          "lon": 72.0,
-          "wind_kt": 115,
-          "gust_kt": 140
+          "time": "2026-12-12T18:00:00Z",
+          "lat": -13.3,
+          "lon": 71.1,
+          "wind_kt": 130,
+          "gust_kt": 160
         },
         {
           "tau_h": 60,
-          "time": "2026-12-13T00:00:00Z",
-          "lat": -13.8,
-          "lon": 70.4,
-          "wind_kt": 115,
-          "gust_kt": 140
+          "time": "2026-12-13T06:00:00Z",
+          "lat": -14.5,
+          "lon": 69.7,
+          "wind_kt": 130,
+          "gust_kt": 160
         },
         {
           "tau_h": 72,
-          "time": "2026-12-13T12:00:00Z",
-          "lat": -14.9,
-          "lon": 69.3,
-          "wind_kt": 115,
-          "gust_kt": 140
+          "time": "2026-12-13T18:00:00Z",
+          "lat": -15.6,
+          "lon": 68.7,
+          "wind_kt": 120,
+          "gust_kt": 145
         },
         {
           "tau_h": 96,
-          "time": "2026-12-14T12:00:00Z",
-          "lat": -17.5,
+          "time": "2026-12-14T18:00:00Z",
+          "lat": -18.2,
           "lon": 68.0,
           "wind_kt": 95,
           "gust_kt": 115
         },
         {
           "tau_h": 120,
-          "time": "2026-12-15T12:00:00Z",
-          "lat": -20.6,
-          "lon": 68.5,
-          "wind_kt": 60,
-          "gust_kt": 75
+          "time": "2026-12-15T18:00:00Z",
+          "lat": -21.2,
+          "lon": 69.3,
+          "wind_kt": 65,
+          "gust_kt": 80
         }
       ],
       "track": [
@@ -655,15 +651,21 @@
           "time": "2026-12-10T12:00:00Z",
           "lat": -8.3,
           "lon": 78.0,
-          "wind_kt": 80
+          "wind_kt": 90
+        },
+        {
+          "time": "2026-12-10T18:00:00Z",
+          "lat": -8.6,
+          "lon": 77.4,
+          "wind_kt": 105
         }
       ],
-      "r34_nm": 110,
-      "r50_nm": 55,
+      "r34_nm": 100,
+      "r50_nm": 50,
       "r64_nm": 35,
       "source": "JTWC warning",
       "source_url": "https://www.metoc.navy.mil/jtwc/products/sh0527web.txt",
-      "warning_nr": 19
+      "warning_nr": 20
     }
   ],
   "active_count": 2,
@@ -687,11 +689,11 @@
     },
     "west_north_pacific": {
       "active": 0,
-      "note": "ABPW10 PGTW 100600 MSGID/GENADMIN/JOINT TYPHOON WRNCEN PEARL HARBOR HI// SUBJ/SIGNIFICANT TROPICAL WEATHER ADVISORY FOR THE WESTERN AND SOUTH PACIFIC OCEANS/100600Z-110600ZDEC2026// RMKS/ 1. WESTERN NORTH PACIFIC AREA (180 TO MALAY PENINSULA): A. TROPICAL CYCLONE SUMMARY: NONE. B"
+      "note": "ABPW10 PGTW 101930 MSGID/GENADMIN/JOINT TYPHOON WRNCEN PEARL HARBOR HI// SUBJ/SIGNIFICANT TROPICAL WEATHER ADVISORY FOR THE WESTERN AND SOUTH PACIFIC OCEANS REISSUED/101930Z-110600ZDEC2026// REF/A/MSG/JOINT TYPHOON WRNCEN PEARL HARBOR HI/101921ZDEC2026// AMPN/REF A IS A TROPICAL "
     },
     "south_pacific": {
       "active": 0,
-      "note": "ABPW10 PGTW 100600 MSGID/GENADMIN/JOINT TYPHOON WRNCEN PEARL HARBOR HI// SUBJ/SIGNIFICANT TROPICAL WEATHER ADVISORY FOR THE WESTERN AND SOUTH PACIFIC OCEANS/100600Z-110600ZDEC2026// RMKS/ 1. WESTERN NORTH PACIFIC AREA (180 TO MALAY PENINSULA): A. TROPICAL CYCLONE SUMMARY: NONE. B"
+      "note": "ABPW10 PGTW 101930 MSGID/GENADMIN/JOINT TYPHOON WRNCEN PEARL HARBOR HI// SUBJ/SIGNIFICANT TROPICAL WEATHER ADVISORY FOR THE WESTERN AND SOUTH PACIFIC OCEANS REISSUED/101930Z-110600ZDEC2026// REF/A/MSG/JOINT TYPHOON WRNCEN PEARL HARBOR HI/101921ZDEC2026// AMPN/REF A IS A TROPICAL "
     },
     "north_indian": {
       "active": 1,
