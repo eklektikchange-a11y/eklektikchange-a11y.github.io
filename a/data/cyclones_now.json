@@ -1,85 +1,86 @@
 {
-  "updated_utc": "2026-12-12T07:40:25Z",
-  "updated_kyiv": "2026-12-12T09:40:25+02:00",
+  "updated_utc": "2026-12-12T09:29:41Z",
+  "updated_kyiv": "2026-12-12T11:29:41+02:00",
   "active": [
     {
-      "name": "Seven",
+      "name": "Yani",
       "id": "07P",
       "kind": "tropical cyclone",
       "basin": "south_pacific",
-      "advisory_time": "2026-12-11T18:00:00Z",
-      "lat": -7.7,
-      "lon": -171.1,
-      "wind_kt": 35,
-      "gust_kt": 45,
-      "movement_deg": 70,
-      "movement_kt": 3,
+      "advisory_time": "2026-12-12T06:00:00Z",
+      "lat": -7.8,
+      "lon": -170.3,
+      "wind_kt": 45,
+      "gust_kt": 55,
+      "pressure_mb": 995,
+      "movement_deg": 105,
+      "movement_kt": 8,
       "final_warning": false,
       "dissipating": false,
       "forecast": [
         {
           "tau_h": 12,
-          "time": "2026-12-12T06:00:00Z",
-          "lat": -7.6,
-          "lon": -170.0,
-          "wind_kt": 40,
-          "gust_kt": 50
+          "time": "2026-12-12T18:00:00Z",
+          "lat": -8.2,
+          "lon": -168.8,
+          "wind_kt": 55,
+          "gust_kt": 70
         },
         {
           "tau_h": 24,
-          "time": "2026-12-12T18:00:00Z",
-          "lat": -7.9,
-          "lon": -168.4,
-          "wind_kt": 50,
-          "gust_kt": 65
+          "time": "2026-12-13T06:00:00Z",
+          "lat": -8.9,
+          "lon": -167.4,
+          "wind_kt": 65,
+          "gust_kt": 80
         },
         {
           "tau_h": 36,
-          "time": "2026-12-13T06:00:00Z",
-          "lat": -8.5,
-          "lon": -167.2,
-          "wind_kt": 60,
-          "gust_kt": 75
+          "time": "2026-12-13T18:00:00Z",
+          "lat": -9.7,
+          "lon": -166.5,
+          "wind_kt": 75,
+          "gust_kt": 90
         },
         {
           "tau_h": 48,
-          "time": "2026-12-13T18:00:00Z",
-          "lat": -9.5,
-          "lon": -166.3,
-          "wind_kt": 70,
-          "gust_kt": 85
-        },
-        {
-          "tau_h": 60,
           "time": "2026-12-14T06:00:00Z",
-          "lat": -10.2,
+          "lat": -10.3,
           "lon": -166.0,
           "wind_kt": 75,
           "gust_kt": 90
         },
         {
-          "tau_h": 72,
+          "tau_h": 60,
           "time": "2026-12-14T18:00:00Z",
           "lat": -10.9,
-          "lon": -166.0,
+          "lon": -165.9,
+          "wind_kt": 80,
+          "gust_kt": 100
+        },
+        {
+          "tau_h": 72,
+          "time": "2026-12-15T06:00:00Z",
+          "lat": -11.5,
+          "lon": -165.9,
           "wind_kt": 80,
           "gust_kt": 100
         },
         {
           "tau_h": 96,
-          "time": "2026-12-15T18:00:00Z",
-          "lat": -11.5,
-          "lon": -166.2,
-          "wind_kt": 75,
-          "gust_kt": 90
+          "time": "2026-12-16T06:00:00Z",
+          "lat": -12.1,
+          "lon": -165.8,
+          "wind_kt": 70,
+          "gust_kt": 85
         },
         {
           "tau_h": 120,
-          "time": "2026-12-16T18:00:00Z",
-          "lat": -11.9,
-          "lon": -166.4,
-          "wind_kt": 55,
-          "gust_kt": 70
+          "time": "2026-12-17T06:00:00Z",
+          "lat": -12.3,
+          "lon": -165.7,
+          "wind_kt": 50,
+          "gust_kt": 65
         }
       ],
       "track": [
@@ -164,22 +165,34 @@
         {
           "time": "2026-12-11T12:00:00Z",
           "lat": -7.8,
-          "lon": -171.4,
+          "lon": -171.6,
           "wind_kt": 30
         },
         {
           "time": "2026-12-11T18:00:00Z",
           "lat": -7.7,
-          "lon": -171.1,
+          "lon": -171.5,
           "wind_kt": 35
+        },
+        {
+          "time": "2026-12-12T00:00:00Z",
+          "lat": -7.6,
+          "lon": -171.1,
+          "wind_kt": 40
+        },
+        {
+          "time": "2026-12-12T06:00:00Z",
+          "lat": -7.8,
+          "lon": -170.3,
+          "wind_kt": 45
         }
       ],
-      "r34_nm": 95,
-      "r50_nm": 50,
-      "r64_nm": 20,
+      "r34_nm": 105,
+      "r50_nm": 40,
+      "r64_nm": 25,
       "source": "JTWC warning",
       "source_url": "https://www.metoc.navy.mil/jtwc/products/sh0727web.txt",
-      "warning_nr": 1
+      "warning_nr": 2
     },
     {
       "name": "Kaani",
