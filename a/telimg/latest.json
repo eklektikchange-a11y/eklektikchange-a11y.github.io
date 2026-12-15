@@ -1,7 +1,25 @@
 {
-  "t": "2026-12-14T20:58:59Z",
+  "t": "2026-12-15T09:39:10Z",
   "src": "ESA/Hubble, ESA/Webb official image feeds",
   "hst": [
+    {
+      "id": "potm2612a",
+      "date": "2026-12-15",
+      "link": "https://esahubble.org/images/potm2612a/",
+      "src": "https://cdn.esahubble.org/archives/images/screen/potm2612a.jpg",
+      "thumb": "a/telimg/hst/potm2612a.webp",
+      "thumbCdn": "https://cdn.esahubble.org/archives/images/thumb700x/potm2612a.jpg",
+      "title": [
+        "",
+        "The darker side of star formation",
+        ""
+      ],
+      "sub": [
+        "",
+        "",
+        ""
+      ]
+    },
     {
       "id": "potm2611a",
       "date": "2026-11-24",
