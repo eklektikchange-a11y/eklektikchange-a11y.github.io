@@ -1,6 +1,6 @@
 {
-  "updated_utc": "2026-12-15T11:46:17Z",
-  "updated_kyiv": "2026-12-15T13:46:17+02:00",
+  "updated_utc": "2026-12-15T13:46:12Z",
+  "updated_kyiv": "2026-12-15T15:46:12+02:00",
   "active": [
     {
       "name": "Yani",
@@ -239,48 +239,40 @@
       "id": "05S",
       "kind": "tropical cyclone",
       "basin": "south_indian",
-      "advisory_time": "2026-12-15T00:00:00Z",
-      "lat": -18.9,
-      "lon": 67.6,
-      "wind_kt": 90,
-      "gust_kt": 110,
-      "pressure_mb": 968,
+      "advisory_time": "2026-12-15T12:00:00Z",
+      "lat": -20.4,
+      "lon": 67.7,
+      "wind_kt": 65,
+      "gust_kt": 80,
+      "pressure_mb": 984,
       "movement_deg": 170,
-      "movement_kt": 10,
+      "movement_kt": 5,
       "final_warning": false,
       "dissipating": false,
       "forecast": [
         {
           "tau_h": 12,
-          "time": "2026-12-15T12:00:00Z",
-          "lat": -20.6,
-          "lon": 67.9,
-          "wind_kt": 75,
-          "gust_kt": 90
-        },
-        {
-          "tau_h": 24,
           "time": "2026-12-16T00:00:00Z",
-          "lat": -21.7,
-          "lon": 68.4,
-          "wind_kt": 60,
-          "gust_kt": 75
-        },
-        {
-          "tau_h": 36,
-          "time": "2026-12-16T12:00:00Z",
-          "lat": -22.2,
-          "lon": 69.2,
+          "lat": -21.1,
+          "lon": 67.9,
           "wind_kt": 45,
           "gust_kt": 55
         },
         {
-          "tau_h": 48,
-          "time": "2026-12-17T00:00:00Z",
-          "lat": -22.2,
-          "lon": 70.3,
+          "tau_h": 24,
+          "time": "2026-12-16T12:00:00Z",
+          "lat": -21.6,
+          "lon": 68.5,
           "wind_kt": 35,
           "gust_kt": 45
+        },
+        {
+          "tau_h": 36,
+          "time": "2026-12-17T00:00:00Z",
+          "lat": -21.6,
+          "lon": 69.4,
+          "wind_kt": 30,
+          "gust_kt": 40
         }
       ],
       "track": [
@@ -706,23 +698,35 @@
         },
         {
           "time": "2026-12-14T18:00:00Z",
-          "lat": -17.9,
+          "lat": -18.0,
           "lon": 67.4,
           "wind_kt": 95
         },
         {
           "time": "2026-12-15T00:00:00Z",
-          "lat": -18.9,
-          "lon": 67.6,
+          "lat": -19.0,
+          "lon": 67.5,
           "wind_kt": 90
+        },
+        {
+          "time": "2026-12-15T06:00:00Z",
+          "lat": -19.9,
+          "lon": 67.6,
+          "wind_kt": 80
+        },
+        {
+          "time": "2026-12-15T12:00:00Z",
+          "lat": -20.4,
+          "lon": 67.7,
+          "wind_kt": 65
         }
       ],
-      "r34_nm": 130,
-      "r50_nm": 70,
+      "r34_nm": 135,
+      "r50_nm": 80,
       "r64_nm": 45,
       "source": "JTWC warning",
       "source_url": "https://www.metoc.navy.mil/jtwc/products/sh0527web.txt",
-      "warning_nr": 31
+      "warning_nr": 32
     }
   ],
   "active_count": 2,
