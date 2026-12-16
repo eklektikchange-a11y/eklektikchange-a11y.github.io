@@ -4,7 +4,7 @@
    Tap -> the usual photo viewer (window.__ewO4) with rows; sources/as-of dates live behind the viewer's "i" button. */
 (function () {
   'use strict';
-  var VER = 't689u', URL = 'a/data/gasfields.json?v=' + VER;
+  var VER = 't704u', URL = 'a/data/gasfields.json?v=' + VER;
   var SRC = 'ew-gas-src', LYR = 'ew-gas-sym';
   var COL = { op: '#34d399', dev: '#fbbf24', occ: '#f87171', off: '#94a3b8' };
   var map = null, data = null, loading = false, lang = '', lastLangCheck = 0;
