@@ -4,7 +4,7 @@
    Sources, data years and photo credits live behind the viewer's "i" button. */
 (function () {
   'use strict';
-  var VER = 't709u', URL = 'a/data/ports.json?v=' + VER;
+  var VER = 't715u', URL = 'a/data/ports.json?v=' + VER;
   var SRC = 'ew-ports-src', LYR = 'ew-ports-sym';
   var BLUE = '#38bdf8', OPC = '#34d399';
   var map = null, data = null, loading = false, lang = '', selId = null, mounts = [], cssDone = false, hooked = false, waiters = [];
@@ -197,7 +197,7 @@ window.__ewAnchorMaker = function (opt) {
         if (q) g.lineTo(sx, sy); else g.moveTo(sx, sy);
       }
       g.closePath(); g.fillStyle = col; g.fill();
-      g.strokeStyle = col; g.lineWidth = 0.6; g.stroke();
+      g.strokeStyle = col; g.lineWidth = 0.5; g.stroke();
     }
     return g.getImageData(0, 0, cv.width, cv.height);
   }
@@ -210,7 +210,7 @@ window.__ewAnchorMaker = function (opt) {
   function buildFrames() {
     if (building || built) return;
     building = true;
-    try { maker = window.__ewAnchorMaker({ n: AN, w: 52, h: 62, pr: 3, scale: 22.4 }); } catch (e) { building = false; return; }
+    try { maker = window.__ewAnchorMaker({ n: AN, w: 26, h: 31, pr: 3, scale: 11.2 }); } catch (e) { building = false; return; }
     frames[0] = maker.render(0);
     var i = 1;
     (function step() {
@@ -357,7 +357,7 @@ window.__ewAnchorMaker = function (opt) {
     if (!map || !data || !map.getLayer(LYR) || map.getZoom() < 5.2) { return false; }
     var best = null, bd = 26 * 26; /* t709u: comfortable ~52 px tap circle around the smaller anchor */
     data.forEach(function (f) {
-      var p = map.project([f.lon, f.lat]), dd = Math.pow(p.x - pt.x, 2) + Math.pow(p.y - 13 - pt.y, 2);
+      var p = map.project([f.lon, f.lat]), dd = Math.pow(p.x - pt.x, 2) + Math.pow(p.y - 8 - pt.y, 2);
       if (dd < bd) { bd = dd; best = f; }
     });
     if (!best) { if (selId) { selId = null; try { map.getSource(SRC).setData(fc()); } catch (e) {} } return false; }
