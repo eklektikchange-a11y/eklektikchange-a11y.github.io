@@ -371,7 +371,7 @@
       mp.setLayoutProperty("ewpoi-pin", "icon-image", img);
       mp.setLayoutProperty("ewpoi-pin", "icon-anchor", logo ? "center" : "bottom");
       mp.setLayoutProperty("ewpoi-pin", "icon-size", isNP ? ["interpolate", ["linear"], ["zoom"], 6, 0.46, 10, 0.62, 13, 0.82, 16, 1.0] : isBrand ? ["interpolate", ["linear"], ["zoom"], 6, 0.5, 10, 0.68, 13, 0.86, 16, 1.0] : ["interpolate", ["linear"], ["zoom"], 6, 0.5, 10, 0.68, 13, 0.86, 16, 1.0]);
-      mp.setLayoutProperty("ewpoi-label", "text-field", isNP ? ["get", "n"] : c.id === "silpo" ? "" : ["get", "l"]); /* t710u: no text above the Silpo logo */
+      mp.setLayoutProperty("ewpoi-label", "text-field", isNP ? ["get", "n"] : isBrand ? "" : ["get", "l"]); /* t710u/t712u: no text above the Silpo, ATB and Tavria V logos */
       mp.setLayoutProperty("ewpoi-label", "text-font", isNP ? ["Noto Sans Bold"] : ["Noto Sans Regular"]);
       mp.setLayoutProperty("ewpoi-label", "text-anchor", (isNP || (isBrand && logo)) ? "bottom" : "left");
       mp.setLayoutProperty("ewpoi-label", "text-offset", isNP ? [0, -1.55] : (isBrand && logo) ? [0, isBrand && c.id === "atb" ? -1.75 : -1.15] : [0.95, -1.35]);
