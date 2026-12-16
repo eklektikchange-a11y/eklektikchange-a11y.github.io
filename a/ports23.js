@@ -4,7 +4,7 @@
    Sources, data years and photo credits live behind the viewer's "i" button. */
 (function () {
   'use strict';
-  var VER = 't699u', URL = 'a/data/ports.json?v=' + VER;
+  var VER = 't709u', URL = 'a/data/ports.json?v=' + VER;
   var SRC = 'ew-ports-src', LYR = 'ew-ports-sym';
   var BLUE = '#38bdf8', OPC = '#34d399';
   var map = null, data = null, loading = false, lang = '', selId = null, mounts = [], cssDone = false, hooked = false, waiters = [];
@@ -151,16 +151,16 @@ window.__ewAnchorMaker = function (opt) {
   var tilt = 0.30; // camera elevation (rad)
   var L = norm([-0.45, 0.75, 0.55]), V = [0, Math.sin(tilt), Math.cos(tilt)];
   var Hh = norm([L[0] + V[0], L[1] + V[1], L[2] + V[2]]);
-  var scale = opt.scale || 52, cx = W * PR / 2, baseY = (H - 9) * PR;
+  var scale = opt.scale || 52, cx = W * PR / 2, baseY = (H - H * 0.0625) * PR, SK = W / 120;
 
   function render(ang, on) {
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, cv.width, cv.height);
     // ground shadow
-    g.save(); g.translate(cx, baseY + 2 * PR); g.scale(1, 0.34);
-    var rg = g.createRadialGradient(0, 0, 0, 0, 0, 30 * PR);
+    g.save(); g.translate(cx, baseY + 2 * SK * PR); g.scale(1, 0.34);
+    var rg = g.createRadialGradient(0, 0, 0, 0, 0, 30 * SK * PR);
     rg.addColorStop(0, 'rgba(0,0,0,0.55)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = rg; g.beginPath(); g.arc(0, 0, 30 * PR, 0, 6.2832); g.fill(); g.restore();
+    g.fillStyle = rg; g.beginPath(); g.arc(0, 0, 30 * SK * PR, 0, 6.2832); g.fill(); g.restore();
 
     var ca = Math.cos(ang), sa = Math.sin(ang), ct = Math.cos(tilt), stt = Math.sin(tilt);
     function rot(p) { return [p[0] * ca + p[2] * sa, p[1], -p[0] * sa + p[2] * ca]; }
@@ -197,7 +197,7 @@ window.__ewAnchorMaker = function (opt) {
         if (q) g.lineTo(sx, sy); else g.moveTo(sx, sy);
       }
       g.closePath(); g.fillStyle = col; g.fill();
-      g.strokeStyle = col; g.lineWidth = 0.8; g.stroke();
+      g.strokeStyle = col; g.lineWidth = 0.6; g.stroke();
     }
     return g.getImageData(0, 0, cv.width, cv.height);
   }
@@ -210,7 +210,7 @@ window.__ewAnchorMaker = function (opt) {
   function buildFrames() {
     if (building || built) return;
     building = true;
-    try { maker = window.__ewAnchorMaker({ n: AN, w: 120, h: 144, pr: 2 }); } catch (e) { building = false; return; }
+    try { maker = window.__ewAnchorMaker({ n: AN, w: 52, h: 62, pr: 3, scale: 22.4 }); } catch (e) { building = false; return; }
     frames[0] = maker.render(0);
     var i = 1;
     (function step() {
@@ -224,7 +224,7 @@ window.__ewAnchorMaker = function (opt) {
     var id = 'ew-port';
     try {
       if (!frames[0]) buildFrames();
-      if (frames[0] && !map.hasImage(id)) map.addImage(id, frames[cur > 0 && frames[cur] ? cur : 0], { pixelRatio: 2 });
+      if (frames[0] && !map.hasImage(id)) map.addImage(id, frames[cur > 0 && frames[cur] ? cur : 0], { pixelRatio: 3 });
     } catch (e) {}
   }
   function showFrame(i) {
@@ -289,8 +289,8 @@ window.__ewAnchorMaker = function (opt) {
           id: LYR, type: 'symbol', source: SRC, minzoom: 5,
           layout: {
             'icon-image': 'ew-port', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-anchor': 'bottom',
-            'icon-size': ['interpolate', ['linear'], ['zoom'], 5, ['case', ['==', ['get', 'on'], 1], 0.66, 0.56], 8, ['case', ['==', ['get', 'on'], 1], 0.84, 0.72], 12, ['case', ['==', ['get', 'on'], 1], 1.04, 0.9], 15, ['case', ['==', ['get', 'on'], 1], 1.18, 1.02]],
-            'text-field': ['get', 'n'], 'text-font': ['Noto Sans Regular'], 'text-size': 12, 'text-anchor': 'top', 'text-offset': [0, 0.15],
+            'icon-size': ['interpolate', ['linear'], ['zoom'], 5, ['case', ['==', ['get', 'on'], 1], 0.64, 0.54], 8, ['case', ['==', ['get', 'on'], 1], 0.82, 0.70], 12, ['case', ['==', ['get', 'on'], 1], 1.01, 0.88], 15, ['case', ['==', ['get', 'on'], 1], 1.15, 0.99]],
+            'text-field': ['get', 'n'], 'text-font': ['Noto Sans Regular'], 'text-size': 11.5, 'text-anchor': 'top', 'text-offset': [0, 0.05],
             'text-max-width': 10, 'text-optional': true, 'text-padding': 2, 'text-allow-overlap': false
           },
           paint: {
@@ -355,9 +355,9 @@ window.__ewAnchorMaker = function (opt) {
   }
   window.__hitPorts = function (pt) {
     if (!map || !data || !map.getLayer(LYR) || map.getZoom() < 5.2) { return false; }
-    var best = null, bd = 32 * 32;
+    var best = null, bd = 26 * 26; /* t709u: comfortable ~52 px tap circle around the smaller anchor */
     data.forEach(function (f) {
-      var p = map.project([f.lon, f.lat]), dd = Math.pow(p.x - pt.x, 2) + Math.pow(p.y - 30 - pt.y, 2);
+      var p = map.project([f.lon, f.lat]), dd = Math.pow(p.x - pt.x, 2) + Math.pow(p.y - 13 - pt.y, 2);
       if (dd < bd) { bd = dd; best = f; }
     });
     if (!best) { if (selId) { selId = null; try { map.getSource(SRC).setData(fc()); } catch (e) {} } return false; }
