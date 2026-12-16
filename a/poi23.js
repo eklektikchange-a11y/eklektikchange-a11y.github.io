@@ -258,9 +258,43 @@
     var f = function (v) { return Math.max(0, Math.min(255, Math.round(p < 0 ? v * (1 + p) : v + (255 - v) * p))); };
     return "rgb(" + f(r) + "," + f(g) + "," + f(b) + ")";
   }
+  /* t701u — Nova Poshta: realistic premium 3D of the official red emblem (official favicon.svg path from novaposhta.ua, #DA291C). */
+  var NP_PATH = "M28.0711 38.7957V29.2681H20.0583V38.7957H13.9472L21.3858 46.3158C21.7409 46.6754 22.1626 46.9606 22.6269 47.1552C23.0911 47.3499 23.5887 47.4501 24.0913 47.4501C24.5939 47.4501 25.0915 47.3499 25.5557 47.1552C26.02 46.9606 26.4417 46.6754 26.7968 46.3158L34.2354 38.7957H28.0711ZM9.92264 34.7383V14.242L2.48403 21.7621C2.12769 22.1207 1.84494 22.5469 1.652 23.0163C1.45906 23.4856 1.35974 23.9889 1.35974 24.4972C1.35974 25.0055 1.45906 25.5088 1.652 25.9782C1.84494 26.4475 2.12769 26.8737 2.48403 27.2323L9.92264 34.7383ZM20.0583 10.1988V19.7263H28.0711V10.1988H34.1934L26.7548 2.68429C26.3997 2.32473 25.978 2.03948 25.5137 1.84485C25.0495 1.65022 24.5519 1.55005 24.0493 1.55005C23.5467 1.55005 23.0491 1.65022 22.5849 1.84485C22.1206 2.03948 21.6989 2.32473 21.3438 2.68429L13.9052 10.2044L20.0583 10.1988ZM45.6314 21.7621L38.1927 14.242V34.7383L45.6314 27.2323C45.987 26.8734 46.2692 26.447 46.4617 25.9777C46.6542 25.5084 46.7533 25.0053 46.7533 24.4972C46.7533 23.9891 46.6542 23.4861 46.4617 23.0167C46.2692 22.5474 45.987 22.1211 45.6314 21.7621V21.7621Z";
+  function npLogoImage() {
+    var dpr = 3, S = 40, DEP = 9, cv = document.createElement("canvas");
+    cv.width = S * dpr; cv.height = (S + DEP + 2) * dpr;
+    var x = cv.getContext("2d"); x.scale(dpr, dpr);
+    var k = (S - 6) / 48, ox = (S - 48 * k) / 2, oy = 2;
+    var path = new Path2D(NP_PATH);
+    function at(dx, dy, fill) { x.save(); x.translate(ox + dx, oy + dy); x.scale(k, k); x.fillStyle = fill; x.fill(path); x.restore(); }
+    // cast shadow under the emblem
+    x.save(); x.shadowColor = "rgba(0,0,0,.5)"; x.shadowBlur = 5; x.shadowOffsetY = 2; at(0, DEP * 0.55, "rgba(0,0,0,.35)"); x.restore();
+    // extrusion: stacked slices from back (dark) to front
+    var steps = DEP * dpr;
+    for (var i = steps; i >= 1; i--) {
+      var f = i / steps; // 1 = back
+      at(i / dpr * 0.42, i / dpr, "rgb(" + Math.round(120 - 40 * f) + "," + Math.round(18 - 6 * f) + "," + Math.round(12 - 4 * f) + ")");
+    }
+    // front face with glossy gradient
+    x.save(); x.translate(ox, oy); x.scale(k, k);
+    var g = x.createLinearGradient(0, 0, 30, 48);
+    g.addColorStop(0, "#ff5a48"); g.addColorStop(.35, "#e8331f"); g.addColorStop(.7, "#d4231a"); g.addColorStop(1, "#a8170f");
+    x.fillStyle = g; x.fill(path);
+    // rim light on the upper-left edges
+    x.lineWidth = 0.9 / k; x.strokeStyle = "rgba(255,255,255,.55)"; x.clip(path);
+    x.translate(-0.7 / k, -0.7 / k); x.stroke(path);
+    x.restore();
+    // soft specular sweep across the top
+    x.save(); x.translate(ox, oy); x.scale(k, k); x.clip(path);
+    var sg = x.createLinearGradient(0, 0, 20, 26);
+    sg.addColorStop(0, "rgba(255,255,255,.42)"); sg.addColorStop(.45, "rgba(255,255,255,.06)"); sg.addColorStop(1, "rgba(255,255,255,0)");
+    x.fillStyle = sg; x.fillRect(0, 0, 48, 48); x.restore();
+    var d = x.getImageData(0, 0, cv.width, cv.height);
+    return { width: cv.width, height: cv.height, data: new Uint8Array(d.data.buffer) };
+  }
   function ensureLayers(mp, c) {
-    var img = "ewpoi-pin-" + c.id;
-    try { if (!mp.hasImage(img)) mp.addImage(img, pinImage(c), { pixelRatio: 2 }); } catch (e) {}
+    var isNP = c.id === "np", img = isNP ? "ewpoi-np-logo" : "ewpoi-pin-" + c.id;
+    try { if (!mp.hasImage(img)) mp.addImage(img, isNP ? npLogoImage() : pinImage(c), { pixelRatio: isNP ? 3 : 2 }); } catch (e) {}
     if (!mp.getSource(SRC)) mp.addSource(SRC, { type: "geojson", data: { type: "FeatureCollection", features: [] } });
     if (!mp.getSource(SRCP)) mp.addSource(SRCP, { type: "geojson", data: { type: "FeatureCollection", features: [] } });
     if (!mp.getLayer("ewpoi-fill")) mp.addLayer({ id: "ewpoi-fill", type: "fill", source: SRCP, paint: { "fill-color": c.c, "fill-opacity": ["interpolate", ["linear"], ["zoom"], 9, 0.10, 15, 0.22] } });
@@ -268,6 +302,20 @@
     if (!mp.getLayer("ewpoi-shadow")) mp.addLayer({ id: "ewpoi-shadow", type: "circle", source: SRC, paint: { "circle-color": "#000", "circle-opacity": 0.38, "circle-blur": 0.9, "circle-radius": ["interpolate", ["linear"], ["zoom"], 6, 1.6, 12, 3.4, 16, 5.5], "circle-pitch-alignment": "map", "circle-pitch-scale": "viewport" } });
     if (!mp.getLayer("ewpoi-pin")) mp.addLayer({ id: "ewpoi-pin", type: "symbol", source: SRC, layout: { "icon-image": img, "icon-anchor": "bottom", "icon-allow-overlap": true, "icon-ignore-placement": true, "icon-pitch-alignment": "viewport", "icon-rotation-alignment": "viewport", "icon-size": ["interpolate", ["linear"], ["zoom"], 6, 0.5, 10, 0.68, 13, 0.86, 16, 1.0], "symbol-sort-key": ["-", 0, ["get", "y"]], "symbol-z-order": "source" } });
     if (!mp.getLayer("ewpoi-label")) mp.addLayer({ id: "ewpoi-label", type: "symbol", source: SRC, minzoom: 11.2, layout: { "text-field": ["get", "l"], "text-font": ["Noto Sans Regular"], "text-size": ["interpolate", ["linear"], ["zoom"], 11, 11, 16, 13], "text-anchor": "left", "text-offset": [0.95, -1.35], "text-max-width": 11, "text-optional": true, "text-padding": 2, "text-allow-overlap": false }, paint: { "text-color": "#f4f7fb", "text-halo-color": "rgba(4,9,22,.92)", "text-halo-width": 1.4, "text-halo-blur": 0.4 } });
+    try {
+      mp.setLayoutProperty("ewpoi-pin", "icon-image", img);
+      mp.setLayoutProperty("ewpoi-pin", "icon-anchor", isNP ? "center" : "bottom");
+      mp.setLayoutProperty("ewpoi-pin", "icon-size", isNP ? ["interpolate", ["linear"], ["zoom"], 6, 0.46, 10, 0.62, 13, 0.82, 16, 1.0] : ["interpolate", ["linear"], ["zoom"], 6, 0.5, 10, 0.68, 13, 0.86, 16, 1.0]);
+      mp.setLayoutProperty("ewpoi-label", "text-field", isNP ? ["get", "n"] : ["get", "l"]);
+      mp.setLayoutProperty("ewpoi-label", "text-font", isNP ? ["Noto Sans Bold"] : ["Noto Sans Regular"]);
+      mp.setLayoutProperty("ewpoi-label", "text-anchor", isNP ? "bottom" : "left");
+      mp.setLayoutProperty("ewpoi-label", "text-offset", isNP ? [0, -1.55] : [0.95, -1.35]);
+      mp.setLayoutProperty("ewpoi-label", "text-size", isNP ? ["interpolate", ["linear"], ["zoom"], 11, 11.5, 16, 14] : ["interpolate", ["linear"], ["zoom"], 11, 11, 16, 13]);
+      mp.setLayoutProperty("ewpoi-label", "text-allow-overlap", isNP);
+      mp.setPaintProperty("ewpoi-label", "text-color", isNP ? "#ffffff" : "#f4f7fb");
+      mp.setPaintProperty("ewpoi-label", "text-halo-color", isNP ? "rgba(120,16,10,.95)" : "rgba(4,9,22,.92)");
+      mp.setPaintProperty("ewpoi-label", "text-halo-width", isNP ? 1.6 : 1.4);
+    } catch (e) {}
     try { mp.setLayoutProperty("ewpoi-pin", "icon-image", img); mp.setPaintProperty("ewpoi-fill", "fill-color", c.c); mp.setPaintProperty("ewpoi-line", "line-color", c.g); } catch (e) {}
     LAYERS.forEach(function (id) { try { mp.setLayoutProperty(id, "visibility", "visible"); } catch (e) {} });
   }
@@ -285,7 +333,7 @@
     var pts = [], polys = [];
     items.forEach(function (it, i) {
       var l = labelOf(cat, it);
-      pts.push({ type: "Feature", id: i, properties: { i: i, l: l, y: it.y }, geometry: { type: "Point", coordinates: [it.x, it.y] } });
+      pts.push({ type: "Feature", id: i, properties: cat === "np" ? { i: i, l: l, y: it.y, n: it.n || String(it.t || "").replace(/\D/g, "") } : { i: i, l: l, y: it.y }, geometry: { type: "Point", coordinates: [it.x, it.y] } });
       if (it.g && it.g.length) polys.push({ type: "Feature", properties: { i: i }, geometry: { type: "MultiPolygon", coordinates: it.g } });
     });
     try { mp.getSource(SRC).setData({ type: "FeatureCollection", features: pts }); } catch (e) {}
