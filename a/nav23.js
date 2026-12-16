@@ -74,7 +74,13 @@
   var SRC_ACC = 'ew-nav-acc', LYR_ACC = 'ew-nav-acc-fill', LYR_ACC_LINE = 'ew-nav-acc-line';
   var SRC_RT = 'ew-nav-route', LYR_RT_CASE = 'ew-nav-route-case', LYR_RT = 'ew-nav-route-line';
 
+  /* t718u: no location messages while the splash (.sp-root) is on screen. */
+  function splashOn() {
+    try { return !!document.querySelector('.sp-root'); } catch (e) { return false; }
+  }
+
   function toast(msg) {
+    if (splashOn()) return;
     var el = ui.toast;
     if (!el) {
       el = document.createElement('div');
@@ -266,12 +272,39 @@
     }
   }
 
+  /* t718u: iOS (Safari and Home Screen apps) often answers the automatic request made on
+     load, without a user tap, with PERMISSION_DENIED and shows no prompt. watchPosition then
+     never delivers anything again, but the old code kept that watch id, so «Моє місце» never
+     started a new request from the user's tap. Now a denied/failed watch is released, and the
+     next tap on «Моє місце» (a real user gesture) starts a fresh request. */
+  var OPTS = { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 };
+  var quiet = false;       // current watch was started on load / resume, not by the user
+  var asked = false;       // the user tapped «Моє місце» or asked for a route at least once
+  var watchGen = 0;
+  var lastFixAt = 0;
+
+  function releaseWatch() {
+    if (watchId != null) {
+      try { navigator.geolocation.clearWatch(watchId); } catch (e) {}
+      watchId = null;
+    }
+    watchGen++;
+  }
+
+  function onQuietErr(err) {
+    if (err && err.code === 1) { denied = true; releaseWatch(); return; }
+    // timeout / unavailable on the quiet watch: keep it only if we already have a fix
+    if (!pos) releaseWatch();
+  }
+
   function onErr(err) {
     if (err && err.code === 1) {
       denied = true;
-      toast(t('denied'));
-    } else if (!pos) {
-      toast(t('unavail'));
+      releaseWatch();
+      if (!quiet || asked) toast(t('denied'));
+    } else {
+      if (!pos) releaseWatch();
+      if (!pos && (!quiet || asked)) toast(t('unavail'));
     }
     if (pendingRoute) {
       pendingRoute = null;
@@ -280,14 +313,39 @@
     wantCenter = false;
   }
 
+  function watch(isQuiet) {
+    quiet = isQuiet;
+    var gen = ++watchGen;
+    var ok = function (c) { if (gen === watchGen) { lastFixAt = Date.now(); onFix(c); } };
+    var bad = isQuiet ? onQuietErr : onErr;
+    var err = function (e) { if (gen === watchGen) bad(e); };
+    try {
+      watchId = navigator.geolocation.watchPosition(ok, err, OPTS);
+    } catch (e) { watchId = null; if (!isQuiet) toast(t('unavail')); }
+  }
+
+  /* user-initiated request (button tap / route request) */
   function startWatch() {
     if (!navigator.geolocation) { toast(t('unavail')); return; }
-    if (watchId != null) return;
+    asked = true;
+    if (watchId != null && !quiet) return;          // a user watch is already running
+    if (watchId != null && quiet && pos) { quiet = false; return; } // quiet watch is delivering fixes
+    releaseWatch();                                  // dead, denied or silent watch: ask again from this tap
+    denied = false;
+    watch(false);
+  }
+
+  /* automatic request: only when it cannot raise a prompt (permission already granted) */
+  function quietWatch() {
+    if (!navigator.geolocation || watchId != null || pos) return;
+    var go = function () { if (watchId == null && !pos && !asked) { denied = false; watch(true); } };
     try {
-      watchId = navigator.geolocation.watchPosition(onFix, onErr, {
-        enableHighAccuracy: true, maximumAge: 2000, timeout: 20000
-      });
-    } catch (e) { toast(t('unavail')); }
+      if (navigator.permissions && navigator.permissions.query) {
+        navigator.permissions.query({ name: 'geolocation' }).then(function (st) {
+          if (st && st.state === 'granted') go();
+        }).catch(function () {});
+      }
+    } catch (e) {}
   }
 
   function recenter(force) {
@@ -300,7 +358,6 @@
 
   function askLocate() {
     startWatch();
-    if (denied) { toast(t('denied')); return; }
     if (pos) recenter(true);
     else { wantCenter = true; toast(t('wait')); }
   }
@@ -384,7 +441,6 @@
     if (!d || d.lat == null || d.lon == null) return;
     dest = { lat: +d.lat, lon: +d.lon, name: d.name || '' };
     startWatch();
-    if (denied) { toast(t('denied')); return; }
     if (!pos) { pendingRoute = dest; toast(t('wait')); return; }
     routing = true;
     toast(t('routing'));
@@ -592,7 +648,7 @@
     me.type = 'button';
     me.className = 'ewnav-me notr';
     me.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="#7dd3fc"/><circle cx="12" cy="12" r="7" fill="none" stroke="#e8eef9" stroke-width="1.7"/><path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6" stroke="#e8eef9" stroke-width="1.7" stroke-linecap="round"/></svg>';
-    me.addEventListener('click', function (e) { e.stopPropagation(); askLocate(); });
+    me.addEventListener('click', function (e) { e.stopPropagation(); if (splashOn()) return; askLocate(); });
     document.body.appendChild(me);
     ui.me = me;
 
@@ -1012,15 +1068,21 @@
     window.addEventListener('ew-lang', relabel);
     window.addEventListener('resize', placeMe);
     setInterval(function () { placeMe(); scan(); }, 1200);
-    // start watching quietly; if the user already allowed location, the dot appears.
-    // If not yet decided, the browser prompt appears. Denial shows the friendly message only when the user asks.
-    if (navigator.geolocation) {
-      try {
-        watchId = navigator.geolocation.watchPosition(onFix, function (err) {
-          if (err && err.code === 1) denied = true;
-        }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
-      } catch (e) {}
-    }
+    // t718u: no automatic request on load unless location is already granted, so iOS does not
+    // get a request without a user tap (it can answer that with a silent denial). The dot
+    // appears after «Моє місце» or a route request; if already granted, it appears by itself.
+    quietWatch();
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden || !navigator.geolocation) return;
+      // iOS can pause location updates while the app is in the background: restart a stale watch.
+      if (watchId != null && pos && Date.now() - lastFixAt > 60000) {
+        var wasQuiet = quiet && !asked;
+        releaseWatch();
+        if (wasQuiet) quietWatch(); else watch(false);
+        return;
+      }
+      if (watchId == null && !pos) quietWatch();
+    });
     scan();
     return true;
   }
