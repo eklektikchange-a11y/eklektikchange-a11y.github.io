@@ -1,0 +1,554 @@
+/* t700u: Ukraine street + house-number search inside the existing quick-search box. */
+(function () {
+  if (window.__ewAddr700) return;
+  window.__ewAddr700 = true;
+
+  var DEBOUNCE = 1000;
+  var state = { q: "", items: [], busy: false, err: "", offline: false, seq: 0 };
+  var timer = 0;
+  var abort = null;
+  var marker = null;
+  var panel = null;
+
+  function lang() {
+    var l = "";
+    try { l = localStorage.getItem("ew_lang") || ""; } catch (e) {}
+    if (l !== "uk" && l !== "en" && l !== "ru") {
+      l = (document.documentElement.lang || "ru").slice(0, 2);
+    }
+    if (l === "ua") l = "uk";
+    return l === "uk" || l === "en" ? l : "ru";
+  }
+
+  var T = {
+    group: { uk: "Адреси", ru: "Адреса", en: "Addresses" },
+    busy: { uk: "Шукаємо адреси…", ru: "Ищем адреса…", en: "Searching addresses…" },
+    none: { uk: "Не знайдено", ru: "Не найдено", en: "Not found" },
+    off: { uk: "Немає з’єднання. Перевірте інтернет.", ru: "Нет соединения. Проверьте интернет.", en: "No connection. Check the internet." }
+  };
+
+  function map() { return window.__map || null; }
+
+  function center() {
+    try {
+      var m = map();
+      if (m && m.getCenter) {
+        var c = m.getCenter();
+        if (c && isFinite(c.lat) && isFinite(c.lng)) return { lat: c.lat, lon: c.lng };
+      }
+    } catch (e) {}
+    return { lat: 48.4, lon: 31.2 };
+  }
+
+  function looksRu(q) {
+    return /[ыэёъ]/i.test(q) || /(одесс|киев|харьков|львов|крещатик|улиц|переул|площад)/i.test(q);
+  }
+
+  function ruToUk(q) {
+    var s = String(q || "");
+    var pairs = [
+      [/одесса/gi, "Одеса"], [/одессе/gi, "Одесі"], [/одессы/gi, "Одеси"],
+      [/киев/gi, "Київ"], [/киеве/gi, "Києві"],
+      [/харьков/gi, "Харків"], [/львов/gi, "Львів"],
+      [/крещатик/gi, "Хрещатик"],
+      [/улица/gi, "вулиця"], [/переулок/gi, "провулок"], [/площадь/gi, "площа"]
+    ];
+    for (var i = 0; i < pairs.length; i++) s = s.replace(pairs[i][0], pairs[i][1]);
+    s = s.replace(/овская/gi, "івська").replace(/евская/gi, "івська")
+      .replace(/овский/gi, "івський").replace(/евский/gi, "івський");
+    s = s.replace(/ы/gi, "и").replace(/э/gi, "е").replace(/ё/gi, "е").replace(/ъ/gi, "");
+    return s;
+  }
+
+  function houseNo(q) {
+    var m = String(q || "").match(/(?:^|[\s,])(\d+[A-Za-zА-Яа-яІіЇїЄєҐґ]?(?:\/\d+[A-Za-zА-Яа-я]?)?)(?=$|[\s,])/);
+    return m ? m[1].toLowerCase() : "";
+  }
+
+  function cityKey(s) {
+    var n = norm(s);
+    var alias = { "одесса": "одеса", "киев": "київ", "харьков": "харків", "львов": "львів", "днепр": "дніпро", "николаев": "миколаїв" };
+    return alias[n] || n;
+  }
+
+  function norm(s) {
+    return String(s || "").toLowerCase().replace(/ё/g, "е").replace(/[’'`]/g, "").replace(/\s+/g, " ").trim();
+  }
+
+  function isUa(cc, country) {
+    var c = String(cc || "").toUpperCase();
+    if (c) return c === "UA";
+    return /укра|ukrain/i.test(String(country || ""));
+  }
+
+  function distKm(a, b, lat, lon) {
+    var dlat = (a - lat) * 111;
+    var dlon = (b - lon) * 111 * Math.cos(lat * Math.PI / 180);
+    return Math.sqrt(dlat * dlat + dlon * dlon);
+  }
+
+  function labelOf(street, hn, city) {
+    var main = street || "";
+    if (hn) main = main ? main + ", " + hn : hn;
+    return { title: main || city || "", sub: city || "" };
+  }
+
+  function fromPhoton(f) {
+    var p = f.properties || {};
+    if (!isUa(p.countrycode, p.country)) return null;
+    var key = p.osm_key || "";
+    var val = p.osm_value || "";
+    var type = p.type || "";
+    if (val === "bus_stop" || key === "railway" || key === "waterway") return null;
+    var hn = p.housenumber ? String(p.housenumber) : "";
+    var street = p.street || "";
+    var isStreet = key === "highway" && !hn;
+    var isAddr = !!hn || type === "house" || key === "building";
+    if (!isStreet && !isAddr) return null;
+    if (isStreet) street = p.name || street;
+    if (!street && p.name && !hn) street = p.name;
+    if (!street && !hn) return null;
+    var c = (f.geometry && f.geometry.coordinates) || [];
+    if (c.length < 2) return null;
+    var city = p.city || p.town || p.village || p.county || "";
+    var lab = labelOf(street, hn, city);
+    return {
+      id: "ph-" + (p.osm_type || "") + (p.osm_id || (c[0] + "," + c[1])),
+      title: lab.title,
+      sub: [city, p.state || ""].filter(Boolean).join(" · "),
+      street: street,
+      hn: hn,
+      city: city,
+      lat: +c[1],
+      lon: +c[0],
+      house: !!hn,
+      osmType: p.osm_type || "",
+      osmId: p.osm_id || "",
+      geom: null
+    };
+  }
+
+  function fromNomi(i) {
+    var a = i.address || {};
+    var cc = a.country_code || "";
+    if (!isUa(cc, a.country)) return null;
+    var cat = i.category || i.class || "";
+    var typ = i.type || "";
+    if (typ === "bus_stop" || cat === "railway" || cat === "waterway") return null;
+    var hn = a.house_number ? String(a.house_number) : "";
+    var street = a.road || "";
+    var isStreet = cat === "highway" && !hn;
+    if (isStreet) street = i.name || street;
+    if (!street && i.name && hn) street = a.road || "";
+    if (!isStreet && !hn) return null;
+    if (!street && !hn) return null;
+    var city = a.city || a.town || a.village || a.municipality || "";
+    var lab = labelOf(street || (i.name || ""), hn, city);
+    return {
+      id: "nm-" + (i.osm_type || "") + (i.osm_id || i.place_id),
+      title: lab.title,
+      sub: [city, a.state || ""].filter(Boolean).join(" · "),
+      street: street || i.name || "",
+      hn: hn,
+      city: city,
+      lat: +i.lat,
+      lon: +i.lon,
+      house: !!hn,
+      osmType: (i.osm_type || "").charAt(0).toUpperCase(),
+      osmId: i.osm_id || "",
+      geom: i.geojson || null
+    };
+  }
+
+  function merge(lists) {
+    var out = [];
+    lists.forEach(function (arr) {
+      (arr || []).forEach(function (it) {
+        if (!it) return;
+        var prev = null;
+        for (var i = 0; i < out.length; i++) {
+          var o = out[i];
+          if (norm(o.hn) !== norm(it.hn)) continue;
+          if (o.osmId && it.osmId && String(o.osmId) === String(it.osmId) && String(o.osmType) === String(it.osmType)) { prev = o; break; }
+          var d = distKm(o.lat, o.lon, it.lat, it.lon);
+          if (d < 0.18) { prev = o; break; }
+          if (!o.hn && !it.hn && norm(o.street) === norm(it.street) && cityKey(o.city) === cityKey(it.city) && d < 1.5) { prev = o; break; }
+          if (o.hn && it.hn && norm(o.hn) === norm(it.hn) && cityKey(o.city) === cityKey(it.city) && d < 0.25) { prev = o; break; }
+        }
+        if (prev) {
+          if (!prev.geom && it.geom) prev.geom = it.geom;
+          if ((!prev.osmId || prev.house && it.geom) && it.osmId) { prev.osmId = it.osmId; prev.osmType = it.osmType; }
+          return;
+        }
+        out.push(it);
+      });
+    });
+    return out;
+  }
+
+  function rank(items, q) {
+    var hn = houseNo(q);
+    var c = center();
+    var qq = norm(q).replace(/\d+[a-zа-яіїєґ]?/gi, " ");
+    items = items.filter(function (it) {
+      if (hn) return norm(it.hn) === hn || norm(it.hn).indexOf(hn) === 0;
+      return !it.hn;
+    });
+    items.forEach(function (it) {
+      var name = norm(it.street);
+      var score = 0;
+      if (name && qq.indexOf(name) >= 0) score += 4;
+      var toks = qq.split(/[\s,]+/).filter(function (t) { return t.length >= 4 && !/вулиц|улиц|street|вул/.test(t); });
+      toks.forEach(function (t) { if (name.indexOf(t) >= 0 || t.indexOf(name) >= 0) score += 2; });
+      if (it.city && norm(q).indexOf(norm(it.city)) >= 0) score += 3;
+      it._score = score;
+      it._dist = distKm(it.lat, it.lon, c.lat, c.lon);
+    });
+    items.sort(function (a, b) { return b._score - a._score || a._dist - b._dist; });
+    return items.slice(0, 8);
+  }
+
+  function fetchJson(url, signal) {
+    return fetch(url, { signal: signal, headers: { Accept: "application/json" } }).then(function (r) {
+      if (!r.ok) throw new Error("http " + r.status);
+      return r.json();
+    });
+  }
+
+  function photon(q, signal) {
+    var c = center();
+    var url = "https://photon.komoot.io/api/?q=" + encodeURIComponent(q) +
+      "&limit=16&lang=default&lat=" + c.lat.toFixed(4) + "&lon=" + c.lon.toFixed(4);
+    return fetchJson(url, signal).then(function (data) {
+      return (data.features || []).map(fromPhoton).filter(Boolean);
+    });
+  }
+
+  function nominatim(q, signal) {
+    var c = center();
+    var d = 1.6;
+    var lg = lang();
+    var al = lg === "en" ? "en,uk,ru" : lg === "uk" ? "uk,ru,en" : "ru,uk,en";
+    var url = "https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&polygon_geojson=1&limit=10&countrycodes=ua" +
+      "&accept-language=" + encodeURIComponent(al) +
+      "&viewbox=" + [c.lon - d, c.lat + d, c.lon + d, c.lat - d].join(",") +
+      "&bounded=0&q=" + encodeURIComponent(q);
+    return fetchJson(url, signal).then(function (data) {
+      return (data || []).map(fromNomi).filter(Boolean);
+    });
+  }
+
+  function search(q) {
+    var seq = ++state.seq;
+    if (abort) try { abort.abort(); } catch (e) {}
+    abort = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var signal = abort ? abort.signal : undefined;
+    state.q = q;
+    state.busy = true;
+    state.err = "";
+    state.offline = false;
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      state.busy = false;
+      state.offline = true;
+      state.items = [];
+      render();
+      return;
+    }
+    render();
+    var variants = [q];
+    if (looksRu(q)) {
+      var uk = ruToUk(q);
+      if (norm(uk) !== norm(q)) variants.push(uk);
+    }
+    var jobs = [];
+    variants.forEach(function (v) {
+      jobs.push(photon(v, signal).catch(function (e) { if (e && e.name === "AbortError") throw e; return []; }));
+      jobs.push(nominatim(v, signal).catch(function (e) { if (e && e.name === "AbortError") throw e; return []; }));
+    });
+    Promise.all(jobs).then(function (parts) {
+      if (seq !== state.seq) return;
+      var items = rank(merge(parts), q);
+      state.items = items;
+      state.busy = false;
+      state.offline = false;
+      state.err = "";
+      render();
+    }).catch(function (e) {
+      if (seq !== state.seq) return;
+      if (e && e.name === "AbortError") return;
+      state.busy = false;
+      state.items = [];
+      state.offline = typeof navigator !== "undefined" && navigator.onLine === false;
+      state.err = state.offline ? "" : "err";
+      render();
+    });
+  }
+
+  function looksAddress(q) {
+    if (houseNo(q)) return true;
+    return /(вул|улиц|street|просп|провул|переул|бульв|площ|набереж|шосе|шоссе|узвіз|проїзд)/i.test(q);
+  }
+
+  function ensureCss() {
+    if (document.getElementById("ew-addr700-css")) return;
+    var s = document.createElement("style");
+    s.id = "ew-addr700-css";
+    s.textContent =
+      ".ew-addr700{margin-top:6px;border-radius:12px;background:rgba(8,14,32,.96);box-shadow:0 8px 24px rgba(0,0,0,.45);overflow:hidden;color:#fff}" +
+      ".ew-addr700-h{padding:8px 12px 4px;font-size:12px;letter-spacing:.02em;color:#9fb3d9}" +
+      ".ew-addr700 button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;background:transparent;border:none;border-top:1px solid rgba(150,180,220,.18);color:#fff;cursor:pointer;font:inherit;font-size:15px;text-align:left}" +
+      ".ew-addr700 .ew-addr700-t{display:flex;flex-direction:column;min-width:0}" +
+      ".ew-addr700 .ew-addr700-t span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
+      ".ew-addr700 .ew-addr700-sub{color:#9fb3d9;font-size:12px}" +
+      ".ew-addr700-msg{padding:10px 12px;color:#9fb3d9;font-size:12.5px}" +
+      ".ew-addr-pin{display:flex;flex-direction:column;align-items:center;pointer-events:none}" +
+      ".ew-addr-label{max-width:220px;margin-bottom:4px;padding:4px 8px;border-radius:8px;background:rgba(8,14,32,.92);color:#fff;font:600 12px/1.25 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+      ".ew-addr-pin svg{display:block;filter:drop-shadow(0 6px 6px rgba(0,0,0,.45))}";
+    document.head.appendChild(s);
+  }
+
+  function box() { return document.querySelector(".qs-box"); }
+  function input() { return document.querySelector(".qs-box input.srch-in, .qs-box input"); }
+
+  function render() {
+    ensureCss();
+    var b = box();
+    if (!b) return;
+    var inp = input();
+    var q = inp ? String(inp.value || "").trim() : "";
+    var open = b.style.display !== "none";
+    if (!open || q.length < 3) {
+      if (panel && panel.parentNode) panel.parentNode.removeChild(panel);
+      panel = null;
+      return;
+    }
+    if (!panel) {
+      panel = document.createElement("div");
+      panel.className = "ew-addr700 notr";
+    }
+    if (panel.parentNode !== b) b.appendChild(panel);
+    var lg = lang();
+    var html = "";
+    if (state.busy && state.q === q) {
+      html = '<div class="ew-addr700-msg">' + T.busy[lg] + "</div>";
+    } else if (state.offline && state.q === q) {
+      html = '<div class="ew-addr700-h">' + T.group[lg] + '</div><div class="ew-addr700-msg">' + T.off[lg] + "</div>";
+    } else if (state.q === q && state.items.length) {
+      html = '<div class="ew-addr700-h">' + T.group[lg] + "</div>";
+      state.items.forEach(function (it, idx) {
+        html += '<button type="button" data-i="' + idx + '"><span class="ew-addr700-t"><span>' + esc(it.title) +
+          '</span><span class="ew-addr700-sub">' + esc(it.sub || "") + "</span></span></button>";
+      });
+    } else if (state.q === q && !state.busy && looksAddress(q)) {
+      html = '<div class="ew-addr700-h">' + T.group[lg] + '</div><div class="ew-addr700-msg">' +
+        (state.err ? T.off[lg] : T.none[lg]) + "</div>";
+    }
+    if (!html) {
+      if (panel.parentNode) panel.parentNode.removeChild(panel);
+      return;
+    }
+    if (panel.getAttribute("data-html") !== html) {
+      panel.setAttribute("data-html", html);
+      panel.innerHTML = html;
+    } else if (panel.parentNode === b) {
+      return;
+    }
+    Array.prototype.forEach.call(panel.querySelectorAll("button[data-i]"), function (btn) {
+      btn.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        var it = state.items[+btn.getAttribute("data-i")];
+        if (it) select(it);
+      });
+    });
+  }
+
+  function esc(s) {
+    return String(s || "").replace(/[&<>"']/g, function (c) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+    });
+  }
+
+  function emptyFc() { return { type: "FeatureCollection", features: [] }; }
+
+  function ensureLayers(m) {
+    if (!m.getSource("ew-addr-hl")) {
+      m.addSource("ew-addr-hl", { type: "geojson", data: emptyFc() });
+      m.addLayer({
+        id: "ew-addr-hl-fill", type: "fill", source: "ew-addr-hl",
+        filter: ["any", ["==", ["geometry-type"], "Polygon"], ["==", ["geometry-type"], "MultiPolygon"]],
+        paint: { "fill-color": "#38bdf8", "fill-opacity": 0.16 }
+      });
+      m.addLayer({
+        id: "ew-addr-hl-line", type: "line", source: "ew-addr-hl",
+        paint: { "line-color": "#38bdf8", "line-width": 5, "line-opacity": 0.9, "line-blur": 0.4 }
+      });
+    }
+  }
+
+  var geomWanted = null;
+  var geomSeq = 0;
+  function setGeom(geom) {
+    var m = map();
+    if (!m) return;
+    geomWanted = geom || null;
+    var seq = ++geomSeq;
+    var apply = function () {
+      if (seq !== geomSeq) return;
+      try {
+        ensureLayers(m);
+        var src = m.getSource("ew-addr-hl");
+        if (!src) return;
+        if (!geomWanted) src.setData(emptyFc());
+        else src.setData({ type: "FeatureCollection", features: [{ type: "Feature", properties: {}, geometry: geomWanted }] });
+      } catch (e) {}
+    };
+    apply();
+    if (!m.getSource("ew-addr-hl")) {
+      m.once("idle", apply);
+      m.once("styledata", apply);
+    }
+  }
+  function watchStyle() {
+    var m = map();
+    if (!m || m.__ewAddrStyle) return;
+    m.__ewAddrStyle = true;
+    m.on("styledata", function () {
+      if (!geomWanted) return;
+      try { if (!m.getSource("ew-addr-hl")) setGeom(geomWanted); } catch (e) {}
+    });
+  }
+
+  function pinEl(label) {
+    var el = document.createElement("div");
+    el.className = "ew-addr-pin";
+    el.innerHTML =
+      '<div class="ew-addr-label"></div>' +
+      '<svg width="36" height="48" viewBox="0 0 36 48" aria-hidden="true">' +
+      '<defs><linearGradient id="ewAddrPinG" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" stop-color="#7dd3fc"/><stop offset=".45" stop-color="#0ea5e9"/><stop offset="1" stop-color="#0369a1"/>' +
+      "</linearGradient></defs>" +
+      '<ellipse cx="18" cy="45" rx="8" ry="2.4" fill="rgba(0,0,0,.35)"/>' +
+      '<path d="M18 44 C18 44 5 28 5 18 A13 13 0 1 1 31 18 C31 28 18 44 18 44Z" fill="url(#ewAddrPinG)" stroke="#e0f2fe" stroke-width="1.4"/>' +
+      '<ellipse cx="14" cy="14" rx="5" ry="3.2" fill="rgba(255,255,255,.45)"/>' +
+      '<circle cx="18" cy="18" r="5.2" fill="#082f49" opacity=".85"/>' +
+      "</svg>";
+    el.querySelector(".ew-addr-label").textContent = label || "";
+    return el;
+  }
+
+  function dropPin(it) {
+    var m = map();
+    if (!m || !window.maplibregl || !window.maplibregl.Marker) return;
+    if (marker) { try { marker.remove(); } catch (e) {} marker = null; }
+    marker = new window.maplibregl.Marker({ element: pinEl(it.title), anchor: "bottom" })
+      .setLngLat([it.lon, it.lat]).addTo(m);
+  }
+
+  function closeSearch() {
+    var b = box();
+    if (!b) return;
+    var btns = b.querySelectorAll("button");
+    for (var i = 0; i < btns.length; i++) {
+      var al = btns[i].getAttribute("aria-label") || "";
+      if (al === "Отмена" || al === "Скасувати" || al === "Cancel") { btns[i].click(); return; }
+    }
+  }
+
+  function geomOfStreet(it) {
+    if (it.geom && (it.geom.type === "LineString" || it.geom.type === "MultiLineString")) return Promise.resolve(it.geom);
+    var tasks = [];
+    if (it.osmId && it.osmType) {
+      var id = String(it.osmType).charAt(0).toUpperCase() + it.osmId;
+      tasks.push(fetchJson("https://nominatim.openstreetmap.org/lookup?format=json&polygon_geojson=1&osm_ids=" + encodeURIComponent(id))
+        .then(function (arr) { return arr && arr[0] && arr[0].geojson; })
+        .catch(function () { return null; }));
+    }
+    var streetQ = [it.street, it.city].filter(Boolean).join(", ");
+    if (streetQ) {
+      var lg = lang();
+      var al = lg === "en" ? "en,uk" : lg === "uk" ? "uk,ru" : "ru,uk";
+      tasks.push(fetchJson("https://nominatim.openstreetmap.org/search?format=jsonv2&polygon_geojson=1&limit=5&countrycodes=ua&accept-language=" +
+        encodeURIComponent(al) + "&q=" + encodeURIComponent(streetQ)).then(function (arr) {
+          var best = null, bestD = 1e9;
+          (arr || []).forEach(function (r) {
+            if ((r.category || r.class) !== "highway") return;
+            var g = r.geojson;
+            if (!g || (g.type !== "LineString" && g.type !== "MultiLineString")) return;
+            var d = distKm(+r.lat, +r.lon, it.lat, it.lon);
+            if (d < bestD) { bestD = d; best = g; }
+          });
+          return best;
+        }).catch(function () { return null; }));
+    }
+    return Promise.all(tasks).then(function (gs) {
+      for (var i = 0; i < gs.length; i++) {
+        var g = gs[i];
+        if (g && (g.type === "LineString" || g.type === "MultiLineString")) return g;
+      }
+      for (var j = 0; j < gs.length; j++) if (gs[j]) return gs[j];
+      return it.geom || null;
+    });
+  }
+
+  function select(it) {
+    watchStyle();
+    var m = map();
+    dropPin(it);
+    if (m && m.flyTo) {
+      m.flyTo({
+        center: [it.lon, it.lat],
+        zoom: it.house ? 17.5 : 16,
+        bearing: 0,
+        speed: 1.15,
+        curve: 1.45,
+        maxDuration: 4200,
+        essential: true
+      });
+    }
+    setGeom(null);
+    geomOfStreet(it).then(function (g) { if (g) setGeom(g); });
+    closeSearch();
+  }
+
+  function schedule() {
+    var inp = input();
+    var q = inp ? String(inp.value || "").trim() : "";
+    clearTimeout(timer);
+    if (q.length < 3) {
+      state.seq++;
+      state.items = [];
+      state.busy = false;
+      state.q = q;
+      render();
+      return;
+    }
+    state.busy = true;
+    state.q = q;
+    render();
+    timer = setTimeout(function () { search(q); }, DEBOUNCE);
+  }
+
+  function bindInput(inp) {
+    if (!inp || inp.__ewAddr700) return;
+    inp.__ewAddr700 = true;
+    inp.addEventListener("input", schedule);
+    inp.addEventListener("search", schedule);
+  }
+
+  function scan() {
+    var inp = input();
+    if (inp) bindInput(inp);
+    if (box()) render();
+  }
+
+  var mo = new MutationObserver(function () { scan(); });
+  function start() {
+    ensureCss();
+    watchStyle();
+    mo.observe(document.documentElement, { childList: true, subtree: true });
+    scan();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+})();
