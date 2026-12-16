@@ -559,6 +559,7 @@
     s.id = 'ewnav-css';
     s.textContent = [
       '.ewnav-me{position:fixed;z-index:6;width:var(--ew-rail-size,38px);height:var(--ew-rail-size,38px);border-radius:12px;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;background:rgba(12,22,44,.74);-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);border:1px solid rgba(130,170,230,.28);box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 1px 0 rgba(160,200,255,.22);touch-action:manipulation}',
+      'body:has(.sp-root) .ewnav-me,body:has(.sp-root) .ewnav-toast,body:has(.sp-root) .ewnav-panel,body:has(.sp-root) .ewnav-speedo,body:has(.sp-root) .ewnav-pincard,body:has(.sp-root) .ewnav-dot,body:has(.sp-root) .ewnav-pin{display:none!important;visibility:hidden!important}',
       '.ewnav-me.on{box-shadow:0 0 0 1.5px #38bdf8,0 0 14px 2px rgba(56,189,248,.45),inset 0 1px 0 rgba(160,200,255,.22)}',
       '.ewnav-dot{position:absolute;left:0;top:0;width:0;height:0;z-index:4;pointer-events:none}',
       '.ewnav-core{position:absolute;left:-8px;top:-8px;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e0f2fe,#38bdf8 45%,#1d4ed8);border:2.5px solid #fff;box-shadow:0 0 0 1px rgba(15,40,80,.35),0 2px 8px rgba(0,0,0,.45)}',
