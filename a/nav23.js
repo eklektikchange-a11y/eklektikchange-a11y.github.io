@@ -1789,28 +1789,41 @@
     relabel();
   }
 
+  /* t744u: «Моє місце» sits in the right toolbar column, directly above the «›» (.rail-hide) button,
+     same x / width / style as the toolbar buttons, 5 px gap like the stack. */
   function placeMe() {
     if (!ui.me) return;
-    var rail = document.querySelector('.rail');
-    var home = document.querySelector('.rail-home');
     var size = 38;
     try { size = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ew-rail-size')) || 38; } catch (e) {}
+    var hide = document.querySelector('.rail-hide');
+    var showB = document.querySelector('.rail-show');
+    var anchor = null, hr = hide ? hide.getBoundingClientRect() : null;
+    if (hr && hr.width > 0 && hr.height > 0) anchor = hr;
+    else {
+      var sr = showB ? showB.getBoundingClientRect() : null;
+      if (sr && sr.width > 0 && sr.height > 0) anchor = { top: sr.top, left: sr.right - size - 8, width: size };
+    }
     ui.me.style.width = size + 'px';
     ui.me.style.height = size + 'px';
-    if (home) {
-      var r = home.getBoundingClientRect();
-      ui.me.style.top = r.top + 'px';
-      ui.me.style.left = Math.max(8, r.left - size - 8) + 'px';
-      ui.me.style.right = 'auto';
-      ui.me.style.display = (r.width > 0 && r.height > 0) ? 'flex' : 'none';
-    } else if (rail) {
-      var rr = rail.getBoundingClientRect();
-      ui.me.style.top = (rr.bottom + 8) + 'px';
-      ui.me.style.left = Math.max(8, rr.left) + 'px';
+    ui.me.style.right = 'auto';
+    ui.me.style.bottom = 'auto';
+    if (anchor) {
+      var gap = 5;
+      var stack = document.querySelector('.rail-stack');
+      try { var g = parseFloat(getComputedStyle(stack).rowGap); if (isFinite(g)) gap = g; } catch (e) {}
+      var top = anchor.top - gap - size;
+      var safe = 0;
+      try { safe = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ew-sat')) || 0; } catch (e) {}
+      ui.me.style.top = Math.max(4, top) + 'px';
+      ui.me.style.left = (anchor.left + (anchor.width - size) / 2) + 'px';
+      ui.me.style.display = 'flex';
     } else {
-      ui.me.style.right = '12px';
-      ui.me.style.bottom = '120px';
-      ui.me.style.top = 'auto';
+      var rail = document.querySelector('.rail');
+      if (rail && rail.getBoundingClientRect().width > 0) {
+        var rr = rail.getBoundingClientRect();
+        ui.me.style.top = Math.max(4, rr.top - 5 - size) + 'px';
+        ui.me.style.left = rr.left + 'px';
+      } else ui.me.style.display = 'none';
     }
     ui.me.classList.toggle('on', !!pos);
     ui.me.setAttribute('aria-label', t('me'));
