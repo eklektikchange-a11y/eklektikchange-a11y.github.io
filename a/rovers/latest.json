@@ -1,10 +1,118 @@
 {
-  "t": "2026-12-16T20:13:17Z",
+  "t": "2026-12-17T08:26:16Z",
   "src": "NASA Mars official raw-image API (mars.nasa.gov)",
   "curiosity": {
     "sol": 5105,
     "date": "2026-12-16",
     "images": [
+      {
+        "id": "5105MH0001630001900652R00_DXXX",
+        "src": "https://mars.nasa.gov/msl-raw-images/msss/05105/mhli/5105MH0001630001900652R00_DXXX.jpg",
+        "thumb": "a/rovers/thumbs/curiosity/5105MH0001630001900652R00_DXXX.webp",
+        "thumbRemote": "https://mars.nasa.gov/msl-raw-images/msss/05105/mhli/5105MH0001630001900652R00_DXXX-br.jpg",
+        "date": "2026-12-16T11:41:07",
+        "sol": 5105,
+        "cam": "MAHLI"
+      },
+      {
+        "id": "5105MH0001630001900653S00_DXXX",
+        "src": "https://mars.nasa.gov/msl-raw-images/msss/05105/mhli/5105MH0001630001900653S00_DXXX.jpg",
+        "thumb": "a/rovers/thumbs/curiosity/5105MH0001630001900653S00_DXXX.webp",
+        "thumbRemote": "https://mars.nasa.gov/msl-raw-images/msss/05105/mhli/5105MH0001630001900653S00_DXXX-br.jpg",
+        "date": "2026-12-16T11:41:10",
+        "sol": 5105,
+        "cam": "MAHLI"
+      },
+      {
+        "id": "5105MH0001630001900654R00_DXXX",
+        "src": "https://mars.nasa.gov/msl-raw-images/msss/05105/mhli/5105MH0001630001900654R00_DXXX.jpg",
+        "thumb": "a/rovers/thumbs/curiosity/5105MH0001630001900654R00_DXXX.webp",
+        "thumbRemote": "https://mars.nasa.gov/msl-raw-images/msss/05105/mhli/5105MH0001630001900654R00_DXXX-br.jpg",
+        "date": "2026-12-16T11:46:40",
+        "sol": 5105,
+        "cam": "MAHLI"
+      },
+      {
+        "id": "5105MH0001630001900655S00_DXXX",
+        "src": "https://mars.nasa.gov/msl-raw-images/msss/05105/mhli/5105MH0001630001900655S00_DXXX.jpg",
+        "thumb": "a/rovers/thumbs/curiosity/5105MH0001630001900655S00_DXXX.webp",
+        "thumbRemote": "https://mars.nasa.gov/msl-raw-images/msss/05105/mhli/5105MH0001630001900655S00_DXXX-br.jpg",
+        "date": "2026-12-16T11:46:44",
+        "sol": 5105,
+        "cam": "MAHLI"
+      },
+      {
+        "id": "5105MH0001630001900656R00_DXXX",
+        "src": "https://mars.nasa.gov/msl-raw-images/msss/05105/mhli/5105MH0001630001900656R00_DXXX.jpg",
+        "thumb": "a/rovers/thumbs/curiosity/5105MH0001630001900656R00_DXXX.webp",
+        "thumbRemote": "https://mars.nasa.gov/msl-raw-images/msss/05105/mhli/5105MH0001630001900656R00_DXXX-br.jpg",
+        "date": "2026-12-16T11:52:14",
+        "sol": 5105,
+        "cam": "MAHLI"
+      },
+      {
+        "id": "5105MH0001630001900657S00_DXXX",
+        "src": "https://mars.nasa.gov/msl-raw-images/msss/05105/mhli/5105MH0001630001900657S00_DXXX.jpg",
+        "thumb": "a/rovers/thumbs/curiosity/5105MH0001630001900657S00_DXXX.webp",
+        "thumbRemote": "https://mars.nasa.gov/msl-raw-images/msss/05105/mhli/5105MH0001630001900657S00_DXXX-br.jpg",
+        "date": "2026-12-16T11:52:18",
+        "sol": 5105,
+        "cam": "MAHLI"
+      },
+      {
+        "id": "5105MH0001630001900658R00_DXXX",
+        "src": "https://mars.nasa.gov/msl-raw-images/msss/05105/mhli/5105MH0001630001900658R00_DXXX.jpg",
+        "thumb": "a/rovers/thumbs/curiosity/5105MH0001630001900658R00_DXXX.webp",
+        "thumbRemote": "https://mars.nasa.gov/msl-raw-images/msss/05105/mhli/5105MH0001630001900658R00_DXXX-br.jpg",
+        "date": "2026-12-16T11:57:48",
+        "sol": 5105,
+        "cam": "MAHLI"
+      },
+      {
+        "id": "5105MH0001630001900659S00_DXXX",
+        "src": "https://mars.nasa.gov/msl-raw-images/msss/05105/mhli/5105MH0001630001900659S00_DXXX.jpg",
+        "thumb": "a/rovers/thumbs/curiosity/5105MH0001630001900659S00_DXXX.webp",
+        "thumbRemote": "https://mars.nasa.gov/msl-raw-images/msss/05105/mhli/5105MH0001630001900659S00_DXXX-br.jpg",
+        "date": "2026-12-16T11:57:52",
+        "sol": 5105,
+        "cam": "MAHLI"
+      },
+      {
+        "id": "5105MH0001630001900660R00_DXXX",
+        "src": "https://mars.nasa.gov/msl-raw-images/msss/05105/mhli/5105MH0001630001900660R00_DXXX.jpg",
+        "thumb": "a/rovers/thumbs/curiosity/5105MH0001630001900660R00_DXXX.webp",
+        "thumbRemote": "https://mars.nasa.gov/msl-raw-images/msss/05105/mhli/5105MH0001630001900660R00_DXXX-br.jpg",
+        "date": "2026-12-16T12:03:23",
+        "sol": 5105,
+        "cam": "MAHLI"
+      },
+      {
+        "id": "5105MH0001630001900661S00_DXXX",
+        "src": "https://mars.nasa.gov/msl-raw-images/msss/05105/mhli/5105MH0001630001900661S00_DXXX.jpg",
+        "thumb": "a/rovers/thumbs/curiosity/5105MH0001630001900661S00_DXXX.webp",
+        "thumbRemote": "https://mars.nasa.gov/msl-raw-images/msss/05105/mhli/5105MH0001630001900661S00_DXXX-br.jpg",
+        "date": "2026-12-16T12:03:28",
+        "sol": 5105,
+        "cam": "MAHLI"
+      },
+      {
+        "id": "5105MH0001630001900662R00_DXXX",
+        "src": "https://mars.nasa.gov/msl-raw-images/msss/05105/mhli/5105MH0001630001900662R00_DXXX.jpg",
+        "thumb": "a/rovers/thumbs/curiosity/5105MH0001630001900662R00_DXXX.webp",
+        "thumbRemote": "https://mars.nasa.gov/msl-raw-images/msss/05105/mhli/5105MH0001630001900662R00_DXXX-br.jpg",
+        "date": "2026-12-16T12:08:59",
+        "sol": 5105,
+        "cam": "MAHLI"
+      },
+      {
+        "id": "5105MH0001630001900663S00_DXXX",
+        "src": "https://mars.nasa.gov/msl-raw-images/msss/05105/mhli/5105MH0001630001900663S00_DXXX.jpg",
+        "thumb": "a/rovers/thumbs/curiosity/5105MH0001630001900663S00_DXXX.webp",
+        "thumbRemote": "https://mars.nasa.gov/msl-raw-images/msss/05105/mhli/5105MH0001630001900663S00_DXXX-br.jpg",
+        "date": "2026-12-16T12:09:03",
+        "sol": 5105,
+        "cam": "MAHLI"
+      },
       {
         "id": "NLB_850692106EDR_F1271464NCAM00385M_",
         "src": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05105/opgs/edr/ncam/NLB_850692106EDR_F1271464NCAM00385M_.JPG",
@@ -40,114 +148,6 @@
         "date": "2026-12-16T12:35:40.03524",
         "sol": 5105,
         "cam": "NAV_RIGHT_B"
-      },
-      {
-        "id": "FLB_850692644EDR_F1271500FHAZ00302M_",
-        "src": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05105/opgs/edr/fcam/FLB_850692644EDR_F1271500FHAZ00302M_.JPG",
-        "thumb": "a/rovers/thumbs/curiosity/FLB_850692644EDR_F1271500FHAZ00302M_.webp",
-        "thumbRemote": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05105/opgs/edr/fcam/FLB_850692644EDR_F1271500FHAZ00302M_-br.jpg",
-        "date": "2026-12-16T12:44:13.80347",
-        "sol": 5105,
-        "cam": "FHAZ_LEFT_B"
-      },
-      {
-        "id": "FRB_850692644EDR_F1271500FHAZ00302M_",
-        "src": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05105/opgs/edr/fcam/FRB_850692644EDR_F1271500FHAZ00302M_.JPG",
-        "thumb": "a/rovers/thumbs/curiosity/FRB_850692644EDR_F1271500FHAZ00302M_.webp",
-        "thumbRemote": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05105/opgs/edr/fcam/FRB_850692644EDR_F1271500FHAZ00302M_-br.jpg",
-        "date": "2026-12-16T12:44:13.80347",
-        "sol": 5105,
-        "cam": "FHAZ_RIGHT_B"
-      },
-      {
-        "id": "NLB_850692708EDR_F1271500NCAM00346M_",
-        "src": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05105/opgs/edr/ncam/NLB_850692708EDR_F1271500NCAM00346M_.JPG",
-        "thumb": "a/rovers/thumbs/curiosity/NLB_850692708EDR_F1271500NCAM00346M_.webp",
-        "thumbRemote": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05105/opgs/edr/ncam/NLB_850692708EDR_F1271500NCAM00346M_-br.jpg",
-        "date": "2026-12-16T12:45:17.41134",
-        "sol": 5105,
-        "cam": "NAV_LEFT_B"
-      },
-      {
-        "id": "NRB_850692708EDR_F1271500NCAM00346M_",
-        "src": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05105/opgs/edr/ncam/NRB_850692708EDR_F1271500NCAM00346M_.JPG",
-        "thumb": "a/rovers/thumbs/curiosity/NRB_850692708EDR_F1271500NCAM00346M_.webp",
-        "thumbRemote": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05105/opgs/edr/ncam/NRB_850692708EDR_F1271500NCAM00346M_-br.jpg",
-        "date": "2026-12-16T12:45:17.41134",
-        "sol": 5105,
-        "cam": "NAV_RIGHT_B"
-      },
-      {
-        "id": "RLB_850692728EDR_S1271500RHAZ00303M_",
-        "src": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05105/opgs/edr/rcam/RLB_850692728EDR_S1271500RHAZ00303M_.JPG",
-        "thumb": "a/rovers/thumbs/curiosity/RLB_850692728EDR_S1271500RHAZ00303M_.webp",
-        "thumbRemote": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05105/opgs/edr/rcam/RLB_850692728EDR_S1271500RHAZ00303M_-br.jpg",
-        "date": "2026-12-16T12:45:37.47414",
-        "sol": 5105,
-        "cam": "RHAZ_LEFT_B"
-      },
-      {
-        "id": "RRB_850692728EDR_S1271500RHAZ00303M_",
-        "src": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05105/opgs/edr/rcam/RRB_850692728EDR_S1271500RHAZ00303M_.JPG",
-        "thumb": "a/rovers/thumbs/curiosity/RRB_850692728EDR_S1271500RHAZ00303M_.webp",
-        "thumbRemote": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05105/opgs/edr/rcam/RRB_850692728EDR_S1271500RHAZ00303M_-br.jpg",
-        "date": "2026-12-16T12:45:37.47414",
-        "sol": 5105,
-        "cam": "RHAZ_RIGHT_B"
-      },
-      {
-        "id": "NLB_850692766EDR_F1271500NCAM00262M_",
-        "src": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05105/opgs/edr/ncam/NLB_850692766EDR_F1271500NCAM00262M_.JPG",
-        "thumb": "a/rovers/thumbs/curiosity/NLB_850692766EDR_F1271500NCAM00262M_.webp",
-        "thumbRemote": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05105/opgs/edr/ncam/NLB_850692766EDR_F1271500NCAM00262M_-br.jpg",
-        "date": "2026-12-16T12:46:15.84477",
-        "sol": 5105,
-        "cam": "NAV_LEFT_B"
-      },
-      {
-        "id": "NRB_850692766EDR_F1271500NCAM00262M_",
-        "src": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05105/opgs/edr/ncam/NRB_850692766EDR_F1271500NCAM00262M_.JPG",
-        "thumb": "a/rovers/thumbs/curiosity/NRB_850692766EDR_F1271500NCAM00262M_.webp",
-        "thumbRemote": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05105/opgs/edr/ncam/NRB_850692766EDR_F1271500NCAM00262M_-br.jpg",
-        "date": "2026-12-16T12:46:15.84477",
-        "sol": 5105,
-        "cam": "NAV_RIGHT_B"
-      },
-      {
-        "id": "NLB_850692797EDR_F1271500NCAM00262M_",
-        "src": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05105/opgs/edr/ncam/NLB_850692797EDR_F1271500NCAM00262M_.JPG",
-        "thumb": "a/rovers/thumbs/curiosity/NLB_850692797EDR_F1271500NCAM00262M_.webp",
-        "thumbRemote": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05105/opgs/edr/ncam/NLB_850692797EDR_F1271500NCAM00262M_-br.jpg",
-        "date": "2026-12-16T12:46:47.23463",
-        "sol": 5105,
-        "cam": "NAV_LEFT_B"
-      },
-      {
-        "id": "NRB_850692797EDR_F1271500NCAM00262M_",
-        "src": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05105/opgs/edr/ncam/NRB_850692797EDR_F1271500NCAM00262M_.JPG",
-        "thumb": "a/rovers/thumbs/curiosity/NRB_850692797EDR_F1271500NCAM00262M_.webp",
-        "thumbRemote": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05105/opgs/edr/ncam/NRB_850692797EDR_F1271500NCAM00262M_-br.jpg",
-        "date": "2026-12-16T12:46:47.23463",
-        "sol": 5105,
-        "cam": "NAV_RIGHT_B"
-      },
-      {
-        "id": "NLB_850692830EDR_F1271500NCAM00262M_",
-        "src": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05105/opgs/edr/ncam/NLB_850692830EDR_F1271500NCAM00262M_.JPG",
-        "thumb": "a/rovers/thumbs/curiosity/NLB_850692830EDR_F1271500NCAM00262M_.webp",
-        "thumbRemote": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05105/opgs/edr/ncam/NLB_850692830EDR_F1271500NCAM00262M_-br.jpg",
-        "date": "2026-12-16T12:47:19.5595",
-        "sol": 5105,
-        "cam": "NAV_LEFT_B"
-      },
-      {
-        "id": "NRB_850692830EDR_F1271500NCAM00262M_",
-        "src": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05105/opgs/edr/ncam/NRB_850692830EDR_F1271500NCAM00262M_.JPG",
-        "thumb": "a/rovers/thumbs/curiosity/NRB_850692830EDR_F1271500NCAM00262M_.webp",
-        "thumbRemote": "https://mars.nasa.gov/msl-raw-images/proj/msl/redops/ods/surface/sol/05105/opgs/edr/ncam/NRB_850692830EDR_F1271500NCAM00262M_-br.jpg",
-        "date": "2026-12-16T12:47:19.5595",
-        "sol": 5105,
-        "cam": "NAV_RIGHT_B"
       }
     ]
   },
@@ -156,139 +156,148 @@
     "date": "2026-12-16",
     "images": [
       {
-        "id": "NLF_2070_0850709853_846ECM_N0930254NCAM00501_01_295J",
-        "src": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/ncam/NLF_2070_0850709853_846ECM_N0930254NCAM00501_01_295J01.png",
-        "thumb": "a/rovers/thumbs/perseverance/NLF_2070_0850709853_846ECM_N0930254NCAM00501_01_295J.webp",
-        "thumbRemote": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/ncam/NLF_2070_0850709853_846ECM_N0930254NCAM00501_01_295J01_800.jpg",
-        "date": "2026-12-16T16:43:22.934",
+        "id": "ZL1_2070_0850698403_113EBY_N0930254ZCAM04512_1100LMJ",
+        "src": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/zcam/ZL1_2070_0850698403_113EBY_N0930254ZCAM04512_1100LMJ01.png",
+        "thumb": "a/rovers/thumbs/perseverance/ZL1_2070_0850698403_113EBY_N0930254ZCAM04512_1100LMJ.webp",
+        "thumbRemote": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/zcam/ZL1_2070_0850698403_113EBY_N0930254ZCAM04512_1100LMJ01_800.jpg",
+        "date": "2026-12-16T13:32:44.978",
         "sol": 2070,
-        "cam": "NAVCAM_LEFT"
+        "cam": "MCZ_LEFT"
       },
       {
-        "id": "NLF_2070_0850709881_787ECM_N0930254NCAM00501_01_295J",
-        "src": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/ncam/NLF_2070_0850709881_787ECM_N0930254NCAM00501_01_295J01.png",
-        "thumb": "a/rovers/thumbs/perseverance/NLF_2070_0850709881_787ECM_N0930254NCAM00501_01_295J.webp",
-        "thumbRemote": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/ncam/NLF_2070_0850709881_787ECM_N0930254NCAM00501_01_295J01_800.jpg",
-        "date": "2026-12-16T16:43:50.874",
+        "id": "ZL1_2070_0850698403_113ECM_N0930254ZCAM04512_1100LMJ",
+        "src": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/zcam/ZL1_2070_0850698403_113ECM_N0930254ZCAM04512_1100LMJ01.png",
+        "thumb": "a/rovers/thumbs/perseverance/ZL1_2070_0850698403_113ECM_N0930254ZCAM04512_1100LMJ.webp",
+        "thumbRemote": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/zcam/ZL1_2070_0850698403_113ECM_N0930254ZCAM04512_1100LMJ01_800.jpg",
+        "date": "2026-12-16T13:32:44.978",
         "sol": 2070,
-        "cam": "NAVCAM_LEFT"
+        "cam": "MCZ_LEFT"
       },
       {
-        "id": "NLF_2070_0850709909_691ECM_N0930254NCAM00501_01_295J",
-        "src": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/ncam/NLF_2070_0850709909_691ECM_N0930254NCAM00501_01_295J01.png",
-        "thumb": "a/rovers/thumbs/perseverance/NLF_2070_0850709909_691ECM_N0930254NCAM00501_01_295J.webp",
-        "thumbRemote": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/ncam/NLF_2070_0850709909_691ECM_N0930254NCAM00501_01_295J01_800.jpg",
-        "date": "2026-12-16T16:44:18.779",
+        "id": "ZL2_2070_0850698418_113EBY_N0930254ZCAM04512_1100LMJ",
+        "src": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/zcam/ZL2_2070_0850698418_113EBY_N0930254ZCAM04512_1100LMJ01.png",
+        "thumb": "a/rovers/thumbs/perseverance/ZL2_2070_0850698418_113EBY_N0930254ZCAM04512_1100LMJ.webp",
+        "thumbRemote": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/zcam/ZL2_2070_0850698418_113EBY_N0930254ZCAM04512_1100LMJ01_800.jpg",
+        "date": "2026-12-16T13:32:56.986",
         "sol": 2070,
-        "cam": "NAVCAM_LEFT"
+        "cam": "MCZ_LEFT"
       },
       {
-        "id": "NLF_2070_0850709937_691ECM_N0930254NCAM00501_01_295J",
-        "src": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/ncam/NLF_2070_0850709937_691ECM_N0930254NCAM00501_01_295J01.png",
-        "thumb": "a/rovers/thumbs/perseverance/NLF_2070_0850709937_691ECM_N0930254NCAM00501_01_295J.webp",
-        "thumbRemote": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/ncam/NLF_2070_0850709937_691ECM_N0930254NCAM00501_01_295J01_800.jpg",
-        "date": "2026-12-16T16:44:46.779",
+        "id": "ZL2_2070_0850698418_113ECM_N0930254ZCAM04512_1100LMJ",
+        "src": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/zcam/ZL2_2070_0850698418_113ECM_N0930254ZCAM04512_1100LMJ01.png",
+        "thumb": "a/rovers/thumbs/perseverance/ZL2_2070_0850698418_113ECM_N0930254ZCAM04512_1100LMJ.webp",
+        "thumbRemote": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/zcam/ZL2_2070_0850698418_113ECM_N0930254ZCAM04512_1100LMJ01_800.jpg",
+        "date": "2026-12-16T13:32:56.986",
         "sol": 2070,
-        "cam": "NAVCAM_LEFT"
+        "cam": "MCZ_LEFT"
       },
       {
-        "id": "NLF_2070_0850709965_691ECM_N0930254NCAM00501_01_295J",
-        "src": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/ncam/NLF_2070_0850709965_691ECM_N0930254NCAM00501_01_295J01.png",
-        "thumb": "a/rovers/thumbs/perseverance/NLF_2070_0850709965_691ECM_N0930254NCAM00501_01_295J.webp",
-        "thumbRemote": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/ncam/NLF_2070_0850709965_691ECM_N0930254NCAM00501_01_295J01_800.jpg",
-        "date": "2026-12-16T16:45:14.779",
+        "id": "ZL3_2070_0850698430_113EBY_N0930254ZCAM04512_1100LMJ",
+        "src": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/zcam/ZL3_2070_0850698430_113EBY_N0930254ZCAM04512_1100LMJ01.png",
+        "thumb": "a/rovers/thumbs/perseverance/ZL3_2070_0850698430_113EBY_N0930254ZCAM04512_1100LMJ.webp",
+        "thumbRemote": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/zcam/ZL3_2070_0850698430_113EBY_N0930254ZCAM04512_1100LMJ01_800.jpg",
+        "date": "2026-12-16T13:33:08.983",
         "sol": 2070,
-        "cam": "NAVCAM_LEFT"
+        "cam": "MCZ_LEFT"
       },
       {
-        "id": "NLG_2070_0850710003_737ECM_N0930254NCAM00500_00_2I4J",
-        "src": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/ncam/NLG_2070_0850710003_737ECM_N0930254NCAM00500_00_2I4J01.png",
-        "thumb": "a/rovers/thumbs/perseverance/NLG_2070_0850710003_737ECM_N0930254NCAM00500_00_2I4J.webp",
-        "thumbRemote": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/ncam/NLG_2070_0850710003_737ECM_N0930254NCAM00500_00_2I4J01_800.jpg",
-        "date": "2026-12-16T16:45:52.825",
+        "id": "ZL3_2070_0850698430_113ECM_N0930254ZCAM04512_1100LMJ",
+        "src": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/zcam/ZL3_2070_0850698430_113ECM_N0930254ZCAM04512_1100LMJ01.png",
+        "thumb": "a/rovers/thumbs/perseverance/ZL3_2070_0850698430_113ECM_N0930254ZCAM04512_1100LMJ.webp",
+        "thumbRemote": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/zcam/ZL3_2070_0850698430_113ECM_N0930254ZCAM04512_1100LMJ01_800.jpg",
+        "date": "2026-12-16T13:33:08.983",
         "sol": 2070,
-        "cam": "NAVCAM_LEFT"
+        "cam": "MCZ_LEFT"
       },
       {
-        "id": "NLG_2070_0850710007_846ECM_N0930254NCAM00500_00_2I4J",
-        "src": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/ncam/NLG_2070_0850710007_846ECM_N0930254NCAM00500_00_2I4J01.png",
-        "thumb": "a/rovers/thumbs/perseverance/NLG_2070_0850710007_846ECM_N0930254NCAM00500_00_2I4J.webp",
-        "thumbRemote": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/ncam/NLG_2070_0850710007_846ECM_N0930254NCAM00500_00_2I4J01_800.jpg",
-        "date": "2026-12-16T16:45:56.935",
+        "id": "ZL4_2070_0850698442_113EBY_N0930254ZCAM04512_1100LMJ",
+        "src": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/zcam/ZL4_2070_0850698442_113EBY_N0930254ZCAM04512_1100LMJ01.png",
+        "thumb": "a/rovers/thumbs/perseverance/ZL4_2070_0850698442_113EBY_N0930254ZCAM04512_1100LMJ.webp",
+        "thumbRemote": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/zcam/ZL4_2070_0850698442_113EBY_N0930254ZCAM04512_1100LMJ01_800.jpg",
+        "date": "2026-12-16T13:33:20.986",
         "sol": 2070,
-        "cam": "NAVCAM_LEFT"
+        "cam": "MCZ_LEFT"
       },
       {
-        "id": "NLG_2070_0850710013_737ECM_N0930254NCAM00500_00_2I4J",
-        "src": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/ncam/NLG_2070_0850710013_737ECM_N0930254NCAM00500_00_2I4J01.png",
-        "thumb": "a/rovers/thumbs/perseverance/NLG_2070_0850710013_737ECM_N0930254NCAM00500_00_2I4J.webp",
-        "thumbRemote": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/ncam/NLG_2070_0850710013_737ECM_N0930254NCAM00500_00_2I4J01_800.jpg",
-        "date": "2026-12-16T16:46:02.825",
+        "id": "ZL4_2070_0850698442_113ECM_N0930254ZCAM04512_1100LMJ",
+        "src": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/zcam/ZL4_2070_0850698442_113ECM_N0930254ZCAM04512_1100LMJ01.png",
+        "thumb": "a/rovers/thumbs/perseverance/ZL4_2070_0850698442_113ECM_N0930254ZCAM04512_1100LMJ.webp",
+        "thumbRemote": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/zcam/ZL4_2070_0850698442_113ECM_N0930254ZCAM04512_1100LMJ01_800.jpg",
+        "date": "2026-12-16T13:33:20.986",
         "sol": 2070,
-        "cam": "NAVCAM_LEFT"
+        "cam": "MCZ_LEFT"
       },
       {
-        "id": "NLG_2070_0850710017_862ECM_N0930254NCAM00500_00_2I4J",
-        "src": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/ncam/NLG_2070_0850710017_862ECM_N0930254NCAM00500_00_2I4J01.png",
-        "thumb": "a/rovers/thumbs/perseverance/NLG_2070_0850710017_862ECM_N0930254NCAM00500_00_2I4J.webp",
-        "thumbRemote": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/ncam/NLG_2070_0850710017_862ECM_N0930254NCAM00500_00_2I4J01_800.jpg",
-        "date": "2026-12-16T16:46:06.950",
+        "id": "ZL5_2070_0850698454_113EBY_N0930254ZCAM04512_1100LMJ",
+        "src": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/zcam/ZL5_2070_0850698454_113EBY_N0930254ZCAM04512_1100LMJ01.png",
+        "thumb": "a/rovers/thumbs/perseverance/ZL5_2070_0850698454_113EBY_N0930254ZCAM04512_1100LMJ.webp",
+        "thumbRemote": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/zcam/ZL5_2070_0850698454_113EBY_N0930254ZCAM04512_1100LMJ01_800.jpg",
+        "date": "2026-12-16T13:33:32.986",
         "sol": 2070,
-        "cam": "NAVCAM_LEFT"
+        "cam": "MCZ_LEFT"
       },
       {
-        "id": "NLG_2070_0850710023_801ECM_N0930254NCAM00500_00_2I4J",
-        "src": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/ncam/NLG_2070_0850710023_801ECM_N0930254NCAM00500_00_2I4J01.png",
-        "thumb": "a/rovers/thumbs/perseverance/NLG_2070_0850710023_801ECM_N0930254NCAM00500_00_2I4J.webp",
-        "thumbRemote": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/ncam/NLG_2070_0850710023_801ECM_N0930254NCAM00500_00_2I4J01_800.jpg",
-        "date": "2026-12-16T16:46:12.889",
+        "id": "ZL5_2070_0850698454_113ECM_N0930254ZCAM04512_1100LMJ",
+        "src": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/zcam/ZL5_2070_0850698454_113ECM_N0930254ZCAM04512_1100LMJ01.png",
+        "thumb": "a/rovers/thumbs/perseverance/ZL5_2070_0850698454_113ECM_N0930254ZCAM04512_1100LMJ.webp",
+        "thumbRemote": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/zcam/ZL5_2070_0850698454_113ECM_N0930254ZCAM04512_1100LMJ01_800.jpg",
+        "date": "2026-12-16T13:33:32.986",
         "sol": 2070,
-        "cam": "NAVCAM_LEFT"
+        "cam": "MCZ_LEFT"
       },
       {
-        "id": "NLG_2070_0850710028_755ECM_N0930254NCAM00500_00_2I4J",
-        "src": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/ncam/NLG_2070_0850710028_755ECM_N0930254NCAM00500_00_2I4J01.png",
-        "thumb": "a/rovers/thumbs/perseverance/NLG_2070_0850710028_755ECM_N0930254NCAM00500_00_2I4J.webp",
-        "thumbRemote": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/ncam/NLG_2070_0850710028_755ECM_N0930254NCAM00500_00_2I4J01_800.jpg",
-        "date": "2026-12-16T16:46:17.844",
+        "id": "ZL6_2070_0850698466_113EBY_N0930254ZCAM04512_1100LMJ",
+        "src": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/zcam/ZL6_2070_0850698466_113EBY_N0930254ZCAM04512_1100LMJ01.png",
+        "thumb": "a/rovers/thumbs/perseverance/ZL6_2070_0850698466_113EBY_N0930254ZCAM04512_1100LMJ.webp",
+        "thumbRemote": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/zcam/ZL6_2070_0850698466_113EBY_N0930254ZCAM04512_1100LMJ01_800.jpg",
+        "date": "2026-12-16T13:33:45.974",
         "sol": 2070,
-        "cam": "NAVCAM_LEFT"
+        "cam": "MCZ_LEFT"
       },
       {
-        "id": "NLG_2070_0850710034_737ECM_N0930254NCAM00500_00_2I4J",
-        "src": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/ncam/NLG_2070_0850710034_737ECM_N0930254NCAM00500_00_2I4J01.png",
-        "thumb": "a/rovers/thumbs/perseverance/NLG_2070_0850710034_737ECM_N0930254NCAM00500_00_2I4J.webp",
-        "thumbRemote": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/ncam/NLG_2070_0850710034_737ECM_N0930254NCAM00500_00_2I4J01_800.jpg",
-        "date": "2026-12-16T16:46:23.825",
+        "id": "ZL6_2070_0850698466_113ECM_N0930254ZCAM04512_1100LMJ",
+        "src": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/zcam/ZL6_2070_0850698466_113ECM_N0930254ZCAM04512_1100LMJ01.png",
+        "thumb": "a/rovers/thumbs/perseverance/ZL6_2070_0850698466_113ECM_N0930254ZCAM04512_1100LMJ.webp",
+        "thumbRemote": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/zcam/ZL6_2070_0850698466_113ECM_N0930254ZCAM04512_1100LMJ01_800.jpg",
+        "date": "2026-12-16T13:33:45.974",
         "sol": 2070,
-        "cam": "NAVCAM_LEFT"
+        "cam": "MCZ_LEFT"
       },
       {
-        "id": "NLG_2070_0850710038_816ECM_N0930254NCAM00500_00_2I4J",
-        "src": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/ncam/NLG_2070_0850710038_816ECM_N0930254NCAM00500_00_2I4J01.png",
-        "thumb": "a/rovers/thumbs/perseverance/NLG_2070_0850710038_816ECM_N0930254NCAM00500_00_2I4J.webp",
-        "thumbRemote": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/ncam/NLG_2070_0850710038_816ECM_N0930254NCAM00500_00_2I4J01_800.jpg",
-        "date": "2026-12-16T16:46:27.904",
+        "id": "ZR1_2070_0850698479_113EBY_N0930254ZCAM04512_1100LMJ",
+        "src": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/zcam/ZR1_2070_0850698479_113EBY_N0930254ZCAM04512_1100LMJ01.png",
+        "thumb": "a/rovers/thumbs/perseverance/ZR1_2070_0850698479_113EBY_N0930254ZCAM04512_1100LMJ.webp",
+        "thumbRemote": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/zcam/ZR1_2070_0850698479_113EBY_N0930254ZCAM04512_1100LMJ01_800.jpg",
+        "date": "2026-12-16T13:33:58.976",
         "sol": 2070,
-        "cam": "NAVCAM_LEFT"
+        "cam": "MCZ_RIGHT"
       },
       {
-        "id": "NLG_2070_0850710044_737ECM_N0930254NCAM00500_00_2I4J",
-        "src": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/ncam/NLG_2070_0850710044_737ECM_N0930254NCAM00500_00_2I4J01.png",
-        "thumb": "a/rovers/thumbs/perseverance/NLG_2070_0850710044_737ECM_N0930254NCAM00500_00_2I4J.webp",
-        "thumbRemote": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/ncam/NLG_2070_0850710044_737ECM_N0930254NCAM00500_00_2I4J01_800.jpg",
-        "date": "2026-12-16T16:46:33.825",
+        "id": "ZR1_2070_0850698479_113ECM_N0930254ZCAM04512_1100LMJ",
+        "src": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/zcam/ZR1_2070_0850698479_113ECM_N0930254ZCAM04512_1100LMJ01.png",
+        "thumb": "a/rovers/thumbs/perseverance/ZR1_2070_0850698479_113ECM_N0930254ZCAM04512_1100LMJ.webp",
+        "thumbRemote": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/zcam/ZR1_2070_0850698479_113ECM_N0930254ZCAM04512_1100LMJ01_800.jpg",
+        "date": "2026-12-16T13:33:58.976",
         "sol": 2070,
-        "cam": "NAVCAM_LEFT"
+        "cam": "MCZ_RIGHT"
       },
       {
-        "id": "NLG_2070_0850710048_862ECM_N0930254NCAM00500_00_2I4J",
-        "src": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/ncam/NLG_2070_0850710048_862ECM_N0930254NCAM00500_00_2I4J01.png",
-        "thumb": "a/rovers/thumbs/perseverance/NLG_2070_0850710048_862ECM_N0930254NCAM00500_00_2I4J.webp",
-        "thumbRemote": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/ncam/NLG_2070_0850710048_862ECM_N0930254NCAM00500_00_2I4J01_800.jpg",
-        "date": "2026-12-16T16:46:37.950",
+        "id": "ZR2_2070_0850698491_144EBY_N0930254ZCAM04512_1100LMJ",
+        "src": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/zcam/ZR2_2070_0850698491_144EBY_N0930254ZCAM04512_1100LMJ01.png",
+        "thumb": "a/rovers/thumbs/perseverance/ZR2_2070_0850698491_144EBY_N0930254ZCAM04512_1100LMJ.webp",
+        "thumbRemote": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/zcam/ZR2_2070_0850698491_144EBY_N0930254ZCAM04512_1100LMJ01_800.jpg",
+        "date": "2026-12-16T13:34:13.974",
         "sol": 2070,
-        "cam": "NAVCAM_LEFT"
+        "cam": "MCZ_RIGHT"
+      },
+      {
+        "id": "ZR2_2070_0850698491_144ECM_N0930254ZCAM04512_1100LMJ",
+        "src": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/zcam/ZR2_2070_0850698491_144ECM_N0930254ZCAM04512_1100LMJ01.png",
+        "thumb": "a/rovers/thumbs/perseverance/ZR2_2070_0850698491_144ECM_N0930254ZCAM04512_1100LMJ.webp",
+        "thumbRemote": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02070/ids/edr/browse/zcam/ZR2_2070_0850698491_144ECM_N0930254ZCAM04512_1100LMJ01_800.jpg",
+        "date": "2026-12-16T13:34:13.974",
+        "sol": 2070,
+        "cam": "MCZ_RIGHT"
       }
     ]
   }
