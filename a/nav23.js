@@ -672,7 +672,7 @@
      Clips are concatenable pieces keyed like the phrase tables. Only the active language's manifest
      is loaded (on the route-start tap); clips load on first use and a few are prefetched after the
      route starts. Any missing piece -> the existing speechSynthesis path for the whole phrase. */
-  var EA = { ctx: null, man: {}, manP: {}, buf: {}, gen: 0, playing: false, q: [], cur: null, ducked: [] };
+  var EA = { ctx: null, man: {}, manV: {}, manP: {}, buf: {}, gen: 0, playing: false, q: [], cur: null, ducked: [] };
   function eaCtx() {
     if (EA.ctx) return EA.ctx;
     var AC = window.AudioContext || window.webkitAudioContext;
@@ -691,10 +691,10 @@
   function eaManifest(lang) {
     if (EA.man[lang]) return Promise.resolve(EA.man[lang]);
     if (EA.manP[lang]) return EA.manP[lang];
-    EA.manP[lang] = fetch('a/voice/' + lang + '/manifest.json?v=t748u').then(function (r) {
+    EA.manP[lang] = fetch('a/voice/' + lang + '/manifest.json?v=t764u').then(function (r) {
       if (!r.ok) throw new Error('manifest');
       return r.json();
-    }).then(function (j) { EA.man[lang] = (j && j.clips) || {}; return EA.man[lang]; }, function () { EA.manP[lang] = null; return null; });
+    }).then(function (j) { EA.man[lang] = (j && j.clips) || {}; EA.manV[lang] = (j && j.v) || ''; return EA.man[lang]; }, function () { EA.manP[lang] = null; return null; });
     return EA.manP[lang];
   }
   function eaBuf(lang, key) {
@@ -704,7 +704,8 @@
     EA.buf[id] = eaManifest(lang).then(function (m) {
       var f = m && m[key];
       if (!f || !c) throw new Error('noclip');
-      return fetch('a/voice/' + lang + '/' + f);
+      /* t764u: versioned clip URLs (manifest "v") so re-recorded voices never play stale cached audio */
+      return fetch('a/voice/' + lang + '/' + f + (EA.manV[lang] ? '?v=' + EA.manV[lang] : ''));
     }).then(function (r) {
       if (!r.ok) throw new Error('clip ' + r.status);
       return r.arrayBuffer();

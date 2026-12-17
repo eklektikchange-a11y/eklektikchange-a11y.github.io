@@ -6,7 +6,7 @@
  * Unversioned files cached before the current version was activated are revalidated (cheap 304) on first use,
  * so in-place replaced files still show up right after a deploy. Range requests (video/audio streaming) go to the network.
  * Nothing is precached beyond the shell (a/voice/** clips are cached lazily on first use only). */
-const CACHE = 'eklektik-world-v23-t755u';
+const CACHE = 'eklektik-world-v23-t764u';
 const RT = 'eklektik-world-rt';
 const META = './__ew_meta';
 const SHELL = [
@@ -35,7 +35,7 @@ const SHELL = [
   './a/iss23.js?v=t666u',
   './a/ports23.js?v=t755u',
   './a/places23.js?v=t695u',
-  './a/nav23.js?v=t755u',
+  './a/nav23.js?v=t764u',
   './a/data/odesa_places.json?v=t695u',
   './a/poleN.webp',
   './a/poleS.webp',
@@ -125,6 +125,8 @@ self.addEventListener('activate', function (event) {
         const shellOwned = shellPaths[u.pathname] !== undefined && shellPaths[u.pathname] !== u.search;
         const staleVer = isVersioned(u.search) && lastByPath[u.pathname] !== i;
         if (shellOwned || staleVer) await rt.delete(reqs[i]);
+        /* t764u: RU/UK voices re-recorded (ElevenLabs) — drop old unversioned / older-version clips */
+        else if (/\/a\/voice\/(ru|uk)\//.test(u.pathname) && u.search.indexOf('v=t764u') < 0) await rt.delete(reqs[i]);
       }
     } catch (e) {}
     await rt.put(META, new Response(JSON.stringify({ act: now, v: CACHE }), { headers: { 'content-type': 'application/json' } }));
