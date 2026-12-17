@@ -1,5 +1,5 @@
 {
-  "t": "2026-12-17T08:26:16Z",
+  "t": "2026-12-17T20:14:29Z",
   "src": "ESA/Hubble, ESA/Webb official image feeds",
   "hst": [
     {
@@ -12,6 +12,60 @@
       "title": [
         "",
         "The darker side of star formation",
+        ""
+      ],
+      "sub": [
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "id": "sci26007a",
+      "date": "2026-12-17",
+      "link": "https://esahubble.org/images/sci26007a/",
+      "src": "https://cdn.esahubble.org/archives/images/screen/sci26007a.jpg",
+      "thumb": "a/telimg/hst/sci26007a.webp",
+      "thumbCdn": "https://cdn.esahubble.org/archives/images/thumb700x/sci26007a.jpg",
+      "title": [
+        "",
+        "A beacon of light in swirls of dust",
+        ""
+      ],
+      "sub": [
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "id": "sci26008a",
+      "date": "2026-12-17",
+      "link": "https://esahubble.org/images/sci26008a/",
+      "src": "https://cdn.esahubble.org/archives/images/screen/sci26008a.jpg",
+      "thumb": "a/telimg/hst/sci26008a.webp",
+      "thumbCdn": "https://cdn.esahubble.org/archives/images/thumb700x/sci26008a.jpg",
+      "title": [
+        "",
+        "Cover page of the 2027 ESA/Hubble and ESA/Webb calendar",
+        ""
+      ],
+      "sub": [
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "id": "sci26009a",
+      "date": "2026-12-17",
+      "link": "https://esahubble.org/images/sci26009a/",
+      "src": "https://cdn.esahubble.org/archives/images/screen/sci26009a.jpg",
+      "thumb": "a/telimg/hst/sci26009a.webp",
+      "thumbCdn": "https://cdn.esahubble.org/archives/images/thumb700x/sci26009a.jpg",
+      "title": [
+        "",
+        "Neptune TOI-1130 b Analysis",
         ""
       ],
       "sub": [
@@ -127,78 +181,6 @@
         "This sprawling cosmic vista is in the Large Magellanic Cloud, the largest of the small galaxies that orbit our Milky Way.",
         "Цей широкий космічний краєвид — у Великій Магеллановій Хмарі, найбільшій із малих галактик, що обертаються навколо Чумацького Шляху."
       ]
-    },
-    {
-      "id": "potm2607a",
-      "date": "2026-07-24",
-      "link": "https://esahubble.org/images/potm2607a/",
-      "src": "https://cdn.esahubble.org/archives/images/screen/potm2607a.jpg",
-      "thumb": "a/telimg/hst/potm2607a.webp",
-      "thumbCdn": "https://cdn.esahubble.org/archives/images/thumb700x/potm2607a.jpg",
-      "title": [
-        "Однобокая спираль",
-        "One-sided spiral",
-        "Однобічна спіраль"
-      ],
-      "sub": [
-        "Спиральная галактика NGC 4654 в созвездии Девы: она испытывает титанические силы, которые действуют в масштабах галактик.",
-        "The spiral galaxy NGC 4654 in the constellation Virgo, straining against some of the titanic forces that appear on galactic scales.",
-        "Спіральна галактика NGC 4654 у сузір’ї Діви: вона зазнає титанічних сил, що діють у масштабах галактик."
-      ]
-    },
-    {
-      "id": "heic2610a",
-      "date": "2026-07-13",
-      "link": "https://esahubble.org/images/heic2610a/",
-      "src": "https://cdn.esahubble.org/archives/images/screen/heic2610a.jpg",
-      "thumb": "a/telimg/hst/heic2610a.webp",
-      "thumbCdn": "https://cdn.esahubble.org/archives/images/thumb700x/heic2610a.jpg",
-      "title": [
-        "Омега Центавра: обзорный снимок",
-        "Omega Centauri context image",
-        "Омега Центавра: оглядовий знімок"
-      ],
-      "sub": [
-        "Модели предполагают, что в шаровом скоплении Омега Центавра может быть около 10 000 чёрных дыр звёздной массы, но надёжных наблюдательных подтверждений до сих пор мало. Астрономы более 20 лет отслеживали положения звёзд по архивным данным «Хаббла».",
-        "Models suggest the globular cluster Omega Centauri should contain about 10,000 stellar-mass black holes, but observational evidence has remained scarce. Astronomers have tracked the positions of stars for more than 20 years using archival Hubble data.",
-        "Моделі припускають, що в кулястому скупченні Омега Центавра може бути близько 10 000 чорних дір зоряної маси, але надійних спостережних підтверджень досі обмаль. Астрономи понад 20 років відстежували положення зір за архівними даними «Габбла»."
-      ]
-    },
-    {
-      "id": "potm2606a",
-      "date": "2026-06-26",
-      "link": "https://esahubble.org/images/potm2606a/",
-      "src": "https://cdn.esahubble.org/archives/images/screen/potm2606a.jpg",
-      "thumb": "a/telimg/hst/potm2606a.webp",
-      "thumbCdn": "https://cdn.esahubble.org/archives/images/thumb700x/potm2606a.jpg",
-      "title": [
-        "Звёздная люстра",
-        "Starry chandelier",
-        "Зоряна люстра"
-      ],
-      "sub": [
-        "Шаровое скопление — древний обитатель нашей галактики: десятки тысяч или миллионы звёзд, тесно связанных гравитацией.",
-        "A globular cluster, an ancient inhabitant of our galaxy: tens of thousands to millions of stars, tightly bound together by gravity.",
-        "Кулясте скупчення — давній мешканець нашої галактики: десятки тисяч або мільйони зір, туго зв’язаних гравітацією."
-      ]
-    },
-    {
-      "id": "heic2609b",
-      "date": "2026-06-23",
-      "link": "https://esahubble.org/images/heic2609b/",
-      "src": "https://cdn.esahubble.org/archives/images/screen/heic2609b.jpg",
-      "thumb": "a/telimg/hst/heic2609b.webp",
-      "thumbCdn": "https://cdn.esahubble.org/archives/images/thumb700x/heic2609b.jpg",
-      "title": [
-        "Поле галактик MXDFz4.4 («Хаббл» и «Уэбб»)",
-        "Galaxy field of MXDFz4.4 (Hubble and Webb clean image)",
-        "Поле галактик MXDFz4.4 («Габбл» і «Вебб»)"
-      ],
-      "sub": [
-        "В этом поле — необычная галактика MXDFz4.4, которая существовала всего через 1,4 миллиарда лет после Большого взрыва, когда заканчивалась эпоха реионизации. Снимки «Хаббла» в видимом свете показали, что вспышки молодых звёзд расчистили пространство в галактике и вокруг неё.",
-        "This field contains the unusual galaxy MXDFz4.4, which existed only 1.4 billion years after the Big Bang, as the Era of Reionisation was ending. Hubble’s visible-light images showed that bursts of younger stars cleared space in and around the galaxy.",
-        "У цьому полі — незвичайна галактика MXDFz4.4, що існувала лише за 1,4 мільярда років після Великого вибуху, коли закінчувалася епоха реіонізації. Знімки «Габбла» у видимому світлі показали, що спалахи молодих зір розчистили простір у галактиці та навколо неї."
-      ]
     }
   ],
   "jwst": [
@@ -212,6 +194,24 @@
       "title": [
         "",
         "Pillars of gas protecting protostars",
+        ""
+      ],
+      "sub": [
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "id": "ann2602a",
+      "date": "2026-12-17",
+      "link": "https://esawebb.org/images/ann2602a/",
+      "src": "https://cdn.esawebb.org/archives/images/screen/ann2602a.jpg",
+      "thumb": "a/telimg/jwst/ann2602a.webp",
+      "thumbCdn": "https://cdn.esawebb.org/archives/images/thumb700x/ann2602a.jpg",
+      "title": [
+        "",
+        "Cover page of the 2027 ESA/Hubble and ESA/Webb calendar",
         ""
       ],
       "sub": [
