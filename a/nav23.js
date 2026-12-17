@@ -692,7 +692,7 @@
     if (EA.man[lang]) return Promise.resolve(EA.man[lang]);
     if (lang !== 'ru' && lang !== 'uk') return Promise.resolve(null); /* t765u: recorded clips only for RU/UK (Torri Miles); EN uses speechSynthesis */
     if (EA.manP[lang]) return EA.manP[lang];
-    EA.manP[lang] = fetch('a/voice/' + lang + '/manifest.json?v=t764u').then(function (r) {
+    EA.manP[lang] = fetch('a/voice/' + lang + '/manifest.json?v=' + (lang === 'ru' ? 't768u' : 't764u')) /* t768u: RU re-recorded (Tatyana Voloshina), UK stays t764u */.then(function (r) {
       if (!r.ok) throw new Error('manifest');
       return r.json();
     }).then(function (j) { EA.man[lang] = (j && j.clips) || {}; EA.manV[lang] = (j && j.v) || ''; return EA.man[lang]; }, function () { EA.manP[lang] = null; return null; });
@@ -734,7 +734,7 @@
     EA.gen++;
     EA.q = [];
     if (EA.cur) { try { EA.cur.stop(); } catch (e) {} EA.cur = null; }
-    EA.playing = false;
+    EA.playing = false; EA.curChat = false;
     eaDuck(false);
   }
   function eaPlaySeq(lang, keys, txt, urgent) {
@@ -754,7 +754,7 @@
   function eaNext() {
     if (EA.playing || !EA.q.length) { if (!EA.q.length && !EA.playing) eaDuck(false); return; }
     var c = EA.ctx, item = EA.q.shift(), gen = EA.gen;
-    EA.playing = true;
+    EA.playing = true; EA.curChat = !!item.chat;
     eaDuck(true);
     try { if (c.state !== 'running' && c.resume) c.resume(); } catch (e) {}
     var t = c.currentTime + 0.03, last = null;
@@ -768,7 +768,7 @@
     });
     var done = function () {
       if (gen !== EA.gen) return;
-      EA.playing = false; EA.cur = null;
+      EA.playing = false; EA.cur = null; if (EA.curChat) chat.lastAt = Date.now(); EA.curChat = false;
       eaNext();
     };
     if (last) last.onended = done; else done();
@@ -781,6 +781,51 @@
         if (m[k]) eaBuf(lang, k).catch(function () {});
       });
     });
+  }
+  /* ================= t768u: live RU commentary (chat_* clips, Tatyana Voloshina) =================
+     Only RU, voice on, live GPS route. Plays a shuffled, non-repeating quip after ~45–75 s of quiet
+     driving, never while anything is queued/playing, never near a manoeuvre or a hazard; a real prompt
+     (say) cuts it immediately. No speechSynthesis fallback for quips. */
+  var chat = { navAt: 0, lastAt: 0, nextGap: 0, bag: null, busy: false };
+  function chatGap() { return 45000 + Math.random() * 30000; }
+  function chatKey(m) {
+    if (!chat.bag || !chat.bag.length) {
+      var ks = Object.keys(m).filter(function (k) { return /^chat_\d+$/.test(k); }), last = chat.last;
+      for (var i = ks.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = ks[i]; ks[i] = ks[j]; ks[j] = x; }
+      if (ks.length > 1 && ks[ks.length - 1] === last) { var y = ks[0]; ks[0] = ks[ks.length - 1]; ks[ks.length - 1] = y; }
+      chat.bag = ks;
+    }
+    return chat.bag.pop();
+  }
+  function chatQuiet() {
+    if (L() !== 'ru' || !voiceOn || !routeOn || preview || !pos || !aAuto || manualA || arrived || splashOn()) return false;
+    if (EA.playing || EA.q.length) return false;
+    try { if (window.speechSynthesis && window.speechSynthesis.speaking) return false; } catch (e) {}
+    var s = nextStep(); if (s && s.along - progM < Math.max(250, speedKmh * 6)) return false;
+    for (var i = 0; i < items.length; i++) { var d = items[i].along - progM; if (d < -10) continue; if (d > 350) break; if (WARN[items[i].kind]) return false; }
+    if (alertCur) return false;
+    return true;
+  }
+  function chatTick() {
+    var now = Date.now();
+    if (!chat.nextGap) chat.nextGap = chatGap();
+    if (!chat.lastAt) chat.lastAt = now; /* first quip ~45–75 s into the drive */
+    if (chat.busy || now - Math.max(chat.lastAt, chat.navAt + 15000) < chat.nextGap) return;
+    if (!chatQuiet()) return;
+    var lang = 'ru', c = eaCtx(); if (!c) return;
+    chat.busy = true;
+    eaManifest(lang).then(function (m) {
+      if (!m) throw 0;
+      var k = chatKey(m); if (!k) throw 0;
+      chat.last = k;
+      return eaBuf(lang, k);
+    }).then(function (b) {
+      chat.busy = false;
+      if (!chatQuiet()) return; /* something real came up meanwhile — skip, never overlap */
+      chat.lastAt = Date.now(); chat.nextGap = chatGap();
+      EA.q.push({ bufs: [b], txt: '', chat: true });
+      eaNext();
+    }, function () { chat.busy = false; chat.lastAt = Date.now(); chat.nextGap = chatGap(); });
   }
   var EA_DISTS = [50, 100, 150, 200, 300, 400, 500, 600, 700, 800, 900, 1000];
   function eaDist(m) {
@@ -828,6 +873,8 @@
   function clip0(txt) { return !!eveClip(txt); }
   function say(txt, urgent, keys) {
     if (!voiceOn || !txt || splashOn()) return;
+    chat.navAt = Date.now(); /* t768u: any real prompt resets the commentary timer and cuts a playing quip */
+    if (EA.curChat || EA.q.some(function (x) { return x.chat; })) eaStop();
     if (!clip0(txt) && keys && keys.length && !window.__ewEveAudio) { eaPlaySeq(L(), keys, txt, urgent); return; }
     var clip = eveClip(txt);
     if (clip) {
@@ -920,18 +967,19 @@
     var sc = cd[cd.length - 1] > 0 ? r.duration / cd[cd.length - 1] : 1;
     for (i = 0; i < cd.length; i++) cd[i] *= sc;
     nav = { coords: c, cum: cum, cd: cd, spd: spd, total: cum[cum.length - 1], totalDur: r.duration, steps: [] };
-    var hint = 1;
+    var hint = 1, prevS = null;
     (r.legs || []).forEach(function (leg) {
       (leg.steps || []).forEach(function (s) {
         var loc = s.maneuver.location, p = { lon: loc[0], lat: loc[1] };
         var pr = projRoute(p, hint, hint + 600);
         if (pr.d > 25) pr = projRoute(p);
         hint = Math.max(1, pr.i - 1);
-        nav.steps.push({ along: pr.along, type: s.maneuver.type, mod: s.maneuver.modifier || '', exit: s.maneuver.exit, name: s.name || '', ref: s.ref || '', said: {} });
+        nav.steps.push({ along: pr.along, type: s.maneuver.type, mod: s.maneuver.modifier || '', exit: s.maneuver.exit, name: s.name || '', ref: s.ref || '', lanes: stepLanes(s, prevS), said: {} });
+        prevS = s;
       });
     });
     routeCoords = c; routeDist = r.distance; routeDur = r.duration;
-    progM = 0; progI = 0; remainSec = r.duration; arrived = false; saidKind = {};
+    progM = 0; progI = 0; remainSec = r.duration; arrived = false; saidKind = {}; chat.lastAt = 0;
     offCount = 0; wrongCount = 0;
     items = []; prof = { lim: [], way: [] };
     ovWin = { to: 0, busy: false, gen: ovWin.gen + 1 };
@@ -939,6 +987,72 @@
     renderTraffic(); renderSigns();
     loadWindow(0);
     incidents();
+  }
+
+  /* t768u: lane guidance for a manoeuvre — OSRM lanes of the intersection at the manoeuvre point
+     (step.intersections[0]); else the last lane-tagged intersection of the previous step within ~80 m. */
+  function stepLanes(s, prev) {
+    function norm(ls) {
+      if (!ls || !ls.length || ls.length > 9) return null;
+      var out = ls.map(function (l) { return { ind: (l.indications && l.indications.length ? l.indications : ['none']).slice(0, 3), valid: !!l.valid }; });
+      if (!out.some(function (l) { return l.valid; }) || out.every(function (l) { return l.valid; }) && out.length < 2) return null;
+      return out;
+    }
+    try {
+      var it = s.intersections || [];
+      var a = it[0] && norm(it[0].lanes);
+      if (a) return a;
+      if (prev && prev.intersections) {
+        var loc = s.maneuver.location;
+        for (var i = prev.intersections.length - 1; i >= 0; i--) {
+          var x = prev.intersections[i];
+          if (!x.lanes) continue;
+          if (hav({ lon: x.location[0], lat: x.location[1] }, { lon: loc[0], lat: loc[1] }) > 80) break;
+          var b = norm(x.lanes); if (b) return b;
+        }
+      }
+    } catch (e) {}
+    return null;
+  }
+  var LANE_P = {
+    straight: 'M12 29V7', none: 'M12 29V7',
+    'slight right': 'M12 29V19L18.5 10', 'slight left': 'M12 29V19L5.5 10',
+    right: 'M10 29V16.5a4.5 4.5 0 0 1 4.5-4.5H20', left: 'M14 29V16.5a4.5 4.5 0 0 0-4.5-4.5H4',
+    'sharp right': 'M9 29V12l9 9', 'sharp left': 'M15 29V12l-9 9',
+    uturn: 'M15 29V13a4 4 0 0 0-8 0v8', merge_to_left: 'M12 29V19L5.5 10', merge_to_right: 'M12 29V19L18.5 10'
+  };
+  var LANE_H = {
+    straight: 'M7 12l5-5.5 5 5.5', none: 'M7 12l5-5.5 5 5.5',
+    'slight right': 'M13.6 9.4l5.4.2-.4 5.4', 'slight left': 'M10.4 9.4L5 9.6l.4 5.4',
+    right: 'M16.5 7.5L21 12l-4.5 4.5', left: 'M7.5 7.5L3 12l4.5 4.5',
+    'sharp right': 'M18.5 15v6.2h-6.2', 'sharp left': 'M5.5 15v6.2h6.2',
+    uturn: 'M3.5 18L7 22l3.5-4', merge_to_left: 'M10.4 9.4L5 9.6l.4 5.4', merge_to_right: 'M13.6 9.4l5.4.2-.4 5.4'
+  };
+  function laneHit(ind, s) {
+    var m = s.mod || 'straight';
+    if (s.type === 'roundabout' || s.type === 'rotary') return true;
+    return ind === m || (m === 'straight' && ind === 'none');
+  }
+  function laneSvg(l, s) {
+    var g = '';
+    l.ind.forEach(function (ind) {
+      var pth = LANE_P[ind] || LANE_P.straight, hd = LANE_H[ind] || LANE_H.straight;
+      var on = l.valid && (l.ind.length === 1 || laneHit(ind, s));
+      var col = on ? '#ffffff' : 'rgba(255,255,255,.32)';
+      g += '<g fill="none" stroke="' + col + '" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"' + (on ? ' filter="url(#ewlg)"' : '') + '><path d="' + pth + '"/><path d="' + hd + '"/></g>';
+    });
+    return '<svg viewBox="0 0 24 32" width="26" height="34" aria-hidden="true"><defs><filter id="ewlg" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="0" stdDeviation="1.1" flood-color="#5ee7ff" flood-opacity=".9"/></filter></defs>' + g + '</svg>';
+  }
+  function paintLanes(s) {
+    if (!ui.lanes) return;
+    var d = s ? s.along - progM : 1e9;
+    if (!s || !s.lanes || preview && d > 3000 || !preview && d > 1500) { if (ui.lanes.style.display !== 'none') { ui.lanes.style.display = 'none'; ui.lanes._k = ''; } return; }
+    var k = s.along + '|' + s.lanes.length;
+    if (ui.lanes._k !== k) {
+      ui.lanes._k = k;
+      ui.lanes.innerHTML = s.lanes.map(function (l) { return '<span class="ewnav-lane' + (l.valid ? ' on' : '') + '">' + laneSvg(l, s) + '</span>'; }).join('');
+    }
+    ui.lanes.style.display = 'flex';
   }
 
   /* ---------- OSRM alternatives + complexity scoring ---------- */
@@ -1573,7 +1687,7 @@
   /* ---------- HUD painting ---------- */
   function shortName(s) {
     s = String(s || '').split(',')[0].trim();
-    return s.length > 30 ? s.slice(0, 29) + '…' : s;
+    return s; /* t768u: full names, wrapped on 2 lines and auto-shrunk by layoutHud */
   }
   function fmtClock(sec) {
     sec = Math.max(0, Math.round(sec));
@@ -1595,6 +1709,7 @@
       ui.mt.textContent = instr(s, true);
       ui.man.style.display = 'flex';
     } else ui.man.style.display = 'none';
+    paintLanes(s);
     paintMute();
     layoutHud();
   }
@@ -1615,6 +1730,20 @@
     var hh = eta.getHours(), mm = eta.getMinutes();
     ui.tm.innerHTML = '<div class="ewnav-tr"><span>' + t('arrAt') + '</span> <b>' + (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm + '</b></div>' +
       '<div class="ewnav-tr"><span>' + t('distL') + '</span> <b>' + fmtDist(left) + '</b></div>';
+    fitTm();
+  }
+  /* t768u: arrival/distance stay large (16.5/21 px) and shrink only when the left column (countdown + summary) is wide */
+  function fitTm() {
+    try {
+      var rows = ui.tm.querySelectorAll('.ewnav-tr'), k = 0, i, over;
+      var set = function () { for (i = 0; i < rows.length; i++) { rows[i].firstChild.style.fontSize = k ? (16.5 - k * 0.7) + 'px' : ''; rows[i].lastChild.style.fontSize = k ? (21 - k) + 'px' : ''; } };
+      set();
+      do {
+        over = false;
+        for (i = 0; i < rows.length; i++) if (rows[i].scrollWidth > rows[i].clientWidth + 1) over = true;
+        if (over && k < 5) { k++; set(); } else break;
+      } while (true);
+    } catch (e) {}
   }
   function paintSummary() {
     if (!ui.sum) return;
@@ -1627,6 +1756,7 @@
     if (hz) h += '<span><img alt="" src="' + iconURL('hazard') + '">' + hz + '</span>';
     ui.sum.innerHTML = h;
     ui.sum.style.display = h ? 'flex' : 'none';
+    fitTm();
     layoutHud();
   }
   var iconCache = {};
@@ -1658,13 +1788,21 @@
     ui.panel.style.width = w + 'px';
     ui.panel.style.left = cx + 'px';
     try {
-      var nm = ui.panel.querySelectorAll('.ewnav-ab b'), fs = 16, i, over;
+      var nm = ui.panel.querySelectorAll('.ewnav-ab b'), fs = 18, i, over; /* t768u: 18 px, shrinks to 14 only if needed */
       for (i = 0; i < nm.length; i++) nm[i].style.fontSize = '';
       do {
         over = false;
         for (i = 0; i < nm.length; i++) if (nm[i].scrollHeight > nm[i].clientHeight + 1) over = true;
-        if (over && fs > 13) { fs--; for (i = 0; i < nm.length; i++) nm[i].style.fontSize = fs + 'px'; } else break;
+        if (over && fs > 14) { fs--; for (i = 0; i < nm.length; i++) nm[i].style.fontSize = fs + 'px'; } else break;
       } while (true);
+    } catch (e) {}
+    try { /* t768u: turn instruction 18 px, shrinks to 14 only if it would not fit in 2 lines */
+      var mt = ui.mt, mf = 18; mt.style.fontSize = ''; mt.style.webkitLineClamp = '2';
+      while (mt.scrollHeight > mt.clientHeight + 1 && mf > 16) { mf--; mt.style.fontSize = mf + 'px'; }
+      if (mt.scrollHeight > mt.clientHeight + 1) { /* very long: a third line before going smaller */
+        mt.style.webkitLineClamp = '3';
+        while (mt.scrollHeight > mt.clientHeight + 1 && mf > 14) { mf--; mt.style.fontSize = mf + 'px'; }
+      }
     } catch (e) {}
     var pb = ui.panel.getBoundingClientRect().bottom;
     var sw = ui.speedo.offsetWidth || 118;
@@ -1778,7 +1916,7 @@
     if (pr.d <= 40) limitNow = limitAt(progM);
     else { var nw = nearWays(pos, 30, pos.heading); limitNow = nw.m ? wayLimit(nw.m.w, nw.m.fwd, nw.urban) : (nw.urban ? 50 : limitNow); }
     checkOffRoute(pr);
-    paintSpeedo(); paintPanel(); paintTime(); checkAhead(); voiceManeuver();
+    paintSpeedo(); paintPanel(); paintTime(); checkAhead(); voiceManeuver(); chatTick();
     if (!ovWin.busy && ovWin.to < nav.total && progM > ovWin.to - 4000) loadWindow(ovWin.to);
   }
 
@@ -2578,6 +2716,18 @@
       '.ewnav-time .ewnav-tm{flex:1 1 auto;min-width:0;justify-content:center;gap:3px;margin:0;padding-left:14px;border-left:1px solid rgba(255,255,255,.2);font-size:15px;line-height:1.25;color:#e6edf6}',
       '.ewnav-time .ewnav-tr{overflow:hidden;text-overflow:ellipsis}.ewnav-time .ewnav-tr b{font-size:18px;font-weight:750;letter-spacing:-.2px}',
       '.ewnav-time .ewnav-sum{align-self:stretch;margin-top:4px;padding-top:4px}',
+      /* t768u: bottom card flush to the bottom edge; bigger summary; arrival/distance stretched; bigger street names; lane strip */
+      '.ewnav-time{bottom:max(6px,calc(env(safe-area-inset-bottom,0px) - 24px));padding:7px 14px 8px}',
+      '.ewnav-time .ewnav-tm{display:flex;flex-direction:column;justify-content:center;gap:4px}',
+      '.ewnav-time .ewnav-tr{display:flex;justify-content:space-between;align-items:baseline;gap:8px;white-space:nowrap;overflow:hidden;min-width:0}',
+      '.ewnav-time .ewnav-tr span{font-size:16.5px;font-weight:500;color:#e6edf6}.ewnav-time .ewnav-tr b{font-size:21px;font-weight:750;letter-spacing:-.2px;color:#fff}',
+      '.ewnav-time .ewnav-sum{font-size:15px;font-weight:650;gap:12px;color:#f1f5fb;margin-top:5px;padding-top:5px}',
+      '.ewnav-time .ewnav-sum i{width:11px;height:11px;box-shadow:0 0 6px rgba(255,122,26,.7)}.ewnav-time .ewnav-sum img{width:20px;height:20px}.ewnav-time .ewnav-sum span{gap:5px}',
+      '.ewnav-ab{font-size:18px}.ewnav-ab b{font-weight:650;line-height:1.18;letter-spacing:-.15px}.ewnav-ab i{width:23px;height:23px;font-size:13px;line-height:23px}',
+      '.ewnav-man{gap:12px}.ewnav-md{font-size:26px}.ewnav-panel .ewnav-mt{flex:1 1 auto;font-size:18px;font-weight:600;line-height:1.22;color:#f1f5fb}',
+      '.ewnav-lanes{display:flex;justify-content:center;align-items:flex-end;gap:0;padding:6px 12px 8px;border-top:1px solid rgba(255,255,255,.13)}',
+      '.ewnav-lane{display:flex;align-items:center;justify-content:center;width:40px;height:38px;border-left:1px solid rgba(255,255,255,.22)}.ewnav-lane:first-child{border-left:0}',
+      '.ewnav-lane.on{background:linear-gradient(180deg,rgba(94,231,255,.10),rgba(94,231,255,.02));border-radius:6px}',
       '.ewnav-panel .ewnav-mt{color:#e3e9f2}.ewnav-panel .ewnav-man{border-top-color:rgba(255,255,255,.13)}.ewnav-panel .ewnav-ib{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2)}',
       '.ewgp{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}',
       '.ewgp svg{position:absolute;left:-17px;top:-45px;width:34px;height:46px;overflow:visible;transform-origin:50% 100%;animation:ewgpb 2.7s ease-in-out infinite;filter:drop-shadow(0 4px 4px rgba(0,0,0,.35))}',
@@ -2614,11 +2764,11 @@
       '<svg class="to" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 12h15M14 6.5l5.5 5.5-5.5 5.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
       '<span class="ab"><i class="ib">B</i><b class="bn"></b></span><span class="sp"></span>' +
       '<button type="button" class="ewnav-ib ewnav-mute"></button><button type="button" class="ewnav-ib ewnav-cancel">✕</button></div>' +
-      '<div class="ewnav-man"><div class="ewnav-mi"></div><div class="ewnav-md"></div><div class="ewnav-mt"></div></div>';
+      '<div class="ewnav-man"><div class="ewnav-mi"></div><div class="ewnav-md"></div><div class="ewnav-mt"></div></div><div class="ewnav-lanes" style="display:none"></div>';
     document.body.appendChild(panel);
     ui.panel = panel;
     ui.an = panel.querySelector('.an'); ui.bn = panel.querySelector('.bn');
-    ui.man = panel.querySelector('.ewnav-man'); ui.mi = panel.querySelector('.ewnav-mi'); ui.md = panel.querySelector('.ewnav-md'); ui.mt = panel.querySelector('.ewnav-mt');
+    ui.man = panel.querySelector('.ewnav-man'); ui.mi = panel.querySelector('.ewnav-mi'); ui.md = panel.querySelector('.ewnav-md'); ui.mt = panel.querySelector('.ewnav-mt'); ui.lanes = panel.querySelector('.ewnav-lanes');
     ui.pCancel = panel.querySelector('.ewnav-cancel');
     ui.pCancel.addEventListener('click', function (e) { e.stopPropagation(); cancelRoute(); });
     // t753u: tap A in the header to change the starting point
@@ -3159,6 +3309,9 @@
     setA: setManualA,
     state: function () { return { routeOn: routeOn, progM: progM, limit: limitNow, speed: speedKmh, items: items.length, list: items.map(function (i) { return [i.kind, Math.round(i.along), i.v || 0]; }), remain: remainSec, total: nav ? nav.total : 0, voice: voiceOn }; },
     signURL: iconURL,
+    lanes: function () { return nav ? nav.steps.filter(function (x) { return x.lanes; }).map(function (x) { return [Math.round(x.along), x.type, x.mod, x.lanes]; }) : []; },
+    chatState: function () { return { lastAt: chat.lastAt, navAt: chat.navAt, last: chat.last, curChat: !!EA.curChat, playing: EA.playing, bag: chat.bag ? chat.bag.length : null, quiet: chatQuiet() }; },
+    chatNow: function () { chat.lastAt = 1; chat.navAt = 0; chat.nextGap = 1; chatTick(); }, /* t768u: test hook */
     routeTo: startRoute,
     cancel: cancelRoute,
     locate: askLocate
