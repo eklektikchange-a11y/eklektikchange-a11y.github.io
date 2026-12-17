@@ -690,6 +690,7 @@
   }
   function eaManifest(lang) {
     if (EA.man[lang]) return Promise.resolve(EA.man[lang]);
+    if (lang !== 'ru' && lang !== 'uk') return Promise.resolve(null); /* t765u: recorded clips only for RU/UK (Torri Miles); EN uses speechSynthesis */
     if (EA.manP[lang]) return EA.manP[lang];
     EA.manP[lang] = fetch('a/voice/' + lang + '/manifest.json?v=t764u').then(function (r) {
       if (!r.ok) throw new Error('manifest');
@@ -1886,6 +1887,32 @@
   }
 
   /* ---------- start / cancel / reroute ---------- */
+  /* t765u: keep the right toolbar (.rail) clear of the full-width bottom card — lift it above the card and,
+     only if it would then run into the speedometer/header, scale it down a little (anchored bottom-right). */
+  var railTimer = null;
+  function railFit() {
+    var st = document.getElementById('ewnav-railfit');
+    if (!st) { st = document.createElement('style'); st.id = 'ewnav-railfit'; document.head.appendChild(st); }
+    var on = document.body.classList.contains('ewnav-navon') && ui.time && ui.time.style.display !== 'none';
+    var rail = on && document.querySelector('.rail');
+    if (!rail) { if (st.textContent) { st.textContent = ''; setTimeout(placeMe, 480); } return; }
+    var vh = window.innerHeight, tr = ui.time.getBoundingClientRect();
+    if (!tr.height) return;
+    var bottom = Math.max(parseFloat(rail.style.bottom) || 0, Math.round(vh - tr.top + 8));
+    var cs = parseFloat(getComputedStyle(rail).scale); if (!(cs > 0)) cs = 1;
+    var r = rail.getBoundingClientRect(), rt = r.top;
+    var bs = rail.querySelectorAll('button');
+    for (var i = 0; i < bs.length; i++) { var br = bs[i].getBoundingClientRect(); if (br.height && br.top < rt) rt = br.top; }
+    var h = (r.bottom - rt) / cs;
+    var msz = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ew-rail-size')) || 38;
+    if (ui.me && ui.me.style.display !== 'none') h += msz + 5; /* «Моє місце» sits above the rail */
+    var top = 8;
+    if (ui.panel && ui.panel.style.display !== 'none') top = Math.max(top, ui.panel.getBoundingClientRect().bottom + 8);
+    if (ui.speedo && ui.speedo.style.display !== 'none') { var sp = ui.speedo.getBoundingClientRect(); if (sp.right > r.left - 4) top = Math.max(top, sp.bottom + 8); }
+    var sc = h > 0 ? Math.min(1, Math.max(0.68, (vh - bottom - top) / h)) : 1;
+    var css = 'body.ewnav-navon .rail{bottom:' + bottom + 'px!important;scale:' + sc.toFixed(3) + ';transform-origin:100% 100%}';
+    if (st.textContent !== css) { st.textContent = css; setTimeout(placeMe, 480); }
+  }
   function showRouteUi() {
     ui.panel.style.display = 'flex';
     ui.time.style.display = 'flex';
@@ -1895,6 +1922,7 @@
     cdTimer = setInterval(function () { if (!routeOn || preview) return; remainSec = Math.max(0, remainSec - 1); paintTime(); }, 1000);
     if (ui.dot) ui.dot.classList.add('car');
     document.body.classList.add('ewnav-navon');
+    clearInterval(railTimer); railTimer = setInterval(railFit, 1000); setTimeout(railFit, 60);
     accVis(false);
     placeDot();
     placeBPin();
@@ -1910,6 +1938,7 @@
     if (bPinMk) bPinMk.style.display = 'none';
     if (ui.dot) ui.dot.classList.remove('car');
     document.body.classList.remove('ewnav-navon');
+    clearInterval(railTimer); railTimer = null; railFit();
     accVis(true);
   }
   function accVis(on) {
@@ -2542,6 +2571,13 @@
       '.ewnav-time .ewnav-tm{display:flex;flex-direction:column;gap:1px;margin-top:1px;font-size:12.5px;line-height:1.3;color:#d9e2ee;font-weight:500;letter-spacing:0}',
       '.ewnav-tr{white-space:nowrap}.ewnav-tr b{color:#fff;font-weight:700;font-variant-numeric:tabular-nums}',
       '.ewnav-time .ewnav-sum{border-top-color:rgba(255,255,255,.14);align-self:stretch}',
+      /* t765u: lighter glass for both panels; bottom card full width, two columns (countdown | arrival + distance, larger) */
+      '.ewnav-panel,.ewnav-time{background:rgba(14,20,34,.26);text-shadow:0 1px 2px rgba(0,0,0,.8),0 0 8px rgba(0,0,0,.35)}',
+      '.ewnav-time{left:8px;right:8px;bottom:calc(4px + env(safe-area-inset-bottom,0px));flex-direction:row;align-items:stretch;padding:7px 14px 8px;min-width:0;box-sizing:border-box}',
+      '.ewnav-tl{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;flex:none;padding-right:14px;min-width:0}',
+      '.ewnav-time .ewnav-tm{flex:1 1 auto;min-width:0;justify-content:center;gap:3px;margin:0;padding-left:14px;border-left:1px solid rgba(255,255,255,.2);font-size:15px;line-height:1.25;color:#e6edf6}',
+      '.ewnav-time .ewnav-tr{overflow:hidden;text-overflow:ellipsis}.ewnav-time .ewnav-tr b{font-size:18px;font-weight:750;letter-spacing:-.2px}',
+      '.ewnav-time .ewnav-sum{align-self:stretch;margin-top:4px;padding-top:4px}',
       '.ewnav-panel .ewnav-mt{color:#e3e9f2}.ewnav-panel .ewnav-man{border-top-color:rgba(255,255,255,.13)}.ewnav-panel .ewnav-ib{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2)}',
       '.ewgp{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}',
       '.ewgp svg{position:absolute;left:-17px;top:-45px;width:34px;height:46px;overflow:visible;transform-origin:50% 100%;animation:ewgpb 2.7s ease-in-out infinite;filter:drop-shadow(0 4px 4px rgba(0,0,0,.35))}',
@@ -2598,7 +2634,7 @@
 
     var tp = document.createElement('div');
     tp.className = 'ewnav-time notr';
-    tp.innerHTML = '<div class="ewnav-cd"></div><div class="ewnav-tm"></div><div class="ewnav-sum"></div>';
+    tp.innerHTML = '<div class="ewnav-tl"><div class="ewnav-cd"></div><div class="ewnav-sum"></div></div><div class="ewnav-tm"></div>'; /* t765u: two columns */
     document.body.appendChild(tp);
     ui.time = tp; ui.cd = tp.querySelector('.ewnav-cd'); ui.tm = tp.querySelector('.ewnav-tm'); ui.sum = tp.querySelector('.ewnav-sum');
 
@@ -2641,6 +2677,7 @@
     if (!ui.me) return;
     var size = 38;
     try { size = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ew-rail-size')) || 38; } catch (e) {}
+    try { var rsc = parseFloat(getComputedStyle(document.querySelector('.rail')).scale); if (rsc > 0 && rsc < 1) size = Math.round(size * rsc); } catch (e) {} /* t765u: follows the scaled rail during navigation */
     var hide = document.querySelector('.rail-hide');
     var showB = document.querySelector('.rail-show');
     var anchor = null, hr = hide ? hide.getBoundingClientRect() : null;
