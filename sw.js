@@ -6,7 +6,7 @@
  * Unversioned files cached before the current version was activated are revalidated (cheap 304) on first use,
  * so in-place replaced files still show up right after a deploy. Range requests (video/audio streaming) go to the network.
  * Nothing is precached beyond the shell (a/voice/** clips are cached lazily on first use only). */
-const CACHE = 'eklektik-world-v23-t753u';
+const CACHE = 'eklektik-world-v23-t755u';
 const RT = 'eklektik-world-rt';
 const META = './__ew_meta';
 const SHELL = [
@@ -24,18 +24,18 @@ const SHELL = [
   './a/tr.js?v=t648u',
   './a/app.js?v=t749u',
   './a/perf23.js?v=t749u',
-  './a/addr700.js?v=t719u',
+  './a/addr700.js?v=t755u',
   './a/poi23.js?v=t724u',
   './a/data/poi/index.json?v=t698u',
   './a/dseg7.woff2',
   './a/ewpins.js?v=t690u',
   './a/ewcompass.js?v=t648u',
   './a/baikonur23.js?v=t558u',
-  './a/gas23.js?v=t704u',
+  './a/gas23.js?v=t755u',
   './a/iss23.js?v=t666u',
-  './a/ports23.js?v=t715u',
+  './a/ports23.js?v=t755u',
   './a/places23.js?v=t695u',
-  './a/nav23.js?v=t753u',
+  './a/nav23.js?v=t755u',
   './a/data/odesa_places.json?v=t695u',
   './a/poleN.webp',
   './a/poleS.webp',

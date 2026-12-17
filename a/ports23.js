@@ -272,10 +272,18 @@ window.__ewAnchorMaker = function (opt) {
       type: 'FeatureCollection',
       features: (data || []).map(function (f) {
         var on = f.id === selId;
-        return { type: 'Feature', properties: { id: f.id, n: tx(f.sn) || tx(f.n), on: on ? 1 : 0 }, geometry: { type: 'Point', coordinates: [f.lon, f.lat] } };
+        return { type: 'Feature', properties: { id: f.id, n: mapName(tx(f.sn) || tx(f.n)), on: on ? 1 : 0 }, geometry: { type: 'Point', coordinates: [f.lon, f.lat] } };
       })
     };
   }
+  /* t755u: map labels are just the place name (no «Порт»/«Port», no oblast note), shown above the anchor */
+  function mapName(s) {
+    s = String(s || '');
+    s = s.replace(/\s*\([^)]*(обл|oblast)[^)]*\)\s*/gi, ' ');
+    s = s.replace(/^\s*(порт|port of|port)\s+/i, '').replace(/\s+(port|порт)\s*$/i, '');
+    return s.replace(/\s{2,}/g, ' ').trim();
+  }
+  function tOff(a, b) { return ['case', ['==', ['get', 'on'], 1], ['literal', [0, b]], ['literal', [0, a]]]; }
   var busy = false;
   function ensure() {
     if (!map || !data || busy) return;
@@ -290,7 +298,7 @@ window.__ewAnchorMaker = function (opt) {
           layout: {
             'icon-image': 'ew-port', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-anchor': 'bottom',
             'icon-size': ['interpolate', ['linear'], ['zoom'], 5, ['case', ['==', ['get', 'on'], 1], 0.64, 0.54], 8, ['case', ['==', ['get', 'on'], 1], 0.82, 0.70], 12, ['case', ['==', ['get', 'on'], 1], 1.01, 0.88], 15, ['case', ['==', ['get', 'on'], 1], 1.15, 0.99]],
-            'text-field': ['get', 'n'], 'text-font': ['Noto Sans Regular'], 'text-size': 11.5, 'text-anchor': 'top', 'text-offset': [0, 0.05],
+            'text-field': ['get', 'n'], 'text-font': ['Noto Sans Regular'], 'text-size': 11.5, 'text-anchor': 'bottom', 'text-offset': ['interpolate', ['linear'], ['zoom'], 5, tOff(-1.6, -1.88), 8, tOff(-2.0, -2.34), 12, tOff(-2.5, -2.85), 15, tOff(-2.8, -3.22)],
             'text-max-width': 10, 'text-optional': true, 'text-padding': 2, 'text-allow-overlap': false
           },
           paint: {

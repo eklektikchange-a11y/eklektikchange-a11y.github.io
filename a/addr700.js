@@ -434,6 +434,20 @@
       '<circle cx="18" cy="18" r="5.2" fill="#082f49" opacity=".85"/>' +
       "</svg>";
     el.querySelector(".ew-addr-label").textContent = label || "";
+    /* t755u: glossy 3D glass pin with pulse + ripples (shared with nav23) */
+    try {
+      var gp = window.__ewGlassPin;
+      if (gp && gp.html) {
+        gp.css();
+        var box = document.createElement("div");
+        box.style.cssText = "position:relative;width:34px;height:46px";
+        var tip = document.createElement("div");
+        tip.style.cssText = "position:absolute;left:17px;top:45px;width:0;height:0";
+        tip.innerHTML = gp.html("g");
+        box.appendChild(tip);
+        el.replaceChild(box, el.querySelector("svg"));
+      }
+    } catch (e) {}
     return el;
   }
 
