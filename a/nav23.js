@@ -73,6 +73,24 @@
       uturn: 'Make a U-turn', straight: 'Go straight', cont: 'Continue straight', round: 'At the roundabout, take exit {n}', round0: 'Enter the roundabout', arrive: 'You have arrived', depart: 'Start driving', on: 'onto' }
   };
 
+
+  /* t753u: routes without geolocation — point A can be chosen by hand */
+  var T3 = {
+    uk: { fromHere: 'Звідси', setA: 'Звідки поїдемо (точка А)', aSearch: 'Пошук місця або адреси', aMe: 'Моє місце',
+      aMap: 'Вказати на карті', aCenter: 'Центр карти', aTap: 'Торкніться карти, щоб поставити точку А', aCancelPick: 'Скасувати',
+      aHint: 'Геолокація вимкнена. Точка А — центр карти; торкніться А, щоб змінити.', aNone: 'Нічого не знайдено',
+      aSearching: 'Шукаємо…', preview: 'Перегляд', aPoint: 'Точка А', changeA: 'Змінити точку А', noRes: 'Немає результатів', aNoGps: 'Геолокація недоступна. Виберіть точку А зі списку, пошуком або на карті.' },
+    ru: { fromHere: 'Отсюда', setA: 'Откуда едем (точка А)', aSearch: 'Поиск места или адреса', aMe: 'Моё место',
+      aMap: 'Указать на карте', aCenter: 'Центр карты', aTap: 'Коснитесь карты, чтобы поставить точку А', aCancelPick: 'Отменить',
+      aHint: 'Геолокация выключена. Точка А — центр карты; коснитесь А, чтобы изменить.', aNone: 'Ничего не найдено',
+      aSearching: 'Ищем…', preview: 'Просмотр', aPoint: 'Точка А', changeA: 'Изменить точку А', noRes: 'Нет результатов', aNoGps: 'Геолокация недоступна. Выберите точку А из списка, поиском или на карте.' },
+    en: { fromHere: 'Start here', setA: 'Starting point (A)', aSearch: 'Search for a place or address', aMe: 'My location',
+      aMap: 'Pick on the map', aCenter: 'Map centre', aTap: 'Tap the map to set point A', aCancelPick: 'Cancel',
+      aHint: 'Location is off. Point A is the map centre; tap A to change it.', aNone: 'Nothing found',
+      aSearching: 'Searching…', preview: 'Preview', aPoint: 'Point A', changeA: 'Change point A', noRes: 'No results', aNoGps: 'Location is unavailable. Choose point A from the list, by search or on the map.' }
+  };
+  ['uk', 'ru', 'en'].forEach(function (l) { for (var k in T3[l]) T[l][k] = T3[l][k]; });
+
   function L() {
     var l = 'ru';
     try { if (window.__ewLang) l = window.__ewLang(); } catch (e) {}
@@ -303,7 +321,9 @@
       var d = pendingRoute; pendingRoute = null;
       startRoute(d);
     }
-    if (routeOn) navTick();
+    // t753u: preview built from the map centre while A is still "my location" -> go live from the real fix
+    if (routeOn && preview && aAuto && dest && !routing) goLiveFromFix();
+    if (routeOn) { navTick(); followTick(); }
   }
 
   /* t718u: iOS (Safari and Home Screen apps) often answers the automatic request made on
@@ -332,19 +352,23 @@
   }
 
   function onErr(err) {
+    var routeFlow = !!pendingRoute || routeOn || !!manualA;
     if (err && err.code === 1) {
       denied = true;
       releaseWatch();
-      if (!quiet || asked) toast(t('denied'));
+      if ((!quiet || asked) && !routeFlow) toast(t('denied'));
     } else {
       if (!pos) releaseWatch();
-      if (!pos && (!quiet || asked)) toast(t('unavail'));
+      if (!pos && (!quiet || asked) && !routeFlow) toast(t('unavail'));
     }
     if (pendingRoute) {
-      pendingRoute = null;
-      if (!(err && err.code === 1)) toast(t('need'));
+      // t753u: no GPS -> build the route in preview from a manual A or the map centre
+      var d = pendingRoute; pendingRoute = null;
+      clearTimeout(gpsWaitTm); gpsWaitTm = null;
+      startPreviewRoute(d);
     }
-    wantCenter = false;
+    if (routeFlow && !pos) wantCenter = false;
+    if (!routeFlow) wantCenter = false;
   }
 
   function watch(isQuiet) {
@@ -360,7 +384,7 @@
 
   /* user-initiated request (button tap / route request) */
   function startWatch() {
-    if (!navigator.geolocation) { toast(t('unavail')); return; }
+    if (!navigator.geolocation) { if (!pendingRoute && !routeOn) toast(t('unavail')); return; }
     asked = true;
     if (watchId != null && !quiet) return;          // a user watch is already running
     if (watchId != null && quiet && pos) { quiet = false; return; } // quiet watch is delivering fixes
@@ -391,6 +415,7 @@
   }
 
   function askLocate() {
+    if (follow.on && followAllowed() && followResume()) { if (!pos) startWatch(); return; }
     startWatch();
     if (pos) recenter(true);
     else { wantCenter = true; toast(t('wait')); }
@@ -1480,7 +1505,9 @@
   }
   function paintPanel() {
     if (!ui.panel) return;
-    ui.an.textContent = shortName(aName) || t('me');
+    ui.an.textContent = shortName(aName) || (aAuto && !preview ? t('me') : (aAuto ? t('aCenter') : t('aPoint')));
+    var aRowEl = ui.panel.querySelector('.ewnav-arow');
+    if (aRowEl) { aRowEl.setAttribute('aria-label', t('changeA')); aRowEl.title = t('changeA'); }
     ui.bn.textContent = shortName(dest && dest.name) || t('pin');
     ui.pCancel.setAttribute('aria-label', t('cancel')); ui.pCancel.title = t('cancel');
     var s = nextStep();
@@ -1663,7 +1690,7 @@
   function lower(s) { return L() === 'en' ? s.charAt(0).toLowerCase() + s.slice(1) : s.charAt(0).toLowerCase() + s.slice(1); }
 
   function navTick() {
-    if (!nav || !pos || !routeOn) return;
+    if (!nav || !pos || !routeOn || preview) return;
     var pr = progI ? projRoute(pos, progI - 25, progI + 500) : projRoute(pos);
     if (pr.d > 45 && progI) pr = projRoute(pos);
     if (pr.d <= 45) { progM = pr.along; progI = pr.i; }
@@ -1676,14 +1703,118 @@
     if (!ovWin.busy && ovWin.to < nav.total && progM > ovWin.to - 4000) loadWindow(ovWin.to);
   }
 
+
+  /* ================= t753u: camera follow in live navigation =================
+     Live mode only (real GPS fix, A = my location). Smooth easeTo, car in the lower third,
+     heading-up by course, speed-based zoom with hysteresis, closer zoom near a manoeuvre.
+     Manual pan/zoom/rotate pauses follow; resumes on «Моє місце» or after ~10 s idle. */
+  var follow = { on: false, paused: false, started: false, zoom: null, brg: null, lastAt: 0, progAt: 0, idleTm: null, animUntil: 0 };
+
+  function followAllowed() {
+    return routeOn && !preview && !!pos && aAuto && !manualA;
+  }
+  function followZoomFor(v) {
+    var pts = [[20, 17.5], [50, 16.5], [90, 15.5], [110, 14.5]], z;
+    if (v <= pts[0][0]) z = pts[0][1];
+    else if (v >= pts[3][0]) z = pts[3][1];
+    else {
+      z = pts[3][1];
+      for (var i = 1; i < pts.length; i++) {
+        if (v <= pts[i][0]) { var a = pts[i - 1], b = pts[i]; z = a[1] + (b[1] - a[1]) * (v - a[0]) / (b[0] - a[0]); break; }
+      }
+    }
+    var s = nextStep();
+    if (s && s.type !== 'depart' && s.along - progM <= 300 && s.along - progM > -20) z = Math.max(z, 17);
+    return z;
+  }
+  function followBearing() {
+    var h = pos && pos.heading;
+    if ((h == null || !isFinite(h)) && nav) h = segBrg(progI || 1);
+    if (h == null || !isFinite(h)) return null;
+    if (follow.brg == null) { follow.brg = h; return h; }
+    var d = ((h - follow.brg) % 360 + 540) % 360 - 180;
+    if (Math.abs(d) < 4) return follow.brg;          // ignore GPS jitter
+    follow.brg = follow.brg + d * 0.6;
+    return follow.brg;
+  }
+  function followCamera(force) {
+    if (!map || !followAllowed()) return;
+    if (follow.paused && !force) return;
+    var now = Date.now();
+    if (!force && now - follow.lastAt < 700) return;
+    follow.lastAt = now;
+    var target = followZoomFor(speedKmh || 0);
+    if (follow.zoom == null || force) follow.zoom = target;
+    else if (Math.abs(target - follow.zoom) > 0.3) follow.zoom = follow.zoom + (target - follow.zoom) * 0.5;  // hysteresis + easing
+    var hgt = window.innerHeight || 800;
+    var opt = {
+      center: [pos.lon, pos.lat],
+      zoom: follow.zoom,
+      offset: [0, Math.round(hgt * 0.19)],   // car ends up at ~69% of the height (lower third)
+      duration: force ? 900 : 1000,
+      easing: function (x) { return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; },
+      essential: true
+    };
+    var b = followBearing();
+    if (b != null && (speedKmh > 3 || force)) opt.bearing = b;
+    follow.progAt = now;
+    follow.animUntil = now + opt.duration + 150;
+    try { map.easeTo(opt); } catch (e) {}
+  }
+  function followTick() {
+    if (!followAllowed()) { if (follow.on) followStop(); return; }
+    follow.on = true;
+    if (!follow.started) {
+      // keep the overview after the route is built until the car starts moving
+      if ((speedKmh || 0) < 4) return;
+      follow.started = true;
+      followCamera(true);
+      return;
+    }
+    followCamera(false);
+  }
+  function followStop() {
+    follow.on = false; follow.paused = false; follow.started = false; follow.zoom = null; follow.brg = null;
+    clearTimeout(follow.idleTm); follow.idleTm = null;
+    if (ui.me) ui.me.classList.remove('follow-paused');
+    try { if (map && Math.abs(map.getBearing()) > 0.5 && !routeOn) map.easeTo({ bearing: 0, duration: 600 }); } catch (e) {}
+  }
+  function followUserMove() {
+    if (!follow.on || !followAllowed()) return;
+    follow.paused = true;
+    if (ui.me) ui.me.classList.add('follow-paused');
+    clearTimeout(follow.idleTm);
+    follow.idleTm = setTimeout(function () {
+      follow.idleTm = null;
+      if (follow.paused && followAllowed()) followResume();
+    }, 10000);
+  }
+  function followResume() {
+    if (!followAllowed()) return false;
+    follow.paused = false; follow.started = true;
+    clearTimeout(follow.idleTm); follow.idleTm = null;
+    if (ui.me) ui.me.classList.remove('follow-paused');
+    followCamera(true);
+    return true;
+  }
+  function bindFollow() {
+    if (!map) return;
+    ['dragstart', 'zoomstart', 'rotatestart', 'pitchstart'].forEach(function (ev) {
+      map.on(ev, function (e) { if (e && e.originalEvent) followUserMove(); });
+    });
+    ['drag', 'zoom', 'rotate', 'pitch'].forEach(function (ev) {
+      map.on(ev, function (e) { if (e && e.originalEvent && follow.paused) followUserMove(); });
+    });
+  }
+
   /* ---------- start / cancel / reroute ---------- */
   function showRouteUi() {
     ui.panel.style.display = 'flex';
     ui.time.style.display = 'flex';
-    ui.speedo.style.display = 'flex';
+    ui.speedo.style.display = preview ? 'none' : 'flex';
     paintPanel(); paintTime(); paintSpeedo(); paintSummary();
     clearInterval(cdTimer);
-    cdTimer = setInterval(function () { if (!routeOn) return; remainSec = Math.max(0, remainSec - 1); paintTime(); }, 1000);
+    cdTimer = setInterval(function () { if (!routeOn || preview) return; remainSec = Math.max(0, remainSec - 1); paintTime(); }, 1000);
     if (ui.dot) ui.dot.classList.add('car');
     document.body.classList.add('ewnav-navon');
     accVis(false);
@@ -1734,32 +1865,134 @@
     });
   }
 
-  function startRoute(d) {
-    if (!d || d.lat == null || d.lon == null) return;
-    unlockVoice();
-    dest = { lat: +d.lat, lon: +d.lon, name: d.name || '' };
-    startWatch();
-    if (!pos) { pendingRoute = dest; toast(t('wait')); return; }
+  /* t753u: A without GPS. manualA = {lat, lon, name} chosen by the user; aAuto = A stands for "my location". */
+  var manualA = null;
+  var preview = false;
+  var aAuto = true;
+  var aCenter = false;     // A is the map-centre fallback
+  var gpsWaitTm = null;
+  var originPt = null;     // A actually used for the drawn route
+
+  function mapCenterA() {
+    try {
+      var c = map.getCenter();
+      if (c && isFinite(c.lat) && isFinite(c.lng)) return { lat: c.lat, lon: c.lng, name: '', center: true };
+    } catch (e) {}
+    return null;
+  }
+  function originName(o) {
+    if (o.name) { aName = o.name; if (routeOn) paintPanel(); }
+    else {
+      revGeo(o);
+      if (o.center) { aName = ''; }
+    }
+  }
+  function buildFrom(from, d, isPreview) {
     routing = true;
     toast(t('routing'));
-    var from = { lat: pos.lat, lon: pos.lon };
-    revGeo(from);
-    osrm(from, dest, true).then(function (r) {
+    preview = !!isPreview;
+    originPt = { lat: from.lat, lon: from.lon };
+    originName(from);
+    var f = { lat: from.lat, lon: from.lon };
+    if (!isPreview && from.me && pos && pos.heading != null) f.heading = pos.heading;
+    osrm(f, dest, true).then(function (r) {
       routing = false;
+      if (!dest) return;
       routeOn = true;
       setRoute(r);
       ensureRouteLayer();
       showRouteUi();
       fitRoute();
       closePinCard();
+      closeASheet();
+      placeAPin();
       if (ui.toast) ui.toast.style.display = 'none';
+      if (preview && aAuto && aCenter) toast(t('aHint'));
       eaPrefetch();
       say(eve(evePick('built', EVE[L()].built), { dist: fmtDist(r.distance), dur: fmtDur(r.duration) }), true, ['built_' + eaIdx('built')]);
-      navTick();
+      if (!preview) navTick();
+      else paintPreview();
     }).catch(function () {
       routing = false;
       toast(t('fail'));
     });
+  }
+  function paintPreview() {
+    if (!preview) return;
+    if (nav) remainSec = nav.totalDur;
+    progM = 0; progI = 0;
+    if (nav) limitNow = limitAt(0);
+    paintPanel(); paintTime(); paintSummary();
+    if (ui.speedo) ui.speedo.style.display = 'none';
+  }
+  var awaitA = null;   // destination waiting for the user to choose A (no GPS, map zoomed out)
+  function startPreviewRoute(d) {
+    dest = { lat: +d.lat, lon: +d.lon, name: d.name || '' };
+    if (manualA) { aAuto = false; aCenter = false; buildFrom(manualA, d, true); return; }
+    var z = 0;
+    try { z = map.getZoom(); } catch (e) {}
+    if (z < 9) {
+      // zoomed out (globe): the map centre may be far away or at sea -> ask for A
+      awaitA = dest;
+      if (ui.toast) ui.toast.style.display = 'none';
+      openASheet();
+      return;
+    }
+    var c = mapCenterA();
+    if (!c) { toast(t('fail')); return; }
+    aAuto = true; aCenter = true;
+    buildFrom(c, d, true);
+  }
+  function goLiveFromFix() {
+    if (!pos || !dest || routing) return;
+    var dd = dest;
+    routing = true;
+    aCenter = false;
+    osrm({ lat: pos.lat, lon: pos.lon, heading: pos.heading }, dd, true).then(function (r) {
+      routing = false;
+      if (!routeOn || dest !== dd || !aAuto || manualA) return;
+      preview = false;
+      originPt = { lat: pos.lat, lon: pos.lon };
+      revGeo(originPt);
+      setRoute(r);
+      ensureRouteLayer();
+      showRouteUi();
+      placeAPin();
+      navTick();
+    }).catch(function () { routing = false; });
+  }
+
+  function startRoute(d) {
+    if (!d || d.lat == null || d.lon == null) return;
+    unlockVoice();
+    dest = { lat: +d.lat, lon: +d.lon, name: d.name || '' };
+    clearTimeout(gpsWaitTm); gpsWaitTm = null;
+    pendingRoute = null;
+    if (manualA) {
+      // user chose A by hand: preview, even if GPS works
+      aAuto = false; aCenter = false;
+      buildFrom(manualA, d, !pos || hav(manualA, pos) > 60);
+      return;
+    }
+    aAuto = true;
+    if (pos) {
+      startWatch();
+      aCenter = false;
+      buildFrom({ lat: pos.lat, lon: pos.lon, me: true }, d, false);
+      return;
+    }
+    if (!navigator.geolocation || denied) { startPreviewRoute(dest); return; }
+    startWatch();
+    if (pos) { aCenter = false; buildFrom({ lat: pos.lat, lon: pos.lon, me: true }, d, false); return; }
+    pendingRoute = dest;
+    toast(t('wait'));
+    var dd = dest;
+    gpsWaitTm = setTimeout(function () {
+      gpsWaitTm = null;
+      if (pendingRoute !== dd || pos) return;
+      pendingRoute = null;
+      startPreviewRoute(dd);
+    }, 7000);
   }
 
   function cancelRoute() {
@@ -1768,6 +2001,12 @@
     routeCoords = null; nav = null;
     routeDist = 0; routeDur = 0;
     pendingRoute = null;
+    clearTimeout(gpsWaitTm); gpsWaitTm = null;
+    preview = false; aAuto = true; aCenter = false; originPt = null;
+    manualA = null; awaitA = null; stopMapPick();
+    closeASheet();
+    removeAPin();
+    followStop();
     items = []; ovWin.gen++;
     try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
     eaStop();
@@ -1800,6 +2039,256 @@
     }
   }
 
+
+  /* ================= t753u: choosing point A by hand ================= */
+  var mapPick = false, pickMk = null;
+
+  function setManualA(a) {
+    if (!a || !isFinite(a.lat) || !isFinite(a.lon)) return;
+    manualA = { lat: +a.lat, lon: +a.lon, name: a.name || '' };
+    aAuto = false; aCenter = false;
+    closeASheet();
+    if (awaitA && !routeOn) {
+      var dd = awaitA; awaitA = null;
+      dest = dd;
+      buildFrom(manualA, dd, !pos || hav(manualA, pos) > 60);
+      return;
+    }
+    if (routeOn && dest) {
+      buildFrom(manualA, dest, !pos || hav(manualA, pos) > 60);
+    } else {
+      placeAPin();
+      if (!manualA.name) nameManualA(manualA);
+    }
+  }
+  function nameManualA(a) {
+    var url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&lat=' + a.lat.toFixed(6) + '&lon=' + a.lon.toFixed(6) + '&accept-language=' + L();
+    fetch(url).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j || manualA !== a) return;
+      var ad = j.address || {};
+      var nm = ad.road ? ad.road + (ad.house_number ? ', ' + ad.house_number : '') : (j.name || ad.suburb || ad.city || '');
+      a.name = nm.replace(/,\s*/, ' ');
+    }).catch(function () {});
+  }
+  function useMyLocationAsA() {
+    if (awaitA && !routeOn) {
+      var dd = awaitA;
+      if (pos) { awaitA = null; closeASheet(); manualA = null; aAuto = true; dest = dd; buildFrom({ lat: pos.lat, lon: pos.lon, me: true }, dd, false); return; }
+      if (!denied && navigator.geolocation) {
+        startWatch();
+        pendingRoute = dd; awaitA = null; dest = dd;
+        closeASheet();
+        toast(t('wait'));
+        gpsWaitTm = setTimeout(function () {
+          gpsWaitTm = null;
+          if (pendingRoute !== dd || pos) return;
+          pendingRoute = null;
+          awaitA = dd; openASheet();
+        }, 7000);
+        return;
+      }
+      if (ui.aHint) { ui.aHint.textContent = t('aNoGps'); ui.aHint.style.display = 'block'; }
+      return;
+    }
+    if (!pos && ui.aHint && (denied || !navigator.geolocation)) { ui.aHint.textContent = t('aNoGps'); ui.aHint.style.display = 'block'; return; }
+    manualA = null; aAuto = true;
+    closeASheet();
+    if (!routeOn || !dest) { removeAPin(); return; }
+    if (pos) {
+      var dd = dest;
+      aCenter = false;
+      buildFrom({ lat: pos.lat, lon: pos.lon, me: true }, dd, false);
+      return;
+    }
+    // no fix yet: ask once (user gesture), keep preview meanwhile; a later fix switches to live
+    aCenter = true;
+    if (originPt && !denied && navigator.geolocation) { startWatch(); }
+    if (!originPt) startPreviewRoute(dest);
+  }
+
+  function ensureAPin() {
+    if (pickMk || !map) return;
+    pickMk = document.createElement('div');
+    pickMk.className = 'ewnav-apin notr';
+    pickMk.innerHTML = '<i>A</i>';
+    map.getContainer().appendChild(pickMk);
+  }
+  function aPinLL() {
+    if (routeOn) {
+      if (preview && originPt && !(aAuto && pos)) return originPt;
+      return null;
+    }
+    return manualA;
+  }
+  function placeAPin() {
+    var ll = aPinLL();
+    if (!ll || !map) { if (pickMk) pickMk.style.display = 'none'; return; }
+    ensureAPin();
+    if (!pickMk) return;
+    try {
+      var p = map.project([ll.lon, ll.lat]);
+      pickMk.style.display = 'block';
+      pickMk.style.transform = 'translate(' + p.x + 'px,' + p.y + 'px)';
+    } catch (e) {}
+  }
+  function removeAPin() { if (pickMk) pickMk.style.display = 'none'; }
+
+  /* map pick mode */
+  function startMapPick() {
+    closeASheet();
+    closeSearchBox();
+    mapPick = true;
+    showPickBar();
+  }
+  function stopMapPick() {
+    mapPick = false;
+    if (ui.pickBar) ui.pickBar.style.display = 'none';
+  }
+  function showPickBar() {
+    if (!ui.pickBar) {
+      var b = document.createElement('div');
+      b.className = 'ewnav-pickbar notr';
+      b.innerHTML = '<span></span><button type="button"></button>';
+      document.body.appendChild(b);
+      ui.pickBar = b;
+      b.querySelector('button').addEventListener('click', function (e) { e.stopPropagation(); stopMapPick(); if (routeOn || (awaitA && !routeOn)) openASheet(); });
+    }
+    ui.pickBar.querySelector('span').textContent = t('aTap');
+    ui.pickBar.querySelector('button').textContent = t('aCancelPick');
+    ui.pickBar.style.display = 'flex';
+    var top = 10;
+    try {
+      if (routeOn && ui.panel && ui.panel.style.display !== 'none') top = Math.round(ui.panel.getBoundingClientRect().bottom) + 10;
+      else top = Math.round(10 + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0));
+    } catch (e) {}
+    ui.pickBar.style.top = top + 'px';
+  }
+  function bindMapPick() {
+    if (!map) return;
+    map.on('click', function (e) {
+      if (!mapPick || !e || !e.lngLat) return;
+      stopMapPick();
+      setManualA({ lat: e.lngLat.lat, lon: e.lngLat.lng, name: '' });
+    });
+  }
+
+  /* A chooser sheet */
+  var aSearchTm = null, aSearchGen = 0;
+  function openASheet() {
+    if (!ui.aSheet) buildASheet();
+    relabelA();
+    ui.aSheet.style.display = 'block';
+    if (ui.aHint) ui.aHint.style.display = 'none';
+    ui.aInp.value = '';
+    ui.aRes.innerHTML = '';
+    setTimeout(function () { try { ui.aInp.focus({ preventScroll: true }); } catch (e) {} }, 60);
+  }
+  function closeASheet() {
+    if (ui.aSheet) ui.aSheet.style.display = 'none';
+    clearTimeout(aSearchTm);
+  }
+  function relabelA() {
+    if (!ui.aSheet) return;
+    ui.aTitle.textContent = t('setA');
+    ui.aInp.placeholder = t('aSearch');
+    ui.aMe.textContent = t('aMe');
+    ui.aMap.textContent = t('aMap');
+    ui.aCtr.textContent = t('aCenter');
+    if (ui.pinFrom) ui.pinFrom.textContent = t('fromHere');
+    if (mapPick) showPickBar();
+  }
+  function buildASheet() {
+    var el = document.createElement('div');
+    el.className = 'ewnav-asheet notr';
+    el.innerHTML = '<div class="ewnav-ahead"><b></b><button type="button" class="ewnav-x" aria-label="✕">✕</button></div>' +
+      '<div class="ewnav-aopts"><button type="button" class="ewnav-btn ewnav-ame"></button><button type="button" class="ewnav-btn ewnav-amap"></button><button type="button" class="ewnav-btn ewnav-actr"></button></div>' +
+      '<input type="search" class="ewnav-ainp" autocomplete="off" autocorrect="off" spellcheck="false">' +
+      '<div class="ewnav-ares"></div>';
+    document.body.appendChild(el);
+    ui.aSheet = el;
+    ui.aTitle = el.querySelector('b');
+    ui.aInp = el.querySelector('.ewnav-ainp');
+    ui.aRes = el.querySelector('.ewnav-ares');
+    ui.aMe = el.querySelector('.ewnav-ame');
+    ui.aMap = el.querySelector('.ewnav-amap');
+    ui.aCtr = el.querySelector('.ewnav-actr');
+    ui.aHint = document.createElement('div');
+    ui.aHint.className = 'ewnav-ahint';
+    ui.aHint.style.display = 'none';
+    el.insertBefore(ui.aHint, ui.aInp);
+    el.querySelector('.ewnav-x').addEventListener('click', function () { closeASheet(); if (awaitA && !routeOn) { awaitA = null; dest = null; } });
+    ui.aMe.addEventListener('click', useMyLocationAsA);
+    ui.aMap.addEventListener('click', startMapPick);
+    ui.aCtr.addEventListener('click', function () {
+      var c = mapCenterA(); if (!c) return;
+      setManualA({ lat: c.lat, lon: c.lon, name: '' });
+    });
+    ui.aInp.addEventListener('input', function () {
+      clearTimeout(aSearchTm);
+      var q = ui.aInp.value.trim();
+      if (q.length < 2) { ui.aRes.innerHTML = ''; return; }
+      aSearchTm = setTimeout(function () { aSearch(q); }, 450);
+    });
+    ['pointerdown', 'touchstart', 'click'].forEach(function (ev) { el.addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: true }); });
+  }
+  function aSearch(q) {
+    var gen = ++aSearchGen;
+    ui.aRes.innerHTML = '<div class="ewnav-anone">' + t('aSearching') + '</div>';
+    var local = localMatches(q);
+    fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&addressdetails=0&q=' + encodeURIComponent(q) + '&accept-language=' + L())
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .catch(function () { return []; })
+      .then(function (j) {
+        if (gen !== aSearchGen || !ui.aSheet || ui.aSheet.style.display === 'none') return;
+        var out = local.slice();
+        (j || []).forEach(function (x) {
+          if (!x || !isFinite(+x.lat)) return;
+          var parts = String(x.display_name || x.name || '').split(',').map(function (v) { return v.trim(); });
+          var nm = x.name || parts[0] || '';
+          var sub = parts.filter(function (v) { return v && v !== nm; }).slice(0, 3).join(', ');
+          var dup = out.some(function (o) { return hav(o, { lat: +x.lat, lon: +x.lon }) < 1500; });
+          if (!dup) out.push({ lat: +x.lat, lon: +x.lon, name: nm, sub: sub });
+        });
+        renderARes(out.slice(0, 8));
+      });
+    if (local.length) renderARes(local);
+  }
+  function localMatches(q) {
+    var out = [], list = null;
+    try { list = window.__citiesAll ? window.__citiesAll() : null; } catch (e) {}
+    if (!list) return out;
+    loadTr();
+    var nq = norm(q);
+    for (var i = 0; i < list.length && out.length < 4; i++) {
+      var ru = list[i].name, names = [ru];
+      var tr = trDict && trDict[ru];
+      if (Array.isArray(tr)) names = names.concat(tr);
+      for (var j = 0; j < names.length; j++) {
+        if (norm(names[j]).indexOf(nq) === 0) {
+          var shown = ru;
+          if (L() !== 'ru' && Array.isArray(tr)) { for (var k = 0; k < tr.length; k++) if (L() === 'uk' ? /[іїєґ]/i.test(tr[k]) : /^[a-z .'-]+$/i.test(tr[k])) { shown = tr[k]; break; } }
+          out.push({ lat: +list[i].lat, lon: +list[i].lon, name: shown, sub: '' });
+          break;
+        }
+      }
+    }
+    return out;
+  }
+  function renderARes(list) {
+    ui.aRes.innerHTML = '';
+    if (!list.length) { ui.aRes.innerHTML = '<div class="ewnav-anone">' + t('noRes') + '</div>'; return; }
+    list.forEach(function (o) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ewnav-aitem';
+      var n1 = document.createElement('span'); n1.className = 'n'; n1.textContent = o.name;
+      b.appendChild(n1);
+      if (o.sub) { var n2 = document.createElement('span'); n2.className = 's'; n2.textContent = o.sub; b.appendChild(n2); }
+      b.addEventListener('click', function () { setManualA({ lat: o.lat, lon: o.lon, name: o.name }); });
+      ui.aRes.appendChild(b);
+    });
+  }
+
   /* ---------- pin from long press ---------- */
   var pinMk = null;
   function closePinCard() {
@@ -1821,6 +2310,7 @@
     ui.pinTitle.textContent = t('pin');
     ui.pinSub.textContent = lngLat.lat.toFixed(5) + ', ' + lngLat.lng.toFixed(5);
     ui.pinRoute.textContent = t('route');
+    if (ui.pinFrom) ui.pinFrom.textContent = t('fromHere');
     card._dest = { lat: lngLat.lat, lon: lngLat.lng, name: t('pin') };
   }
   function placePin() {
@@ -1836,6 +2326,25 @@
     s.id = 'ewnav-css';
     s.textContent = [
       '.ewnav-me{position:fixed;z-index:6;width:var(--ew-rail-size,38px);height:var(--ew-rail-size,38px);border-radius:12px;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;background:rgba(12,22,44,.74);-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);border:1px solid rgba(130,170,230,.28);box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 1px 0 rgba(160,200,255,.22);touch-action:manipulation}',
+      '.ewnav-arow{cursor:pointer;border-radius:10px;touch-action:manipulation}',
+      '.ewnav-apin{position:absolute;left:0;top:0;width:0;height:0;z-index:5;pointer-events:none;display:none}',
+      '.ewnav-apin i{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#22a55b;color:#fff;font:800 14px/1 -apple-system,system-ui,sans-serif;font-style:normal;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.5)}',
+      '.ewnav-asheet{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top,0px));z-index:70;display:none;padding:12px;border-radius:20px;background:rgba(9,14,26,.94);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);border:1px solid rgba(150,180,230,.24);box-shadow:0 14px 36px rgba(0,0,0,.5);color:#eef3fb;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;box-sizing:border-box}',
+      '.ewnav-ahead{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:16px;margin-bottom:10px}',
+      '.ewnav-aopts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}',
+      '.ewnav-aopts .ewnav-btn{flex:1 1 auto;height:38px;padding:0 10px;font-size:14px}',
+      '.ewnav-ahint{font:500 13px/1.35 system-ui,sans-serif;color:#c9d4e6;margin:0 2px 8px}',
+      '.ewnav-ainp{width:100%;box-sizing:border-box;height:42px;border-radius:12px;border:1px solid rgba(140,175,230,.3);background:rgba(255,255,255,.06);color:#fff;font:500 16px system-ui,sans-serif;padding:0 12px;outline:none}',
+      '.ewnav-ares{max-height:46vh;overflow-y:auto;-webkit-overflow-scrolling:touch;margin-top:6px}',
+      '.ewnav-aitem{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;padding:11px 10px;background:transparent;border:none;border-top:1px solid rgba(140,175,230,.16);color:#eef3fb;cursor:pointer}',
+      '.ewnav-aitem .n{font:600 15px system-ui,sans-serif}.ewnav-aitem .s{font:400 12px system-ui,sans-serif;color:#a3b3cf}',
+      '.ewnav-anone{padding:12px 10px;color:#a3b3cf;font:500 14px system-ui,sans-serif}',
+      '.ewnav-pickbar{position:fixed;left:50%;transform:translateX(-50%);top:10px;z-index:70;display:none;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 20px);box-sizing:border-box;padding:10px 10px 10px 16px;border-radius:18px;background:rgba(9,14,26,.92);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(150,180,230,.24);color:#eef3fb;font:600 14px/1.3 system-ui,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.45)}',
+      '.ewnav-pickbar span{min-width:0}','.ewnav-pickbar button{flex:none;height:32px;padding:0 12px;border-radius:16px;border:1px solid rgba(140,175,230,.3);background:rgba(255,255,255,.06);color:#e8eef9;font:600 13px system-ui,sans-serif}',
+      '.ewnav-me.follow-paused{box-shadow:0 0 0 1.5px #fbbf24,0 0 14px 2px rgba(251,191,36,.4),inset 0 1px 0 rgba(160,200,255,.22)}',
+      '.ewnav-pinfrom{color:#bbf7d0}',
+      '.ewnav-pininfo{flex:1 1 auto;min-width:0}.ewnav-pinbtns{display:flex;flex-direction:column;gap:6px;flex:none}.ewnav-pinbtns .ewnav-btn{min-width:96px}',
+      'body:has(.sp-root) .ewnav-asheet,body:has(.sp-root) .ewnav-pickbar,body:has(.sp-root) .ewnav-apin{display:none!important}',
       'body:has(.sp-root) .ewnav-me,body:has(.sp-root) .ewnav-toast,body:has(.sp-root) .ewnav-panel,body:has(.sp-root) .ewnav-speedo,body:has(.sp-root) .ewnav-pincard,body:has(.sp-root) .ewnav-dot,body:has(.sp-root) .ewnav-pin{display:none!important;visibility:hidden!important}',
       '.ewnav-me.on{box-shadow:0 0 0 1.5px #38bdf8,0 0 14px 2px rgba(56,189,248,.45),inset 0 1px 0 rgba(160,200,255,.22)}',
       '.ewnav-dot{position:absolute;left:0;top:0;width:0;height:0;z-index:4;pointer-events:none}',
@@ -1927,6 +2436,14 @@
     ui.man = panel.querySelector('.ewnav-man'); ui.mi = panel.querySelector('.ewnav-mi'); ui.md = panel.querySelector('.ewnav-md'); ui.mt = panel.querySelector('.ewnav-mt');
     ui.pCancel = panel.querySelector('.ewnav-cancel');
     ui.pCancel.addEventListener('click', function (e) { e.stopPropagation(); cancelRoute(); });
+    // t753u: tap A in the header to change the starting point
+    var aRow = panel.querySelector('.ewnav-ab>.ab');
+    if (aRow) {
+      aRow.classList.add('ewnav-arow');
+      aRow.setAttribute('role', 'button');
+      aRow.tabIndex = 0;
+      aRow.addEventListener('click', function (e) { e.stopPropagation(); if (routeOn) openASheet(); });
+    }
     ui.mute = panel.querySelector('.ewnav-mute');
     ui.mute.addEventListener('click', toggleVoice);
 
@@ -1950,12 +2467,19 @@
 
     var pc = document.createElement('div');
     pc.className = 'ewnav-pincard notr';
-    pc.innerHTML = '<div class="ewnav-pinrow"><div><div class="ewnav-pint"></div><div class="ewnav-pins"></div></div><button type="button" class="ewnav-btn ewnav-pinroute"></button><button type="button" class="ewnav-x" aria-label="✕">✕</button></div>';
+    pc.innerHTML = '<div class="ewnav-pinrow"><div class="ewnav-pininfo"><div class="ewnav-pint"></div><div class="ewnav-pins"></div></div><div class="ewnav-pinbtns"><button type="button" class="ewnav-btn ewnav-pinfrom"></button><button type="button" class="ewnav-btn ewnav-pinroute"></button></div><button type="button" class="ewnav-x" aria-label="✕">✕</button></div>';
     document.body.appendChild(pc);
     ui.pinCard = pc;
     ui.pinTitle = pc.querySelector('.ewnav-pint');
     ui.pinSub = pc.querySelector('.ewnav-pins');
     ui.pinRoute = pc.querySelector('.ewnav-pinroute');
+    ui.pinFrom = pc.querySelector('.ewnav-pinfrom');
+    ui.pinFrom.addEventListener('click', function () {
+      var dd = pc._dest; if (!dd) return;
+      stopMapPick();
+      closePinCard();
+      setManualA({ lat: dd.lat, lon: dd.lon, name: '' });
+    });
     ui.pinRoute.addEventListener('click', function () { if (pc._dest) startRoute(pc._dest); });
     pc.querySelector('.ewnav-x').addEventListener('click', closePinCard);
     placeMe();
@@ -2009,11 +2533,14 @@
     if (ui.pinCard && ui.pinCard.style.display === 'block') {
       ui.pinTitle.textContent = t('pin');
       ui.pinRoute.textContent = t('route');
+      if (ui.pinFrom) ui.pinFrom.textContent = t('fromHere');
       if (ui.pinCard._dest) ui.pinCard._dest.name = t('pin');
     }
     document.querySelectorAll('.ewnav-route').forEach(function (b) { b.textContent = t('route'); });
     if (routeOn) { paintPanel(); paintSpeedo(); paintTime(); paintSummary(); }
     document.querySelectorAll('.ewnav-mic').forEach(function (b) { b.setAttribute('aria-label', t('mic')); b.title = t('mic'); });
+    relabelA();
+    if (ui.pinFrom) ui.pinFrom.textContent = t('fromHere');
   }
 
   /* ---------- inject route buttons ---------- */
@@ -2371,6 +2898,7 @@
         var rect = canvas.getBoundingClientRect();
         var ll = map.unproject([sx - rect.left, sy - rect.top]);
         if (!ll) return;
+        if (mapPick) { stopMapPick(); setManualA({ lat: ll.lat, lon: ll.lng, name: '' }); return; }
         showPin(ll);
       }, 620);
     }
@@ -2394,6 +2922,7 @@
   function onMapMove() {
     placeDot();
     placePin();
+    placeAPin();
   }
 
   function boot() {
@@ -2403,6 +2932,8 @@
     buildUi();
     ensureDot();
     bindLongPress();
+    bindMapPick();
+    bindFollow();
     m.on('move', onMapMove);
     m.on('resize', function () { onMapMove(); placeMe(); });
     m.on('styledata', function () {
@@ -2435,6 +2966,10 @@
   }
 
   window.__ewNav = {
+    follow: function () { var c = null; try { c = map.project([pos.lon, pos.lat]); } catch (e) {} return { on: follow.on, paused: follow.paused, started: follow.started, zoom: map ? map.getZoom() : null, bearing: map ? map.getBearing() : null, carY: c ? c.y : null, h: window.innerHeight }; },
+    routeCoords: function () { return routeCoords; },
+    preview: function () { return { preview: preview, aAuto: aAuto, aCenter: aCenter, manualA: manualA, origin: originPt, dest: dest, aName: aName, mapPick: mapPick, denied: denied, hasPos: !!pos }; },
+    setA: setManualA,
     state: function () { return { routeOn: routeOn, progM: progM, limit: limitNow, speed: speedKmh, items: items.length, list: items.map(function (i) { return [i.kind, Math.round(i.along), i.v || 0]; }), remain: remainSec, total: nav ? nav.total : 0, voice: voiceOn }; },
     signURL: iconURL,
     routeTo: startRoute,
