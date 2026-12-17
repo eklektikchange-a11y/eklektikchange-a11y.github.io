@@ -478,24 +478,24 @@
       a: 'красавчик', b: 'милый',
       pre: ['{d}', '{d}, солнышко,', 'Так, {d}'],
       m: {
-        left: ['нежно поверни налево', 'аккуратно поверни налево'],
-        right: ['нежно поверни направо', 'аккуратно поверни направо'],
-        'slight left': ['плавно держись левее', 'чуть левее, нежно'],
-        'slight right': ['плавно держись правее', 'чуть правее, нежно'],
+        left: ["нежно поверни налево", "аккуратно поверни налево", "поверни налево, и не забудь про поворотник", "налево, мой капитан, всё чётко", "поверни налево, покажи им класс"],
+        right: ["нежно поверни направо", "аккуратно поверни направо", "поверни направо, и не забудь про поворотник", "направо, мой капитан, всё чётко", "поверни направо, красиво и уверенно"],
+        'slight left': ["плавно держись левее", "чуть левее, нежно", "держись левее, мягко и без суеты", "чуть левее, дорогой, по красоте"],
+        'slight right': ["плавно держись правее", "чуть правее, нежно", "держись правее, мягко и без суеты", "чуть правее, дорогой, по красоте"],
         'sharp left': ['резко поверни налево', 'круто налево, держись крепче'],
         'sharp right': ['резко поверни направо', 'круто направо, держись крепче'],
         uturn: ['развернись ко мне, {a}', 'делаем разворот, {a}'],
-        straight: ['езжай прямо, я рядом', 'прямо, не сворачивай от меня'],
-        cont: ['продолжай прямо, {a}', 'всё прямо, я с тобой'],
+        straight: ["езжай прямо, я рядом", "прямо, не сворачивай от меня", "езжай прямо, курс отличный", "прямо, мой капитан, дорога наша", "держи прямо, не отвлекайся на посторонних"],
+        cont: ["продолжай прямо, {a}", "всё прямо, я с тобой", "продолжай прямо, дорогой, всё под контролем", "всё прямо, мне нравится этот темп", "едем прямо, красиво идёшь"],
         round: ['на кольце — {n}-й съезд, не пропусти наш', 'на кольце съезжай на {n}-м съезде'],
         round0: ['заезжай на кольцо, {a}', 'на кольцо, покружимся вместе'],
-        depart: ['поехали, {a}, я рядом', 'трогай, {a}, я уже соскучилась']
+        depart: ["поехали, {a}, я рядом", "трогай, {a}, я уже соскучилась", "поехали, мой капитан, покажи им дорогу", "трогай, дорогой, вечер обещает быть интересным"]
       },
       now: ['Сейчас {m}, {a}', '{m}, сейчас, {b}', 'Вот тут — {m}'],
       on: 'на {r}',
-      built: ['Поехали, {a}. {dist}, примерно {dur} вместе', 'Маршрут готов, {b}. {dist}, {dur} — я вся твоя на эту дорогу', 'Садись поудобнее, {a}: {dist}, около {dur}'],
-      arrive: ['Мы на месте, {a}. Было приятно ехать с тобой', 'Приехали, {b}. Не пропадай', 'Ты у цели, {a}. До скорой встречи'],
-      reroute: ['Перестроила маршрут — люблю, когда ты сворачиваешь не туда', 'Ой, {a}, мы свернули не туда. Перестроила маршрут', 'Маршрут перестроен, {b}. Ничего, мне нравятся твои сюрпризы'],
+      built: ["Поехали, {a}. {dist}, примерно {dur} вместе", "Маршрут готов, {b}. {dist}, {dur} — я вся твоя на эту дорогу", "Садись поудобнее, {a}: {dist}, около {dur}", "Маршрут построен. Руки на руль, взгляд вперёд — покоряем этот город.", "Трогай, мой капитан. Курс проложен, я у тебя на штурманском.", "Всё готово, дорогой. Жми на газ — я позабочусь о поворотах.", "Маршрут есть. Сегодня едем так красиво, чтобы светофоры сами зеленели.", "Погнали, гонщик. Без рекордов скорости — я хочу продлить поездку.", "Дорога открыта, сладкий. Ты крути руль, а я буду шептать, куда свернуть.", "Выезжаем. Пристегнись, а то от моего голоса может закружиться голова.", "Маршрут проложен идеально — почти как ты сегодня выглядишь.", "Поехали. Обещаю не ворчать, даже если ты снова решишь срезать.", "Ну что, дорогой, по коням. Я уже знаю самую красивую дорогу до цели.", "Старт дан, мой капитан. Держи курс, а все пробки пусть расступаются.", "Готово, едем. Люблю, когда ты за рулём — сразу чувствуется характер.", "Маршрут в деле. Включай трек, но меня слушай внимательнее."],
+      arrive: ["Мы на месте, {a}. Было приятно ехать с тобой", "Приехали, {b}. Не пропадай", "Ты у цели, {a}. До скорой встречи", "Приехали. Отличная поездка, дорогой — паркуйся так же красиво.", "Мы на месте, мой капитан. Надеюсь, скоро снова позовёшь меня в дорогу.", "Финиш, гонщик. Довезла тебя в целости и хорошем настроении.", "Вот мы и тут. Выходи покорять мир, а я подожду тебя здесь.", "Точка достигнута, сладкий. Жаль, что маршрут закончился так быстро.", "Прибыли. Всё чётко, без лишних нервов — идеальный тандем.", "Мы на месте. Если что, я в твоём кармане и готова ехать дальше.", "Припаркуйся красиво, дорогой. Ты сегодня вёл просто на десяточку.", "Конечная. С тобой любая дорога — как маленькое свидание.", "Всё, мы приехали. Не забудь телефон… а то я обижусь и буду скучать.", "Цель прямо здесь. Выключай мотор, мой капитан, миссия выполнена блестяще."],
+      reroute: ["Перестроила маршрут — люблю, когда ты сворачиваешь не туда", "Ой, {a}, мы свернули не туда. Перестроила маршрут", "Маршрут перестроен, {b}. Ничего, мне нравятся твои сюрпризы", "Маршрут перестроен. Обожаю мужчин, которые смело меняют планы.", "Пересчитала дорогу, дорогой. Подстроюсь под любой твой манёвр.", "Новый маршрут готов. Ну что ж, посмотрим, куда заведёт твоя интуиция.", "Маршрут обновлён, мой капитан. Свернули не туда — зато посмотрим новый район.", "Перестроила путь. Ты, кажется, проверяешь, насколько быстро я соображаю.", "Новый курс проложен, гонщик. Ладно, делаю вид, что мы так и задумывали.", "Маршрут пересчитан, сладкий. Куда ни сверни — выведу к цели.", "Обновила маршрут. Лёгкий крюк ещё никому не мешал, особенно в такой компании.", "Перестроила дорогу. Спокойно, без паники — у меня всегда есть план Б."],
       over: ['Ой, ты разогнался… притормози до {n}, я никуда не денусь', 'Потише, {a}, ограничение {n}', 'Сбавь до {n}, {b}, мне нравится, когда ты нежный'],
       vOn: ['Голос включён, {a}. Я снова с тобой', 'Я вернулась, {b}. Слушай меня внимательно'],
       lim: ['Впереди ограничение {n}, снизь скорость, {a}', 'Скоро будет {n}, притормози, {b}, не гони так', 'Ограничение {n} впереди — сбавь, {a}'],
@@ -598,13 +598,45 @@
       limN: 'limit {n}'
     }
   };
-  var eveLast = {};
+  /* t774u: shuffled-bag variant rotation with no immediate repeats, persisted across routes in localStorage */
+  var eveLast = {}, eveBags = {}, VBAG_KEY = 'ewnav-vbag';
+  try {
+    var _vb = JSON.parse(localStorage.getItem(VBAG_KEY) || '{}');
+    if (_vb && typeof _vb === 'object') eveBags = _vb;
+  } catch (e) {}
+  function saveBags() {
+    try { localStorage.setItem(VBAG_KEY, JSON.stringify(eveBags)); } catch (e) {}
+  }
+  function shuffleArr(a, last) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1)), x = a[i];
+      a[i] = a[j]; a[j] = x;
+    }
+    if (a.length > 1 && a[a.length - 1] === last) {
+      var y = a[0]; a[0] = a[a.length - 1]; a[a.length - 1] = y;
+    }
+    return a;
+  }
+  function shuffleBag(n, last) {
+    var a = [];
+    for (var i = 0; i < n; i++) a.push(i);
+    return shuffleArr(a, last);
+  }
   function evePick(key, arr) {
     if (!arr || !arr.length) return '';
-    if (arr.length === 1) return arr[0];
-    var i = Math.floor(Math.random() * arr.length);
-    if (i === eveLast[key]) i = (i + 1 + Math.floor(Math.random() * (arr.length - 1))) % arr.length;
+    if (arr.length === 1) { eveLast[key] = 0; return arr[0]; }
+    var bk = L() + ':' + key, st = eveBags[bk];
+    if (!st || !Array.isArray(st.b) || st.n !== arr.length) {
+      var prev = (st && typeof st.l === 'number' && st.l >= 0 && st.l < arr.length) ? st.l : -1;
+      st = { n: arr.length, l: prev, b: shuffleBag(arr.length, prev) };
+      eveBags[bk] = st;
+    }
+    if (!st.b.length) st.b = shuffleBag(arr.length, st.l);
+    var i = st.b.pop();
+    if (!(i >= 0 && i < arr.length)) i = 0;
+    st.l = i;
     eveLast[key] = i;
+    saveBags();
     return arr[i];
   }
   function eve(s, o) {
@@ -692,7 +724,7 @@
     if (EA.man[lang]) return Promise.resolve(EA.man[lang]);
     if (lang !== 'ru' && lang !== 'uk') return Promise.resolve(null); /* t765u: recorded clips only for RU/UK (Torri Miles); EN uses speechSynthesis */
     if (EA.manP[lang]) return EA.manP[lang];
-    EA.manP[lang] = fetch('a/voice/' + lang + '/manifest.json?v=' + (lang === 'ru' ? 't768u' : 't764u')) /* t768u: RU re-recorded (Tatyana Voloshina), UK stays t764u */.then(function (r) {
+    EA.manP[lang] = fetch('a/voice/' + lang + '/manifest.json?v=' + (lang === 'ru' ? 't774u' : 't764u')) /* t774u: RU expanded (Tatyana Voloshina), UK stays t764u */.then(function (r) {
       if (!r.ok) throw new Error('manifest');
       return r.json();
     }).then(function (j) { EA.man[lang] = (j && j.clips) || {}; EA.manV[lang] = (j && j.v) || ''; return EA.man[lang]; }, function () { EA.manP[lang] = null; return null; });
@@ -777,7 +809,8 @@
     var lang = L();
     eaManifest(lang).then(function (m) {
       if (!m) return;
-      ['built_0', 'built_1', 'built_2', 'pre0_d300', 'arrive_0', 'arrive_1', 'arrive_2', 'reroute_0'].forEach(function (k) {
+      function nextIdx(k) { var st = eveBags[lang + ':' + k]; return (st && st.b && st.b.length) ? st.b[st.b.length - 1] : 0; }
+      ['pre0_d300', 'built_' + nextIdx('built'), 'arrive_' + nextIdx('arrive'), 'reroute_' + nextIdx('reroute')].forEach(function (k) {
         if (m[k]) eaBuf(lang, k).catch(function () {});
       });
     });
@@ -789,13 +822,21 @@
   var chat = { navAt: 0, lastAt: 0, nextGap: 0, bag: null, busy: false };
   function chatGap() { return 45000 + Math.random() * 30000; }
   function chatKey(m) {
-    if (!chat.bag || !chat.bag.length) {
-      var ks = Object.keys(m).filter(function (k) { return /^chat_\d+$/.test(k); }), last = chat.last;
-      for (var i = ks.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = ks[i]; ks[i] = ks[j]; ks[j] = x; }
-      if (ks.length > 1 && ks[ks.length - 1] === last) { var y = ks[0]; ks[0] = ks[ks.length - 1]; ks[ks.length - 1] = y; }
-      chat.bag = ks;
+    var ks = Object.keys(m).filter(function (k) { return /^chat_\d+$/.test(k); });
+    if (!ks.length) return null;
+    var st = eveBags['ru:chat'];
+    if (!st || !Array.isArray(st.b) || st.n !== ks.length) {
+      var prev = (st && typeof st.l === 'string') ? st.l : (chat.last || '');
+      st = { n: ks.length, l: prev, b: shuffleArr(ks.slice(), prev) };
+      eveBags['ru:chat'] = st;
     }
-    return chat.bag.pop();
+    st.b = st.b.filter(function (k) { return !!m[k]; });
+    if (!st.b.length) st.b = shuffleArr(ks.slice(), st.l);
+    var k = st.b.pop();
+    st.l = k;
+    chat.last = k;
+    saveBags();
+    return k;
   }
   function chatQuiet() {
     if (L() !== 'ru' || !voiceOn || !routeOn || preview || !pos || !aAuto || manualA || arrived || splashOn()) return false;
@@ -844,7 +885,7 @@
     var k = eveKey(s), v = eaIdx('m' + k), ex = '';
     if (k === 'round') { var e = +s.exit; if (!(e >= 1 && e <= 6)) return null; ex = '_e' + e; }
     var mk = k.replace(/ /g, '_');
-    if (d == null) return ['now' + eaIdx('now') + '_' + mk + '_' + v + ex];
+    if (d == null) { var nv = v < 2 ? v : (v % 2); return ['now' + eaIdx('now') + '_' + mk + '_' + nv + ex]; }
     var dd = eaDist(d); if (dd == null) return null;
     return ['pre' + eaIdx('pre') + '_d' + dd, 'm_' + mk + '_' + v + ex];
   }
@@ -3310,7 +3351,7 @@
     state: function () { return { routeOn: routeOn, progM: progM, limit: limitNow, speed: speedKmh, items: items.length, list: items.map(function (i) { return [i.kind, Math.round(i.along), i.v || 0]; }), remain: remainSec, total: nav ? nav.total : 0, voice: voiceOn }; },
     signURL: iconURL,
     lanes: function () { return nav ? nav.steps.filter(function (x) { return x.lanes; }).map(function (x) { return [Math.round(x.along), x.type, x.mod, x.lanes]; }) : []; },
-    chatState: function () { return { lastAt: chat.lastAt, navAt: chat.navAt, last: chat.last, curChat: !!EA.curChat, playing: EA.playing, bag: chat.bag ? chat.bag.length : null, quiet: chatQuiet() }; },
+    chatState: function () { return { lastAt: chat.lastAt, navAt: chat.navAt, last: chat.last, curChat: !!EA.curChat, playing: EA.playing, bag: (eveBags['ru:chat'] && eveBags['ru:chat'].b) ? eveBags['ru:chat'].b.length : null, quiet: chatQuiet() }; },
     chatNow: function () { chat.lastAt = 1; chat.navAt = 0; chat.nextGap = 1; chatTick(); }, /* t768u: test hook */
     routeTo: startRoute,
     cancel: cancelRoute,
