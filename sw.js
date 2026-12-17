@@ -1,5 +1,14 @@
-/* Eklektik World app-shell cache. Live tiles and APIs are never cached. */
-const CACHE = 'eklektik-world-v23-t748u';
+/* Eklektik World service worker. Live tiles and APIs are never cached.
+ * t749u: two caches —
+ *   CACHE (app shell, one per version; bump the name + the ?v= tags below on every deploy) and
+ *   RT    (runtime cache, kept across versions so photos/audio/voice clips are not re-downloaded after every deploy).
+ * Versioned URLs (?v=...) are immutable: copied from the previous caches on install instead of re-downloading.
+ * Unversioned files cached before the current version was activated are revalidated (cheap 304) on first use,
+ * so in-place replaced files still show up right after a deploy. Range requests (video/audio streaming) go to the network.
+ * Nothing is precached beyond the shell (a/voice/** clips are cached lazily on first use only). */
+const CACHE = 'eklektik-world-v23-t749u';
+const RT = 'eklektik-world-rt';
+const META = './__ew_meta';
 const SHELL = [
   './',
   './index.html',
@@ -13,8 +22,9 @@ const SHELL = [
   './a/liberty.js',
   './a/limb.js',
   './a/tr.js?v=t648u',
-  './a/app.js?v=t724u',
-  './a/addr700.js?v=t700u',
+  './a/app.js?v=t749u',
+  './a/perf23.js?v=t749u',
+  './a/addr700.js?v=t719u',
   './a/poi23.js?v=t724u',
   './a/data/poi/index.json?v=t698u',
   './a/dseg7.woff2',
@@ -25,32 +35,100 @@ const SHELL = [
   './a/iss23.js?v=t666u',
   './a/ports23.js?v=t715u',
   './a/places23.js?v=t695u',
-  './a/nav23.js?v=t748u',
+  './a/nav23.js?v=t749u',
   './a/data/odesa_places.json?v=t695u',
-  './a/poleN.png',
-  './a/poleS.png',
+  './a/poleN.webp',
+  './a/poleS.webp',
   './a/gr.json',
   './a/ph.json',
   './a/data/crime.json?v=t679u'
 ];
+
+function isVersioned(u) { return /[?&]v=/.test(u); }
+
+/* Conditional GET with the stored ETag (works even when the HTTP cache no longer has the file).
+   Resolves to the response to store/serve (the old one on 304), or null on failure. */
+async function revalidate(req, old) {
+  try {
+    const et = old && old.headers.get('etag');
+    const lm = old && old.headers.get('last-modified');
+    const h = {};
+    if (et) h['If-None-Match'] = et; else if (lm) h['If-Modified-Since'] = lm;
+    const res = await fetch(typeof req === 'string' ? req : req.url, { headers: h, cache: 'no-store', credentials: 'same-origin' });
+    if (res.status === 304 && old) return old;
+    if (res.ok && res.type === 'basic') return res;
+  } catch (e) {}
+  return null;
+}
 
 self.addEventListener('install', function (event) {
   event.waitUntil((async function () {
     const cache = await caches.open(CACHE);
     await Promise.all(SHELL.map(async function (url) {
       try {
-        const res = await fetch(url, { cache: 'reload' });
-        if (res.ok) await cache.put(url, res);
+        if (isVersioned(url)) {
+          const old = await caches.match(url);
+          if (old) { await cache.put(url, old); return; }
+          const res = await fetch(url);
+          if (res.ok) await cache.put(url, res);
+          return;
+        }
+        const res = await revalidate(url, await caches.match(url)); /* 304 when unchanged */
+        if (res) await cache.put(url, res);
       } catch (e) {}
     }));
     await self.skipWaiting();
   })());
 });
 
+let metaP = null;
+function getMeta() {
+  if (!metaP) metaP = caches.open(RT).then(function (c) { return c.match(META); }).then(function (r) { return r ? r.json() : { act: 0 }; }).catch(function () { return { act: 0 }; });
+  return metaP;
+}
+
 self.addEventListener('activate', function (event) {
   event.waitUntil((async function () {
+    const now = Date.now();
+    const rt = await caches.open(RT);
     const keys = await caches.keys();
-    await Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+    const shellPaths = {};
+    SHELL.forEach(function (u) { try { const x = new URL(u, self.location.href); shellPaths[x.pathname] = x.search; } catch (e) {} });
+    for (const k of keys) {
+      if (k === CACHE || k === RT) continue;
+      /* one-time move of runtime entries from older per-version caches into RT (unversioned ones get revalidated on first use) */
+      if (k.indexOf('eklektik-world-v23-') === 0) {
+        try {
+          const old = await caches.open(k);
+          const reqs = (await old.keys()).slice(0, 600);
+          for (const req of reqs) {
+            try {
+              const u = new URL(req.url);
+              if (shellPaths[u.pathname] !== undefined) continue;
+              if (await rt.match(req)) continue;
+              const res = await old.match(req);
+              if (res && res.status === 200) await rt.put(req, res);
+            } catch (e) {}
+          }
+        } catch (e) {}
+      }
+      await caches.delete(k);
+    }
+    /* prune RT: keep only the newest ?v= variant per path, drop paths that the shell now owns */
+    try {
+      const reqs = await rt.keys();
+      const lastByPath = {};
+      reqs.forEach(function (r, i) { const u = new URL(r.url); if (u.search && isVersioned(u.search)) lastByPath[u.pathname] = i; });
+      for (let i = 0; i < reqs.length; i++) {
+        const u = new URL(reqs[i].url);
+        if (u.pathname.endsWith('/__ew_meta')) continue;
+        const shellOwned = shellPaths[u.pathname] !== undefined && shellPaths[u.pathname] !== u.search;
+        const staleVer = isVersioned(u.search) && lastByPath[u.pathname] !== i;
+        if (shellOwned || staleVer) await rt.delete(reqs[i]);
+      }
+    } catch (e) {}
+    await rt.put(META, new Response(JSON.stringify({ act: now, v: CACHE }), { headers: { 'content-type': 'application/json' } }));
+    metaP = Promise.resolve({ act: now });
     await self.clients.claim();
   })());
 });
@@ -60,12 +138,22 @@ function isLiveData(url) {
   return /\/tiles?\b|arcgisonline|openstreetmap|tile\.|mapbox|nominatim|photon|open-meteo|weather|geocod|wikimedia|wikipedia|\/a\/sun_(today\.(webp|json)|white\.webp)|\/a\/ind\.json|\/a\/front\.json|\/a\/sats\.json|\/a\/live\.json|\/a\/telimg\/latest\.json|\/a\/rovers\/latest\.json|cyclones_now\.json|traffic_now\.json|sats_now\.json|people-in-space\.json|corquaid/i.test(s);
 }
 
+async function putRT(req, res) {
+  try {
+    const h = new Headers(res.headers);
+    h.set('x-ew-sw', String(Date.now()));
+    const body = await res.blob();
+    const c = await caches.open(RT);
+    await c.put(req, new Response(body, { status: res.status, statusText: res.statusText, headers: h }));
+  } catch (e) {}
+}
+
 async function networkFirst(req) {
   try {
-    const res = await fetch(req);
+    const res = await fetch(req, req.mode === 'navigate' ? { cache: 'no-cache' } : undefined);
     if (res && res.ok && res.type === 'basic') {
       const cache = await caches.open(CACHE);
-      cache.put(req, res.clone());
+      cache.put(req, res.clone()).catch(function () {});
     }
     return res;
   } catch (e) {
@@ -79,20 +167,38 @@ async function networkFirst(req) {
   }
 }
 
-async function cacheFirst(req) {
-  const hit = await caches.match(req);
-  if (hit) return hit;
+async function fromNet(req) {
   const res = await fetch(req);
-  if (res && res.ok && res.type === 'basic') {
-    const cache = await caches.open(CACHE);
-    cache.put(req, res.clone());
-  }
+  if (res && res.status === 200 && res.type === 'basic') putRT(req, res.clone());
   return res;
+}
+
+async function cacheFirst(req, url) {
+  const shell = await caches.open(CACHE);
+  let hit = await shell.match(req);
+  if (hit) return hit;
+  const rt = await caches.open(RT);
+  hit = await rt.match(req);
+  if (hit) {
+    if (!isVersioned(url.search)) {
+      const meta = await getMeta();
+      const t = +(hit.headers.get('x-ew-sw') || 0);
+      if (t < (meta.act || 0)) {
+        /* cached before this version: revalidate once (304 if unchanged), fall back to the cached copy */
+        const res = await revalidate(req, hit);
+        if (res && res !== hit) { putRT(req, res.clone()); return res; }
+        if (res === hit) { putRT(req, hit.clone()); return hit; } /* 304: mark as checked for this version */
+      }
+    }
+    return hit;
+  }
+  return fromNet(req);
 }
 
 self.addEventListener('fetch', function (event) {
   const req = event.request;
   if (req.method !== 'GET') return;
+  if (req.headers.has('range')) return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (isLiveData(url)) return;
@@ -102,5 +208,5 @@ self.addEventListener('fetch', function (event) {
     event.respondWith(networkFirst(req));
     return;
   }
-  event.respondWith(cacheFirst(req));
+  event.respondWith(cacheFirst(req, url));
 });
