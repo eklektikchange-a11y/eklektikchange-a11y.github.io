@@ -41,29 +41,30 @@
    * Iconic NFSU2 proportions: wide, chunky stepped wings, bold rear shaft block,
    * thick extruded cobalt depth, beveled top deck, glowing electric-cyan rim & inner chevron.
    */
+  /* t777u: elongated along the forward axis — shaft ~40% longer, sleeker extended tip (overall length +34%) */
   var OUTER_2D = [
-    [ 0.00,  1.16], // 0: nose tip
+    [ 0.00,  1.74], // 0: nose tip (extended, sleeker)
     [ 1.08,  0.14], // 1: right wingtip front
     [ 1.02, -0.14], // 2: right wingtip rear chamfer
     [ 0.50, -0.14], // 3: right wing inner notch
-    [ 0.50, -0.92], // 4: right tail corner
-    [ 0.40, -1.02], // 5: right tail chamfer
-    [-0.40, -1.02], // 6: left tail chamfer
-    [-0.50, -0.92], // 7: left tail corner
+    [ 0.50, -1.35], // 4: right tail corner (shaft extended)
+    [ 0.40, -1.45], // 5: right tail chamfer
+    [-0.40, -1.45], // 6: left tail chamfer
+    [-0.50, -1.35], // 7: left tail corner
     [-0.50, -0.14], // 8: left wing inner notch
     [-1.02, -0.14], // 9: left wingtip rear chamfer
     [-1.08,  0.14]  // 10: left wingtip front
   ];
 
   var INNER_2D = [
-    [ 0.00,  0.94], // 0
+    [ 0.00,  1.44], // 0
     [ 0.86,  0.12], // 1
     [ 0.82, -0.04], // 2
     [ 0.38, -0.04], // 3
-    [ 0.38, -0.82], // 4
-    [ 0.30, -0.90], // 5
-    [-0.30, -0.90], // 6
-    [-0.38, -0.82], // 7
+    [ 0.38, -1.24], // 4
+    [ 0.30, -1.32], // 5
+    [-0.30, -1.32], // 6
+    [-0.38, -1.24], // 7
     [-0.38, -0.04], // 8
     [-0.82, -0.04], // 9
     [-0.86,  0.12]  // 10
@@ -72,7 +73,7 @@
   // Iconic NFSU2 top-deck glowing seams: shaft-to-head step + inner V-chevron
   var SEAM_LINES = [
     [[-0.39, 0.255, -0.05], [0.39, 0.255, -0.05]],
-    [[-0.44, 0.258, 0.04], [0.00, 0.258, 0.72], [0.44, 0.258, 0.04]]
+    [[-0.44, 0.258, 0.04], [0.00, 0.258, 1.14], [0.44, 0.258, 0.04]]
   ];
 
   var Y_TOP = 0.24;    // raised inner deck
@@ -147,7 +148,7 @@
   }
 
   /* ---- DOM & Canvas ---- */
-  var CW = 138, CH = 98;
+  var CW = 170, CH = 136; /* t777u: taller canvas for the elongated arrow */
   var hostEl = null, canvas = null, ctx = null, dpr = 1;
   var visible = false;
   var rafId = null;
@@ -359,7 +360,7 @@
     var sr = Math.sin(rollRad), cr = Math.cos(rollRad);
 
     var camDist = 5.1;
-    var focal = 178;
+    var focal = 172; /* t777u: slightly wider framing so the longer arrow never clips */
     var cx = CW * 0.5;
     var cyScreen = CH * 0.50 + bobY;
 
