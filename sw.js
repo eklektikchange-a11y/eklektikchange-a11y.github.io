@@ -1,5 +1,5 @@
 /* Eklektik World app-shell cache. Live tiles and APIs are never cached. */
-const CACHE = 'eklektik-world-v23-t736u';
+const CACHE = 'eklektik-world-v23-t738u';
 const SHELL = [
   './',
   './index.html',
@@ -25,7 +25,7 @@ const SHELL = [
   './a/iss23.js?v=t666u',
   './a/ports23.js?v=t715u',
   './a/places23.js?v=t695u',
-  './a/nav23.js?v=t736u',
+  './a/nav23.js?v=t738u',
   './a/data/odesa_places.json?v=t695u',
   './a/poleN.png',
   './a/poleS.png',

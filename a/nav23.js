@@ -443,6 +443,175 @@
   function LC() { return { uk: 'uk-UA', ru: 'ru-RU', en: 'en-US' }[L()]; }
   function fmt(s, o) { return String(s).replace(/\{(\w+)\}/g, function (m, k) { return o && o[k] != null ? o[k] : ''; }); }
 
+
+  /* ================= t738u: Eve persona for spoken prompts only (HUD text unchanged) ========= */
+  var EVE = {
+    ru: {
+      a: 'красавчик', b: 'милый',
+      pre: ['{d}', '{d}, солнышко,', 'Так, {d}'],
+      m: {
+        left: ['нежно поверни налево', 'аккуратно поверни налево'],
+        right: ['нежно поверни направо', 'аккуратно поверни направо'],
+        'slight left': ['плавно держись левее', 'чуть левее, нежно'],
+        'slight right': ['плавно держись правее', 'чуть правее, нежно'],
+        'sharp left': ['резко поверни налево', 'круто налево, держись крепче'],
+        'sharp right': ['резко поверни направо', 'круто направо, держись крепче'],
+        uturn: ['развернись ко мне, {a}', 'делаем разворот, {a}'],
+        straight: ['езжай прямо, я рядом', 'прямо, не сворачивай от меня'],
+        cont: ['продолжай прямо, {a}', 'всё прямо, я с тобой'],
+        round: ['на кольце — {n}-й съезд, не пропусти наш', 'на кольце съезжай на {n}-м съезде'],
+        round0: ['заезжай на кольцо, {a}', 'на кольцо, покружимся вместе'],
+        depart: ['поехали, {a}, я рядом', 'трогай, {a}, я уже соскучилась']
+      },
+      now: ['Сейчас {m}, {a}', '{m}, сейчас, {b}', 'Вот тут — {m}'],
+      on: 'на {r}',
+      built: ['Поехали, {a}. {dist}, примерно {dur} вместе', 'Маршрут готов, {b}. {dist}, {dur} — я вся твоя на эту дорогу', 'Садись поудобнее, {a}: {dist}, около {dur}'],
+      arrive: ['Мы на месте, {a}. Было приятно ехать с тобой', 'Приехали, {b}. Не пропадай', 'Ты у цели, {a}. До скорой встречи'],
+      reroute: ['Перестроила маршрут — люблю, когда ты сворачиваешь не туда', 'Ой, {a}, мы свернули не туда. Перестроила маршрут', 'Маршрут перестроен, {b}. Ничего, мне нравятся твои сюрпризы'],
+      over: ['Ой, ты разогнался… притормози до {n}, я никуда не денусь', 'Потише, {a}, ограничение {n}', 'Сбавь до {n}, {b}, мне нравится, когда ты нежный'],
+      vOn: ['Голос включён, {a}. Я снова с тобой', 'Я вернулась, {b}. Слушай меня внимательно'],
+      lim: ['Впереди ограничение {n}, снизь скорость, {a}', 'Скоро будет {n}, притормози, {b}, не гони так', 'Ограничение {n} впереди — сбавь, {a}'],
+      slow: ['Снизь скорость до {n}, {a}', 'Притормози до {n}, {b}'],
+      h: {
+        cam: ['{d} камера контроля скорости', '{d} нас снимают — камера скорости'],
+        rail: ['{d} железнодорожный переезд', '{d} переезд — будь внимателен, {a}'],
+        works: ['{d} дорожные работы', '{d} ремонт дороги'],
+        hazard: ['{d} опасность на дороге', '{d} что-то опасное на дороге, {a}'],
+        accident: ['{d} ДТП', '{d} авария, будь осторожен, {a}'],
+        school: ['{d} осторожно, дети', '{d} дети у дороги'],
+        bump: ['{d} лежачий полицейский', '{d} неровность — помягче, {a}'],
+        curveL: ['{d} опасный поворот налево', '{d} крутой левый поворот'],
+        curveR: ['{d} опасный поворот направо', '{d} крутой правый поворот'],
+        stop: ['{d} знак STOP, остановись', '{d} STOP — остановись, {a}'],
+        lights: ['{d} светофор', '{d} светофор впереди']
+      },
+      limN: 'ограничение {n}'
+    },
+    uk: {
+      a: 'красень', b: 'любий',
+      pre: ['{d}', '{d}, сонечко,', 'Так, {d}'],
+      m: {
+        left: ['ніжно поверни ліворуч', 'обережно поверни ліворуч'],
+        right: ['ніжно поверни праворуч', 'обережно поверни праворуч'],
+        'slight left': ['плавно тримайся лівіше', 'трохи лівіше, ніжно'],
+        'slight right': ['плавно тримайся правіше', 'трохи правіше, ніжно'],
+        'sharp left': ['різко поверни ліворуч', 'круто ліворуч, тримайся міцніше'],
+        'sharp right': ['різко поверни праворуч', 'круто праворуч, тримайся міцніше'],
+        uturn: ['розвернися до мене, {a}', 'робимо розворот, {a}'],
+        straight: ['їдь прямо, я поруч', 'прямо, не звертай від мене'],
+        cont: ['продовжуй прямо, {a}', 'усе прямо, я з тобою'],
+        round: ['на колі — {n}-й з’їзд, не пропусти наш', 'на колі з’їжджай на {n}-му з’їзді'],
+        round0: ['заїжджай на коло, {a}', 'на коло, покружляємо разом'],
+        depart: ['поїхали, {a}, я поруч', 'рушай, {a}, я вже скучила']
+      },
+      now: ['Зараз {m}, {a}', '{m}, зараз, {b}', 'Ось тут — {m}'],
+      on: 'на {r}',
+      built: ['Поїхали, {a}. {dist}, приблизно {dur} разом', 'Маршрут готовий, {b}. {dist}, {dur} — я вся твоя на цю дорогу', 'Сідай зручніше, {a}: {dist}, близько {dur}'],
+      arrive: ['Ми на місці, {a}. Було приємно їхати з тобою', 'Приїхали, {b}. Не зникай', 'Ти біля цілі, {a}. До скорої зустрічі'],
+      reroute: ['Перебудувала маршрут — люблю, коли ти звертаєш не туди', 'Ой, {a}, ми звернули не туди. Перебудувала маршрут', 'Маршрут перебудовано, {b}. Нічого, мені подобаються твої сюрпризи'],
+      over: ['Ой, ти розігнався… пригальмуй до {n}, я нікуди не дінуся', 'Тихіше, {a}, обмеження {n}', 'Збав до {n}, {b}, мені подобається, коли ти ніжний'],
+      vOn: ['Голос увімкнено, {a}. Я знову з тобою', 'Я повернулася, {b}. Слухай мене уважно'],
+      lim: ['Попереду обмеження {n}, знизь швидкість, {a}', 'Скоро буде {n}, пригальмуй, {b}, не жени так', 'Обмеження {n} попереду — збав, {a}'],
+      slow: ['Знизь швидкість до {n}, {a}', 'Пригальмуй до {n}, {b}'],
+      h: {
+        cam: ['{d} камера контролю швидкості', '{d} нас знімають — камера швидкості'],
+        rail: ['{d} залізничний переїзд', '{d} переїзд — будь уважний, {a}'],
+        works: ['{d} дорожні роботи', '{d} ремонт дороги'],
+        hazard: ['{d} небезпека на дорозі', '{d} щось небезпечне на дорозі, {a}'],
+        accident: ['{d} ДТП', '{d} аварія, будь обережний, {a}'],
+        school: ['{d} обережно, діти', '{d} діти біля дороги'],
+        bump: ['{d} штучна нерівність', '{d} лежачий поліцейський — м’якше, {a}'],
+        curveL: ['{d} небезпечний поворот ліворуч', '{d} крутий лівий поворот'],
+        curveR: ['{d} небезпечний поворот праворуч', '{d} крутий правий поворот'],
+        stop: ['{d} знак STOP, зупинися', '{d} STOP — зупинися, {a}'],
+        lights: ['{d} світлофор', '{d} світлофор попереду']
+      },
+      limN: 'обмеження {n}'
+    },
+    en: {
+      a: 'handsome', b: 'babe',
+      pre: ['{d},', 'Okay {b}, {d}', '{d}, sweetheart,'],
+      m: {
+        left: ['gently turn left', 'turn left for me'],
+        right: ['gently turn right', 'turn right for me'],
+        'slight left': ['ease over to the left', 'drift slightly left, nice and smooth'],
+        'slight right': ['ease over to the right', 'drift slightly right, nice and smooth'],
+        'sharp left': ['take a sharp left', 'sharp left, hold on tight'],
+        'sharp right': ['take a sharp right', 'sharp right, hold on tight'],
+        uturn: ['turn around and come back to me', 'make a U-turn, {a}'],
+        straight: ['keep going straight, I’m right here', 'straight ahead, don’t leave me'],
+        cont: ['keep straight on, {a}', 'straight on, I’m with you'],
+        round: ['at the roundabout, take exit {n}, don’t miss ours', 'roundabout — exit {n}, {a}'],
+        round0: ['enter the roundabout, {a}', 'onto the roundabout, let’s go for a spin'],
+        depart: ['let’s go, {a}, I’m right beside you', 'start driving, {a}, I’ve missed you']
+      },
+      now: ['Now {m}, {a}', '{m}, right now, {b}', 'Right here — {m}'],
+      on: 'onto {r}',
+      built: ['Let’s go, {a}. {dist}, about {dur} together', 'Route’s ready, {b}. {dist}, {dur} — I’m all yours for the ride', 'Get comfortable, {a}: {dist}, around {dur}'],
+      arrive: ['We’ve arrived, {a}. It was a pleasure riding with you', 'You’re here, {b}. Don’t be a stranger', 'You made it, {a}. See you soon'],
+      reroute: ['Rerouted — I love it when you take a wrong turn', 'Oops, {a}, we went the wrong way. I’ve rerouted us', 'New route, {b}. It’s okay, I like your surprises'],
+      over: ['Ooh, someone’s speeding… slow down to {n}, I’m not going anywhere', 'Easy, {a}, the limit is {n}', 'Bring it down to {n}, {b}, I like you gentle'],
+      vOn: ['Voice on, {a}. I’m back with you', 'I’m back, {b}. Listen to me closely'],
+      lim: ['Speed limit {n} ahead, slow down, {a}', '{n} coming up, ease off, {b}, don’t rush', 'Limit {n} ahead — slow down, {a}'],
+      slow: ['Slow down to {n}, {a}', 'Ease off to {n}, {b}'],
+      h: {
+        cam: ['{d}, speed camera ahead', '{d}, speed camera — smile, they’re watching'],
+        rail: ['{d}, railway crossing', '{d}, railway crossing — eyes open, {a}'],
+        works: ['{d}, roadworks ahead', '{d}, roadworks'],
+        hazard: ['{d}, road hazard ahead', '{d}, something dangerous on the road, {a}'],
+        accident: ['{d}, accident ahead', '{d}, accident — be careful, {a}'],
+        school: ['{d}, caution, children', '{d}, children near the road'],
+        bump: ['{d}, speed bump', '{d}, speed bump — nice and easy, {a}'],
+        curveL: ['{d}, sharp bend to the left', '{d}, tight left bend'],
+        curveR: ['{d}, sharp bend to the right', '{d}, tight right bend'],
+        stop: ['{d}, STOP sign, come to a stop', '{d}, STOP — full stop, {a}'],
+        lights: ['{d}, traffic lights ahead', '{d}, traffic lights']
+      },
+      limN: 'limit {n}'
+    }
+  };
+  var eveLast = {};
+  function evePick(key, arr) {
+    if (!arr || !arr.length) return '';
+    if (arr.length === 1) return arr[0];
+    var i = Math.floor(Math.random() * arr.length);
+    if (i === eveLast[key]) i = (i + 1 + Math.floor(Math.random() * (arr.length - 1))) % arr.length;
+    eveLast[key] = i;
+    return arr[i];
+  }
+  function eve(s, o) {
+    var E = EVE[L()];
+    o = o || {};
+    o.a = E.a; o.b = E.b;
+    return fmt(s, o).replace(/\s+([,.…])/g, ' $1').replace(/\s{2,}/g, ' ').trim();
+  }
+  function eveKey(s) {
+    if (s.type === 'roundabout' || s.type === 'rotary' || s.type === 'roundabout turn') return s.exit ? 'round' : 'round0';
+    if (s.type === 'depart') return 'depart';
+    if ((s.type === 'continue' || s.type === 'new name') && (!s.mod || s.mod === 'straight')) return 'cont';
+    return EVE[L()].m[s.mod] ? s.mod : 'straight';
+  }
+  function eveManeuver(s, d) {
+    var E = EVE[L()], k = eveKey(s);
+    var m = eve(evePick('m' + k, E.m[k]), { n: s.exit });
+    var nm = s.name || s.ref;
+    if (nm && s.type !== 'depart') m += ' ' + eve(E.on, { r: nm });
+    if (d == null) return eve(evePick('now', E.now), { m: m });
+    var pre = evePick('pre', E.pre), ds = sayDist(d);
+    if (pre.indexOf('{d}') > 0 && L() === 'en') ds = ds.charAt(0).toLowerCase() + ds.slice(1);
+    return eve(pre, { d: ds }) + ' ' + m;
+  }
+  function eveHazard(kind, d, extra, slow) {
+    var E = EVE[L()], h = E.h[kind] || E.h.hazard;
+    var ds = sayDist(d);
+    if (L() === 'en') ds = ds.charAt(0).toLowerCase() + ds.slice(1);
+    var txt = eve(evePick('h' + kind, h), { d: ds });
+    if (extra) txt += ', ' + eve(E.limN, { n: extra });
+    txt = txt.charAt(0).toUpperCase() + txt.slice(1) + '.';
+    if (slow) txt += ' ' + eve(evePick('slow', E.slow), { n: slow });
+    return txt;
+  }
+
   /* ---------- voice ---------- */
   var vUnlocked = false;
   function pickVoice() {
@@ -454,7 +623,10 @@
       var s = 0, n = String(v.name || '');
       if (String(v.lang || '').replace('_', '-').toLowerCase() === lc) s += 3;
       if (v.localService) s += 2;
-      if (/premium|enhanced|siri|neural|natural|google|lesya|milena|yuri/i.test(n)) s += 2;
+      if (/premium|enhanced/i.test(n)) s += 4;
+      if (/siri|neural|natural|google/i.test(n)) s += 1;
+      if (/lesya|milena|samantha|ava|zoe|allison|susan|nicky|joana|katya|female/i.test(n)) s += 6;
+      if (/\byuri\b|oleksa|\balex\b|daniel|\bfred\b|aaron|arthur|male/i.test(n)) s -= 6;
       if (v['default']) s += 1;
       return s;
     }
@@ -466,14 +638,45 @@
     if (!ss || vUnlocked) return;
     try { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.lang = LC(); ss.speak(u); vUnlocked = true; } catch (e) {}
   }
-  function say(txt, urgent) {
-    if (!voiceOn || !txt || !window.speechSynthesis || splashOn()) return;
+  /* t738u: future real Eve (xAI TTS) clips — window.__ewEveAudio = { '<phrase>': '<audio url>' }
+     or a function(text, lang) returning a url / Promise<url>. No key, no paid call is made here. */
+  var eveAu = null;
+  function eveClip(txt) {
     try {
+      var h = window.__ewEveAudio;
+      if (!h) return null;
+      if (typeof h === 'function') return h(txt, L());
+      return h[txt] || h[L() + '|' + txt] || null;
+    } catch (e) { return null; }
+  }
+  function playClip(url, urgent) {
+    try {
+      if (eveAu) { try { eveAu.pause(); } catch (e) {} eveAu = null; }
+      if (urgent && window.speechSynthesis) window.speechSynthesis.cancel();
+      eveAu = new Audio(url);
+      var pr = eveAu.play();
+      if (pr && pr.catch) pr.catch(function () {});
+      return true;
+    } catch (e) { return false; }
+  }
+  function say(txt, urgent) {
+    if (!voiceOn || !txt || splashOn()) return;
+    var clip = eveClip(txt);
+    if (clip) {
+      if (typeof clip.then === 'function') { clip.then(function (u) { if (!u || !playClip(u, urgent)) synthSay(txt, urgent); }, function () { synthSay(txt, urgent); }); return; }
+      if (playClip(clip, urgent)) return;
+    }
+    synthSay(txt, urgent);
+  }
+  function synthSay(txt, urgent) {
+    if (!window.speechSynthesis) return;
+    try {
+      if (eveAu) { try { eveAu.pause(); } catch (e) {} eveAu = null; }
       var ss = window.speechSynthesis;
       if (urgent) ss.cancel();
       var u = new SpeechSynthesisUtterance(txt);
       u.lang = LC(); var v = pickVoice(); if (v) u.voice = v;
-      u.rate = 1; u.pitch = 1; u.volume = 1;
+      u.rate = 0.98; u.pitch = 0.97; u.volume = 1;
       ss.speak(u);
     } catch (e) {}
   }
@@ -497,7 +700,7 @@
     try { localStorage.setItem('ewnav-voice', voiceOn ? '1' : '0'); } catch (x) {}
     unlockVoice();
     if (!voiceOn) { try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (x) {} }
-    else say(t('vOn'), true);
+    else say(eve(evePick('vOn', EVE[L()].vOn)), true);
     paintMute();
   }
 
@@ -1200,7 +1403,7 @@
     var now = Date.now();
     if (over && v >= limitNow + 5) {
       if (!overSince) overSince = now;
-      if (now - overSince > 2000 && now - lastOverSay > 30000) { lastOverSay = now; say(fmt(t('overV'), { n: limitNow })); }
+      if (now - overSince > 2000 && now - lastOverSay > 30000) { lastOverSay = now; say(eve(evePick('over', EVE[L()].over), { n: limitNow })); }
     } else overSince = 0;
   }
   function layoutHud() {
@@ -1252,12 +1455,12 @@
   var saidKind = {};
   function sayItem(it, d) {
     var tgt = target(it), slow = tgt && speedKmh > tgt + 3, txt;
-    if (it.kind === 'limit') { if (!slow) return; txt = fmt(t('limAhead'), { n: it.v }) + '. ' + t('slowDown'); }
+    if (it.kind === 'limit') { if (!slow) return; txt = eve(evePick('lim', EVE[L()].lim), { n: it.v }); }
     else {
-      var nm = it.kind === 'curve' ? t(it.dir === 'l' ? 'k_curveL' : 'k_curveR') : (it.text || t('k_' + it.kind));
-      txt = sayDist(d) + ' — ' + nm + '.';
-      if (slow) txt += ' ' + fmt(t('slowTo'), { n: tgt }) + '.';
-      else if (it.kind === 'cam' && (it.v || limitAt(it.along))) txt += ' ' + fmt(t('limN'), { n: it.v || limitAt(it.along) }) + '.';
+      var hk = it.kind === 'curve' ? (it.dir === 'l' ? 'curveL' : 'curveR') : it.kind;
+      var lim = (!slow && it.kind === 'cam') ? (it.v || limitAt(it.along)) : 0;
+      txt = eveHazard(hk, d, lim, slow ? tgt : 0);
+      if (it.text) txt = sayDist(d) + ' — ' + it.text + '.';
       var lk = saidKind[it.kind];
       if (lk != null && Math.abs(it.along - lk) < 400) return;
       saidKind[it.kind] = it.along;
@@ -1286,12 +1489,12 @@
     var s = nextStep(); if (!s) return;
     var d = s.along - progM, fast = speedKmh > 70;
     if (s.type === 'arrive') {
-      if (d <= 35 && !arrived) { arrived = true; say(t('arrived'), true); }
+      if (d <= 35 && !arrived) { arrived = true; say(eve(evePick('arrive', EVE[L()].arrive)), true); }
       return;
     }
-    if (fast && d <= 1200 && d > 700 && !s.said.f) { s.said.f = 1; say(sayDist(d) + ' ' + lower(instr(s, true))); return; }
-    if (d <= 330 && d > 130 && !s.said.m) { s.said.m = 1; say(sayDist(d) + ' ' + lower(instr(s, true))); return; }
-    if (d <= (fast ? 140 : 85) && !s.said.n) { s.said.m = 1; s.said.n = 1; say(instr(s, false), true); }
+    if (fast && d <= 1200 && d > 700 && !s.said.f) { s.said.f = 1; say(eveManeuver(s, d)); return; }
+    if (d <= 330 && d > 130 && !s.said.m) { s.said.m = 1; say(eveManeuver(s, d)); return; }
+    if (d <= (fast ? 140 : 85) && !s.said.n) { s.said.m = 1; s.said.n = 1; say(eveManeuver(s, null), true); }
   }
   function lower(s) { return L() === 'en' ? s.charAt(0).toLowerCase() + s.slice(1) : s.charAt(0).toLowerCase() + s.slice(1); }
 
@@ -1384,7 +1587,7 @@
       fitRoute();
       closePinCard();
       if (ui.toast) ui.toast.style.display = 'none';
-      say(t('built') + '. ' + fmtDist(r.distance) + ', ' + fmtDur(r.duration) + '.', true);
+      say(eve(evePick('built', EVE[L()].built), { dist: fmtDist(r.distance), dur: fmtDur(r.duration) }), true);
       navTick();
     }).catch(function () {
       routing = false;
@@ -1424,7 +1627,7 @@
         setRoute(r);
         ensureRouteLayer();
         paintPanel(); paintTime();
-        say(t('rerouted'), true);
+        say(eve(evePick('reroute', EVE[L()].reroute)), true);
       }).catch(function () { routing = false; });
     }
   }
