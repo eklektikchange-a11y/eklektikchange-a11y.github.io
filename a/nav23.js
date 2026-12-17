@@ -1,4 +1,6 @@
-/* t701w: user location, routing, speedometer.
+/* t701w + t728u: user location, routing, active-navigation HUD (A→B, countdown, speed-only speedometer,
+   speed limits / road signs / hazards from OSM, OSRM-estimated traffic, Ioniq marker, voice in/out).
+   t701w: user location, routing, speedometer.
    watchPosition (high accuracy). Pulsing dot + accuracy circle + heading cone.
    «Моє місце» recentres. Route from POI / pin sheet / port viewer / search results
    and from a long-press pin. OSRM driving. Speedometer only while a route is active. */
@@ -40,6 +42,35 @@
       km: 'km', m: 'm', min: 'min', h: 'h', kmh: 'km/h',
       pin: 'Point on the map', drive: 'Driving'
     }
+  };
+
+
+  var T2 = {
+    uk: { vOn: 'Голосові підказки увімкнено', vMute: 'Вимкнути голос', vUnmute: 'Увімкнути голос', built: 'Маршрут побудовано', arrived: 'Ви прибули', rerouted: 'Маршрут перебудовано',
+      overV: 'Перевищення швидкості. Обмеження {n}', slowDown: 'Знизьте швидкість', slowTo: 'Знизьте швидкість до {n}', limAhead: 'Попереду обмеження {n}', limN: 'Обмеження {n}', slow: 'повільно',
+      k_cam: 'Камера контролю швидкості', k_rail: 'Залізничний переїзд', k_works: 'Дорожні роботи', k_hazard: 'Небезпека на дорозі', k_accident: 'ДТП попереду', k_school: 'Обережно, діти', k_bump: 'Штучна нерівність',
+      k_curveL: 'Небезпечний поворот ліворуч', k_curveR: 'Небезпечний поворот праворуч', k_stop: 'Знак STOP — зупиніться', k_lights: 'Світлофор', k_limit: 'Обмеження швидкості',
+      mic: 'Голосовий ввід', micNo: 'Голосовий ввід недоступний у цьому браузері.', micDenied: 'Немає доступу до мікрофона. Дозвольте його в налаштуваннях.', micNone: 'Не почули — спробуйте ще раз.', micFail: 'Не вдалося розпізнати мовлення.' },
+    ru: { vOn: 'Голосовые подсказки включены', vMute: 'Выключить голос', vUnmute: 'Включить голос', built: 'Маршрут построен', arrived: 'Вы прибыли', rerouted: 'Маршрут перестроен',
+      overV: 'Превышение скорости. Ограничение {n}', slowDown: 'Снизьте скорость', slowTo: 'Снизьте скорость до {n}', limAhead: 'Впереди ограничение {n}', limN: 'Ограничение {n}', slow: 'медленно',
+      k_cam: 'Камера контроля скорости', k_rail: 'Железнодорожный переезд', k_works: 'Дорожные работы', k_hazard: 'Опасность на дороге', k_accident: 'ДТП впереди', k_school: 'Осторожно, дети', k_bump: 'Искусственная неровность',
+      k_curveL: 'Опасный поворот налево', k_curveR: 'Опасный поворот направо', k_stop: 'Знак STOP — остановитесь', k_lights: 'Светофор', k_limit: 'Ограничение скорости',
+      mic: 'Голосовой ввод', micNo: 'Голосовой ввод недоступен в этом браузере.', micDenied: 'Нет доступа к микрофону. Разрешите его в настройках.', micNone: 'Не расслышали — попробуйте ещё раз.', micFail: 'Не удалось распознать речь.' },
+    en: { vOn: 'Voice guidance on', vMute: 'Mute voice', vUnmute: 'Unmute voice', built: 'Route ready', arrived: 'You have arrived', rerouted: 'Route recalculated',
+      overV: 'You are speeding. Limit {n}', slowDown: 'Slow down', slowTo: 'Slow down to {n}', limAhead: 'Speed limit {n} ahead', limN: 'Limit {n}', slow: 'slow',
+      k_cam: 'Speed camera', k_rail: 'Railway crossing', k_works: 'Roadworks', k_hazard: 'Road hazard', k_accident: 'Accident ahead', k_school: 'Caution, children', k_bump: 'Speed bump',
+      k_curveL: 'Sharp bend to the left', k_curveR: 'Sharp bend to the right', k_stop: 'STOP sign — stop', k_lights: 'Traffic lights', k_limit: 'Speed limit',
+      mic: 'Voice input', micNo: 'Voice input is not available in this browser.', micDenied: 'No microphone access. Allow it in settings.', micNone: 'Didn’t catch that — try again.', micFail: 'Could not recognise speech.' }
+  };
+  ['uk', 'ru', 'en'].forEach(function (l) { for (var k in T2[l]) T[l][k] = T2[l][k]; });
+  var W2 = { uk: { inM: 'Через {n} метрів', inKm: 'Через {n}' }, ru: { inM: 'Через {n} метров', inKm: 'Через {n}' }, en: { inM: 'In {n} meters', inKm: 'In {n}' } };
+  var MAN = {
+    uk: { left: 'Поверніть ліворуч', right: 'Поверніть праворуч', 'slight left': 'Тримайтеся ліворуч', 'slight right': 'Тримайтеся праворуч', 'sharp left': 'Різко поверніть ліворуч', 'sharp right': 'Різко поверніть праворуч',
+      uturn: 'Розверніться', straight: 'Їдьте прямо', cont: 'Продовжуйте прямо', round: 'На колі — {n}-й з’їзд', round0: 'В’їжджайте на коло', arrive: 'Ви прибули', depart: 'Рушайте', on: 'на' },
+    ru: { left: 'Поверните налево', right: 'Поверните направо', 'slight left': 'Держитесь левее', 'slight right': 'Держитесь правее', 'sharp left': 'Резко поверните налево', 'sharp right': 'Резко поверните направо',
+      uturn: 'Развернитесь', straight: 'Езжайте прямо', cont: 'Продолжайте прямо', round: 'На кольце — {n}-й съезд', round0: 'Въезжайте на кольцо', arrive: 'Вы прибыли', depart: 'Начните движение', on: 'на' },
+    en: { left: 'Turn left', right: 'Turn right', 'slight left': 'Keep left', 'slight right': 'Keep right', 'sharp left': 'Turn sharp left', 'sharp right': 'Turn sharp right',
+      uturn: 'Make a U-turn', straight: 'Go straight', cont: 'Continue straight', round: 'At the roundabout, take exit {n}', round0: 'Enter the roundabout', arrive: 'You have arrived', depart: 'Start driving', on: 'onto' }
   };
 
   function L() {
@@ -186,29 +217,25 @@
         map.addLayer({
           id: LYR_RT_CASE, type: 'line', source: SRC_RT,
           layout: { 'line-cap': 'round', 'line-join': 'round' },
-          paint: { 'line-color': '#0b3b66', 'line-width': 9, 'line-opacity': 0.9 }
-        });
-      }
-      if (!map.getLayer(LYR_RT)) {
-        map.addLayer({
-          id: LYR_RT, type: 'line', source: SRC_RT,
-          layout: { 'line-cap': 'round', 'line-join': 'round' },
-          paint: { 'line-color': '#38bdf8', 'line-width': 5, 'line-opacity': 0.98 }
-        });
+          paint: { 'line-color': '#07182b', 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 7, 15, 10, 18, 14], 'line-opacity': 0.88 }
+        }, map.getLayer(LYR_RT) ? LYR_RT : undefined);
       }
     } catch (e) {}
+    renderTraffic();
+    renderSigns();
   }
 
   function ensureDot() {
     if (ui.dot) return;
     var d = document.createElement('div');
     d.className = 'ewnav-dot notr';
-    d.innerHTML = '<div class="ewnav-cone"></div><div class="ewnav-pulse"></div><div class="ewnav-core"></div>';
+    d.innerHTML = '<div class="ewnav-cone"></div><div class="ewnav-pulse"></div><div class="ewnav-core"></div><div class="ewnav-car"><svg viewBox="0 -64 100 290" width="26" height="75" aria-hidden="true"><defs><linearGradient id="ewcB" x1="0" x2="1"><stop offset="0" stop-color="#020305"/><stop offset=".2" stop-color="#11151c"/><stop offset=".5" stop-color="#262d38"/><stop offset=".8" stop-color="#11151c"/><stop offset="1" stop-color="#020305"/></linearGradient><linearGradient id="ewcG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a5d73"/><stop offset=".45" stop-color="#16202c"/><stop offset="1" stop-color="#06090d"/></linearGradient><linearGradient id="ewcR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06090d"/><stop offset="1" stop-color="#34414f"/></linearGradient><radialGradient id="ewcS" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="ewcL" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#eaf6ff" stop-opacity=".42"/><stop offset="1" stop-color="#eaf6ff" stop-opacity="0"/></linearGradient><filter id="ewcF" x="-40%" y="-20%" width="180%" height="140%"><feGaussianBlur stdDeviation="5"/></filter><filter id="ewcH" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6"/></filter></defs><path d="M17 14 L-6 -62 L42 -62 L33 8 Z" fill="url(#ewcL)"/><path d="M83 14 L106 -62 L58 -62 L67 8 Z" fill="url(#ewcL)"/><rect x="5" y="12" width="90" height="210" rx="36" fill="#000" opacity=".6" filter="url(#ewcF)"/><path d="M9 78 C3 76 0 81 2 86 L12 87 Z" fill="#05070a" stroke="#2c3440" stroke-width=".8"/><path d="M91 78 C97 76 100 81 98 86 L88 87 Z" fill="#05070a" stroke="#2c3440" stroke-width=".8"/><path d="M50 4 C66 4 80 8 85 18 C89 26 91 36 91 48 L92 60 C90 80 89 100 89 120 C89 140 90 156 92 172 C93 186 91 200 85 208 C78 215 64 217 50 217 C36 217 22 215 15 208 C9 200 7 186 8 172 C10 156 11 140 11 120 C11 100 10 80 8 60 L9 48 C9 36 11 26 15 18 C20 8 34 4 50 4 Z" fill="url(#ewcB)" stroke="#000" stroke-width="1"/><ellipse cx="50" cy="40" rx="27" ry="30" fill="url(#ewcS)"/><path d="M33 14 C36 40 38 58 39 72 M67 14 C64 40 62 58 61 72" stroke="#fff" stroke-opacity=".08" stroke-width="1.2" fill="none"/><path d="M22 76 C34 70 66 70 78 76 L74 108 C62 104 38 104 26 108 Z" fill="url(#ewcG)" stroke="#000" stroke-width=".8"/><path d="M30 76 C40 73 50 73 58 74 L40 100 C35 101 31 102 28 103 Z" fill="#fff" opacity=".07"/><path d="M21 82 C19 102 19 130 21 150 L25 149 C23 130 23 102 25 84 Z" fill="#1c2836"/><path d="M79 82 C81 102 81 130 79 150 L75 149 C77 130 77 102 75 84 Z" fill="#1c2836"/><ellipse cx="50" cy="128" rx="20" ry="22" fill="url(#ewcS)"/><path d="M27 152 C38 149 62 149 73 152 L76 186 C62 189 38 189 24 186 Z" fill="url(#ewcR)" stroke="#000" stroke-width=".8"/><path d="M23 188 C38 191 62 191 77 188 L77 193 C62 196 38 196 23 193 Z" fill="#0c0f14"/><path d="M24 188.6 C38 191.4 62 191.4 76 188.6" stroke="#fff" stroke-opacity=".18" stroke-width=".8" fill="none"/><path d="M25 195 C38 197 62 197 75 195 L73 203 C62 205 38 205 27 203 Z" fill="url(#ewcR)" opacity=".9"/><ellipse cx="50" cy="10.5" rx="4.2" ry="2.6" fill="none" stroke="#b9c2cc" stroke-width="1"/><g filter="url(#ewcH)"><path d="M14 21 C19 13 28 9 36 8 L35 12 C28 13 21 17 17 24 Z" fill="#dff1ff"/><path d="M86 21 C81 13 72 9 64 8 L65 12 C72 13 79 17 83 24 Z" fill="#dff1ff"/></g><path d="M14 21 C19 13 28 9 36 8 L35 11 C28 12.5 21 16.5 16.5 23 Z" fill="#fbfdff"/><path d="M86 21 C81 13 72 9 64 8 L65 11 C72 12.5 79 16.5 83.5 23 Z" fill="#fbfdff"/><g filter="url(#ewcH)"><path d="M15 206 C27 212 40 214 50 214 C60 214 73 212 85 206" stroke="#ff2a2a" stroke-width="3" fill="none"/></g><path d="M15 206 C27 212 40 214 50 214 C60 214 73 212 85 206" stroke="#ff4d4d" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></div>';
     d.style.display = 'none';
     var host = map && map.getContainer ? map.getContainer() : document.body;
     host.appendChild(d);
     ui.dot = d;
     ui.cone = d.querySelector('.ewnav-cone');
+    ui.car = d.querySelector('.ewnav-car');
   }
 
   function placeDot() {
@@ -218,6 +245,17 @@
     ui.dot.style.display = 'block';
     ui.dot.style.transform = 'translate(' + p.x + 'px,' + p.y + 'px)';
     var hdg = pos.heading;
+    if (routeOn && ui.car) {
+      // t728u: car follows GPS heading, else movement bearing (onFix), else the route direction here
+      var ch = (hdg != null && isFinite(hdg)) ? hdg : (nav ? segBrg(progI || 1) : 0);
+      var b0 = 0;
+      try { b0 = map.getBearing(); } catch (e) {}
+      var want = ch - b0, cur = ui.car._rot == null ? want : ui.car._rot;
+      var dlt = ((want - cur) % 360 + 540) % 360 - 180;
+      ui.car._rot = cur + dlt;
+      ui.car.style.transform = 'rotate(' + ui.car._rot.toFixed(1) + 'deg)';
+      return;
+    }
     if (hdg == null || !isFinite(hdg)) {
       ui.cone.style.display = 'none';
     } else {
@@ -265,11 +303,7 @@
       var d = pendingRoute; pendingRoute = null;
       startRoute(d);
     }
-    if (routeOn) {
-      updateSpeedo();
-      checkOffRoute();
-      updateRemain();
-    }
+    if (routeOn) navTick();
   }
 
   /* t718u: iOS (Safari and Home Screen apps) often answers the automatic request made on
@@ -362,20 +396,6 @@
     else { wantCenter = true; toast(t('wait')); }
   }
 
-  function osrm(a, b) {
-    var url = 'https://router.project-osrm.org/route/v1/driving/' +
-      a.lon.toFixed(6) + ',' + a.lat.toFixed(6) + ';' +
-      b.lon.toFixed(6) + ',' + b.lat.toFixed(6) +
-      '?overview=full&geometries=geojson&steps=false';
-    return fetch(url).then(function (r) {
-      if (!r.ok) throw new Error('osrm');
-      return r.json();
-    }).then(function (j) {
-      if (!j || j.code !== 'Ok' || !j.routes || !j.routes[0]) throw new Error('noroute');
-      return j.routes[0];
-    });
-  }
-
   function fitRoute() {
     if (!map || !routeCoords || routeCoords.length < 2) return;
     var xs = routeCoords.map(function (c) { return c[0]; });
@@ -394,67 +414,978 @@
     } catch (e) {}
     try {
       map.fitBounds(b, {
-        padding: { top: 110, bottom: Math.max(200, sheet), left: 36, right: 70 },
+        padding: { top: 200, bottom: Math.max(200, sheet), left: 36, right: 70 },
         duration: reduce() ? 0 : 1400, maxZoom: 16, essential: true
       });
     } catch (e) {}
   }
 
+  /* ================= t728u: active navigation =================
+     Header A → B + maneuver, live countdown, speed-only speedometer with limit badge and red
+     overspeed flash, OSM speed limits / road signs / hazards (Overpass), OSRM-estimated traffic
+     colours, black Hyundai Ioniq hybrid marker, voice guidance (speechSynthesis), alternatives
+     scoring, off-route auto-reroute. Live accidents: hook window.__ewNavIncidents (no free feed). */
+  var nav = null;            // {coords, cum, cd, spd, total, totalDur, steps}
+  var progM = 0, progI = 0;
+  var remainSec = 0, cdTimer = null;
+  var limitNow = 50;
+  var feats = { ways: {}, nodes: {}, schools: [], places: [], grid: {} };
+  var ovWin = { to: 0, busy: false, gen: 0 };
+  var items = [];
+  var prof = { lim: [], way: [] };
+  var PSTEP = 25;
+  var aName = '';
+  var offCount = 0, wrongCount = 0;
+  var lastOverSay = 0, overSince = 0, arrived = false;
+  var voiceOn = true;
+  try { voiceOn = localStorage.getItem('ewnav-voice') !== '0'; } catch (e) {}
+
+  function LC() { return { uk: 'uk-UA', ru: 'ru-RU', en: 'en-US' }[L()]; }
+  function fmt(s, o) { return String(s).replace(/\{(\w+)\}/g, function (m, k) { return o && o[k] != null ? o[k] : ''; }); }
+
+  /* ---------- voice ---------- */
+  var vUnlocked = false;
+  function pickVoice() {
+    var ss = window.speechSynthesis; if (!ss || !ss.getVoices) return null;
+    var lc = LC().toLowerCase(), base = lc.slice(0, 2);
+    var vs = (ss.getVoices() || []).filter(function (v) { return String(v.lang || '').replace('_', '-').toLowerCase().indexOf(base) === 0; });
+    if (!vs.length) return null;
+    function sc(v) {
+      var s = 0, n = String(v.name || '');
+      if (String(v.lang || '').replace('_', '-').toLowerCase() === lc) s += 3;
+      if (v.localService) s += 2;
+      if (/premium|enhanced|siri|neural|natural|google|lesya|milena|yuri/i.test(n)) s += 2;
+      if (v['default']) s += 1;
+      return s;
+    }
+    vs.sort(function (a, b) { return sc(b) - sc(a); });
+    return vs[0];
+  }
+  function unlockVoice() {
+    var ss = window.speechSynthesis;
+    if (!ss || vUnlocked) return;
+    try { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.lang = LC(); ss.speak(u); vUnlocked = true; } catch (e) {}
+  }
+  function say(txt, urgent) {
+    if (!voiceOn || !txt || !window.speechSynthesis || splashOn()) return;
+    try {
+      var ss = window.speechSynthesis;
+      if (urgent) ss.cancel();
+      var u = new SpeechSynthesisUtterance(txt);
+      u.lang = LC(); var v = pickVoice(); if (v) u.voice = v;
+      u.rate = 1; u.pitch = 1; u.volume = 1;
+      ss.speak(u);
+    } catch (e) {}
+  }
+  function sayDist(m) {
+    var w = W2[L()];
+    if (m < 950) { var r = m >= 200 ? Math.round(m / 100) * 100 : Math.max(50, Math.round(m / 50) * 50); return fmt(w.inM, { n: r }); }
+    var km = Math.round(m / 500) / 2, s = String(km), l = L();
+    if (l !== 'en') s = s.replace('.', ',');
+    var word;
+    if (l === 'en') word = km === 1 ? 'kilometer' : 'kilometers';
+    else if (km % 1) word = l === 'uk' ? 'кілометра' : 'километра';
+    else { var n10 = km % 10, n100 = km % 100;
+      if (n10 === 1 && n100 !== 11) word = l === 'uk' ? 'кілометр' : 'километр';
+      else if (n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)) word = l === 'uk' ? 'кілометри' : 'километра';
+      else word = l === 'uk' ? 'кілометрів' : 'километров'; }
+    return fmt(w.inKm, { n: s + ' ' + word });
+  }
+  function toggleVoice(e) {
+    if (e) e.stopPropagation();
+    voiceOn = !voiceOn;
+    try { localStorage.setItem('ewnav-voice', voiceOn ? '1' : '0'); } catch (x) {}
+    unlockVoice();
+    if (!voiceOn) { try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (x) {} }
+    else say(t('vOn'), true);
+    paintMute();
+  }
+
+  /* ---------- geometry along the route ---------- */
+  function kxy(lat) { return [111320 * Math.cos(lat * Math.PI / 180), 110540]; }
+  function projRoute(p, from, to) {
+    var c = nav.coords, k = kxy(p.lat), bd = 1e15, bi = 1, bu = 0;
+    from = Math.max(1, from || 1); to = Math.min(c.length - 1, to == null ? c.length - 1 : to);
+    for (var i = from; i <= to; i++) {
+      var ax = (c[i - 1][0] - p.lon) * k[0], ay = (c[i - 1][1] - p.lat) * k[1];
+      var bx = (c[i][0] - p.lon) * k[0], by = (c[i][1] - p.lat) * k[1];
+      var dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+      var u = l2 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / l2)) : 0;
+      var qx = ax + u * dx, qy = ay + u * dy, d = qx * qx + qy * qy;
+      if (d < bd) { bd = d; bi = i; bu = u; }
+    }
+    return { i: bi, u: bu, d: Math.sqrt(bd), along: nav.cum[bi - 1] + bu * (nav.cum[bi] - nav.cum[bi - 1]) };
+  }
+  function idxAt(a) {
+    var c = nav.cum, lo = 1, hi = c.length - 1;
+    if (a <= 0) return 1;
+    while (lo < hi) { var m = (lo + hi) >> 1; if (c[m] < a) lo = m + 1; else hi = m; }
+    return lo;
+  }
+  function pointAt(a) {
+    var i = idxAt(a), c = nav.coords, l = nav.cum[i] - nav.cum[i - 1];
+    var u = l > 0 ? Math.max(0, Math.min(1, (a - nav.cum[i - 1]) / l)) : 0;
+    return { lon: c[i - 1][0] + (c[i][0] - c[i - 1][0]) * u, lat: c[i - 1][1] + (c[i][1] - c[i - 1][1]) * u, i: i };
+  }
+  function segBrg(i) {
+    var c = nav.coords; i = Math.max(1, Math.min(c.length - 1, i));
+    return bearing({ lon: c[i - 1][0], lat: c[i - 1][1] }, { lon: c[i][0], lat: c[i][1] });
+  }
+  function angDiff(a, b) { var d = Math.abs(((a - b) % 360 + 540) % 360 - 180); return d; }
+
+  /* ---------- route model ---------- */
+  function setRoute(r) {
+    var c = r.geometry.coordinates;
+    var ann = r.legs && r.legs[0] && r.legs.length === 1 ? r.legs[0].annotation : null;
+    var cum = [0], cd = [0], spd = [];
+    var avg = r.duration > 0 ? r.distance / r.duration : 10;
+    for (var i = 1; i < c.length; i++) {
+      var d = hav({ lon: c[i - 1][0], lat: c[i - 1][1] }, { lon: c[i][0], lat: c[i][1] });
+      cum.push(cum[i - 1] + d);
+      var du = ann && ann.duration && ann.duration[i - 1] != null ? ann.duration[i - 1] : d / avg;
+      cd.push(cd[i - 1] + du);
+      spd.push(du > 0 ? d / du * 3.6 : avg * 3.6);
+    }
+    var sc = cd[cd.length - 1] > 0 ? r.duration / cd[cd.length - 1] : 1;
+    for (i = 0; i < cd.length; i++) cd[i] *= sc;
+    nav = { coords: c, cum: cum, cd: cd, spd: spd, total: cum[cum.length - 1], totalDur: r.duration, steps: [] };
+    var hint = 1;
+    (r.legs || []).forEach(function (leg) {
+      (leg.steps || []).forEach(function (s) {
+        var loc = s.maneuver.location, p = { lon: loc[0], lat: loc[1] };
+        var pr = projRoute(p, hint, hint + 600);
+        if (pr.d > 25) pr = projRoute(p);
+        hint = Math.max(1, pr.i - 1);
+        nav.steps.push({ along: pr.along, type: s.maneuver.type, mod: s.maneuver.modifier || '', exit: s.maneuver.exit, name: s.name || '', ref: s.ref || '', said: {} });
+      });
+    });
+    routeCoords = c; routeDist = r.distance; routeDur = r.duration;
+    progM = 0; progI = 0; remainSec = r.duration; arrived = false; saidKind = {};
+    offCount = 0; wrongCount = 0;
+    items = []; prof = { lim: [], way: [] };
+    ovWin = { to: 0, busy: false, gen: ovWin.gen + 1 };
+    buildItems(0, Math.min(nav.total, 12000)); // curves right away, OSM data follows
+    renderTraffic(); renderSigns();
+    loadWindow(0);
+    incidents();
+  }
+
+  /* ---------- OSRM alternatives + complexity scoring ---------- */
+  function routeScore(r) {
+    var pen = 0, n = 0;
+    (r.legs || []).forEach(function (leg) {
+      (leg.steps || []).forEach(function (s) {
+        var ty = s.maneuver.type, md = s.maneuver.modifier || '';
+        if (ty === 'depart' || ty === 'arrive' || ty === 'new name') return;
+        if (ty === 'continue' && (md === 'straight' || !md)) return;
+        n++;
+        if (md === 'uturn') pen += 90;
+        else if (md === 'sharp left') pen += 35;
+        else if (md === 'left' && (ty === 'turn' || ty === 'end of road')) pen += 18;
+        else if (md === 'sharp right') pen += 12;
+        else if (md === 'right' && ty === 'turn') pen += 5;
+        if (ty === 'roundabout' || ty === 'rotary' || ty === 'roundabout turn') pen += 12;
+        if (ty === 'fork' || ty === 'merge' || ty === 'on ramp' || ty === 'off ramp') pen += 6;
+      });
+    });
+    if (n > 12) pen += (n - 12) * 8;
+    return r.duration + pen;
+  }
+  function pickRoute(list) {
+    // lowest score (time + complexity penalties); within 20 s of the best, take the shortest
+    var sc = list.map(function (r) { return { r: r, s: routeScore(r) }; }).sort(function (x, y) { return x.s - y.s; });
+    var best = sc[0];
+    for (var i = 1; i < sc.length; i++) if (sc[i].s - sc[0].s <= 20 && sc[i].r.distance < best.r.distance) best = sc[i];
+    return best.r;
+  }
+
+  /* ---------- Overpass: limits, signs, hazards ---------- */
+  var OVS = ['https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+  var ROADS = '^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|road|motorway_link|trunk_link|primary_link|secondary_link|tertiary_link)$';
+  function ovOne(url, q, ms) {
+    var ac = window.AbortController ? new AbortController() : null;
+    var tm = setTimeout(function () { try { ac && ac.abort(); } catch (e) {} }, ms);
+    return fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: ac ? ac.signal : undefined })
+      .then(function (r) { if (!r.ok) throw new Error('ov ' + r.status); return r.json(); })
+      .then(function (j) { clearTimeout(tm); if (!j || !j.elements) throw new Error('ov'); try { ac && ac.abort(); } catch (e) {} return j; },
+            function (e) { clearTimeout(tm); throw e; });
+  }
+  /* public Overpass mirrors are often busy: race the two main ones, then try the others */
+  function ovPost(q) {
+    return new Promise(function (res, rej) {
+      var left = 2, done = false;
+      function ok(j) { if (!done) { done = true; res(j); } }
+      function bad() { if (--left === 0 && !done) rej(new Error('race')); }
+      ovOne(OVS[0], q, 34000).then(ok, bad);
+      ovOne(OVS[1], q, 34000).then(ok, bad);
+    }).catch(function () {
+      return ovOne(OVS[2], q, 20000).catch(function () { return ovOne(OVS[3], q, 20000); });
+    });
+  }
+  function parseMs(v) {
+    if (!v) return 0;
+    v = String(v).trim();
+    var m = /^(\d+)\s*(mph)?/.exec(v);
+    if (m) return m[2] ? Math.round(+m[1] * 1.609) : +m[1];
+    var map = { 'UA:urban': 50, 'UA:rural': 90, 'UA:motorway': 130, 'UA:trunk': 110, 'UA:living_street': 20, 'walk': 5, 'none': 130 };
+    return map[v] || 0;
+  }
+  function gkey(lon, lat) { return Math.floor(lon / 0.003) + ':' + Math.floor(lat / 0.002); }
+  function addWay(el) {
+    if (feats.ways[el.id]) return;
+    var tg = el.tags || {}, pts = (el.geometry || []).map(function (g) { return [g.lon, g.lat]; });
+    if (pts.length < 2) return;
+    var w = { id: el.id, cls: tg.highway, ms: parseMs(tg.maxspeed), msf: parseMs(tg['maxspeed:forward']), msb: parseMs(tg['maxspeed:backward']),
+      ow: tg.oneway === 'yes' || tg.oneway === '1' || tg.highway === 'motorway' || tg.junction === 'roundabout', ovt: tg.overtaking === 'no', pts: pts };
+    feats.ways[el.id] = w;
+    for (var i = 1; i < pts.length; i++) {
+      var ks = {}, a = pts[i - 1], b = pts[i];
+      var n = Math.max(1, Math.ceil(Math.max(Math.abs(b[0] - a[0]) / 0.003, Math.abs(b[1] - a[1]) / 0.002)) * 2);
+      for (var j = 0; j <= n; j++) ks[gkey(a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n)] = 1;
+      for (var kk in ks) (feats.grid[kk] = feats.grid[kk] || []).push([w, i]);
+    }
+  }
+  function nearWays(p, rad, brg) {
+    var cx = Math.floor(p.lon / 0.003), cy = Math.floor(p.lat / 0.002), k = kxy(p.lat), out = null, bc = 1e9, urban = false, seen = {};
+    for (var gx = cx - 1; gx <= cx + 1; gx++) for (var gy = cy - 1; gy <= cy + 1; gy++) {
+      var L2 = feats.grid[gx + ':' + gy]; if (!L2) continue;
+      for (var q = 0; q < L2.length; q++) {
+        var w = L2[q][0], i = L2[q][1], key = w.id + ':' + i;
+        if (seen[key]) continue; seen[key] = 1;
+        var a = w.pts[i - 1], b = w.pts[i];
+        var ax = (a[0] - p.lon) * k[0], ay = (a[1] - p.lat) * k[1], bx = (b[0] - p.lon) * k[0], by = (b[1] - p.lat) * k[1];
+        var dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy, u = l2 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / l2)) : 0;
+        var d = Math.sqrt(Math.pow(ax + u * dx, 2) + Math.pow(ay + u * dy, 2));
+        if ((w.cls === 'residential' || w.cls === 'living_street') && d < 130) urban = true;
+        if (d > rad) continue;
+        var sb = bearing({ lon: a[0], lat: a[1] }, { lon: b[0], lat: b[1] });
+        var fwd = true, cost = d;
+        if (brg != null) { var df = angDiff(sb, brg); fwd = df <= 90; var df2 = Math.min(df, 180 - df); if (df2 > 35) cost += 30; }
+        if (cost < bc) { bc = cost; out = { w: w, d: d, fwd: fwd }; }
+      }
+    }
+    if (!urban) for (var pl = 0; pl < feats.places.length; pl++) if (hav(p, feats.places[pl]) < feats.places[pl].r) { urban = true; break; }
+    return { m: out, urban: urban };
+  }
+  function wayLimit(w, fwd, urban) {
+    var ms = (fwd ? w.msf : w.msb) || w.ms;
+    if (ms) return ms;
+    switch (w.cls) {
+      case 'motorway': return 130;
+      case 'motorway_link': return urban ? 50 : 90;
+      case 'trunk': case 'trunk_link': return urban ? 50 : 110;
+      case 'living_street': return 20;
+      case 'residential': return 50;
+      default: return urban ? 50 : 90;
+    }
+  }
+  function osrmLimit(i) {
+    var v = nav && nav.spd[Math.max(0, i - 1)] || 40;
+    return v >= 88 ? 110 : v >= 78 ? 90 : 50;
+  }
+  function limitAt(a) {
+    var v = prof.lim[Math.round(a / PSTEP)];
+    return v || osrmLimit(idxAt(a));
+  }
+
+  function classify(el) {
+    var tg = el.tags || {}, h = tg.highway, k = null, v = 0;
+    if (h === 'speed_camera' || tg.enforcement === 'maxspeed') { k = 'cam'; v = parseMs(tg.maxspeed); }
+    else if (tg.railway === 'level_crossing' || tg.railway === 'crossing') k = 'rail';
+    else if (h === 'stop') k = 'stop';
+    else if (h === 'give_way') k = 'yield';
+    else if (h === 'traffic_signals') k = 'lights';
+    else if (tg.hazard) k = /curve|turn/.test(tg.hazard) ? 'hazard' : (tg.hazard === 'children' || tg.hazard === 'school_zone') ? 'school' : 'hazard';
+    else if (tg.traffic_calming && /bump|hump|table|cushion|rumble_strip|yes|dip/.test(tg.traffic_calming)) k = 'bump';
+    else if (h === 'crossing' && tg.crossing !== 'no') k = 'ped';
+    if (!k && tg.traffic_sign) {
+      var s = String(tg.traffic_sign);
+      var m = /3\.29\[?(\d+)/.exec(s) || /maxspeed[^\d]*(\d+)/.exec(s);
+      if (m) { k = 'limit'; v = +m[1]; }
+      else if (/2\.2\b/.test(s)) k = 'stop';
+      else if (/2\.1\b/.test(s)) k = 'yield';
+      else if (/3\.2[01]\b/.test(s)) k = 'noover';
+      else if (/5\.5\b/.test(s)) k = 'oneway';
+      else if (/5\.3[45]/.test(s)) k = 'ped';
+      else if (/1\.33/.test(s)) k = 'school';
+      else if (/1\.37/.test(s)) k = 'works';
+      else if (/1\.1[01]\b/.test(s)) k = 'bump';
+      else if (/UA:1\./.test(s)) k = 'hazard';
+    }
+    return k ? { k: k, v: v } : null;
+  }
+  var NODE_D = { stop: 7, yield: 7, ped: 8, lights: 14, cam: 32, rail: 16, bump: 10, hazard: 14, school: 14, limit: 18, noover: 18, oneway: 18, works: 30, accident: 60 };
+
+  function windowPts(from, to) {
+    var pts = [];
+    for (var a = from; a <= to + 1; a += 110) { var p = pointAt(Math.min(a, nav.total)); pts.push(p.lat.toFixed(5) + ',' + p.lon.toFixed(5)); }
+    return pts.join(',');
+  }
+  function loadWindow(from) {
+    if (!nav || ovWin.busy) return;
+    var to = Math.min(nav.total, from + 12000), gen = ovWin.gen, P = windowPts(from, to);
+    ovWin.busy = true;
+    var q = '[out:json][timeout:25];(' +
+      'way(around:18,' + P + ')[highway~"' + ROADS + '"];' +
+      'node(around:34,' + P + ')[highway~"^(traffic_signals|stop|give_way|crossing|speed_camera)$"];' +
+      'node(around:34,' + P + ')[railway~"^(level_crossing|crossing)$"];' +
+      'node(around:34,' + P + ')[traffic_calming];' +
+      'node(around:34,' + P + ')[hazard];' +
+      'node(around:34,' + P + ')[traffic_sign];' +
+      'node(around:34,' + P + ')[enforcement];' +
+      'way(around:25,' + P + ')[highway=construction];' +
+      ')->.r;.r out tags geom qt;' +
+      '(node(around:220,' + P + ')[amenity=school];way(around:220,' + P + ')[amenity=school];node(around:12000,' + P + ')[place=city];node(around:3000,' + P + ')[place~"^(town|village|hamlet)$"];);out center tags qt;';
+    ovPost(q).then(function (j) {
+      if (gen !== ovWin.gen || !nav) return;
+      (j.elements || []).forEach(function (el) {
+        var tg = el.tags || {};
+        if (tg.place && el.type === 'node') {
+          var pop = parseInt(String(tg.population || '').replace(/\D/g, ''), 10) || 0;
+          var rad = tg.place === 'city' ? Math.max(3500, Math.min(10000, Math.sqrt(pop || 150000) * 8)) : tg.place === 'town' ? 2000 : tg.place === 'village' ? 900 : 400;
+          feats.places.push({ lat: el.lat, lon: el.lon, r: rad });
+          return;
+        }
+        if (tg.amenity === 'school') { var c = el.center || el; if (c.lat != null) feats.schools.push({ lat: c.lat, lon: c.lon }); return; }
+        if (el.type === 'way' && tg.highway === 'construction') {
+          var g = el.geometry || []; if (g.length) feats.nodes['w' + el.id] = { id: 'w' + el.id, k: 'works', lat: g[g.length >> 1].lat, lon: g[g.length >> 1].lon, v: 0 };
+          return;
+        }
+        if (el.type === 'way') { addWay(el); return; }
+        if (el.type === 'node') { var c2 = classify(el); if (c2) feats.nodes['n' + el.id] = { id: 'n' + el.id, k: c2.k, v: c2.v, lat: el.lat, lon: el.lon }; }
+      });
+      buildProfile(from, to);
+      buildItems(from, to);
+      ovWin.to = to;
+    }).catch(function () {
+      if (gen !== ovWin.gen || !nav) return;
+      buildItems(from, to); // curves still work without OSM data
+      ovWin.to = to;
+    }).then(function () {
+      if (gen !== ovWin.gen) return;
+      ovWin.busy = false;
+      renderTraffic(); renderSigns();
+      if (routeOn) navTick();
+    });
+  }
+  function buildProfile(from, to) {
+    var s0 = Math.floor(from / PSTEP), s1 = Math.ceil(to / PSTEP);
+    for (var s = s0; s <= s1; s++) {
+      var a = Math.min(nav.total, s * PSTEP), p = pointAt(a), nw = nearWays(p, 22, segBrg(p.i));
+      if (nw.m) { prof.lim[s] = wayLimit(nw.m.w, nw.m.fwd, nw.urban); prof.way[s] = nw.m.w; }
+      else prof.lim[s] = nw.urban ? 50 : osrmLimit(p.i);
+    }
+  }
+
+  function buildItems(from, to) {
+    var add = [], i0 = Math.max(1, idxAt(from) - 3), i1 = Math.min(nav.coords.length - 1, idxAt(to) + 3);
+    var have = {}; items.forEach(function (it) { have[it.id] = 1; });
+    for (var id in feats.nodes) {
+      if (have[id]) continue;
+      var n = feats.nodes[id], pr = projRoute(n, i0, i1);
+      if (pr.d > (NODE_D[n.k] || 15) || pr.along < from - 30 || pr.along > to + 30) continue;
+      var k = n.k;
+      if (k === 'ped') {
+        for (var q = 0; q < feats.schools.length; q++) if (hav(n, feats.schools[q]) < 200) { k = 'school'; break; }
+      }
+      add.push({ id: id, kind: k, v: n.v, along: pr.along, lat: n.lat, lon: n.lon });
+    }
+    // limit-change signs + one-way / no-overtaking entries from the profile
+    var s0 = Math.floor(from / PSTEP), s1 = Math.ceil(to / PSTEP), prevL = s0 > 0 ? prof.lim[s0 - 1] : 0, prevW = s0 > 0 ? prof.way[s0 - 1] : null;
+    for (var s = s0; s <= s1; s++) {
+      var lv = prof.lim[s];
+      if (lv && lv !== prevL && prof.lim[s + 1] === lv && prof.lim[s + 2] === lv) {
+        var a = s * PSTEP, p = pointAt(a);
+        add.push({ id: 'l' + s, kind: 'limit', v: lv, along: a, lat: p.lat, lon: p.lon, drop: prevL && lv < prevL });
+        prevL = lv;
+      }
+      var w = prof.way[s];
+      if (w && w !== prevW && (!prevW || prevW.ow !== w.ow || prevW.ovt !== w.ovt)) {
+        var p2 = pointAt(s * PSTEP);
+        if (w.ow && !(prevW && prevW.ow) && w.cls !== 'motorway' && w.cls.indexOf('_link') < 0) add.push({ id: 'o' + s, kind: 'oneway', along: s * PSTEP, lat: p2.lat, lon: p2.lon });
+        if (w.ovt && !(prevW && prevW.ovt)) add.push({ id: 'v' + s, kind: 'noover', along: s * PSTEP, lat: p2.lat, lon: p2.lon });
+      }
+      if (w) prevW = w;
+    }
+    // sharp curves from the route geometry (not at announced maneuvers)
+    var step = 10, prevB = null, bs = [];
+    for (var a2 = from; a2 < Math.min(to, nav.total - step); a2 += step) {
+      var p3 = pointAt(a2), p4 = pointAt(a2 + step);
+      bs.push({ a: a2, b: bearing(p3, p4) });
+    }
+    for (var j = 0; j + 6 < bs.length; j++) {
+      var turn = 0;
+      for (var z = j + 1; z <= j + 6; z++) { var dd = ((bs[z].b - bs[z - 1].b) % 360 + 540) % 360 - 180; turn += dd; }
+      if (Math.abs(turn) < 50) continue;
+      var mid = bs[j].a + 30, nearMan = false;
+      for (var m = 0; m < nav.steps.length; m++) if (Math.abs(nav.steps[m].along - mid) < 45 && nav.steps[m].type !== 'depart') { nearMan = true; break; }
+      if (!nearMan) {
+        var rad = 60 / (Math.abs(turn) * Math.PI / 180);
+        var adv = Math.max(20, Math.min(70, Math.round(Math.sqrt(2.6 * rad) * 3.6 / 5) * 5));
+        var pc = pointAt(bs[j].a);
+        add.push({ id: 'c' + Math.round(bs[j].a), kind: 'curve', dir: turn > 0 ? 'r' : 'l', v: adv, along: bs[j].a, lat: pc.lat, lon: pc.lon });
+      }
+      j += 8;
+    }
+    add = add.filter(function (it) { return !have[it.id]; });
+    items = items.concat(add).sort(function (x, y) { return x.along - y.along; });
+    // merge duplicates of the same kind within 30 m (e.g. several signal nodes at one junction)
+    var out = [];
+    items.forEach(function (it) {
+      var last = null;
+      for (var q2 = out.length - 1; q2 >= 0 && it.along - out[q2].along < 30; q2--) if (out[q2].kind === it.kind && it.kind !== 'limit') { last = out[q2]; break; }
+      if (!last) out.push(it);
+    });
+    items = out;
+  }
+
+  /* live accidents: no free keyless feed covers Ukraine. A provider can be plugged in later:
+     window.__ewNavIncidents = function (bbox) { return Promise<[{lat, lon, kind:'accident'|'hazard', text}]> } */
+  function incidents() {
+    if (typeof window.__ewNavIncidents !== 'function' || !nav) return;
+    var xs = nav.coords.map(function (c) { return c[0]; }), ys = nav.coords.map(function (c) { return c[1]; });
+    var gen = ovWin.gen;
+    try {
+      Promise.resolve(window.__ewNavIncidents([Math.min.apply(null, xs), Math.min.apply(null, ys), Math.max.apply(null, xs), Math.max.apply(null, ys)])).then(function (list) {
+        if (gen !== ovWin.gen || !nav || !list) return;
+        list.forEach(function (x, n) {
+          var pr = projRoute(x); if (pr.d > 60) return;
+          items.push({ id: 'i' + n, kind: x.kind === 'hazard' ? 'hazard' : 'accident', text: x.text || '', along: pr.along, lat: x.lat, lon: x.lon });
+        });
+        items.sort(function (a, b) { return a.along - b.along; });
+        renderSigns();
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  /* ---------- road-sign icons (DSTU 4100 / Vienna style) ---------- */
+  var WARNK = { rail: 0, works: 1, hazard: 1, accident: 1, school: 1, bump: 1, curve: 1, lights: 1 };
+  function triPath(g, cx, cy, R, up) {
+    g.beginPath();
+    for (var i = 0; i < 3; i++) {
+      var a = (up ? -90 : 90) + i * 120, r = a * Math.PI / 180;
+      g[i ? 'lineTo' : 'moveTo'](cx + Math.cos(r) * R, cy + Math.sin(r) * R);
+    }
+    g.closePath();
+  }
+  function figure(g, x, y, h, step) {
+    g.beginPath(); g.arc(x, y - h * 0.82, h * 0.12, 0, Math.PI * 2); g.fill();
+    g.lineCap = 'round'; g.lineWidth = h * 0.15;
+    g.beginPath(); g.moveTo(x, y - h * 0.66); g.lineTo(x - h * 0.04, y - h * 0.3);
+    g.moveTo(x - h * 0.04, y - h * 0.3); g.lineTo(x - h * 0.22 * step, y);
+    g.moveTo(x - h * 0.04, y - h * 0.3); g.lineTo(x + h * 0.2 * step, y - h * 0.02);
+    g.moveTo(x, y - h * 0.6); g.lineTo(x + h * 0.2 * step, y - h * 0.36);
+    g.moveTo(x, y - h * 0.6); g.lineTo(x - h * 0.18 * step, y - h * 0.4);
+    g.stroke();
+  }
+  function plate(g, kind, v, dir, cx, cy, s) {
+    var r = s / 2, BLK = '#121212', RED = '#d7262b', BLUE = '#1d5bb5';
+    g.save();
+    g.shadowColor = 'rgba(0,0,0,.42)'; g.shadowBlur = s * 0.09; g.shadowOffsetY = s * 0.04;
+    g.lineJoin = 'round';
+    if (WARNK[kind] != null && kind !== 'rail') {
+      var R = r * 1.12, ty = cy + r * 0.12;
+      triPath(g, cx, ty, R * 1.06, true); g.fillStyle = '#fff'; g.lineWidth = s * 0.06; g.strokeStyle = '#fff'; g.fill(); g.stroke();
+      g.shadowColor = 'transparent';
+      triPath(g, cx, ty, R, true); g.fillStyle = RED; g.strokeStyle = RED; g.lineWidth = s * 0.07; g.fill(); g.stroke();
+      triPath(g, cx, ty, R * 0.66, true); g.fillStyle = '#fff'; g.strokeStyle = '#fff'; g.lineWidth = s * 0.03; g.fill(); g.stroke();
+      var px = cx, py = ty + R * 0.12, u = R * 0.5;
+      g.fillStyle = BLK; g.strokeStyle = BLK;
+      if (kind === 'lights') {
+        g.beginPath(); g.roundRect ? g.roundRect(px - u * 0.28, py - u * 0.72, u * 0.56, u * 1.28, u * 0.14) : g.rect(px - u * 0.28, py - u * 0.72, u * 0.56, u * 1.28); g.fill();
+        [['#ff3b30', -0.46], ['#ffcc00', -0.08], ['#34c759', 0.3]].forEach(function (c) { g.fillStyle = c[0]; g.beginPath(); g.arc(px, py + u * c[1], u * 0.15, 0, Math.PI * 2); g.fill(); });
+      } else if (kind === 'bump') {
+        g.beginPath(); g.moveTo(px - u * 0.72, py + u * 0.42); g.lineTo(px - u * 0.36, py + u * 0.42);
+        g.quadraticCurveTo(px, py - u * 0.55, px + u * 0.36, py + u * 0.42); g.lineTo(px + u * 0.72, py + u * 0.42);
+        g.lineTo(px + u * 0.72, py + u * 0.56); g.lineTo(px - u * 0.72, py + u * 0.56); g.closePath(); g.fill();
+      } else if (kind === 'curve') {
+        var sx = dir === 'l' ? -1 : 1;
+        g.lineWidth = u * 0.22; g.lineCap = 'butt';
+        g.beginPath(); g.moveTo(px - sx * u * 0.22, py + u * 0.62); g.lineTo(px - sx * u * 0.22, py);
+        g.quadraticCurveTo(px - sx * u * 0.22, py - u * 0.36, px + sx * u * 0.18, py - u * 0.4); g.stroke();
+        g.beginPath(); g.moveTo(px + sx * u * 0.52, py - u * 0.4); g.lineTo(px + sx * u * 0.12, py - u * 0.72); g.lineTo(px + sx * u * 0.12, py - u * 0.08); g.closePath(); g.fill();
+      } else if (kind === 'school') {
+        figure(g, px - u * 0.26, py + u * 0.6, u * 1.25, 1);
+        figure(g, px + u * 0.3, py + u * 0.6, u * 0.95, 1);
+      } else if (kind === 'works') {
+        g.beginPath(); g.arc(px - u * 0.05, py - u * 0.48, u * 0.13, 0, Math.PI * 2); g.fill();
+        g.lineWidth = u * 0.17; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(px - u * 0.08, py - u * 0.3); g.lineTo(px - u * 0.22, py + u * 0.12);
+        g.lineTo(px - u * 0.42, py + u * 0.56); g.moveTo(px - u * 0.22, py + u * 0.12); g.lineTo(px + u * 0.02, py + u * 0.56);
+        g.moveTo(px - u * 0.12, py - u * 0.2); g.lineTo(px + u * 0.28, py - u * 0.02); g.stroke();
+        g.lineWidth = u * 0.08; g.beginPath(); g.moveTo(px + u * 0.12, py - u * 0.26); g.lineTo(px + u * 0.4, py + u * 0.36); g.stroke();
+        g.beginPath(); g.moveTo(px + u * 0.22, py + u * 0.56); g.quadraticCurveTo(px + u * 0.5, py + u * 0.18, px + u * 0.74, py + u * 0.56); g.closePath(); g.fill();
+      } else {
+        g.beginPath(); g.moveTo(px - u * 0.12, py - u * 0.7); g.lineTo(px + u * 0.12, py - u * 0.7); g.lineTo(px + u * 0.07, py + u * 0.18); g.lineTo(px - u * 0.07, py + u * 0.18); g.closePath(); g.fill();
+        g.beginPath(); g.arc(px, py + u * 0.42, u * 0.12, 0, Math.PI * 2); g.fill();
+      }
+    } else if (kind === 'rail') {
+      g.translate(cx, cy);
+      [-38, 38].forEach(function (deg) {
+        g.save(); g.rotate(deg * Math.PI / 180);
+        var bw = s * 0.2, bl = s * 0.94;
+        g.fillStyle = '#fff'; g.fillRect(-bl / 2, -bw / 2, bl, bw);
+        g.shadowColor = 'transparent';
+        g.fillStyle = RED;
+        for (var q = 0; q < 4; q++) if (q % 2 === 0) g.fillRect(-bl / 2 + q * bl / 4, -bw / 2, bl / 4, bw);
+        g.strokeStyle = RED; g.lineWidth = s * 0.03; g.strokeRect(-bl / 2, -bw / 2, bl, bw);
+        g.restore();
+      });
+    } else if (kind === 'stop') {
+      g.beginPath();
+      for (var i = 0; i < 8; i++) { var an = (22.5 + i * 45) * Math.PI / 180; g[i ? 'lineTo' : 'moveTo'](cx + Math.cos(an) * r * 1.04, cy + Math.sin(an) * r * 1.04); }
+      g.closePath(); g.fillStyle = '#fff'; g.fill(); g.shadowColor = 'transparent';
+      g.beginPath();
+      for (i = 0; i < 8; i++) { var an2 = (22.5 + i * 45) * Math.PI / 180; g[i ? 'lineTo' : 'moveTo'](cx + Math.cos(an2) * r * 0.92, cy + Math.sin(an2) * r * 0.92); }
+      g.closePath(); g.fillStyle = RED; g.fill();
+      g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = '800 ' + (s * 0.3) + 'px "Arial Narrow","Roboto Condensed","Liberation Sans Narrow",Arial,sans-serif';
+      g.fillText('STOP', cx, cy + s * 0.02);
+    } else if (kind === 'yield') {
+      var R2 = r * 1.12, ty2 = cy - r * 0.1;
+      triPath(g, cx, ty2, R2 * 1.06, false); g.fillStyle = '#fff'; g.strokeStyle = '#fff'; g.lineWidth = s * 0.06; g.fill(); g.stroke();
+      g.shadowColor = 'transparent';
+      triPath(g, cx, ty2, R2, false); g.fillStyle = RED; g.strokeStyle = RED; g.lineWidth = s * 0.07; g.fill(); g.stroke();
+      triPath(g, cx, ty2, R2 * 0.62, false); g.fillStyle = '#fff'; g.fill();
+    } else if (kind === 'ped' || kind === 'cam' || kind === 'oneway') {
+      var h = s * 0.96, x0 = cx - h / 2, y0 = cy - h / 2;
+      g.fillStyle = '#fff'; g.beginPath(); g.roundRect ? g.roundRect(x0, y0, h, h, s * 0.12) : g.rect(x0, y0, h, h); g.fill();
+      g.shadowColor = 'transparent';
+      g.fillStyle = BLUE; g.beginPath(); g.roundRect ? g.roundRect(x0 + s * 0.05, y0 + s * 0.05, h - s * 0.1, h - s * 0.1, s * 0.09) : g.rect(x0 + s * 0.05, y0 + s * 0.05, h - s * 0.1, h - s * 0.1); g.fill();
+      if (kind === 'ped') {
+        triPath(g, cx, cy + s * 0.05, s * 0.4, true); g.fillStyle = '#fff'; g.fill();
+        g.fillStyle = BLK; g.strokeStyle = BLK;
+        for (var zb = 0; zb < 3; zb++) g.fillRect(cx - s * 0.2 + zb * s * 0.15, cy + s * 0.18, s * 0.08, s * 0.05);
+        figure(g, cx, cy + s * 0.15, s * 0.4, 1);
+      } else if (kind === 'cam') {
+        g.fillStyle = '#fff';
+        g.beginPath(); g.roundRect ? g.roundRect(cx - s * 0.28, cy - s * 0.14, s * 0.48, s * 0.3, s * 0.05) : g.rect(cx - s * 0.28, cy - s * 0.14, s * 0.48, s * 0.3); g.fill();
+        g.beginPath(); g.moveTo(cx + s * 0.2, cy - s * 0.06); g.lineTo(cx + s * 0.32, cy - s * 0.14); g.lineTo(cx + s * 0.32, cy + s * 0.16); g.lineTo(cx + s * 0.2, cy + s * 0.08); g.closePath(); g.fill();
+        g.fillRect(cx - s * 0.18, cy - s * 0.22, s * 0.16, s * 0.08);
+        g.fillStyle = BLUE; g.beginPath(); g.arc(cx - s * 0.05, cy + s * 0.01, s * 0.09, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#fff'; g.beginPath(); g.arc(cx - s * 0.05, cy + s * 0.01, s * 0.045, 0, Math.PI * 2); g.fill();
+      } else {
+        g.fillStyle = '#fff';
+        g.beginPath(); g.moveTo(cx, cy - s * 0.34); g.lineTo(cx + s * 0.22, cy - s * 0.08); g.lineTo(cx + s * 0.08, cy - s * 0.08); g.lineTo(cx + s * 0.08, cy + s * 0.34);
+        g.lineTo(cx - s * 0.08, cy + s * 0.34); g.lineTo(cx - s * 0.08, cy - s * 0.08); g.lineTo(cx - s * 0.22, cy - s * 0.08); g.closePath(); g.fill();
+      }
+    } else { // circular prohibitory: limit / noover
+      g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill();
+      g.shadowColor = 'transparent';
+      g.beginPath(); g.arc(cx, cy, r * 0.86, 0, Math.PI * 2); g.lineWidth = r * 0.2; g.strokeStyle = RED; g.stroke();
+      if (kind === 'noover') {
+        function car(x, col) {
+          g.fillStyle = col;
+          g.beginPath(); g.roundRect ? g.roundRect(x - s * 0.12, cy - s * 0.02, s * 0.24, s * 0.1, s * 0.03) : g.rect(x - s * 0.12, cy - s * 0.02, s * 0.24, s * 0.1); g.fill();
+          g.beginPath(); g.roundRect ? g.roundRect(x - s * 0.07, cy - s * 0.1, s * 0.14, s * 0.1, s * 0.03) : g.rect(x - s * 0.07, cy - s * 0.1, s * 0.14, s * 0.1); g.fill();
+          g.beginPath(); g.arc(x - s * 0.07, cy + s * 0.09, s * 0.03, 0, 7); g.arc(x + s * 0.07, cy + s * 0.09, s * 0.03, 0, 7); g.fill();
+        }
+        car(cx - s * 0.13, RED); car(cx + s * 0.13, BLK);
+      } else {
+        var txt = String(v || ''), fs = txt.length > 2 ? s * 0.34 : s * 0.42;
+        g.fillStyle = BLK; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.font = '800 ' + fs + 'px "Arial Narrow","Roboto Condensed","Liberation Sans Narrow","Helvetica Neue",Arial,sans-serif';
+        g.fillText(txt, cx, cy + s * 0.03);
+      }
+    }
+    g.restore();
+  }
+  function signCanvas(kind, v, dir, opt) {
+    opt = opt || {};
+    var pr = 3, s = opt.size || 22, pole = opt.pole !== false;
+    var W = Math.ceil(s * 1.36), H = pole ? Math.ceil(s * 1.7) : W;
+    var cv = document.createElement('canvas'); cv.width = W * pr; cv.height = H * pr;
+    var g = cv.getContext('2d'); g.scale(pr, pr);
+    var cx = W / 2, cy = pole ? s * 0.68 : H / 2;
+    if (pole) {
+      g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(cx, H - 2, s * 0.16, s * 0.06, 0, 0, Math.PI * 2); g.fill();
+      var pg = g.createLinearGradient(cx - 1.2, 0, cx + 1.2, 0); pg.addColorStop(0, '#6b7078'); pg.addColorStop(0.5, '#e3e6ea'); pg.addColorStop(1, '#5d626a');
+      g.fillStyle = pg; g.fillRect(cx - 1.1, cy, 2.2, H - 2 - cy);
+    }
+    plate(g, kind, v, dir, cx, cy, s);
+    return cv;
+  }
+  function iconId(it) { return 'ews-' + it.kind + (it.kind === 'limit' ? '-' + it.v : it.kind === 'curve' ? '-' + it.dir : ''); }
+  function ensureIcon(id, it) {
+    if (!map || map.hasImage(id)) return;
+    var cv = signCanvas(it.kind, it.v, it.dir, { size: 22 });
+    var g = cv.getContext('2d');
+    try { map.addImage(id, g.getImageData(0, 0, cv.width, cv.height), { pixelRatio: 3 }); } catch (e) {}
+  }
+
+  var SRC_SG = 'ew-nav-signs', LYR_SG_HI = 'ew-nav-signs-hi', LYR_SG_LO = 'ew-nav-signs-lo';
+  var SRC_TR = 'ew-nav-traffic';
+  var LOWK = { lights: 1, ped: 1, yield: 1, bump: 1, oneway: 1, noover: 1 };
+  var PRI = { accident: 9, cam: 8, rail: 8, school: 7, works: 7, hazard: 7, curve: 6, stop: 6, limit: 5, bump: 4, lights: 3, yield: 3, noover: 2, oneway: 2, ped: 1 };
+  function renderSigns() {
+    if (!map) return;
+    var fs = [];
+    if (nav && routeOn) items.forEach(function (it) {
+      var id = iconId(it); ensureIcon(id, it);
+      fs.push({ type: 'Feature', properties: { icon: id, lo: LOWK[it.kind] ? 1 : 0, pri: 10 - (PRI[it.kind] || 1) }, geometry: { type: 'Point', coordinates: [it.lon, it.lat] } });
+    });
+    var data = { type: 'FeatureCollection', features: fs };
+    try {
+      if (map.getSource(SRC_SG)) map.getSource(SRC_SG).setData(data);
+      else map.addSource(SRC_SG, { type: 'geojson', data: data });
+      var base = {
+        type: 'symbol', source: SRC_SG,
+        layout: {
+          'icon-image': ['get', 'icon'], 'icon-anchor': 'bottom', 'icon-allow-overlap': false, 'icon-padding': 1,
+          'symbol-sort-key': ['get', 'pri'],
+          'icon-size': ['interpolate', ['linear'], ['zoom'], 12, 0.62, 15, 0.86, 17.5, 1.06]
+        }
+      };
+      if (!map.getLayer(LYR_SG_LO)) map.addLayer(Object.assign({ id: LYR_SG_LO, minzoom: 14.6, filter: ['==', ['get', 'lo'], 1] }, base));
+      if (!map.getLayer(LYR_SG_HI)) map.addLayer(Object.assign({ id: LYR_SG_HI, minzoom: 11.5, filter: ['==', ['get', 'lo'], 0] }, base));
+    } catch (e) {}
+  }
+
+  function renderTraffic() {
+    if (!map) return;
+    var fs = [];
+    if (nav && routeOn) {
+      var c = nav.coords, cur = null, lvl = -1;
+      for (var i = 1; i < c.length; i++) {
+        var segLen = nav.cum[i] - nav.cum[i - 1], l = lvl;
+        if (segLen > 12 || lvl < 0) {
+          var lim = limitAt((nav.cum[i] + nav.cum[i - 1]) / 2), ratio = nav.spd[i - 1] / Math.max(10, lim);
+          l = ratio >= 0.6 ? 0 : ratio >= 0.38 ? 1 : 2;
+        }
+        if (l !== lvl || !cur) {
+          if (cur) cur.geometry.coordinates.push(c[i - 1]);
+          cur = { type: 'Feature', properties: { lvl: l }, geometry: { type: 'LineString', coordinates: [c[i - 1]] } };
+          fs.push(cur); lvl = l;
+        }
+        cur.geometry.coordinates.push(c[i]);
+      }
+      // merge very short runs into the previous one so the line does not flicker
+      for (var q = fs.length - 2; q >= 1; q--) {
+        var g = fs[q].geometry.coordinates, len = 0;
+        for (var z = 1; z < g.length; z++) len += hav({ lon: g[z - 1][0], lat: g[z - 1][1] }, { lon: g[z][0], lat: g[z][1] });
+        if (len < 60) { fs[q].properties.lvl = fs[q - 1].properties.lvl; }
+      }
+    }
+    var data = { type: 'FeatureCollection', features: fs };
+    try {
+      if (map.getSource(SRC_TR)) map.getSource(SRC_TR).setData(data);
+      else map.addSource(SRC_TR, { type: 'geojson', data: data });
+      if (!map.getLayer(LYR_RT)) {
+        map.addLayer({
+          id: LYR_RT, type: 'line', source: SRC_TR,
+          layout: { 'line-cap': 'round', 'line-join': 'round' },
+          paint: {
+            'line-color': ['match', ['get', 'lvl'], 0, '#2fd166', 1, '#ffb020', 2, '#ff3b30', '#38bdf8'],
+            'line-width': ['interpolate', ['linear'], ['zoom'], 11, 4, 15, 6, 18, 9], 'line-opacity': 0.97
+          }
+        });
+      }
+      if (map.getLayer(LYR_SG_LO)) map.moveLayer(LYR_SG_LO);
+      if (map.getLayer(LYR_SG_HI)) map.moveLayer(LYR_SG_HI);
+    } catch (e) {}
+    paintSummary();
+  }
+  function slowKm() {
+    if (!nav) return 0;
+    var m = 0;
+    try { var src = map.getSource(SRC_TR); } catch (e) {}
+    for (var i = 1; i < nav.coords.length; i++) {
+      if (nav.cum[i] < progM) continue;
+      var lim = limitAt((nav.cum[i] + nav.cum[i - 1]) / 2), ratio = nav.spd[i - 1] / Math.max(10, lim);
+      if (ratio < 0.38 && nav.cum[i] - nav.cum[i - 1] > 12) m += nav.cum[i] - nav.cum[i - 1];
+    }
+    return m;
+  }
+
+  /* ---------- maneuver text + icons ---------- */
+  function instr(s, withName) {
+    var M = MAN[L()], txt;
+    if (s.type === 'arrive') return M.arrive;
+    if (s.type === 'roundabout' || s.type === 'rotary' || s.type === 'roundabout turn') txt = s.exit ? fmt(M.round, { n: s.exit }) : M.round0;
+    else if (s.type === 'depart') txt = M.depart;
+    else if ((s.type === 'continue' || s.type === 'new name') && (!s.mod || s.mod === 'straight')) txt = M.cont;
+    else txt = M[s.mod] || M.straight;
+    var nm = s.name || s.ref;
+    if (withName && nm && s.type !== 'depart') txt += ' ' + M.on + ' ' + nm;
+    return txt;
+  }
+  function arrowSvg(s) {
+    var p, flip = /left/.test(s.mod);
+    if (s.type === 'arrive') p = '<path d="M12 21s-6-5.6-6-10a6 6 0 1 1 12 0c0 4.4-6 10-6 10z" fill="#fff"/><circle cx="12" cy="11" r="2.3" fill="#1d6fe8"/>';
+    else if (s.type === 'roundabout' || s.type === 'rotary' || s.type === 'roundabout turn') p = '<circle cx="12" cy="10" r="4.2" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M12 22v-7.8M16 7l3.6-3.6M15.2 3.4h4.4v4.4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
+    else if (s.mod === 'uturn') p = '<path d="M8 21V10a4.5 4.5 0 0 1 9 0v5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M13.4 12.6 17 16.4l3.6-3.8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>';
+    else if (/slight/.test(s.mod)) p = '<path d="M8 22v-7.5l8-8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.6 6h6.4v6.4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>';
+    else if (/sharp/.test(s.mod)) p = '<path d="M7 3v12.5a3 3 0 0 0 5 2.2L18 12" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.4 11.4H18.4v6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>';
+    else if (/right|left/.test(s.mod)) p = '<path d="M7 22v-8.5a4 4 0 0 1 4-4h8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 5.5l4 4-4 4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>';
+    else p = '<path d="M12 22V4.5M6.5 10 12 4.5 17.5 10" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>';
+    return '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"' + (flip ? ' style="transform:scaleX(-1)"' : '') + '>' + p + '</svg>';
+  }
+  function nextStep() {
+    if (!nav) return null;
+    for (var k = 0; k < nav.steps.length; k++) { var s = nav.steps[k]; if (s.type !== 'depart' && s.along > progM + 3) return s; }
+    return null;
+  }
+
+  /* ---------- HUD painting ---------- */
+  function shortName(s) {
+    s = String(s || '').split(',')[0].trim();
+    return s.length > 30 ? s.slice(0, 29) + '…' : s;
+  }
+  function fmtClock(sec) {
+    sec = Math.max(0, Math.round(sec));
+    var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+    function p2(x) { return (x < 10 ? '0' : '') + x; }
+    return h ? h + ':' + p2(m) + ':' + p2(s) : m + ':' + p2(s);
+  }
+  function paintPanel() {
+    if (!ui.panel) return;
+    ui.an.textContent = shortName(aName) || t('me');
+    ui.bn.textContent = shortName(dest && dest.name) || t('pin');
+    ui.pCancel.setAttribute('aria-label', t('cancel')); ui.pCancel.title = t('cancel');
+    var s = nextStep();
+    if (s) {
+      ui.mi.innerHTML = arrowSvg(s);
+      ui.md.textContent = s.type === 'arrive' && s.along - progM < 30 ? '' : fmtDist(Math.max(0, s.along - progM));
+      ui.mt.textContent = instr(s, true);
+      ui.man.style.display = 'flex';
+    } else ui.man.style.display = 'none';
+    paintMute();
+    layoutHud();
+  }
+  function paintMute() {
+    if (!ui.mute) return;
+    ui.mute.innerHTML = voiceOn
+      ? '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="#e8eef9"/><path d="M15.5 8.8a4.5 4.5 0 0 1 0 6.4M18 6.3a8 8 0 0 1 0 11.4" fill="none" stroke="#e8eef9" stroke-width="1.8" stroke-linecap="round"/></svg>'
+      : '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="#8b98ad"/><path d="M16 9.5l5 5M21 9.5l-5 5" stroke="#ff6b6b" stroke-width="1.9" stroke-linecap="round"/></svg>';
+    ui.mute.setAttribute('aria-label', voiceOn ? t('vMute') : t('vUnmute'));
+    ui.mute.title = ui.mute.getAttribute('aria-label');
+    ui.mute.classList.toggle('off', !voiceOn);
+  }
+  function paintTime() {
+    if (!ui.time) return;
+    ui.cd.textContent = fmtClock(remainSec);
+    var left = nav ? Math.max(0, nav.total - progM) : routeDist;
+    var eta = new Date(Date.now() + remainSec * 1000);
+    var hh = eta.getHours(), mm = eta.getMinutes();
+    ui.tm.textContent = fmtDist(left) + ' · ' + (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm;
+  }
+  function paintSummary() {
+    if (!ui.sum) return;
+    if (!nav || !routeOn) { ui.sum.style.display = 'none'; return; }
+    var sk = slowKm(), cams = 0, hz = 0;
+    items.forEach(function (it) { if (it.along < progM) return; if (it.kind === 'cam') cams++; else if (/works|hazard|accident|rail/.test(it.kind)) hz++; });
+    var h = '';
+    if (sk >= 150) h += '<span><i style="background:#ff7a1a"></i>' + fmtDist(sk) + ' ' + t('slow') + '</span>';
+    if (cams) h += '<span><img alt="" src="' + iconURL('cam') + '">' + cams + '</span>';
+    if (hz) h += '<span><img alt="" src="' + iconURL('hazard') + '">' + hz + '</span>';
+    ui.sum.innerHTML = h;
+    ui.sum.style.display = h ? 'flex' : 'none';
+    layoutHud();
+  }
+  var iconCache = {};
+  function iconURL(kind, v, dir) {
+    var k = kind + '|' + (v || '') + '|' + (dir || '');
+    if (!iconCache[k]) iconCache[k] = signCanvas(kind, v, dir, { size: 30, pole: false }).toDataURL('image/png');
+    return iconCache[k];
+  }
+  function paintSpeedo() {
+    if (!ui.speedo) return;
+    var v = Math.max(0, Math.round(speedKmh));
+    ui.sn.textContent = String(v);
+    ui.su.textContent = t('kmh');
+    ui.lim.textContent = limitNow ? String(limitNow) : '';
+    ui.lim.style.fontSize = limitNow >= 100 ? '14px' : '';
+    var over = limitNow > 0 && v >= limitNow;
+    ui.speedo.classList.toggle('over', over);
+    var now = Date.now();
+    if (over && v >= limitNow + 5) {
+      if (!overSince) overSince = now;
+      if (now - overSince > 2000 && now - lastOverSay > 30000) { lastOverSay = now; say(fmt(t('overV'), { n: limitNow })); }
+    } else overSince = 0;
+  }
+  function layoutHud() {
+    if (!ui.panel || ui.panel.style.display === 'none') return;
+    var vw = window.innerWidth, left = 12, right = vw - 12;
+    try {
+      var rail = document.querySelector('.rail');
+      if (rail) { var rr = rail.getBoundingClientRect(); if (rr.width && rr.top < 230 && rr.left > vw / 2) right = rr.left - 8; }
+    } catch (e) {}
+    var w = Math.min(360, right - left), cx = left + (right - left) / 2;
+    ui.panel.style.width = w + 'px';
+    ui.panel.style.left = cx + 'px';
+    var pb = ui.panel.getBoundingClientRect().bottom;
+    ui.time.style.left = cx + 'px';
+    ui.time.style.top = (pb + 8) + 'px';
+    var tb = ui.time.getBoundingClientRect().bottom;
+    ui.alert.style.left = cx + 'px';
+    ui.alert.style.top = (tb + 8) + 'px';
+    ui.alert.style.maxWidth = w + 'px';
+  }
+  var alertCur = null;
+  function showAlert(it, d) {
+    if (!ui.alert) return;
+    if (!it) { if (alertCur) { ui.alert.style.display = 'none'; alertCur = null; } return; }
+    var key = it.id + '|' + Math.round(d / 10);
+    var tt = it.kind === 'curve' ? t(it.dir === 'l' ? 'k_curveL' : 'k_curveR') : it.kind === 'limit' ? fmt(t('limAhead'), { n: it.v }) : (it.text || t('k_' + it.kind));
+    var sub = '', tgt = target(it);
+    if (it.kind === 'cam' && (it.v || limitAt(it.along))) sub = fmt(t('limN'), { n: it.v || limitAt(it.along) });
+    if (tgt && speedKmh > tgt + 3) sub = fmt(t('slowTo'), { n: tgt });
+    ui.alert.className = 'ewnav-alert notr ' + (/accident|rail|works|hazard|school|curve/.test(it.kind) ? 'danger' : 'warn');
+    var src = iconURL(it.kind, it.v, it.dir);
+    if (ui.aImg.getAttribute('src') !== src) ui.aImg.setAttribute('src', src);
+    ui.aT.textContent = tt;
+    ui.aS.textContent = sub; ui.aS.style.display = sub ? 'block' : 'none';
+    ui.aD.textContent = fmtDist(Math.max(0, Math.round(d / 10) * 10));
+    ui.alert.style.display = 'flex';
+    alertCur = key;
+    layoutHud();
+  }
+  var CAP = { rail: 50, works: 40, school: 40, hazard: 50, accident: 40, bump: 30 };
+  function target(it) {
+    if (it.kind === 'limit') return it.v;
+    if (it.kind === 'curve') return it.v;
+    if (it.kind === 'cam') return it.v || limitAt(it.along);
+    if (CAP[it.kind]) return Math.min(CAP[it.kind], limitAt(it.along));
+    return 0;
+  }
+  var WARN = { accident: [650, 520], cam: [500, 400], rail: [450, 350], works: [500, 400], hazard: [500, 400], school: [350, 260], bump: [220, 160], curve: [400, 320], stop: [180, 140], lights: [160, 0], limit: [450, 380] };
+  var saidKind = {};
+  function sayItem(it, d) {
+    var tgt = target(it), slow = tgt && speedKmh > tgt + 3, txt;
+    if (it.kind === 'limit') { if (!slow) return; txt = fmt(t('limAhead'), { n: it.v }) + '. ' + t('slowDown'); }
+    else {
+      var nm = it.kind === 'curve' ? t(it.dir === 'l' ? 'k_curveL' : 'k_curveR') : (it.text || t('k_' + it.kind));
+      txt = sayDist(d) + ' — ' + nm + '.';
+      if (slow) txt += ' ' + fmt(t('slowTo'), { n: tgt }) + '.';
+      else if (it.kind === 'cam' && (it.v || limitAt(it.along))) txt += ' ' + fmt(t('limN'), { n: it.v || limitAt(it.along) }) + '.';
+      var lk = saidKind[it.kind];
+      if (lk != null && Math.abs(it.along - lk) < 400) return;
+      saidKind[it.kind] = it.along;
+      if (it.kind === 'curve' && !slow) return;
+      if (it.kind === 'bump' && speedKmh < 25) return;
+    }
+    say(txt);
+  }
+  function checkAhead() {
+    var best = null, bs = -1e9;
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i], d = it.along - progM;
+      if (d < -8) continue;
+      if (d > 700) break;
+      var w = WARN[it.kind]; if (!w || d > w[0]) continue;
+      if (it.kind === 'limit' && !(it.v < limitNow || speedKmh > it.v + 3)) continue;
+      if (it.kind === 'curve' && speedKmh < it.v - 5) continue;
+      if (it.kind === 'bump' && speedKmh < 18) continue;
+      var sc = (PRI[it.kind] || 1) * 1000 - d;
+      if (sc > bs) { bs = sc; best = it; }
+      if (w[1] && d <= w[1] && d > 15 && !it.said) { it.said = true; sayItem(it, d); }
+    }
+    showAlert(best, best ? best.along - progM : 0);
+  }
+  function voiceManeuver() {
+    var s = nextStep(); if (!s) return;
+    var d = s.along - progM, fast = speedKmh > 70;
+    if (s.type === 'arrive') {
+      if (d <= 35 && !arrived) { arrived = true; say(t('arrived'), true); }
+      return;
+    }
+    if (fast && d <= 1200 && d > 700 && !s.said.f) { s.said.f = 1; say(sayDist(d) + ' ' + lower(instr(s, true))); return; }
+    if (d <= 330 && d > 130 && !s.said.m) { s.said.m = 1; say(sayDist(d) + ' ' + lower(instr(s, true))); return; }
+    if (d <= (fast ? 140 : 85) && !s.said.n) { s.said.m = 1; s.said.n = 1; say(instr(s, false), true); }
+  }
+  function lower(s) { return L() === 'en' ? s.charAt(0).toLowerCase() + s.slice(1) : s.charAt(0).toLowerCase() + s.slice(1); }
+
+  function navTick() {
+    if (!nav || !pos || !routeOn) return;
+    var pr = progI ? projRoute(pos, progI - 25, progI + 500) : projRoute(pos);
+    if (pr.d > 45 && progI) pr = projRoute(pos);
+    if (pr.d <= 45) { progM = pr.along; progI = pr.i; }
+    var rem = nav.totalDur - (nav.cd[pr.i - 1] + pr.u * (nav.cd[pr.i] - nav.cd[pr.i - 1]));
+    if (pr.d <= 45) remainSec = Math.max(0, rem);
+    if (pr.d <= 40) limitNow = limitAt(progM);
+    else { var nw = nearWays(pos, 30, pos.heading); limitNow = nw.m ? wayLimit(nw.m.w, nw.m.fwd, nw.urban) : (nw.urban ? 50 : limitNow); }
+    checkOffRoute(pr);
+    paintSpeedo(); paintPanel(); paintTime(); checkAhead(); voiceManeuver();
+    if (!ovWin.busy && ovWin.to < nav.total && progM > ovWin.to - 4000) loadWindow(ovWin.to);
+  }
+
+  /* ---------- start / cancel / reroute ---------- */
   function showRouteUi() {
     ui.panel.style.display = 'flex';
-    ui.speedo.style.display = 'block';
-    paintPanel();
-    drawGauge();
+    ui.time.style.display = 'flex';
+    ui.speedo.style.display = 'flex';
+    paintPanel(); paintTime(); paintSpeedo(); paintSummary();
+    clearInterval(cdTimer);
+    cdTimer = setInterval(function () { if (!routeOn) return; remainSec = Math.max(0, remainSec - 1); paintTime(); }, 1000);
+    if (ui.dot) ui.dot.classList.add('car');
+    accVis(false);
+    placeDot();
   }
   function hideRouteUi() {
     if (ui.panel) ui.panel.style.display = 'none';
-    if (ui.speedo) ui.speedo.style.display = 'none';
+    if (ui.time) ui.time.style.display = 'none';
+    if (ui.speedo) { ui.speedo.style.display = 'none'; ui.speedo.classList.remove('over'); }
+    if (ui.alert) ui.alert.style.display = 'none';
+    alertCur = null;
+    clearInterval(cdTimer); cdTimer = null;
+    if (ui.dot) ui.dot.classList.remove('car');
+    accVis(true);
+  }
+  function accVis(on) {
+    try { [LYR_ACC, LYR_ACC_LINE].forEach(function (id) { if (map && map.getLayer(id)) map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none'); }); } catch (e) {}
+  }
+  function revGeo(p) {
+    aName = '';
+    var url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&lat=' + p.lat.toFixed(6) + '&lon=' + p.lon.toFixed(6) + '&accept-language=' + L();
+    fetch(url).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j) return;
+      var a = j.address || {};
+      var s = a.road ? a.road + (a.house_number ? ', ' + a.house_number : '') : (j.name || a.suburb || a.city || '');
+      aName = s.replace(/,\s*/, ' ');
+      if (routeOn) paintPanel();
+    }).catch(function () {});
   }
 
-  function paintPanel() {
-    if (!ui.panel) return;
-    var name = dest && dest.name ? dest.name : '';
-    ui.pTitle.textContent = name || t('route');
-    ui.pMeta.textContent = fmtDist(routeDist) + (routeDur ? ' · ' + fmtDur(routeDur) : '') + ' · ' + t('drive');
-    ui.pCancel.textContent = t('cancel');
-    ui.pCancel.setAttribute('aria-label', t('cancel'));
-  }
-
-  function updateRemain() {
-    if (!routeOn || !pos || !dest) return;
-    // remaining along straight-line fraction is rough; use remaining route length from nearest point if possible
-    if (!routeCoords || routeCoords.length < 2) return;
-    var bestI = 0, best = 1e9;
-    for (var i = 0; i < routeCoords.length; i++) {
-      var d = hav(pos, { lon: routeCoords[i][0], lat: routeCoords[i][1] });
-      if (d < best) { best = d; bestI = i; }
-    }
-    var left = 0;
-    for (var k = bestI + 1; k < routeCoords.length; k++) {
-      left += hav({ lon: routeCoords[k - 1][0], lat: routeCoords[k - 1][1] }, { lon: routeCoords[k][0], lat: routeCoords[k][1] });
-    }
-    var frac = routeDist > 0 ? Math.max(0, Math.min(1, left / routeDist)) : 0;
-    ui.pMeta.textContent = fmtDist(left) + ' · ' + fmtDur(routeDur * frac) + ' · ' + t('drive');
+  function osrm(a, b, alts) {
+    var url = 'https://router.project-osrm.org/route/v1/driving/' +
+      a.lon.toFixed(6) + ',' + a.lat.toFixed(6) + ';' +
+      b.lon.toFixed(6) + ',' + b.lat.toFixed(6) +
+      '?overview=full&geometries=geojson&steps=true&annotations=true' + (alts ? '&alternatives=3' : '') +
+      (a.heading != null && isFinite(a.heading) ? '&bearings=' + Math.round(a.heading) + ',60;' : '');
+    return fetch(url).then(function (r) {
+      if (!r.ok) throw new Error('osrm');
+      return r.json();
+    }).then(function (j) {
+      if (!j || j.code !== 'Ok' || !j.routes || !j.routes[0]) throw new Error('noroute');
+      return pickRoute(j.routes);
+    }).catch(function (e) {
+      if (a.heading == null) throw e;
+      var b2 = { lat: a.lat, lon: a.lon };
+      return osrm(b2, b, alts);
+    });
   }
 
   function startRoute(d) {
     if (!d || d.lat == null || d.lon == null) return;
+    unlockVoice();
     dest = { lat: +d.lat, lon: +d.lon, name: d.name || '' };
     startWatch();
     if (!pos) { pendingRoute = dest; toast(t('wait')); return; }
     routing = true;
     toast(t('routing'));
-    osrm(pos, dest).then(function (r) {
+    var from = { lat: pos.lat, lon: pos.lon };
+    revGeo(from);
+    osrm(from, dest, true).then(function (r) {
       routing = false;
-      routeCoords = r.geometry.coordinates;
-      routeDist = r.distance;
-      routeDur = r.duration;
       routeOn = true;
-      offSince = 0;
+      setRoute(r);
       ensureRouteLayer();
       showRouteUi();
       fitRoute();
       closePinCard();
+      if (ui.toast) ui.toast.style.display = 'none';
+      say(t('built') + '. ' + fmtDist(r.distance) + ', ' + fmtDur(r.duration) + '.', true);
+      navTick();
     }).catch(function () {
       routing = false;
       toast(t('fail'));
@@ -464,120 +1395,39 @@
   function cancelRoute() {
     routeOn = false;
     dest = null;
-    routeCoords = null;
+    routeCoords = null; nav = null;
     routeDist = 0; routeDur = 0;
     pendingRoute = null;
+    items = []; ovWin.gen++;
+    try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
     ensureRouteLayer();
+    renderTraffic(); renderSigns();
     hideRouteUi();
   }
 
-  function checkOffRoute() {
-    if (!routeOn || !pos || !dest || routing) return;
-    var d = distToRoute(pos, routeCoords);
+  /* t733u: one off-route rule — >45 m from the line for 3 fixes in a row, or heading clearly
+     against the route for 3 fixes while moving; at most one reroute per 10 s. */
+  function checkOffRoute(pr) {
+    if (!routeOn || !pos || !dest || routing || !nav) return;
+    if (!pr) pr = projRoute(pos);
+    offCount = pr.d > 45 ? offCount + 1 : 0;
+    var wrong = pos.heading != null && speedKmh > 12 && pr.d < 45 && angDiff(pos.heading, segBrg(pr.i)) > 150;
+    wrongCount = wrong ? wrongCount + 1 : 0;
     var now = Date.now();
-    if (d > 80) {
-      if (!offSince) offSince = now;
-      if (now - offSince > 6000 && now - rerouteAt > 12000) {
-        rerouteAt = now;
-        routing = true;
-        toast(t('off'));
-        osrm(pos, dest).then(function (r) {
-          routing = false;
-          if (!routeOn) return;
-          routeCoords = r.geometry.coordinates;
-          routeDist = r.distance;
-          routeDur = r.duration;
-          offSince = 0;
-          ensureRouteLayer();
-          paintPanel();
-        }).catch(function () { routing = false; });
-      }
-    } else offSince = 0;
-  }
-
-  /* ---------- speedometer ---------- */
-  function drawGauge() {
-    var cv = ui.gauge;
-    if (!cv) return;
-    var dpr = Math.min(window.devicePixelRatio || 1, 3);
-    var W = 132, H = 132;
-    if (cv.width !== W * dpr) { cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px'; }
-    var g = cv.getContext('2d');
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.clearRect(0, 0, W, H);
-    var cx = 66, cy = 70, R = 54;
-    // outer bezel
-    var bez = g.createLinearGradient(10, 8, 120, 124);
-    bez.addColorStop(0, '#d7dee8'); bez.addColorStop(0.45, '#8d98a8'); bez.addColorStop(1, '#3c4656');
-    g.beginPath(); g.arc(cx, cy, R + 8, 0, Math.PI * 2);
-    g.fillStyle = bez; g.fill();
-    // face
-    var face = g.createRadialGradient(cx - 12, cy - 16, 8, cx, cy, R);
-    face.addColorStop(0, '#1c2838'); face.addColorStop(1, '#070d16');
-    g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2);
-    g.fillStyle = face; g.fill();
-    g.lineWidth = 1; g.strokeStyle = 'rgba(180,210,240,0.25)'; g.stroke();
-
-    var max = 180;
-    var a0 = Math.PI * 0.75, a1 = Math.PI * 2.25;
-    function ang(v) { return a0 + (Math.max(0, Math.min(max, v)) / max) * (a1 - a0); }
-
-    // ticks
-    for (var v = 0; v <= max; v += 10) {
-      var a = ang(v), major = v % 20 === 0;
-      var r1 = R - 6, r2 = R - (major ? 16 : 11);
-      g.beginPath();
-      g.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
-      g.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
-      g.strokeStyle = v >= 140 ? '#fb7185' : 'rgba(226,236,248,0.9)';
-      g.lineWidth = major ? 2 : 1;
-      g.stroke();
-      if (major) {
-        g.fillStyle = v >= 140 ? '#fda4af' : '#dbe7f5';
-        g.font = '600 9px system-ui, sans-serif';
-        g.textAlign = 'center'; g.textBaseline = 'middle';
-        var lr = R - 24;
-        g.fillText(String(v), cx + Math.cos(a) * lr, cy + Math.sin(a) * lr);
-      }
+    if ((offCount >= 3 || wrongCount >= 3) && now - rerouteAt > 10000) {
+      rerouteAt = now;
+      routing = true;
+      toast(t('off'));
+      osrm({ lat: pos.lat, lon: pos.lon, heading: pos.heading }, dest, true).then(function (r) {
+        routing = false;
+        if (!routeOn) return;
+        setRoute(r);
+        ensureRouteLayer();
+        paintPanel(); paintTime();
+        say(t('rerouted'), true);
+      }).catch(function () { routing = false; });
     }
-    // unit
-    g.fillStyle = 'rgba(186,210,235,0.8)';
-    g.font = '600 9px system-ui, sans-serif';
-    g.textAlign = 'center';
-    g.fillText(t('kmh'), cx, cy + 28);
-
-    // digital
-    var shown = Math.round(speedKmh);
-    g.fillStyle = '#f8fbff';
-    g.font = '700 18px ui-monospace, SFMono-Regular, Menlo, monospace';
-    g.fillText(String(shown), cx, cy + 12);
-
-    // needle
-    var na = ang(speedKmh);
-    g.save();
-    g.translate(cx, cy);
-    g.rotate(na);
-    g.beginPath();
-    g.moveTo(-8, 0);
-    g.lineTo(0, -3.2);
-    g.lineTo(R - 20, 0);
-    g.lineTo(0, 3.2);
-    g.closePath();
-    var nd = g.createLinearGradient(0, -3, 0, 3);
-    nd.addColorStop(0, '#fecaca'); nd.addColorStop(0.5, '#ef4444'); nd.addColorStop(1, '#991b1b');
-    g.fillStyle = nd; g.fill();
-    g.restore();
-    // hub
-    g.beginPath(); g.arc(cx, cy, 6.5, 0, Math.PI * 2);
-    g.fillStyle = '#e5e7eb'; g.fill();
-    g.beginPath(); g.arc(cx, cy, 3.2, 0, Math.PI * 2);
-    g.fillStyle = '#111827'; g.fill();
-    // glass highlight
-    g.beginPath();
-    g.ellipse(cx - 14, cy - 22, 26, 12, -0.5, 0, Math.PI * 2);
-    g.fillStyle = 'rgba(255,255,255,0.06)'; g.fill();
   }
-  function updateSpeedo() { if (routeOn) drawGauge(); }
 
   /* ---------- pin from long press ---------- */
   var pinMk = null;
@@ -624,11 +1474,47 @@
       '@media (prefers-reduced-motion:reduce){.ewnav-pulse{animation:none;opacity:.25;transform:scale(1.8)}}',
       '.ewnav-cone{position:absolute;left:0;top:0;width:54px;height:62px;transform-origin:50% 100%;display:none;background:conic-gradient(from -28deg at 50% 100%, rgba(56,189,248,0) 0deg, rgba(125,211,252,.55) 18deg, rgba(56,189,248,.15) 40deg, rgba(56,189,248,0) 56deg);clip-path:polygon(50% 100%, 0 0, 100% 0);pointer-events:none}',
       '.ewnav-toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:80;max-width:min(420px,calc(100vw - 32px));padding:12px 14px;border-radius:14px;background:rgba(8,14,32,.94);color:#e8eef9;border:1px solid rgba(140,175,230,.28);box-shadow:0 10px 28px rgba(0,0,0,.45);font:500 14px/1.4 system-ui,sans-serif;display:none}',
-      '.ewnav-panel{position:fixed;left:12px;right:72px;top:calc(10px + env(safe-area-inset-top,0px));z-index:7;display:none;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:rgba(8,14,32,.9);border:1px solid rgba(140,175,230,.28);box-shadow:0 8px 22px rgba(0,0,0,.4);color:#e8eef9;font-family:system-ui,sans-serif}',
-      '.ewnav-pt{font-size:14px;font-weight:700;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
-      '.ewnav-pm{font-size:12.5px;color:#a3b3cf;margin-top:2px}',
-      '.ewnav-cancel{flex:0 0 auto;margin-left:auto;height:36px;padding:0 12px;border-radius:18px;border:1px solid rgba(130,170,230,.28);background:rgba(12,22,44,.74);color:#e8eef9;font:600 13px system-ui,sans-serif;cursor:pointer}',
-      '.ewnav-speedo{position:fixed;left:10px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:7;display:none;filter:drop-shadow(0 8px 16px rgba(0,0,0,.45))}',
+      '.ewnav-panel{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:min(360px,calc(100vw - 24px));z-index:7;display:none;flex-direction:column;border-radius:18px;background:rgba(9,14,26,.82);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);border:1px solid rgba(150,180,230,.22);box-shadow:0 10px 28px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.06);color:#eef3fb;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;overflow:hidden;box-sizing:border-box}',
+      '.ewnav-ab{display:flex;align-items:center;gap:6px;padding:8px 8px 7px 11px;font-size:13px;font-weight:600;min-width:0}',
+      '.ewnav-ab .ab{display:flex;align-items:center;gap:5px;min-width:0;flex:0 1 auto}',
+      '.ewnav-ab b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;letter-spacing:-.1px}',
+      '.ewnav-ab i{flex:none;width:17px;height:17px;border-radius:50%;font:700 10px/17px -apple-system,system-ui,sans-serif;text-align:center;font-style:normal;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.85)}',
+      '.ewnav-ab .ia{background:#2f6fe4}.ewnav-ab .ib{background:#e5484d}',
+      '.ewnav-ab .to{flex:none;opacity:.5}',
+      '.ewnav-ab .sp{flex:1 1 auto;min-width:4px}',
+      '.ewnav-ib{flex:none;width:30px;height:30px;border-radius:15px;border:1px solid rgba(150,180,230,.22);background:rgba(255,255,255,.06);color:#dfe8f6;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;touch-action:manipulation;font:600 14px system-ui,sans-serif}',
+      '.ewnav-ib.off{border-color:rgba(255,107,107,.45)}',
+      '.ewnav-man{display:flex;align-items:center;gap:10px;padding:8px 12px 10px 10px;border-top:1px solid rgba(150,180,230,.13)}',
+      '.ewnav-mi{flex:none;width:38px;height:38px;border-radius:11px;background:linear-gradient(180deg,#2f80ff,#1557d6);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 2px 6px rgba(0,0,0,.3)}',
+      '.ewnav-md{flex:none;font:700 19px/1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.3px}',
+      '.ewnav-mt{min-width:0;font-size:13px;line-height:1.25;color:#b9c7dc;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}',
+      '.ewnav-time,.ewnav-speedo{position:fixed;z-index:7;display:none;border-radius:18px;background:rgba(9,14,26,.82);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);border:1px solid rgba(150,180,230,.22);box-shadow:0 10px 28px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.06);color:#f4f7fc;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif;box-sizing:border-box}',
+      '.ewnav-time{left:50%;transform:translateX(-50%);flex-direction:column;align-items:center;padding:5px 18px 7px;min-width:118px}',
+      '.ewnav-cd,.ewnav-sn{font-size:30px;font-weight:650;line-height:1.08;font-variant-numeric:tabular-nums;letter-spacing:-.6px}',
+      '.ewnav-tm,.ewnav-su{font-size:11.5px;font-weight:500;color:#9fb0c9;font-variant-numeric:tabular-nums;letter-spacing:.1px}',
+      '.ewnav-sum{display:none;gap:10px;margin-top:5px;padding-top:5px;border-top:1px solid rgba(150,180,230,.13);font-size:11.5px;color:#c9d5e6;font-variant-numeric:tabular-nums}',
+      '.ewnav-sum span{display:flex;align-items:center;gap:4px;white-space:nowrap}.ewnav-sum i{width:8px;height:8px;border-radius:50%}.ewnav-sum img{width:15px;height:15px}',
+      '.ewnav-speedo{left:12px;bottom:calc(18px + env(safe-area-inset-bottom,0px));align-items:center;gap:11px;padding:7px 16px 7px 8px}',
+      '.ewnav-lim{flex:none;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 5px #d7262b,0 0 0 1.5px rgba(255,255,255,.9),0 2px 6px rgba(0,0,0,.45);color:#111;font:800 18px/44px "Arial Narrow","Roboto Condensed","Helvetica Neue",Arial,sans-serif;text-align:center;letter-spacing:-.6px}',
+      '.ewnav-sv{display:flex;flex-direction:column;align-items:center;min-width:52px}',
+      '.ewnav-speedo.over{animation:ewnavover .9s ease-in-out infinite}',
+      '.ewnav-speedo.over .ewnav-su{color:#ffe3e3}',
+      '@keyframes ewnavover{0%,100%{background:rgba(9,14,26,.82);border-color:rgba(150,180,230,.22);box-shadow:0 10px 28px rgba(0,0,0,.42)}50%{background:rgba(214,30,38,.95);border-color:rgba(255,150,150,.95);box-shadow:0 0 0 2px rgba(255,70,70,.55),0 0 28px 6px rgba(255,35,35,.6)}}',
+      '@media (prefers-reduced-motion:reduce){.ewnav-speedo.over{animation:none;background:rgba(214,30,38,.95);border-color:rgba(255,150,150,.95)}}',
+      '.ewnav-alert{position:fixed;left:50%;transform:translateX(-50%);z-index:7;display:none;align-items:center;gap:10px;padding:7px 14px 7px 8px;border-radius:16px;background:rgba(9,14,26,.86);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);border:1px solid rgba(255,176,32,.5);box-shadow:0 10px 26px rgba(0,0,0,.42),0 0 16px rgba(255,150,0,.18);color:#f4f7fc;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;box-sizing:border-box;white-space:nowrap}',
+      '.ewnav-alert.danger{border-color:rgba(255,80,80,.7);box-shadow:0 10px 26px rgba(0,0,0,.42),0 0 18px rgba(255,50,50,.25)}',
+      '.ewnav-alert img{flex:none;width:38px;height:38px}',
+      '.ewnav-alert .at{font-size:14px;font-weight:650;overflow:hidden;text-overflow:ellipsis}.ewnav-alert .as{font-size:12px;font-weight:600;color:#ffb4a8;margin-top:1px}',
+      '.ewnav-alert .ad{margin-left:6px;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}',
+      '.ewnav-car{position:absolute;left:-13px;top:-45.2px;width:26px;height:75px;display:none;transform-origin:50% 60.2%;transition:transform .5s linear;will-change:transform}',
+      '.ewnav-car svg{display:block}',
+      '.ewnav-dot.car .ewnav-core,.ewnav-dot.car .ewnav-pulse,.ewnav-dot.car .ewnav-cone{display:none!important}',
+      '.ewnav-dot.car .ewnav-car{display:block}',
+      '.ewnav-mic{flex:none;position:relative;width:34px;height:34px;border-radius:17px;border:1px solid rgba(130,170,230,.28);background:rgba(255,255,255,.06);color:#a7f3d0;display:flex;align-items:center;justify-content:center;padding:0;margin-right:2px;cursor:pointer;touch-action:manipulation}',
+      '.ewnav-mic.on{background:#e5484d;border-color:transparent;color:#fff}',
+      '.ewnav-mic.on::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid rgba(229,72,77,.75);animation:ewnavmic 1.1s ease-out infinite}',
+      '@keyframes ewnavmic{0%{transform:scale(.9);opacity:1}100%{transform:scale(1.4);opacity:0}}',
+      'body:has(.sp-root) .ewnav-time,body:has(.sp-root) .ewnav-alert{display:none!important;visibility:hidden!important}',
       '.ewnav-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px;border-radius:18px;border:1px solid rgba(130,170,230,.32);background:rgba(12,22,44,.8);color:#a7f3d0;font:600 14px system-ui,sans-serif;cursor:pointer;touch-action:manipulation}',
       '.ewnav-q{flex:none;margin-left:6px;height:30px;padding:0 10px;border-radius:15px;border:1px solid rgba(130,170,230,.28);background:rgba(12,22,44,.7);color:#a7f3d0;font:600 12px system-ui,sans-serif;cursor:pointer}',
       '.ewnav-pin{position:absolute;left:0;top:0;width:0;height:0;z-index:5;pointer-events:none}',
@@ -654,20 +1540,37 @@
 
     var panel = document.createElement('div');
     panel.className = 'ewnav-panel notr';
-    panel.innerHTML = '<div style="min-width:0;flex:1 1 auto"><div class="ewnav-pt"></div><div class="ewnav-pm"></div></div><button type="button" class="ewnav-cancel"></button>';
+    panel.innerHTML = '<div class="ewnav-ab"><span class="ab"><i class="ia">A</i><b class="an"></b></span>' +
+      '<svg class="to" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 12h15M14 6.5l5.5 5.5-5.5 5.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+      '<span class="ab"><i class="ib">B</i><b class="bn"></b></span><span class="sp"></span>' +
+      '<button type="button" class="ewnav-ib ewnav-mute"></button><button type="button" class="ewnav-ib ewnav-cancel">✕</button></div>' +
+      '<div class="ewnav-man"><div class="ewnav-mi"></div><div class="ewnav-md"></div><div class="ewnav-mt"></div></div>';
     document.body.appendChild(panel);
     ui.panel = panel;
-    ui.pTitle = panel.querySelector('.ewnav-pt');
-    ui.pMeta = panel.querySelector('.ewnav-pm');
+    ui.an = panel.querySelector('.an'); ui.bn = panel.querySelector('.bn');
+    ui.man = panel.querySelector('.ewnav-man'); ui.mi = panel.querySelector('.ewnav-mi'); ui.md = panel.querySelector('.ewnav-md'); ui.mt = panel.querySelector('.ewnav-mt');
     ui.pCancel = panel.querySelector('.ewnav-cancel');
-    ui.pCancel.addEventListener('click', cancelRoute);
+    ui.pCancel.addEventListener('click', function (e) { e.stopPropagation(); cancelRoute(); });
+    ui.mute = panel.querySelector('.ewnav-mute');
+    ui.mute.addEventListener('click', toggleVoice);
+
+    var tp = document.createElement('div');
+    tp.className = 'ewnav-time notr';
+    tp.innerHTML = '<div class="ewnav-cd"></div><div class="ewnav-tm"></div><div class="ewnav-sum"></div>';
+    document.body.appendChild(tp);
+    ui.time = tp; ui.cd = tp.querySelector('.ewnav-cd'); ui.tm = tp.querySelector('.ewnav-tm'); ui.sum = tp.querySelector('.ewnav-sum');
+
+    var al = document.createElement('div');
+    al.className = 'ewnav-alert notr';
+    al.innerHTML = '<img alt=""><div style="min-width:0"><div class="at"></div><div class="as"></div></div><div class="ad"></div>';
+    document.body.appendChild(al);
+    ui.alert = al; ui.aImg = al.querySelector('img'); ui.aT = al.querySelector('.at'); ui.aS = al.querySelector('.as'); ui.aD = al.querySelector('.ad');
 
     var sp = document.createElement('div');
     sp.className = 'ewnav-speedo notr';
-    var cv = document.createElement('canvas');
-    sp.appendChild(cv);
+    sp.innerHTML = '<div class="ewnav-lim"></div><div class="ewnav-sv"><div class="ewnav-sn">0</div><div class="ewnav-su"></div></div>';
     document.body.appendChild(sp);
-    ui.speedo = sp; ui.gauge = cv;
+    ui.speedo = sp; ui.lim = sp.querySelector('.ewnav-lim'); ui.sn = sp.querySelector('.ewnav-sn'); ui.su = sp.querySelector('.ewnav-su');
 
     var pc = document.createElement('div');
     pc.className = 'ewnav-pincard notr';
@@ -720,7 +1623,8 @@
       if (ui.pinCard._dest) ui.pinCard._dest.name = t('pin');
     }
     document.querySelectorAll('.ewnav-route').forEach(function (b) { b.textContent = t('route'); });
-    if (routeOn) drawGauge();
+    if (routeOn) { paintPanel(); paintSpeedo(); paintTime(); paintSummary(); }
+    document.querySelectorAll('.ewnav-mic').forEach(function (b) { b.setAttribute('aria-label', t('mic')); b.title = t('mic'); });
   }
 
   /* ---------- inject route buttons ---------- */
@@ -999,7 +1903,60 @@
     });
   }
 
+  /* ---------- t728u: voice input in the search box ---------- */
+  var rec = null;
+  function setInput(inp, v) {
+    try {
+      var d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+      d.set.call(inp, v);
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+    } catch (e) { inp.value = v; }
+  }
+  function startMic(btn, inp) {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { toast(t('micNo')); return; }
+    if (rec) { try { rec.stop(); } catch (e) {} return; }
+    var got = false;
+    try {
+      rec = new SR();
+      rec.lang = LC(); rec.interimResults = true; rec.maxAlternatives = 1; rec.continuous = false;
+    } catch (e) { rec = null; toast(t('micNo')); return; }
+    btn.classList.add('on');
+    rec.onresult = function (e) {
+      var s = '';
+      for (var i = 0; i < e.results.length; i++) s += e.results[i][0].transcript;
+      s = s.trim().replace(/[.!?]+$/, '');
+      if (s) { got = true; setInput(inp, s); }
+    };
+    rec.onerror = function (e) {
+      var er = e && e.error;
+      if (er === 'not-allowed' || er === 'service-not-allowed') toast(t('micDenied'));
+      else if (er === 'no-speech') toast(t('micNone'));
+      else if (er !== 'aborted') toast(t('micFail'));
+    };
+    rec.onend = function () { btn.classList.remove('on'); rec = null; if (got) { try { inp.focus(); } catch (x) {} } };
+    try { rec.start(); } catch (e) { btn.classList.remove('on'); rec = null; toast(t('micFail')); }
+  }
+  function injectMic() {
+    var box = document.querySelector('.qs-box');
+    if (!box) return;
+    var inp = box.querySelector('input.srch-in') || box.querySelector('input');
+    if (!inp || box.querySelector('.ewnav-mic')) return;
+    var row = box.firstElementChild;
+    if (!row) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ewnav-mic notr';
+    b.setAttribute('aria-label', t('mic')); b.title = t('mic');
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+    b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); startMic(b, inp); });
+    b.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+    var last = row.lastElementChild;
+    if (last && last.tagName === 'BUTTON') row.insertBefore(b, last); else row.appendChild(b);
+  }
+
   function scan() {
+    injectMic();
     injectPoi();
     injectViewer();
     injectSheet();
@@ -1060,9 +2017,10 @@
     m.on('move', onMapMove);
     m.on('resize', function () { onMapMove(); placeMe(); });
     m.on('styledata', function () {
-      if (pos) ensureAcc();
+      if (pos) { ensureAcc(); if (routeOn) accVis(false); }
       if (routeOn) ensureRouteLayer();
     });
+    window.addEventListener('resize', layoutHud);
     var mo = new MutationObserver(function () { scan(); });
     mo.observe(document.body, { childList: true, subtree: true });
     window.addEventListener('ew-lang', relabel);
@@ -1088,6 +2046,8 @@
   }
 
   window.__ewNav = {
+    state: function () { return { routeOn: routeOn, progM: progM, limit: limitNow, speed: speedKmh, items: items.length, list: items.map(function (i) { return [i.kind, Math.round(i.along), i.v || 0]; }), remain: remainSec, total: nav ? nav.total : 0, voice: voiceOn }; },
+    signURL: iconURL,
     routeTo: startRoute,
     cancel: cancelRoute,
     locate: askLocate
