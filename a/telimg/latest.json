@@ -1,5 +1,5 @@
 {
-  "t": "2026-12-18T08:25:50Z",
+  "t": "2026-12-18T20:16:42Z",
   "src": "ESA/Hubble, ESA/Webb official image feeds",
   "hst": [
     {
@@ -221,6 +221,42 @@
       ]
     },
     {
+      "id": "potm2612b",
+      "date": "2026-12-18",
+      "link": "https://esawebb.org/images/potm2612b/",
+      "src": "https://cdn.esawebb.org/archives/images/screen/potm2612b.jpg",
+      "thumb": "a/telimg/jwst/potm2612b.webp",
+      "thumbCdn": "https://cdn.esawebb.org/archives/images/thumb700x/potm2612b.jpg",
+      "title": [
+        "",
+        "NGC 602 NIRCam (crop)",
+        ""
+      ],
+      "sub": [
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "id": "weic2623a",
+      "date": "2026-12-18",
+      "link": "https://esawebb.org/images/weic2623a/",
+      "src": "https://cdn.esawebb.org/archives/images/screen/weic2623a.jpg",
+      "thumb": "a/telimg/jwst/weic2623a.webp",
+      "thumbCdn": "https://cdn.esawebb.org/archives/images/thumb700x/weic2623a.jpg",
+      "title": [
+        "",
+        "Hebe and GN-z11 in GOODS North Field (NIRCam Image)",
+        ""
+      ],
+      "sub": [
+        "",
+        "",
+        ""
+      ]
+    },
+    {
       "id": "weic2624a",
       "date": "2026-11-23",
       "link": "https://esawebb.org/images/weic2624a/",
@@ -308,60 +344,6 @@
         "Область звездообразования N159 в Большом Магеллановом Облаке, в 161 000 световых лет от нас. На снимке видно, что рождается внутри плотных сгустков газа.",
         "The star-forming region N159 in the Large Magellanic Cloud, 161,000 light-years away. The image shows what is brewing inside dense clumps of gas.",
         "Область зореутворення N159 у Великій Магеллановій Хмарі, за 161 000 світлових років від нас. На знімку видно, що народжується всередині щільних згустків газу."
-      ]
-    },
-    {
-      "id": "weic2621d",
-      "date": "2026-10-08",
-      "link": "https://esawebb.org/images/weic2621d/",
-      "src": "https://cdn.esawebb.org/archives/images/screen/weic2621d.jpg",
-      "thumb": "a/telimg/jwst/weic2621d.webp",
-      "thumbCdn": "https://cdn.esawebb.org/archives/images/thumb700x/weic2621d.jpg",
-      "title": [
-        "Галактика — хозяйка всплеска FRB 20240304B",
-        "FRB 20240304B (NIRCam clean image)",
-        "Галактика — господарка сплеску FRB 20240304B"
-      ],
-      "sub": [
-        "«Уэбб» нашёл галактику, из которой пришёл быстрый радиовсплеск FRB 20240304B: это небольшая карликовая галактика, в которой активно рождаются звёзды.",
-        "Webb detected the host galaxy of the fast radio burst FRB 20240304B. It is a small dwarf galaxy that is actively forming stars.",
-        "«Вебб» знайшов галактику, з якої прийшов швидкий радіосплеск FRB 20240304B: це невелика карликова галактика, у якій активно народжуються зорі."
-      ]
-    },
-    {
-      "id": "weic2620a",
-      "date": "2026-10-06",
-      "link": "https://esawebb.org/images/weic2620a/",
-      "src": "https://cdn.esawebb.org/archives/images/screen/weic2620a.jpg",
-      "thumb": "a/telimg/jwst/weic2620a.webp",
-      "thumbCdn": "https://cdn.esawebb.org/archives/images/thumb700x/weic2620a.jpg",
-      "title": [
-        "NGC 7129 (ближний инфракрасный диапазон)",
-        "NGC 7129 (NIRCam image)",
-        "NGC 7129 (ближній інфрачервоний діапазон)"
-      ],
-      "sub": [
-        "«Уэбб» показал множество протозвёзд и звёзд в светящихся газах NGC 7129. Слева от центральной звезды — горячий атомарный водород золотистого свечения, справа — более холодный молекулярный водород.",
-        "Webb has revealed many protostars and stars within the glowing gases of NGC 7129. To the left of the central star is hot atomic hydrogen with a golden glow; to the right is cooler molecular hydrogen.",
-        "«Вебб» показав багато протозір і зір у світних газах NGC 7129. Ліворуч від центральної зорі — гарячий атомарний водень золотавого світіння, праворуч — холодніший молекулярний водень."
-      ]
-    },
-    {
-      "id": "potm2609a",
-      "date": "2026-09-29",
-      "link": "https://esawebb.org/images/potm2609a/",
-      "src": "https://cdn.esawebb.org/archives/images/screen/potm2609a.jpg",
-      "thumb": "a/telimg/jwst/potm2609a.webp",
-      "thumbCdn": "https://cdn.esawebb.org/archives/images/thumb700x/potm2609a.jpg",
-      "title": [
-        "Галактики в космическом доме зеркал",
-        "Galaxies in a cosmic house of mirrors",
-        "Галактики в космічному будинку дзеркал"
-      ],
-      "sub": [
-        "Снимок месяца «Уэбба»: галактики искажены и размножены, словно попали в дом зеркал. Золотистые галактики принадлежат скоплению MACS J0454.1-0300.",
-        "A Webb Picture of the Month: galaxies warped and multiplied as if they had stepped into a house of mirrors. The golden galaxies belong to the cluster MACS J0454.1-0300.",
-        "Знімок місяця «Вебба»: галактики викривлені й розмножені, наче потрапили до будинку дзеркал. Золотаві галактики належать до скупчення MACS J0454.1-0300."
       ]
     }
   ]
