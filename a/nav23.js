@@ -599,7 +599,19 @@
     }
   };
   /* t774u: shuffled-bag variant rotation with no immediate repeats, persisted across routes in localStorage */
-  var eveLast = {}, eveBags = {}, VBAG_KEY = 'ewnav-vbag';
+  var eveLast = {}, eveBags = {}, VBAG_KEY = 'ewnav-vbag-v2';
+  /* t784u: keep 'красавчик' clips very rare (~8% of cycles) so they barely appear */
+  var RU_RARE_KR = { built:[0,2], arrive:[0,2], reroute:[1], vOn:[0], lim:[0,2], slow:[0], muturn:[0], mcont:[0,1], mdepart:[0,1], hcam:[1], haccident:[1], hbump:[1], now:[0], chat:[46] };
+  function shuffleBagFiltered(key, n, last) {
+    var skip = (L() === 'ru' && RU_RARE_KR[key]) ? RU_RARE_KR[key] : null;
+    var a = [], includeRare = Math.random() < 0.08;
+    for (var i = 0; i < n; i++) {
+      if (skip && !includeRare && skip.indexOf(i) !== -1) continue;
+      a.push(i);
+    }
+    if (!a.length) for (var j = 0; j < n; j++) a.push(j);
+    return shuffleArr(a, last);
+  }
   try {
     var _vb = JSON.parse(localStorage.getItem(VBAG_KEY) || '{}');
     if (_vb && typeof _vb === 'object') eveBags = _vb;
@@ -628,10 +640,10 @@
     var bk = L() + ':' + key, st = eveBags[bk];
     if (!st || !Array.isArray(st.b) || st.n !== arr.length) {
       var prev = (st && typeof st.l === 'number' && st.l >= 0 && st.l < arr.length) ? st.l : -1;
-      st = { n: arr.length, l: prev, b: shuffleBag(arr.length, prev) };
+      st = { n: arr.length, l: prev, b: shuffleBagFiltered(key, arr.length, prev) };
       eveBags[bk] = st;
     }
-    if (!st.b.length) st.b = shuffleBag(arr.length, st.l);
+    if (!st.b.length) st.b = shuffleBagFiltered(key, arr.length, st.l);
     var i = st.b.pop();
     if (!(i >= 0 && i < arr.length)) i = 0;
     st.l = i;
@@ -724,7 +736,7 @@
     if (EA.man[lang]) return Promise.resolve(EA.man[lang]);
     if (lang !== 'ru' && lang !== 'uk') return Promise.resolve(null); /* t765u: recorded clips only for RU/UK (Torri Miles); EN uses speechSynthesis */
     if (EA.manP[lang]) return EA.manP[lang];
-    EA.manP[lang] = fetch('a/voice/' + lang + '/manifest.json?v=' + (lang === 'ru' ? 't781u' : 't764u')) /* t774u: RU expanded (Tatyana Voloshina), UK stays t764u */.then(function (r) {
+    EA.manP[lang] = fetch('a/voice/' + lang + '/manifest.json?v=' + (lang === 'ru' ? 't784u' : 't764u')) /* t774u: RU expanded (Tatyana Voloshina), UK stays t764u */.then(function (r) {
       if (!r.ok) throw new Error('manifest');
       return r.json();
     }).then(function (j) { EA.man[lang] = (j && j.clips) || {}; EA.manV[lang] = (j && j.v) || ''; return EA.man[lang]; }, function () { EA.manP[lang] = null; return null; });
@@ -2008,6 +2020,7 @@
     var opt = {
       center: [pos.lon, pos.lat],
       zoom: follow.zoom,
+      pitch: 42,                             // t784u: 3D driving tilt synced with the floating 3D arrow
       offset: [0, Math.round(hgt * 0.19)],   // car ends up at ~69% of the height (lower third)
       duration: force ? 900 : 1000,
       easing: function (x) { return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; },
@@ -2035,7 +2048,7 @@
     follow.on = false; follow.paused = false; follow.started = false; follow.zoom = null; follow.brg = null;
     clearTimeout(follow.idleTm); follow.idleTm = null;
     if (ui.me) ui.me.classList.remove('follow-paused');
-    try { if (map && Math.abs(map.getBearing()) > 0.5 && !routeOn) map.easeTo({ bearing: 0, duration: 600 }); } catch (e) {}
+    try { if (map && (Math.abs(map.getBearing()) > 0.5 || (map.getPitch && map.getPitch() > 1)) && !routeOn) map.easeTo({ bearing: 0, pitch: 0, duration: 600 }); } catch (e) {}
   }
   function followUserMove() {
     if (!follow.on || !followAllowed()) return;

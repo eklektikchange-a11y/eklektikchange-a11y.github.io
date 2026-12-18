@@ -157,6 +157,9 @@
   var curYaw = 0;
   var targetYaw = 0;
   var curRoll = 0;
+  var curZoomScale = 1;
+  var curPitchDeg = 44;
+  var mapBound = false;
   var turnDist = 9999;
   var overrideYaw = null;
   var overrideTurnDist = null;
@@ -317,6 +320,37 @@
     if (!curPos || !targetPos) return;
     if (havM(curPos, targetPos) < 1.5) return;
 
+    /* t784u: sync with manual map pan — if user panned >350m away to inspect another part of the route,
+       point along the route at the viewed area so the arrow stays harmonized with the map view */
+    if (m && m.getCenter && navApi.routeCoords) {
+      try {
+        var mc = m.getCenter();
+        if (mc && isFinite(mc.lng) && isFinite(mc.lat) && havM(curPos, { lon: mc.lng, lat: mc.lat }) > 350) {
+          var rcs = navApi.routeCoords();
+          if (rcs && rcs.length >= 2) {
+            var bestI = 0, bestD = 1e12, cObj = { lon: mc.lng, lat: mc.lat };
+            for (var ri = 0; ri < rcs.length; ri++) {
+              var dd = havM(cObj, { lon: rcs[ri][0], lat: rcs[ri][1] });
+              if (dd < bestD) { bestD = dd; bestI = ri; }
+            }
+            if (bestD < 2500) {
+              var vp0 = { lon: rcs[bestI][0], lat: rcs[bestI][1] };
+              var vp1 = { lon: rcs[Math.min(rcs.length - 1, bestI + 1)][0], lat: rcs[Math.min(rcs.length - 1, bestI + 1)][1] };
+              var accP = 0;
+              for (var rj = bestI + 1; rj < rcs.length; rj++) {
+                var aP = { lon: rcs[rj - 1][0], lat: rcs[rj - 1][1] };
+                var bP = { lon: rcs[rj][0], lat: rcs[rj][1] };
+                accP += havM(aP, bP);
+                vp1 = bP;
+                if (accP >= 80) break;
+              }
+              if (havM(vp0, vp1) >= 2) { curPos = vp0; targetPos = vp1; }
+            }
+          }
+        }
+      } catch (e) {}
+    }
+
     var brgToTarget = bearingDeg(curPos, targetPos);
     var mapBrg = 0;
     try { if (m && m.getBearing) mapBrg = m.getBearing() || 0; } catch (e) {}
@@ -350,8 +384,22 @@
     var pulse = 0.5 + 0.5 * Math.sin(tSec * (2.6 + nearTurn * 3.4));
     var bobY = Math.sin(tSec * 2.4) * 2.8;
 
-    // Elevated perspective camera (~44 deg) showing broad glossy top deck + thick cobalt 3D side walls
-    var pitchRad = 44 * D2R;
+    // t784u: smoothly sync 3D arrow scale & tilt with live map zoom and pitch
+    var mZoom = 16, mPitch = 0;
+    try {
+      var mm = window.__map;
+      if (mm) {
+        if (mm.getZoom) mZoom = mm.getZoom();
+        if (mm.getPitch) mPitch = mm.getPitch();
+      }
+    } catch (e) {}
+    var targetScale = clamp(0.56 + (mZoom - 9.5) * 0.073, 0.54, 1.0);
+    var targetPitch = clamp(54 - mPitch * 0.36, 34, 54);
+    var camAlpha = 1 - Math.exp(-dt * 10.0);
+    curZoomScale += (targetScale - curZoomScale) * camAlpha;
+    curPitchDeg += (targetPitch - curPitchDeg) * camAlpha;
+
+    var pitchRad = curPitchDeg * D2R;
     var yawRad = curYaw * D2R;
     var rollRad = curRoll * D2R;
 
@@ -360,7 +408,7 @@
     var sr = Math.sin(rollRad), cr = Math.cos(rollRad);
 
     var camDist = 5.1;
-    var focal = 172; /* t777u: slightly wider framing so the longer arrow never clips */
+    var focal = 172 * curZoomScale;
     var cx = CW * 0.5;
     var cyScreen = CH * 0.50 + bobY;
 
@@ -565,6 +613,16 @@
     if (!visible) {
       visible = true;
       hostEl.classList.add('on');
+    }
+    if (!mapBound && window.__map && window.__map.on) {
+      mapBound = true;
+      var syncNow = function () { if (visible) computeTarget(); };
+      try {
+        window.__map.on('move', syncNow);
+        window.__map.on('zoom', syncNow);
+        window.__map.on('rotate', syncNow);
+        window.__map.on('pitch', syncNow);
+      } catch (e) {}
     }
     if (!rafId) {
       lastTs = 0;
