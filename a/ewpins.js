@@ -432,6 +432,84 @@
     x.shadowColor = "rgba(0,0,0,0)";
     x.fillStyle = "#0f7a3a";
     x.fillRect(-hs * 0.11, hs * 0.12, hs * 0.22, hs * 0.32);
+
+    // t788u: snow cap draping over house roof + tiny icicles
+    x.shadowColor = "rgba(120,200,255,0.45)"; x.shadowBlur = 1.4 * px; x.shadowOffsetY = 0;
+    x.fillStyle = "#f4fbff";
+    x.beginPath();
+    x.moveTo(-hs * 0.65, -hs * 0.01);
+    x.quadraticCurveTo(-hs * 0.34, -hs * 0.38, 0, -hs * 0.67);
+    x.quadraticCurveTo(hs * 0.34, -hs * 0.38, hs * 0.65, -hs * 0.01);
+    x.quadraticCurveTo(hs * 0.48, hs * 0.05, hs * 0.36, -hs * 0.08);
+    x.quadraticCurveTo(hs * 0.18, -hs * 0.25, 0, -hs * 0.46);
+    x.quadraticCurveTo(-hs * 0.18, -hs * 0.25, -hs * 0.36, -hs * 0.08);
+    x.quadraticCurveTo(-hs * 0.48, hs * 0.05, -hs * 0.65, -hs * 0.01);
+    x.closePath();
+    x.fill();
+    x.fillStyle = "rgba(186,236,255,0.92)";
+    x.beginPath();
+    x.moveTo(-hs * 0.54, hs * 0.01); x.lineTo(-hs * 0.50, hs * 0.13); x.lineTo(-hs * 0.46, hs * 0.01);
+    x.moveTo(hs * 0.46, hs * 0.01); x.lineTo(hs * 0.50, hs * 0.14); x.lineTo(hs * 0.54, hs * 0.01);
+    x.fill();
+    x.restore();
+
+    // t788u: snow frosting on top of emerald disc + snowdrift at base
+    x.save();
+    x.beginPath(); x.ellipse(cx, cy, rx - 0.6 * px, ry - 0.6 * px, 0, 0, Math.PI * 2); x.clip();
+    var ts = x.createLinearGradient(0, cy - ry, 0, cy - ry * 0.42);
+    ts.addColorStop(0, "rgba(255,255,255,0.96)");
+    ts.addColorStop(0.6, "rgba(220,244,255,0.82)");
+    ts.addColorStop(1, "rgba(200,235,255,0)");
+    x.fillStyle = ts;
+    x.beginPath();
+    x.moveTo(cx - rx, cy - ry * 0.58);
+    x.quadraticCurveTo(cx - rx * 0.4, cy - ry * 0.40, cx, cy - ry * 0.52);
+    x.quadraticCurveTo(cx + rx * 0.45, cy - ry * 0.36, cx + rx, cy - ry * 0.58);
+    x.lineTo(cx + rx, cy - ry * 1.1);
+    x.lineTo(cx - rx, cy - ry * 1.1);
+    x.closePath();
+    x.fill();
+    x.fillStyle = "rgba(240,250,255,0.88)";
+    x.beginPath();
+    x.ellipse(cx, cy + ry * 0.92, rx * 0.95, ry * 0.30, 0, 0, Math.PI * 2);
+    x.fill();
+    x.restore();
+
+    // t788u: tiny twinkling fairy-light garland across the house eaves
+    var wireY = cy + 0.6 * px;
+    x.save();
+    x.strokeStyle = "rgba(18,52,32,0.75)";
+    x.lineWidth = 0.65 * px;
+    x.beginPath();
+    x.moveTo(cx - rx * 0.78, wireY - 1.5 * px);
+    x.quadraticCurveTo(cx, wireY + 3.2 * px, cx + rx * 0.78, wireY - 1.5 * px);
+    x.stroke();
+    var bulbs = [
+      { t: 0.08, c: "#ffd166" },
+      { t: 0.24, c: "#ff4d5a" },
+      { t: 0.41, c: "#67e8f9" },
+      { t: 0.58, c: "#fde047" },
+      { t: 0.75, c: "#fb7185" },
+      { t: 0.92, c: "#6ee7b7" }
+    ];
+    for (var bi = 0; bi < bulbs.length; bi++) {
+      var u = bulbs[bi].t, iu = 1 - u;
+      var bx = iu * iu * (cx - rx * 0.78) + 2 * iu * u * cx + u * u * (cx + rx * 0.78);
+      var by = iu * iu * (wireY - 1.5 * px) + 2 * iu * u * (wireY + 3.2 * px) + u * u * (wireY - 1.5 * px);
+      var tw = 0.65 + 0.35 * Math.sin(bob * Math.PI + bi * 1.4);
+      var bg = x.createRadialGradient(bx, by, 0, bx, by, 2.8 * px);
+      bg.addColorStop(0, bulbs[bi].c);
+      bg.addColorStop(0.45, bulbs[bi].c);
+      bg.addColorStop(1, "rgba(255,255,255,0)");
+      x.globalAlpha = 0.58 * tw;
+      x.fillStyle = bg;
+      x.beginPath(); x.arc(bx, by, 2.8 * px, 0, Math.PI * 2); x.fill();
+      x.globalAlpha = 0.95;
+      x.fillStyle = bulbs[bi].c;
+      x.beginPath(); x.arc(bx, by, 1.05 * px, 0, Math.PI * 2); x.fill();
+      x.fillStyle = "#ffffff";
+      x.beginPath(); x.arc(bx - 0.25 * px, by - 0.25 * px, 0.38 * px, 0, Math.PI * 2); x.fill();
+    }
     x.restore();
 
     x.restore();

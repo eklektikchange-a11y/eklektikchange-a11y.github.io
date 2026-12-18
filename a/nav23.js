@@ -2596,8 +2596,42 @@
     g: { a: '#e3fff0', b: '#7df5b3', c: '#1fbf6c', d: '#044d2a', rim: 'rgba(214,255,232,.85)', lens: '#c9ffe2', ink: '#05371f' },
     r: { a: '#ffe6e6', b: '#ff8f8f', c: '#e23a43', d: '#5e0a12', rim: 'rgba(255,224,224,.85)', lens: '#ffd6d6', ink: '#4a070d' }
   };
+  function frozenTreePinHTML(letter) {
+    var svg = '<svg viewBox="0 0 48 64" width="46" height="62" aria-hidden="true">' +
+      '<defs>' +
+      '<linearGradient id="ewftIce" x1=".15" y1="0" x2=".85" y2="1">' +
+      '<stop offset="0" stop-color="#f0fcff"/><stop offset=".35" stop-color="#7dd3fc"/><stop offset=".75" stop-color="#0284c7"/><stop offset="1" stop-color="#0c4a6e"/>' +
+      '</linearGradient>' +
+      '<linearGradient id="ewftSnow" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#bae6fd"/>' +
+      '</linearGradient>' +
+      '<radialGradient id="ewftGlow" cx=".5" cy=".5" r=".5">' +
+      '<stop offset="0" stop-color="#e0f7ff" stop-opacity=".85"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/>' +
+      '</radialGradient>' +
+      '</defs>' +
+      '<ellipse cx="24" cy="59.5" rx="11" ry="3.2" fill="rgba(4,24,44,.48)"/>' +
+      '<ellipse cx="24" cy="58.5" rx="9" ry="2.2" fill="rgba(186,236,255,.65)"/>' +
+      '<rect x="21" y="49" width="6" height="9.5" rx="1.6" fill="#0f3d5e" stroke="#bae6fd" stroke-width=".9"/>' +
+      '<path d="M24 31 L42 50 Q24 54.5 6 50 Z" fill="url(#ewftIce)" stroke="#e0f7ff" stroke-width="1.15" stroke-linejoin="round"/>' +
+      '<path d="M12.5 44.5 Q18 47.5 24 45.2 Q30 47.5 35.5 44.5 L40.5 49.5 Q32 52.5 24 50.8 Q16 52.5 7.5 49.5 Z" fill="url(#ewftSnow)" opacity=".92"/>' +
+      '<path d="M24 20 L38.5 37.5 Q24 41.5 9.5 37.5 Z" fill="url(#ewftIce)" stroke="#e0f7ff" stroke-width="1.15" stroke-linejoin="round"/>' +
+      '<path d="M14.5 32.5 Q19.5 35.2 24 33.2 Q28.5 35.2 33.5 32.5 L37.2 37 Q30.5 39.6 24 38 Q17.5 39.6 10.8 37 Z" fill="url(#ewftSnow)" opacity=".94"/>' +
+      '<path d="M24 9.5 L34 24.5 Q24 27.6 14 24.5 Z" fill="url(#ewftIce)" stroke="#ffffff" stroke-width="1.15" stroke-linejoin="round"/>' +
+      '<path d="M17.5 19.5 Q21 21.8 24 20.2 Q27 21.8 30.5 19.5 L33.2 23.8 Q28.5 26 24 24.8 Q19.5 26 14.8 23.8 Z" fill="url(#ewftSnow)" opacity=".96"/>' +
+      '<path d="M11 50.5 L12.2 54.5 L13.4 50.5 M34.6 50.5 L35.8 54.8 L37 50.5 M14.5 38.2 L15.4 41.4 L16.3 38.2 M31.7 38.2 L32.6 41.4 L33.5 38.2" fill="#e0f7ff" opacity=".9"/>' +
+      '<circle cx="19" cy="29.5" r="2.1" fill="#ffffff" stroke="#38bdf8" stroke-width=".7"/>' +
+      '<circle cx="29.5" cy="31" r="2.1" fill="#e0f7ff" stroke="#0284c7" stroke-width=".7"/>' +
+      '<circle cx="24" cy="41.5" r="2.3" fill="#ffffff" stroke="#38bdf8" stroke-width=".8"/>' +
+      '<circle cx="15.5" cy="44" r="1.9" fill="#bae6fd" stroke="#ffffff" stroke-width=".6"/>' +
+      '<circle cx="32.5" cy="44" r="1.9" fill="#bae6fd" stroke="#ffffff" stroke-width=".6"/>' +
+      '<circle cx="24" cy="7.5" r="6.8" fill="url(#ewftGlow)"/>' +
+      '<path d="M24 1.5 L25.6 5.8 L30 7.5 L25.6 9.2 L24 13.5 L22.4 9.2 L18 7.5 L22.4 5.8 Z" fill="#ffffff" stroke="#bae6fd" stroke-width=".6"/>' +
+      '</svg>';
+    return '<span class="ewnav-gp">' + svg + '</span>';
+  }
   function glassPinHTML(kind, letter) {
-    var k = kind === 'r' ? 'r' : 'g', c = GP_COL[k], id = 'ewgp' + k;
+    if (kind !== 'r') return frozenTreePinHTML(letter);
+    var k = 'r', c = GP_COL[k], id = 'ewgp' + k;
     var body = 'M22 59C22 59 5.5 39 5.5 22A16.5 16.5 0 1 1 38.5 22C38.5 39 22 59 22 59Z';
     var svg = '<svg viewBox="0 0 44 60" aria-hidden="true"><defs>' +
       '<radialGradient id="' + id + 'b" cx=".36" cy=".26" r=".82"><stop offset="0" stop-color="' + c.a + '" stop-opacity=".98"/><stop offset=".24" stop-color="' + c.b + '" stop-opacity=".88"/><stop offset=".58" stop-color="' + c.c + '" stop-opacity=".82"/><stop offset=".86" stop-color="' + c.d + '" stop-opacity=".9"/><stop offset="1" stop-color="' + c.d + '" stop-opacity=".97"/></radialGradient>' +
@@ -2797,7 +2831,14 @@
       '@keyframes ewgpb{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-1.5px) scale(1.035)}}',
       '@media (prefers-reduced-motion:reduce){.ewgp svg,.ewgp .ewgp-h{animation:none}.ewgp i{animation:none;opacity:.55;transform:scale(.8)}.ewgp i:nth-of-type(n+2){display:none}}',
       '.ewnav-bpin{position:absolute;left:0;top:0;width:0;height:0;z-index:5;pointer-events:none;display:none}',
-      'body:has(.sp-root) .ewnav-bpin{display:none!important}'
+      'body:has(.sp-root) .ewnav-bpin{display:none!important}',
+      /* t788u: unified more-translucent dark glass for top panel, bottom panel, speedometer, and toasts */
+      '.ewnav-panel{background:rgba(8,12,20,.22)!important;-webkit-backdrop-filter:blur(14px) saturate(1.45)!important;backdrop-filter:blur(14px) saturate(1.45)!important;border:1px solid rgba(255,255,255,.15)!important;box-shadow:0 6px 20px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.10)!important;text-shadow:0 1px 3px rgba(0,0,0,.78)}',
+      '.ewnav-time{background:rgba(8,12,20,.20)!important;-webkit-backdrop-filter:blur(14px) saturate(1.45)!important;backdrop-filter:blur(14px) saturate(1.45)!important;border:1px solid rgba(255,255,255,.15)!important;box-shadow:0 6px 20px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.10)!important;text-shadow:0 1px 3px rgba(0,0,0,.82),0 0 8px rgba(0,0,0,.35)}',
+      '.ewnav-speedo{background:rgba(8,12,20,.24)!important;-webkit-backdrop-filter:blur(14px) saturate(1.45)!important;backdrop-filter:blur(14px) saturate(1.45)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 8px 22px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.12)!important;text-shadow:0 1px 3px rgba(0,0,0,.78)}',
+      '.ewnav-toast{background:rgba(8,12,20,.34)!important;-webkit-backdrop-filter:blur(14px) saturate(1.45)!important;backdrop-filter:blur(14px) saturate(1.45)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 8px 24px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.10)!important;text-shadow:0 1px 2px rgba(0,0,0,.75)}',
+      '.ewnav-pincard{background:rgba(8,12,20,.42)!important;-webkit-backdrop-filter:blur(14px) saturate(1.45)!important;backdrop-filter:blur(14px) saturate(1.45)!important;border:1px solid rgba(255,255,255,.18)!important}',
+      '.ewnav-pin svg,.ewnav-apin svg{filter:drop-shadow(0 4px 10px rgba(80,200,255,.45)) drop-shadow(0 2px 4px rgba(0,0,0,.55))}'
     ].join('');
     document.head.appendChild(s);
   }
