@@ -3290,6 +3290,12 @@
       '.ewnav-go::after{content:"";position:absolute;inset:-40% -60%;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.32) 50%,transparent 65%);transform:translateX(-110%);animation:ewnavGoShine 2.8s ease-in-out infinite;pointer-events:none}',
       '@keyframes ewnavGoPulse{0%,100%{box-shadow:0 4px 16px rgba(16,185,129,.48),0 0 0 0 rgba(52,211,153,.45),inset 0 1px 0 rgba(255,255,255,.38);transform:scale(1)}50%{box-shadow:0 6px 26px rgba(16,185,129,.82),0 0 22px 4px rgba(52,211,153,.58),inset 0 1px 0 rgba(255,255,255,.55);transform:scale(1.03)}}',
       '@keyframes ewnavGoShine{0%,45%{transform:translateX(-110%)}100%{transform:translateX(110%)}}',
+      /* t906u: floating high-contrast maneuver hints with no card background */
+      '.ewnav-man{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:none!important;box-shadow:none!important;padding:7px 4px 2px 2px!important;pointer-events:none!important;animation:ewnavManIn .24s ease-out both}',
+      '.ewnav-man .ewnav-mi{border:1.5px solid rgba(255,255,255,.55)!important;box-shadow:0 3px 12px rgba(0,0,0,.82),0 0 14px rgba(47,128,255,.68)!important}',
+      '.ewnav-man .ewnav-md{color:#ffffff!important;font-weight:800!important;text-shadow:-1px -1px 0 rgba(0,0,0,.9),1px -1px 0 rgba(0,0,0,.9),-1px 1px 0 rgba(0,0,0,.9),1px 1px 0 rgba(0,0,0,.9),0 2px 8px rgba(0,0,0,.95),0 0 14px rgba(0,0,0,.85)!important}',
+      '.ewnav-panel .ewnav-mt{color:#ffffff!important;font-weight:700!important;text-shadow:-1px -1px 0 rgba(0,0,0,.9),1px -1px 0 rgba(0,0,0,.9),-1px 1px 0 rgba(0,0,0,.9),1px 1px 0 rgba(0,0,0,.9),0 2px 8px rgba(0,0,0,.95),0 0 14px rgba(0,0,0,.85)!important}',
+      '@keyframes ewnavManIn{0%{opacity:0;transform:translateY(-4px)}100%{opacity:1;transform:translateY(0)}}',
       /* t878u: compact landscape HUD — 2-row top panel (A -> B on row 1, maneuver on row 2) and single-row bottom bar */
       '.ewnav-panel{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:none!important;box-shadow:none!important;overflow:visible!important}',
       '.ewnav-card{width:100%;box-sizing:border-box;border-radius:15px;background:rgba(8,12,20,.10);-webkit-backdrop-filter:blur(8px) saturate(1.35);backdrop-filter:blur(8px) saturate(1.35);border:1px solid rgba(255,255,255,.18);box-shadow:0 4px 18px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.14);overflow:hidden}',
@@ -3330,7 +3336,7 @@
       '<svg class="to" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 12h15M14 6.5l5.5 5.5-5.5 5.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
       '<span class="ab"><i class="ib">B</i><b class="bn"></b></span><span class="sp"></span>' +
       '<button type="button" class="ewnav-ib ewnav-mute"></button><button type="button" class="ewnav-ib ewnav-cancel" aria-label="✕"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>' +
-      '<div class="ewnav-man"><div class="ewnav-mi"></div><div class="ewnav-md"></div><div class="ewnav-mt"></div></div></div><div class="ewnav-lanes" style="display:none"></div>';
+      '</div><div class="ewnav-man"><div class="ewnav-mi"></div><div class="ewnav-md"></div><div class="ewnav-mt"></div></div><div class="ewnav-lanes" style="display:none"></div>';
     document.body.appendChild(panel);
     ui.panel = panel;
     ui.an = panel.querySelector('.an'); ui.bn = panel.querySelector('.bn');
