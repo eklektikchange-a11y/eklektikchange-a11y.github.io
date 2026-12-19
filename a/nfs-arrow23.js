@@ -251,6 +251,9 @@
     var st = null;
     try { st = navApi.state(); } catch (e) {}
     if (!st || !st.routeOn) return false;
+    var ad = null;
+    try { if (navApi.arrowData) ad = navApi.arrowData(); } catch (e) {}
+    if (!ad || !ad.navStarted) return false;
     var m = window.__map;
     if (m && m.getZoom) {
       try { if (m.getZoom() < 4.5) return false; } catch (e) {}

@@ -2261,6 +2261,7 @@
     updateGoBtn();
     paintTime();
     followCamera(true);
+    try { if (window.__ewNfsArrow && window.__ewNfsArrow.refresh) window.__ewNfsArrow.refresh(); } catch (e) {}
     setTimeout(railFit, 80);
   }
   function followTick() {
