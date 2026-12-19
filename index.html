@@ -147,7 +147,7 @@ button{-webkit-appearance:none;appearance:none}
 .sp-occ{position:absolute;left:50%;top:var(--cy);width:calc(var(--S) * 1.25);aspect-ratio:820/800;transform:translate(-50%,-50%);pointer-events:none;overflow:visible}
 .sp-pbox video,.sp-pbox img{object-fit:contain;display:block}
 .sp-tw{position:absolute;left:0;right:0;top:var(--cy);height:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
-.sp-title{text-align:center;font:400 31px/1.22 "Josefin Sans",sans-serif;letter-spacing:.3em;text-indent:.3em;color:#fbf8f1;text-transform:uppercase;white-space:nowrap;text-shadow:0 0 3px rgba(0,0,0,.95),0 1px 10px rgba(0,0,0,.85),0 0 26px rgba(4,10,30,.9),0 0 34px rgba(120,190,255,.55);pointer-events:none;animation:spin 1.6s ease both}
+.sp-title{text-align:center;font:400 31px/1.22 "Josefin Sans",sans-serif;letter-spacing:.3em;text-indent:.3em;color:#fbf8f1;text-transform:uppercase;white-space:nowrap;text-shadow:0 0 3px rgba(0,0,0,.95),0 1px 10px rgba(0,0,0,.85),0 0 26px rgba(4,10,30,.9),0 0 34px rgba(120,190,255,.55);pointer-events:none;opacity:1}
 .sp-tap{position:absolute;left:0;right:0;bottom:calc(78px + env(safe-area-inset-bottom, 0px));display:flex;justify-content:center;pointer-events:none;animation:spgoin 1s .9s ease both}.sp-go{pointer-events:auto;-webkit-appearance:none;appearance:none;margin:0;padding:16px 28px;min-width:260px;min-height:52px;max-width:calc(100vw - 32px);border:0;border-radius:0;background:transparent;box-shadow:none;outline:none;color:#f4f1ea;font:400 13px "Josefin Sans",sans-serif;letter-spacing:.16em;text-indent:.16em;text-transform:uppercase;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;white-space:normal;line-height:1.5;animation:spgo 3s 1.9s ease-in-out infinite both;transition:transform .15s ease}.sp-go:active{transform:scale(.97)}.sp-go:focus-visible{outline:1px solid rgba(170,215,255,.6);outline-offset:-4px}@keyframes spgoin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@keyframes spgo{0%,100%{opacity:.6;text-shadow:0 0 6px rgba(120,190,255,.25),0 0 2px rgba(0,0,0,.9)}50%{opacity:1;text-shadow:0 0 14px rgba(140,205,255,.75),0 0 28px rgba(90,170,255,.35),0 0 2px rgba(0,0,0,.9)}}
 @keyframes spin{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:none}}
 @keyframes sptap{0%,100%{opacity:.35}50%{opacity:.95}}
@@ -377,7 +377,7 @@ function late(){pf("music-b64");setTimeout(grb,1500);window.__loadTR();setTimeou
 fetch("a/cur-img.json").then(function(r){return r.text()}).then(function(t){var e=document.createElement("script");e.type="application/json";e.id="cur-img";e.text=t;document.body.appendChild(e);window.dispatchEvent(new Event("asset:cur-img"))}).catch(function(){})},400)}
 var TRL=0;window.__loadTR=function(){if(TRL)return;TRL=1;var e=document.createElement("script");e.src="a/tr.js";e.async=true;document.body.appendChild(e)};
 var lg="ru";try{lg=localStorage.getItem("ew_lang")||"ru"}catch(e){}
-var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).concat(["ewpins.js","ewcompass.js","app.js","addr700.js","baikonur23.js","gas23.js","iss23.js","ports23.js","places23.js","nav23.js","nfs-arrow23.js"]);if(lg!="ru")TRL=1;L.forEach(function(f,i){var e=document.createElement("script");e.src="a/"+f+(f==="app.js"?"?v=t886u":f==="addr700.js"?"?v=t886u":(f==="ewpins.js"?"?v=t800u":(f==="tr.js"||f==="ewcompass.js"?"?v=t648u":(f==="iss23.js"?"?v=t666u":(f==="baikonur23.js"?"?v=t558u":(f==="gas23.js"?"?v=t755u":(f==="places23.js"?"?v=t695u":(f==="ports23.js"?"?v=t755u":(f==="nav23.js"?"?v=t886u":(f==="nfs-arrow23.js"?"?v=t777u":""))))))))));e.async=false;if(i==L.length-1)e.onload=e.onerror=after;document.body.appendChild(e)});})();</script><script>window.__ewAstroTap=function(){
+var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).concat(["ewpins.js","ewcompass.js","app.js","addr700.js","baikonur23.js","gas23.js","iss23.js","ports23.js","places23.js","nav23.js","nfs-arrow23.js"]);if(lg!="ru")TRL=1;L.forEach(function(f,i){var e=document.createElement("script");e.src="a/"+f+(f==="app.js"?"?v=t886u":f==="addr700.js"?"?v=t886u":(f==="ewpins.js"?"?v=t800u":(f==="tr.js"||f==="ewcompass.js"?"?v=t648u":(f==="iss23.js"?"?v=t666u":(f==="baikonur23.js"?"?v=t558u":(f==="gas23.js"?"?v=t755u":(f==="places23.js"?"?v=t695u":(f==="ports23.js"?"?v=t755u":(f==="nav23.js"?"?v=t889u":(f==="nfs-arrow23.js"?"?v=t777u":""))))))))));e.async=false;if(i==L.length-1)e.onload=e.onerror=after;document.body.appendChild(e)});})();</script><script>window.__ewAstroTap=function(){
   try{if(window.J&&J.unlock)J.unlock()}catch(e){}
   var go=function(){window.__astro23&&window.__astro23.onHelmet()};
   if(window.__astro23){go();return}
@@ -389,7 +389,7 @@ var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).conca
   s.onerror=function(){window.__astroLd=null};
   document.head.appendChild(s);
 };
-window.__ewBuild='t886u2';if('serviceWorker' in navigator){
+window.__ewBuild='t889u';if('serviceWorker' in navigator){
   /* t749u: a new version no longer reloads the page under the user's hands (looked like a crash/restart after every deploy).
      It is used from the next launch; a page left in the background 30+ min reloads on return (never during a route or in space mode). */
   var __ewReloading=false,__ewUpd=false,__ewHidAt=0,__ewChk=0;
