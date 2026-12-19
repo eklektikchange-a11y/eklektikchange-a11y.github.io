@@ -137,18 +137,27 @@
     // Organic winter breeze with variable gusts (never mechanical)
     var gust = 0.58 + 0.28 * Math.sin(t * 0.62 + 0.3) + 0.14 * Math.sin(t * 1.48 + 1.2);
 
-    // t868u: exact transparent gap split between conical tail+pom-pom (top) and static body+cuff (bottom)
+    // t907u: pixel-verified transparent gap split between tail+pom-pom (top) and static body+cuff (bottom)
+    // Guaranteed zero overlap with pom-pom left edge (u=0.745..0.775) or red velvet fold (u=0.69..0.71)
+    var SPLIT_PTS = [
+      [0.682, 0.289], [0.690, 0.295], [0.700, 0.306], [0.710, 0.325],
+      [0.720, 0.380], [0.735, 0.425], [0.745, 0.482], [0.750, 0.492],
+      [0.756, 0.514], [0.765, 0.538], [0.780, 0.557], [0.800, 0.582],
+      [0.830, 0.602], [0.860, 0.640], [1.000, 0.640]
+    ];
     function splitV(u) {
-      if (u <= 0.66) return 0.30;
-      if (u <= 0.74) return 0.30 + ((u - 0.66) / 0.08) * 0.11;
-      if (u <= 0.78) return 0.41 + ((u - 0.74) / 0.04) * 0.15;
-      return 0.60;
+      if (u <= SPLIT_PTS[0][0]) return SPLIT_PTS[0][1];
+      for (var j = 0; j < SPLIT_PTS.length - 1; j++) {
+        var a = SPLIT_PTS[j], b = SPLIT_PTS[j + 1];
+        if (u <= b[0]) return a[1] + ((u - a[0]) / (b[0] - a[0])) * (b[1] - a[1]);
+      }
+      return SPLIT_PTS[SPLIT_PTS.length - 1][1];
     }
     function offsetAt(u) {
       var dx = 0, dy = 0;
-      // Strictly conical tail (0.66..0.79) + rigid pom-pom (u >= 0.79) move in the wind.
-      if (u > 0.66) {
-        var k = Math.min(1, (u - 0.66) / 0.13);
+      // Strictly conical tail (0.682..0.745) + rigid pom-pom (u >= 0.745) move in the wind.
+      if (u > 0.682) {
+        var k = Math.min(1, (u - 0.682) / 0.068);
         var wgt = k * k * k * (10 - 15 * k + 6 * k * k);
         var waveY = Math.sin(t * 2.15 - k * 1.35 + 0.6) * 0.68 + Math.sin(t * 3.70 - k * 1.9 + 2.0) * 0.32;
         var waveX = Math.sin(t * 1.75 + 0.4) * 0.70 + Math.sin(t * 3.05 + 1.5) * 0.30;
@@ -159,9 +168,9 @@
     }
 
     // Draw static crown & full white fur cuff first (100% still)
-    var cutU = 0.66;
+    var cutU = 0.682;
     c.drawImage(hatImg, 0, 0, iw * cutU + 1, ih, anchorX, anchorY, drawW * cutU + 0.8, drawH);
-    var tailCols = 24;
+    var tailCols = 64;
     var prevX = anchorX + cutU * drawW;
     for (var i = 0; i < tailCols; i++) {
       var u0 = cutU + (1 - cutU) * (i / tailCols);
