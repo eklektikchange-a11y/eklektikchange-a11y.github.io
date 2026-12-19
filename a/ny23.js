@@ -106,12 +106,12 @@
   function drawSantaHat(c, drop, t) {
     if (!hatReady || !hatImg.naturalWidth) return;
     var R = drop.r;
-    var drawW = R * 1.48;
+    var drawW = R * 1.22;
     var aspect = hatImg.naturalHeight / hatImg.naturalWidth;
     var drawH = drawW * aspect;
 
     c.save();
-    c.translate(drop.cx + R * 0.11, drop.cy - R * 0.86);
+    c.translate(drop.cx + R * 0.10, drop.cy - R * 0.87);
     c.rotate(0.20);
 
     // 1. Soft spherical contact shadow on the drop crown
@@ -137,34 +137,52 @@
     // Organic winter breeze with variable gusts (never mechanical)
     var gust = 0.58 + 0.28 * Math.sin(t * 0.62 + 0.3) + 0.14 * Math.sin(t * 1.48 + 1.2);
 
+    // t868u: exact transparent gap split between conical tail+pom-pom (top) and static body+cuff (bottom)
+    function splitV(u) {
+      if (u <= 0.66) return 0.30;
+      if (u <= 0.74) return 0.30 + ((u - 0.66) / 0.08) * 0.11;
+      if (u <= 0.78) return 0.41 + ((u - 0.74) / 0.04) * 0.15;
+      return 0.60;
+    }
     function offsetAt(u) {
       var dx = 0, dy = 0;
-      // Hat crown & fur cuff (u <= 0.62) stay completely still on the planet.
-      // Tail (0.62..0.78) flutters smoothly in the wind; pom-pom (u >= 0.78) moves rigidly at constant size.
-      if (u > 0.62) {
-        var k = Math.min(1, (u - 0.62) / 0.16);
+      // Strictly conical tail (0.66..0.79) + rigid pom-pom (u >= 0.79) move in the wind.
+      if (u > 0.66) {
+        var k = Math.min(1, (u - 0.66) / 0.13);
         var wgt = k * k * k * (10 - 15 * k + 6 * k * k);
         var waveY = Math.sin(t * 2.15 - k * 1.35 + 0.6) * 0.68 + Math.sin(t * 3.70 - k * 1.9 + 2.0) * 0.32;
         var waveX = Math.sin(t * 1.75 + 0.4) * 0.70 + Math.sin(t * 3.05 + 1.5) * 0.30;
-        dy = waveY * wgt * gust * drawH * 0.088;
-        dx = waveX * wgt * gust * drawW * 0.036;
+        dy = waveY * wgt * gust * drawH * 0.082;
+        dx = waveX * wgt * gust * drawW * 0.032;
       }
       return { dx: dx, dy: dy };
     }
 
-    var prevX = anchorX;
-    for (var i = 0; i < cols; i++) {
-      var u0 = i / cols;
-      var u1 = (i + 1) / cols;
+    // Draw static crown & full white fur cuff first (100% still)
+    var cutU = 0.66;
+    c.drawImage(hatImg, 0, 0, iw * cutU + 1, ih, anchorX, anchorY, drawW * cutU + 0.8, drawH);
+    var tailCols = 24;
+    var prevX = anchorX + cutU * drawW;
+    for (var i = 0; i < tailCols; i++) {
+      var u0 = cutU + (1 - cutU) * (i / tailCols);
+      var u1 = cutU + (1 - cutU) * ((i + 1) / tailCols);
       var um = (u0 + u1) * 0.5;
+      var sv = splitV(um);
+      var sx0 = Math.max(0, u0 * iw - 0.5);
+      var sx1 = Math.min(iw, u1 * iw + 0.5);
+      var sw = sx1 - sx0;
+      // Bottom half (body + right fur cuff): 100% static
+      var syBot = sv * ih;
+      var dxStat = anchorX + u0 * drawW;
+      var dwStat = (u1 - u0) * drawW + 1.0;
+      c.drawImage(hatImg, sx0, syBot, sw, ih - syBot, dxStat - 0.4, anchorY + sv * drawH, dwStat, (1 - sv) * drawH);
+      // Top half (conical tail + pom-pom): natural wind flutter
       var oM = offsetAt(um);
       var o1 = offsetAt(u1);
       var nextX = anchorX + u1 * drawW + o1.dx;
       if (nextX < prevX + 0.5) nextX = prevX + 0.5;
-      var sx0 = Math.max(0, u0 * iw - 0.5);
-      var sx1 = Math.min(iw, u1 * iw + 0.5);
-      var dw = (nextX - prevX) + 1.1;
-      c.drawImage(hatImg, sx0, 0, sx1 - sx0, ih, prevX - 0.4, anchorY + oM.dy, dw, drawH);
+      var dwTop = (nextX - prevX) + 1.1;
+      c.drawImage(hatImg, sx0, 0, sw, syBot, prevX - 0.4, anchorY + oM.dy, dwTop, sv * drawH);
       prevX = nextX;
     }
 
@@ -238,7 +256,7 @@
 
       var slope = Math.cos(u * Math.PI) * (sag * Math.PI / span);
       // t862u: gentle natural wind sway on select bulbs only (others hang still)
-      var swayAmp = (i === 1 ? 0.15 : i === 2 ? 0.08 : i === 4 ? 0.17 : i === 7 ? 0.14 : 0);
+      var swayAmp = (i === 1 ? 0.24 : i === 2 ? 0.15 : i === 4 ? 0.28 : i === 6 ? 0.19 : i === 7 ? 0.23 : 0);
       var windTilt = 0;
       if (swayAmp) {
         var bGust = 0.55 + 0.30 * Math.sin(t * 0.62 + i * 0.7) + 0.15 * Math.sin(t * 1.45 + i * 1.3);
