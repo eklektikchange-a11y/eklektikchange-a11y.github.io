@@ -3229,7 +3229,11 @@
       '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-sum{font-size:14.5px!important;margin-top:5px!important;padding-top:5px!important}',
       '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-go{height:60px!important;min-width:130px!important;padding:0 20px!important;border-radius:18px!important;font-size:20px!important;font-weight:800!important;letter-spacing:.01em!important;align-self:flex-start!important;margin-left:8px!important}',
       /* t845u: lighter, more transparent glass across all nav banners and cards with crisp text shadow */
-      '.ewnav-panel,.ewnav-time,.ewnav-toast,.ewnav-pincard,.ewnav-speedo,.ewnav-asheet,.ewnav-pickbar{background:rgba(8,12,20,.10)!important;-webkit-backdrop-filter:blur(8px) saturate(1.35)!important;backdrop-filter:blur(8px) saturate(1.35)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 4px 18px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.14)!important;text-shadow:0 1px 3px rgba(0,0,0,.92),0 0 8px rgba(0,0,0,.48)}'
+      '.ewnav-panel,.ewnav-time,.ewnav-toast,.ewnav-pincard,.ewnav-speedo,.ewnav-asheet,.ewnav-pickbar{background:rgba(8,12,20,.10)!important;-webkit-backdrop-filter:blur(8px) saturate(1.35)!important;backdrop-filter:blur(8px) saturate(1.35)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 4px 18px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.14)!important;text-shadow:0 1px 3px rgba(0,0,0,.92),0 0 8px rgba(0,0,0,.48)}',
+      /* t853u: no outer wrapper panel when Poikhaly button is visible — separate glass info card + standalone Poikhaly button */
+      '.ewnav-time:has(.ewnav-go[style*="flex"]){background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:none!important;box-shadow:none!important;padding:0!important;gap:8px!important;align-items:stretch!important}',
+      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-tl{padding:8px 11px 8px 12px!important;border-radius:16px!important;background:rgba(8,12,20,.10)!important;-webkit-backdrop-filter:blur(8px) saturate(1.35)!important;backdrop-filter:blur(8px) saturate(1.35)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 4px 18px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.14)!important}',
+      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-go{margin-left:0!important;height:auto!important;min-height:60px!important;align-self:stretch!important;border-radius:16px!important}'
     ].join('');
     document.head.appendChild(s);
   }
