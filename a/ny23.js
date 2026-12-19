@@ -237,7 +237,14 @@
       var power = Math.min(1, 0.24 + twinkle * 0.14 + wave * 0.76);
 
       var slope = Math.cos(u * Math.PI) * (sag * Math.PI / span);
-      var tilt = Math.atan(slope) * 0.45;
+      // t862u: gentle natural wind sway on select bulbs only (others hang still)
+      var swayAmp = (i === 1 ? 0.15 : i === 2 ? 0.08 : i === 4 ? 0.17 : i === 7 ? 0.14 : 0);
+      var windTilt = 0;
+      if (swayAmp) {
+        var bGust = 0.55 + 0.30 * Math.sin(t * 0.62 + i * 0.7) + 0.15 * Math.sin(t * 1.45 + i * 1.3);
+        windTilt = (Math.sin(t * (2.15 + (i % 3) * 0.32) + i * 1.9) * 0.72 + Math.sin(t * 3.55 + i * 2.7) * 0.28) * swayAmp * bGust;
+      }
+      var tilt = Math.atan(slope) * 0.45 + windTilt;
 
       c.save();
       c.translate(bx, wy);
