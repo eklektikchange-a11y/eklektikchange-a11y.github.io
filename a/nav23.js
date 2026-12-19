@@ -2943,6 +2943,7 @@
       '.ewnav-ab{padding:5px 8px 5px 10px!important;column-gap:6px!important;row-gap:2px!important;font-size:15.5px!important}',
       '.ewnav-ab i{width:19px!important;height:19px!important;font-size:11px!important;line-height:19px!important}',
       '.ewnav-ib{width:32px!important;height:32px!important;border-radius:16px!important}',
+      '.ewnav-panel .ewnav-cancel{width:42px!important;height:42px!important;border-radius:50%!important;font-size:21px!important;line-height:1!important;font-weight:700!important;color:#f8fafc!important}',
       '.ewnav-man{padding:5px 10px 6px 8px!important;gap:8px!important}',
       '.ewnav-mi{width:38px!important;height:38px!important;border-radius:10px!important}',
       '.ewnav-mi svg{width:25px!important;height:25px!important}',
