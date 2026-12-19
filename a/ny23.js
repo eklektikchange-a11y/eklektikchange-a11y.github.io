@@ -147,12 +147,13 @@
         dy += Math.sin(t * 1.35 + u * 5.0) * cw * drawH * 0.0022;
       }
 
-      // Independent lively wind flutter strictly on the hanging tail & pom-pom (u > 0.60, zero pull on cuff)
+      // t846u: wind flutter on hanging tail (0.60..0.78), then rigid constant-size motion for the pom-pom (u >= 0.78)
+      // Clamping k at 1 for u >= 0.78 guarantees zero horizontal stretching/squashing of the pom-pom ball.
       if (u > 0.60) {
-        var k = Math.min(1, (u - 0.60) / 0.40);
-        var wgt = k * k * k * (10 - 15 * k + 6 * k * k); // smootherstep: zero slope at hinge, full sway at pom-pom
-        dy += (Math.sin(t * 2.35 - k * 2.6 + 0.7) * 0.66 + Math.sin(t * 4.10 - k * 4.2 + 1.9) * 0.34) * wgt * gust * drawH * 0.095;
-        dx += (Math.cos(t * 1.80 - k * 2.1 + 0.4) * 0.64 + Math.sin(t * 3.35 - k * 3.5 + 1.3) * 0.36) * wgt * gust * drawW * 0.048;
+        var k = Math.min(1, (u - 0.60) / 0.18);
+        var wgt = k * k * k * (10 - 15 * k + 6 * k * k); // smootherstep along tail, flat 1.0 across entire pom-pom
+        dy += (Math.sin(t * 2.25 - k * 1.1 + 0.7) * 0.70 + Math.sin(t * 3.85 - k * 1.6 + 1.9) * 0.30) * wgt * gust * drawH * 0.072;
+        dx += (Math.sin(t * 1.85 + 0.5) * 0.72 + Math.sin(t * 3.20 + 1.4) * 0.28) * wgt * gust * drawW * 0.032;
       }
 
       return { dx: dx, dy: dy };
