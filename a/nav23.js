@@ -1874,11 +1874,12 @@
     ui.mute.title = ui.mute.getAttribute('aria-label');
     ui.mute.classList.toggle('off', !voiceOn);
   }
-  var HOURGLASS_SVG = '<svg class="ewnav-hg" viewBox="0 0 20 20" width="15" height="15" aria-hidden="true">' +
-    '<path d="M5 2.5h10M5 17.5h10M6 2.5v2.2c0 2.2 4 4.1 4 5.3s-4 3.1-4 5.3v2.2M14 2.5v2.2c0 2.2-4 4.1-4 5.3s4 3.1 4 5.3v2.2" fill="none" stroke="#93c5fd" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>' +
-    '<path class="ewnav-hg-top" d="M7.3 4.2h5.4c0 1.6-1.4 3.1-2.7 4-1.3-.9-2.7-2.4-2.7-4z" fill="#fde68a"/>' +
-    '<path class="ewnav-hg-bot" d="M7.3 15.8h5.4c0-1.6-1.4-3.1-2.7-4-1.3.9-2.7 2.4-2.7 4z" fill="#fde68a"/>' +
-    '<line class="ewnav-hg-stream" x1="10" y1="9.6" x2="10" y2="15.2" stroke="#fde68a" stroke-width="1.15" stroke-linecap="round"/>' +
+  /* t831u: high-contrast crisp hourglass with bright golden sand and animated falling stream */
+  var HOURGLASS_SVG = '<svg class="ewnav-hg" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">' +
+    '<path class="ewnav-hg-top" d="M6.8 3.8h6.4c0 2.0-1.6 3.7-3.2 4.8-1.6-1.1-3.2-2.8-3.2-4.8z" fill="#facc15"/>' +
+    '<path class="ewnav-hg-bot" d="M6.8 16.2h6.4c0-2.0-1.6-3.7-3.2-4.8-1.6 1.1-3.2 2.8-3.2 4.8z" fill="#f59e0b"/>' +
+    '<line class="ewnav-hg-stream" x1="10" y1="9.4" x2="10" y2="15.8" stroke="#fef08a" stroke-width="1.9" stroke-dasharray="2.1 1.7" stroke-linecap="round"/>' +
+    '<path d="M4.6 2.2h10.8M4.6 17.8h10.8M5.8 2.2v2.4c0 2.3 4.2 4.2 4.2 5.4s-4.2 3.1-4.2 5.4v2.4M14.2 2.2v2.4c0 2.3-4.2 4.2-4.2 5.4s4.2 3.1 4.2 5.4v2.4" fill="none" stroke="#ffffff" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>' +
     '</svg>';
   function paintTime() {
     if (!ui.time) return;
@@ -3114,12 +3115,14 @@
       '.ewnav-time .ewnav-tr .ewnav-sep{color:rgba(200,218,240,.55)!important;font-weight:600!important;font-size:1em!important;margin:0 1px}',
       '.ewnav-time .ewnav-sum{margin-top:3px!important;padding-top:3px!important;font-size:12px!important;gap:8px!important;border-top:1px solid rgba(255,255,255,.14)!important}',
       '.ewnav-time .ewnav-go{margin-left:4px!important;height:36px!important;padding:0 14px!important;border-radius:18px!important;font-size:14.5px!important;flex:none!important}',
-      '.ewnav-hg{flex:none;display:inline-block;width:1.05em!important;height:1.05em!important;vertical-align:middle;transform-origin:50% 50%;animation:ewhgflip 4.2s ease-in-out infinite}',
-      '.ewnav-hg-top{transform-box:fill-box;transform-origin:50% 100%;animation:ewhgtop 4.2s linear infinite}',
-      '.ewnav-hg-bot{transform-box:fill-box;transform-origin:50% 100%;animation:ewhgbot 4.2s linear infinite}',
-      '.ewnav-hg-stream{animation:ewhgstr 4.2s linear infinite}',
-      '.ewnav-hg-idle,.ewnav-hg-idle .ewnav-hg-top,.ewnav-hg-idle .ewnav-hg-bot{animation:none!important}',
-      '.ewnav-hg-idle .ewnav-hg-stream{animation:none!important;opacity:0!important}',
+      '.ewnav-hg{flex:none;display:inline-block;width:1.12em!important;height:1.12em!important;vertical-align:middle;transform-origin:50% 50%;filter:drop-shadow(0 1px 2.5px rgba(0,0,0,.95)) drop-shadow(0 0 7px rgba(250,204,21,.55));animation:ewhgflip 3.0s ease-in-out infinite}',
+      '.ewnav-hg-top{transform-box:fill-box;transform-origin:50% 100%;animation:ewhgtop 3.0s linear infinite}',
+      '.ewnav-hg-bot{transform-box:fill-box;transform-origin:50% 100%;animation:ewhgbot 3.0s linear infinite}',
+      '.ewnav-hg-stream{animation:ewhgstr 3.0s linear infinite,ewhgflow .42s linear infinite}',
+      '.ewnav-hg-idle{animation-duration:3.8s}',
+      '.ewnav-hg-idle .ewnav-hg-top,.ewnav-hg-idle .ewnav-hg-bot{animation-duration:3.8s}',
+      '.ewnav-hg-idle .ewnav-hg-stream{animation:ewhgstr 3.8s linear infinite,ewhgflow .52s linear infinite}',
+      '@keyframes ewhgflow{from{stroke-dashoffset:0}to{stroke-dashoffset:-7.6}}',
       '.ewnav-chip{display:inline-flex!important;align-items:center!important;gap:4px!important;padding:2px 7px!important;border-radius:8px!important;line-height:1.15!important;letter-spacing:.01em!important}',
       '.ewnav-chip-eta{background:rgba(255,255,255,.15)!important;border:1px solid rgba(255,255,255,.26)!important;color:#fff!important}',
       '.ewnav-chip-dur{background:rgba(253,230,138,.16)!important;border:1px solid rgba(253,230,138,.36)!important;color:#fde68a!important}',
@@ -3157,7 +3160,7 @@
       '.ewnav-time .ewnav-tr{font-size:19px;gap:6px!important;line-height:1.2!important;padding:0!important;border:none!important}',
       '.ewnav-time .ewnav-tr span.ewnav-lb{font-size:.94em!important;font-weight:500!important;color:#dce6f4!important}',
       '.ewnav-time .ewnav-tr .ewnav-v{font-size:1.06em!important;font-weight:750!important;display:inline-flex!important;align-items:center!important;gap:4px!important}',
-      '.ewnav-time .ewnav-tr .ewnav-eta-v{color:#fff!important}',
+      '.ewnav-time .ewnav-tr .ewnav-eta-v{color:#ffffff!important;font-size:1.16em!important;font-weight:850!important;letter-spacing:.02em!important;text-shadow:0 2px 5px rgba(0,0,0,.98),0 0 12px rgba(255,255,255,.45)!important}',
       '.ewnav-time .ewnav-tr .ewnav-dur-v,.ewnav-time .ewnav-tr .ewnav-dur-v b{color:#fde68a!important;font-size:1em!important;font-weight:750!important}',
       '.ewnav-time .ewnav-tr .ewnav-dist-v{color:#e0f2fe!important}',
       '.ewnav-time .ewnav-tr .ewnav-left-v{color:#a7f3d0!important}',
