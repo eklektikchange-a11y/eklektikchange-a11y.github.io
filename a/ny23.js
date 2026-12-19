@@ -507,33 +507,52 @@
     bc.setTransform(DPR, 0, 0, DPR, 0, 0);
     bc.clearRect(0, 0, drawW + pad * 2, drawH + pad * 2);
 
-    var strips = 26;
     var hasRipples = hatRipples.length > 0;
-    for (var i = 0; i < strips; i++) {
-      var u0 = i / strips;
-      var u1 = (i + 1) / strips;
-      var um = (u0 + u1) * 0.5;
-      var rDispY = 0;
-      var rStretchX = 0;
-      if (hasRipples) {
+    if (!hasRipples) {
+      // Seamless single draw at idle — zero strip seams
+      bc.drawImage(hatImg, 0, 0, iw, ih, pad, pad, drawW, drawH);
+    } else {
+      // Continuous-edge mesh strips during touch ripples so neighboring strips can never open a seam
+      var strips = 28;
+      var dispYAt = function (u) {
+        var dy = 0;
         for (var r = 0; r < hatRipples.length; r++) {
           var rp = hatRipples[r];
           var age = t - rp.t0;
           if (age < 0 || age > 1.55) continue;
           var env = Math.exp(-age * 2.35) * Math.min(1, age * 18);
-          var dist = Math.abs((0.86 - um) - age * 1.15);
+          var dist = Math.abs((0.86 - u) - age * 1.15);
           var ring = Math.exp(-dist * dist * 16);
-          var wave = Math.sin((0.86 - um) * 24 - age * 22);
-          var clothFlex = 0.25 + 0.75 * Math.max(0, 1 - um * 0.9);
-          rDispY += wave * ring * env * R * 0.042 * clothFlex;
-          rStretchX += Math.cos((0.86 - um) * 24 - age * 22) * ring * env * drawW * 0.018 * clothFlex;
+          var wave = Math.sin((0.86 - u) * 20 - age * 20);
+          var clothFlex = 0.22 + 0.78 * Math.max(0, 1 - u * 0.9);
+          dy += wave * ring * env * R * 0.028 * clothFlex;
         }
+        return dy;
+      };
+      var prevY = pad + dispYAt(0);
+      for (var i = 0; i < strips; i++) {
+        var u0 = i / strips;
+        var u1 = (i + 1) / strips;
+        var um = (u0 + u1) * 0.5;
+        var nextY = pad + u1 * drawH + dispYAt(u1);
+        if (nextY < prevY + 0.5) nextY = prevY + 0.5;
+        var rStretchX = 0;
+        for (var r = 0; r < hatRipples.length; r++) {
+          var rp2s = hatRipples[r];
+          var ageS = t - rp2s.t0;
+          if (ageS < 0 || ageS > 1.55) continue;
+          var envS = Math.exp(-ageS * 2.35) * Math.min(1, ageS * 18);
+          var distS = Math.abs((0.86 - um) - ageS * 1.15);
+          var ringS = Math.exp(-distS * distS * 16);
+          var clothFlexS = 0.22 + 0.78 * Math.max(0, 1 - um * 0.9);
+          rStretchX += Math.cos((0.86 - um) * 20 - ageS * 20) * ringS * envS * drawW * 0.016 * clothFlexS;
+        }
+        var sy0 = Math.max(0, u0 * ih - 0.5);
+        var sy1 = Math.min(ih, u1 * ih + 0.5);
+        var dh = (nextY - prevY) + 1.5;
+        bc.drawImage(hatImg, 0, sy0, iw, sy1 - sy0, pad - rStretchX * 0.5, prevY - 0.5, drawW + rStretchX, dh);
+        prevY = nextY;
       }
-      var sy0 = u0 * ih;
-      var sh = (u1 - u0) * ih;
-      var dy0 = pad + u0 * drawH + rDispY;
-      var dh = (u1 - u0) * drawH + 1.3;
-      bc.drawImage(hatImg, 0, sy0, iw, sh, pad - rStretchX * 0.5, dy0, drawW + rStretchX, dh);
     }
 
     // 3. Dynamic crushed-velvet fold creases & specular shimmer spreading with each ripple (clipped strictly to hat alpha!)
