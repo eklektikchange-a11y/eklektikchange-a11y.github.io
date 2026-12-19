@@ -107,6 +107,90 @@
   var map = null;
   var watchId = null;
   var pos = null;          // {lat, lon, acc, heading, speed, t}
+  /* t828u: calibrated compass + gyroscope heading with tilt damping and GPS-bias auto-calibration */
+  var sensor = {
+    started: false,
+    rawHdg: null,      // raw magnetic compass heading (deg, 0..360)
+    smoothHdg: null,   // low-pass filtered compass heading
+    bias: 0,           // auto-calibrated offset (GPS true heading - compass heading) for in-car metal interference
+    acc: null,         // compass accuracy in degrees
+    lastPaint: 0,
+    tiltBeta: 0,
+    tiltGamma: 0
+  };
+  function normDeg(a) { return ((a % 360) + 360) % 360; }
+  function angDelta(to, from) { return ((to - from) % 360 + 540) % 360 - 180; }
+  function screenAng() {
+    try {
+      if (screen && screen.orientation && typeof screen.orientation.angle === 'number') return screen.orientation.angle;
+      if (typeof window.orientation === 'number') return window.orientation;
+    } catch (e) {}
+    return 0;
+  }
+  function onOrient(e) {
+    if (!e) return;
+    var h = null;
+    if (typeof e.webkitCompassHeading === 'number' && isFinite(e.webkitCompassHeading) && e.webkitCompassHeading >= 0) {
+      var acc = (typeof e.webkitCompassAccuracy === 'number' && isFinite(e.webkitCompassAccuracy)) ? e.webkitCompassAccuracy : 15;
+      if (acc < 0 || acc > 40) return; // ignore uncalibrated/wild magnetic spikes
+      sensor.acc = acc;
+      h = normDeg(e.webkitCompassHeading + screenAng());
+    } else if (e.absolute === true && typeof e.alpha === 'number' && isFinite(e.alpha)) {
+      h = normDeg(360 - e.alpha + screenAng());
+    }
+    if (h == null) return;
+    if (typeof e.beta === 'number' && isFinite(e.beta)) sensor.tiltBeta = e.beta;
+    if (typeof e.gamma === 'number' && isFinite(e.gamma)) sensor.tiltGamma = e.gamma;
+    sensor.rawHdg = h;
+    // Stronger damping when phone is tilted upright in a car mount (gyroscope stabilization)
+    var steep = Math.abs(sensor.tiltBeta) > 48 || Math.abs(sensor.tiltGamma) > 35;
+    var alpha = steep ? 0.14 : 0.24;
+    if (sensor.smoothHdg == null) sensor.smoothHdg = h;
+    else {
+      var d = angDelta(h, sensor.smoothHdg);
+      if (Math.abs(d) > 1.2) sensor.smoothHdg = normDeg(sensor.smoothHdg + d * alpha);
+    }
+    var now = Date.now();
+    if (now - sensor.lastPaint >= 55) {
+      sensor.lastPaint = now;
+      if (pos && map && ui.dot) placeDot();
+    }
+  }
+  function startSensors() {
+    if (sensor.started) return;
+    var bind = function () {
+      if (sensor.started) return;
+      sensor.started = true;
+      window.addEventListener('deviceorientationabsolute', onOrient, true);
+      window.addEventListener('deviceorientation', onOrient, true);
+    };
+    try {
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        DeviceOrientationEvent.requestPermission().then(function (st) {
+          if (st === 'granted') bind();
+        }).catch(function () {});
+      } else if (typeof DeviceOrientationEvent !== 'undefined') {
+        bind();
+      }
+    } catch (e) {}
+  }
+  function calibratedCompass() {
+    if (sensor.smoothHdg == null) return null;
+    return normDeg(sensor.smoothHdg + sensor.bias);
+  }
+  function bestHeading() {
+    var gpsH = (pos && pos.heading != null && isFinite(pos.heading)) ? pos.heading : null;
+    var cmpH = calibratedCompass();
+    if (speedKmh >= 6 && gpsH != null) return gpsH;
+    if (cmpH != null) return cmpH;
+    if (gpsH != null) return gpsH;
+    return (nav ? segBrg(progI || 1) : null);
+  }
+  function syncCarVsAPin() {
+    if (ui.dot) ui.dot.classList.toggle('car', !!(routeOn && follow.started));
+    placeAPin();
+    placeDot();
+  }
   var prevPos = null;
   var denied = false;
   var wantCenter = false;
@@ -261,13 +345,14 @@
 
   function placeDot() {
     if (!map || !pos || !ui.dot) return;
+    if (routeOn && !follow.started) { ui.dot.style.display = 'none'; return; }
     var p;
     try { p = map.project([pos.lon, pos.lat]); } catch (e) { return; }
     ui.dot.style.display = 'block';
     ui.dot.style.transform = 'translate(' + p.x + 'px,' + p.y + 'px)';
-    var hdg = pos.heading;
-    if (routeOn && ui.car) {
-      // t797u: car follows GPS heading, else movement bearing (onFix), else the route direction here; synced with zoom & 3D arrow
+    var hdg = bestHeading();
+    if (routeOn && follow.started && ui.car) {
+      // t828u: car appears after Go and follows calibrated compass/gyro (stationary) + GPS heading (moving)
       var ch = (hdg != null && isFinite(hdg)) ? hdg : (nav ? segBrg(progI || 1) : 0);
       var b0 = 0, z0 = 16.4;
       try { b0 = map.getBearing(); z0 = map.getZoom(); } catch (e) {}
@@ -321,6 +406,10 @@
     if (kmh != null && isFinite(kmh)) {
       if (kmh < 1.2) kmh = 0;
       speedKmh = speedKmh * 0.35 + kmh * 0.65;
+    }
+    if (next.heading != null && isFinite(next.heading) && speedKmh >= 10 && sensor.smoothHdg != null) {
+      var err = angDelta(next.heading, normDeg(sensor.smoothHdg + sensor.bias));
+      sensor.bias = ((sensor.bias + err * 0.08) % 360 + 540) % 360 - 180;
     }
     prevPos = next;
     pos = next;
@@ -427,6 +516,7 @@
   }
 
   function askLocate() {
+    startSensors();
     if (follow.on && followAllowed() && followResume()) { if (!pos) startWatch(); return; }
     startWatch();
     if (pos) recenter(true);
@@ -2036,7 +2126,7 @@
     return z;
   }
   function followBearing() {
-    var h = pos && pos.heading;
+    var h = bestHeading();
     if ((h == null || !isFinite(h)) && nav) h = segBrg(progI || 1);
     if (h == null || !isFinite(h)) return null;
     if (follow.brg == null) { follow.brg = h; return h; }
@@ -2084,12 +2174,14 @@
   function beginDrive() {
     if (!routeOn) return;
     unlockVoice();
+    startSensors();
     if (!pos && navigator.geolocation && !denied) startWatch();
     follow.on = true;
     follow.started = true;
     follow.paused = false;
     clearTimeout(follow.idleTm); follow.idleTm = null;
     if (ui.me) ui.me.classList.remove('follow-paused');
+    syncCarVsAPin();
     updateGoBtn();
     paintTime();
     followCamera(true);
@@ -2102,6 +2194,7 @@
       // Wait for user to tap «В путь» or actually start driving (>8 km/h)
       if ((speedKmh || 0) < 8) return;
       follow.started = true;
+      syncCarVsAPin();
       updateGoBtn();
       paintTime();
       followCamera(true);
@@ -2177,11 +2270,10 @@
     paintPanel(); paintTime(); paintSpeedo(); paintSummary();
     clearInterval(cdTimer);
     cdTimer = setInterval(function () { if (!routeOn || preview) return; if (follow.started) remainSec = Math.max(0, remainSec - 1); paintTime(); }, 1000);
-    if (ui.dot) ui.dot.classList.add('car');
     document.body.classList.add('ewnav-navon');
     clearInterval(railTimer); railTimer = setInterval(railFit, 1000); setTimeout(railFit, 60);
     accVis(false);
-    placeDot();
+    syncCarVsAPin();
     placeBPin();
     updateGoBtn();
     rtFxKick();
@@ -2513,7 +2605,7 @@
   }
   function aPinLL() {
     if (routeOn) {
-      if (preview && originPt && !(aAuto && pos)) return originPt;
+      if (!follow.started) return originPt || pos || (routeCoords && routeCoords[0] ? { lon: routeCoords[0][0], lat: routeCoords[0][1] } : null);
       return null;
     }
     return manualA;
