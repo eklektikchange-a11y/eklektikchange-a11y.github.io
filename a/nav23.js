@@ -2330,16 +2330,20 @@
     if (!rail) { if (st.textContent) { st.textContent = ''; setTimeout(placeMe, 480); } return; }
     var vh = window.innerHeight, tr = bar.getBoundingClientRect();
     if (!tr.height) return;
-    var bottom = Math.max(parseFloat(rail.style.bottom) || 0, Math.round(vh - tr.top + 8));
     var cs = parseFloat(getComputedStyle(rail).scale); if (!(cs > 0)) cs = 1;
     var r = rail.getBoundingClientRect(), rt = r.top;
+    var isLand = window.innerWidth > window.innerHeight && vh <= 560;
+    var barOverlaps = tr.right > r.left - 6;
+    var bottom = barOverlaps
+      ? Math.max(parseFloat(rail.style.bottom) || 0, Math.round(vh - tr.top + 8))
+      : (isLand ? 8 : (parseFloat(rail.style.bottom) || 8));
     var bs = rail.querySelectorAll('button');
     for (var i = 0; i < bs.length; i++) { var br = bs[i].getBoundingClientRect(); if (br.height && br.top < rt) rt = br.top; }
     var h = (r.bottom - rt) / cs;
     var msz = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ew-rail-size')) || 38;
-    if (ui.me && ui.me.style.display !== 'none') h += msz + 5; /* «Моє місце» sits above the rail */
+    if (ui.me && ui.me.style.display !== 'none' && !rail.contains(ui.me)) h += msz + 5; /* only if outside rail */
     var top = 8;
-    if (ui.panel && ui.panel.style.display !== 'none') top = Math.max(top, ui.panel.getBoundingClientRect().bottom + 8);
+    if (ui.panel && ui.panel.style.display !== 'none') { var pr = ui.panel.getBoundingClientRect(); if (pr.right > r.left - 6) top = Math.max(top, pr.bottom + 8); }
     if (ui.speedo && ui.speedo.style.display !== 'none') { var sp = ui.speedo.getBoundingClientRect(); if (sp.right > r.left - 4) top = Math.max(top, sp.bottom + 8); }
     var sc = h > 0 ? Math.min(1, Math.max(0.68, (vh - bottom - top) / h)) : 1;
     var css = '.rail{bottom:' + bottom + 'px!important;scale:' + sc.toFixed(3) + ';transform-origin:100% 100%}';
@@ -3286,16 +3290,19 @@
       '.ewnav-panel{top:max(2px,calc(env(safe-area-inset-top,0px) - 12px))!important}',
       '.ewnav-time{bottom:max(10px,calc(env(safe-area-inset-bottom,0px) - 18px))!important}',
       /* t905u: pulsing glow & glass sheen animation on Go button */
-      '.ewnav-go{position:relative!important;overflow:hidden!important;animation:ewnavGoPulse 2.1s ease-in-out infinite!important;-webkit-animation:ewnavGoPulse 2.1s ease-in-out infinite!important}',
-      '.ewnav-go::after{content:"";position:absolute;inset:-40% -60%;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.32) 50%,transparent 65%);transform:translateX(-110%);animation:ewnavGoShine 2.8s ease-in-out infinite;pointer-events:none}',
+      '.ewnav-go{position:relative!important;overflow:hidden!important;animation:ewnavGoPulse 1.05s ease-in-out infinite!important;-webkit-animation:ewnavGoPulse 1.05s ease-in-out infinite!important}',
+      '.ewnav-go::after{content:"";position:absolute;inset:-40% -60%;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.32) 50%,transparent 65%);transform:translateX(-110%);animation:ewnavGoShine 1.4s ease-in-out infinite;pointer-events:none}',
       '@keyframes ewnavGoPulse{0%,100%{box-shadow:0 4px 16px rgba(16,185,129,.48),0 0 0 0 rgba(52,211,153,.45),inset 0 1px 0 rgba(255,255,255,.38);transform:scale(1)}50%{box-shadow:0 6px 26px rgba(16,185,129,.82),0 0 22px 4px rgba(52,211,153,.58),inset 0 1px 0 rgba(255,255,255,.55);transform:scale(1.03)}}',
       '@keyframes ewnavGoShine{0%,45%{transform:translateX(-110%)}100%{transform:translateX(110%)}}',
       /* t906u: floating high-contrast maneuver hints with no card background */
-      '.ewnav-man{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:none!important;box-shadow:none!important;padding:7px 4px 2px 2px!important;pointer-events:none!important;animation:ewnavManIn .24s ease-out both}',
+      '.ewnav-man{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:none!important;box-shadow:none!important;padding:7px 4px 2px 4px!important;width:100%!important;box-sizing:border-box!important;justify-content:center!important;pointer-events:none!important;animation:ewnavManIn .24s ease-out both}',
+      '.ewnav-lanes{width:100%!important;justify-content:center!important}',
       '.ewnav-man .ewnav-mi{border:1.5px solid rgba(255,255,255,.55)!important;box-shadow:0 3px 12px rgba(0,0,0,.82),0 0 14px rgba(47,128,255,.68)!important}',
       '.ewnav-man .ewnav-md{color:#ffffff!important;font-weight:800!important;text-shadow:-1px -1px 0 rgba(0,0,0,.9),1px -1px 0 rgba(0,0,0,.9),-1px 1px 0 rgba(0,0,0,.9),1px 1px 0 rgba(0,0,0,.9),0 2px 8px rgba(0,0,0,.95),0 0 14px rgba(0,0,0,.85)!important}',
-      '.ewnav-panel .ewnav-mt{color:#ffffff!important;font-weight:700!important;text-shadow:-1px -1px 0 rgba(0,0,0,.9),1px -1px 0 rgba(0,0,0,.9),-1px 1px 0 rgba(0,0,0,.9),1px 1px 0 rgba(0,0,0,.9),0 2px 8px rgba(0,0,0,.95),0 0 14px rgba(0,0,0,.85)!important}',
+      '.ewnav-panel .ewnav-mt{flex:0 1 auto!important;color:#ffffff!important;font-weight:700!important;text-shadow:-1px -1px 0 rgba(0,0,0,.9),1px -1px 0 rgba(0,0,0,.9),-1px 1px 0 rgba(0,0,0,.9),1px 1px 0 rgba(0,0,0,.9),0 2px 8px rgba(0,0,0,.95),0 0 14px rgba(0,0,0,.85)!important}',
       '@keyframes ewnavManIn{0%{opacity:0;transform:translateY(-4px)}100%{opacity:1;transform:translateY(0)}}',
+      /* t908u: in landscape, let right rail use full screen height */
+      '@media (orientation:landscape) and (max-height:560px){.rail-stack{max-height:calc(100dvh - 16px)!important}}',
       /* t878u: compact landscape HUD — 2-row top panel (A -> B on row 1, maneuver on row 2) and single-row bottom bar */
       '.ewnav-panel{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:none!important;box-shadow:none!important;overflow:visible!important}',
       '.ewnav-card{width:100%;box-sizing:border-box;border-radius:15px;background:rgba(8,12,20,.10);-webkit-backdrop-filter:blur(8px) saturate(1.35);backdrop-filter:blur(8px) saturate(1.35);border:1px solid rgba(255,255,255,.18);box-shadow:0 4px 18px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.14);overflow:hidden}',
