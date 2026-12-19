@@ -250,7 +250,7 @@
     if (ui.dot) return;
     var d = document.createElement('div');
     d.className = 'ewnav-dot notr';
-    d.innerHTML = '<div class="ewnav-cone"></div><div class="ewnav-pulse"></div><div class="ewnav-core"></div><div class="ewnav-car"><svg viewBox="0 -64 100 290" width="26" height="75" aria-hidden="true"><defs><linearGradient id="ewcB" x1="0" x2="1"><stop offset="0" stop-color="#020305"/><stop offset=".2" stop-color="#11151c"/><stop offset=".5" stop-color="#262d38"/><stop offset=".8" stop-color="#11151c"/><stop offset="1" stop-color="#020305"/></linearGradient><linearGradient id="ewcG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a5d73"/><stop offset=".45" stop-color="#16202c"/><stop offset="1" stop-color="#06090d"/></linearGradient><linearGradient id="ewcR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06090d"/><stop offset="1" stop-color="#34414f"/></linearGradient><radialGradient id="ewcS" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="ewcL" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#eaf6ff" stop-opacity=".42"/><stop offset="1" stop-color="#eaf6ff" stop-opacity="0"/></linearGradient><filter id="ewcF" x="-40%" y="-20%" width="180%" height="140%"><feGaussianBlur stdDeviation="5"/></filter><filter id="ewcH" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6"/></filter></defs><path d="M17 14 L-6 -62 L42 -62 L33 8 Z" fill="url(#ewcL)"/><path d="M83 14 L106 -62 L58 -62 L67 8 Z" fill="url(#ewcL)"/><rect x="5" y="12" width="90" height="210" rx="36" fill="#000" opacity=".6" filter="url(#ewcF)"/><path d="M9 78 C3 76 0 81 2 86 L12 87 Z" fill="#05070a" stroke="#2c3440" stroke-width=".8"/><path d="M91 78 C97 76 100 81 98 86 L88 87 Z" fill="#05070a" stroke="#2c3440" stroke-width=".8"/><path d="M50 4 C66 4 80 8 85 18 C89 26 91 36 91 48 L92 60 C90 80 89 100 89 120 C89 140 90 156 92 172 C93 186 91 200 85 208 C78 215 64 217 50 217 C36 217 22 215 15 208 C9 200 7 186 8 172 C10 156 11 140 11 120 C11 100 10 80 8 60 L9 48 C9 36 11 26 15 18 C20 8 34 4 50 4 Z" fill="url(#ewcB)" stroke="#000" stroke-width="1"/><ellipse cx="50" cy="40" rx="27" ry="30" fill="url(#ewcS)"/><path d="M33 14 C36 40 38 58 39 72 M67 14 C64 40 62 58 61 72" stroke="#fff" stroke-opacity=".08" stroke-width="1.2" fill="none"/><path d="M22 76 C34 70 66 70 78 76 L74 108 C62 104 38 104 26 108 Z" fill="url(#ewcG)" stroke="#000" stroke-width=".8"/><path d="M30 76 C40 73 50 73 58 74 L40 100 C35 101 31 102 28 103 Z" fill="#fff" opacity=".07"/><path d="M21 82 C19 102 19 130 21 150 L25 149 C23 130 23 102 25 84 Z" fill="#1c2836"/><path d="M79 82 C81 102 81 130 79 150 L75 149 C77 130 77 102 75 84 Z" fill="#1c2836"/><ellipse cx="50" cy="128" rx="20" ry="22" fill="url(#ewcS)"/><path d="M27 152 C38 149 62 149 73 152 L76 186 C62 189 38 189 24 186 Z" fill="url(#ewcR)" stroke="#000" stroke-width=".8"/><path d="M23 188 C38 191 62 191 77 188 L77 193 C62 196 38 196 23 193 Z" fill="#0c0f14"/><path d="M24 188.6 C38 191.4 62 191.4 76 188.6" stroke="#fff" stroke-opacity=".18" stroke-width=".8" fill="none"/><path d="M25 195 C38 197 62 197 75 195 L73 203 C62 205 38 205 27 203 Z" fill="url(#ewcR)" opacity=".9"/><ellipse cx="50" cy="10.5" rx="4.2" ry="2.6" fill="none" stroke="#b9c2cc" stroke-width="1"/><g filter="url(#ewcH)"><path d="M14 21 C19 13 28 9 36 8 L35 12 C28 13 21 17 17 24 Z" fill="#dff1ff"/><path d="M86 21 C81 13 72 9 64 8 L65 12 C72 13 79 17 83 24 Z" fill="#dff1ff"/></g><path d="M14 21 C19 13 28 9 36 8 L35 11 C28 12.5 21 16.5 16.5 23 Z" fill="#fbfdff"/><path d="M86 21 C81 13 72 9 64 8 L65 11 C72 12.5 79 16.5 83.5 23 Z" fill="#fbfdff"/><g filter="url(#ewcH)"><path d="M15 206 C27 212 40 214 50 214 C60 214 73 212 85 206" stroke="#ff2a2a" stroke-width="3" fill="none"/></g><path d="M15 206 C27 212 40 214 50 214 C60 214 73 212 85 206" stroke="#ff4d4d" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></div>';
+    d.innerHTML = '<div class="ewnav-cone"></div><div class="ewnav-pulse"></div><div class="ewnav-core"></div><div class="ewnav-car"><svg viewBox="0 -64 100 290" width="26" height="75" aria-hidden="true"><defs><linearGradient id="ewcB" x1="0" x2="1"><stop offset="0" stop-color="#020305"/><stop offset=".2" stop-color="#11151c"/><stop offset=".5" stop-color="#262d38"/><stop offset=".8" stop-color="#11151c"/><stop offset="1" stop-color="#020305"/></linearGradient><linearGradient id="ewcG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a5d73"/><stop offset=".45" stop-color="#16202c"/><stop offset="1" stop-color="#06090d"/></linearGradient><linearGradient id="ewcR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06090d"/><stop offset="1" stop-color="#34414f"/></linearGradient><radialGradient id="ewcS" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="ewcL" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#eaf6ff" stop-opacity=".42"/><stop offset="1" stop-color="#eaf6ff" stop-opacity="0"/></linearGradient><filter id="ewcF" x="-40%" y="-20%" width="180%" height="140%"><feGaussianBlur stdDeviation="5"/></filter><filter id="ewcH" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6"/></filter></defs><path d="M17 14 L-6 -62 L42 -62 L33 8 Z" fill="url(#ewcL)"/><path d="M83 14 L106 -62 L58 -62 L67 8 Z" fill="url(#ewcL)"/><rect x="5" y="12" width="90" height="210" rx="36" fill="#000" opacity=".6" filter="url(#ewcF)"/><path d="M9 78 C3 76 0 81 2 86 L12 87 Z" fill="#05070a" stroke="#2c3440" stroke-width=".8"/><path d="M91 78 C97 76 100 81 98 86 L88 87 Z" fill="#05070a" stroke="#2c3440" stroke-width=".8"/><path d="M50 4 C66 4 80 8 85 18 C89 26 91 36 91 48 L92 60 C90 80 89 100 89 120 C89 140 90 156 92 172 C93 186 91 200 85 208 C78 215 64 217 50 217 C36 217 22 215 15 208 C9 200 7 186 8 172 C10 156 11 140 11 120 C11 100 10 80 8 60 L9 48 C9 36 11 26 15 18 C20 8 34 4 50 4 Z" fill="url(#ewcB)" stroke="#000" stroke-width="1"/><ellipse cx="50" cy="40" rx="27" ry="30" fill="url(#ewcS)"/><path d="M33 14 C36 40 38 58 39 72 M67 14 C64 40 62 58 61 72" stroke="#fff" stroke-opacity=".08" stroke-width="1.2" fill="none"/><path d="M22 76 C34 70 66 70 78 76 L74 108 C62 104 38 104 26 108 Z" fill="url(#ewcG)" stroke="#000" stroke-width=".8"/><path d="M30 76 C40 73 50 73 58 74 L40 100 C35 101 31 102 28 103 Z" fill="#fff" opacity=".07"/><path d="M21 82 C19 102 19 130 21 150 L25 149 C23 130 23 102 25 84 Z" fill="#1c2836"/><path d="M79 82 C81 102 81 130 79 150 L75 149 C77 130 77 102 75 84 Z" fill="#1c2836"/><ellipse cx="50" cy="128" rx="20" ry="22" fill="url(#ewcS)"/><path d="M27 152 C38 149 62 149 73 152 L76 186 C62 189 38 189 24 186 Z" fill="url(#ewcR)" stroke="#000" stroke-width=".8"/><path d="M23 188 C38 191 62 191 77 188 L77 193 C62 196 38 196 23 193 Z" fill="#0c0f14"/><path d="M24 188.6 C38 191.4 62 191.4 76 188.6" stroke="#fff" stroke-opacity=".18" stroke-width=".8" fill="none"/><path d="M25 195 C38 197 62 197 75 195 L73 203 C62 205 38 205 27 203 Z" fill="url(#ewcR)" opacity=".9"/><ellipse cx="50" cy="10.5" rx="4.2" ry="2.6" fill="none" stroke="#b9c2cc" stroke-width="1"/><g filter="url(#ewcH)"><path d="M14 21 C19 13 28 9 36 8 L35 12 C28 13 21 17 17 24 Z" fill="#dff1ff"/><path d="M86 21 C81 13 72 9 64 8 L65 12 C72 13 79 17 83 24 Z" fill="#dff1ff"/></g><path d="M14 21 C19 13 28 9 36 8 L35 11 C28 12.5 21 16.5 16.5 23 Z" fill="#fbfdff"/><path d="M86 21 C81 13 72 9 64 8 L65 11 C72 12.5 79 16.5 83.5 23 Z" fill="#fbfdff"/><g filter="url(#ewcH)"><path d="M15 206 C27 212 40 214 50 214 C60 214 73 212 85 206" stroke="#ff2a2a" stroke-width="3" fill="none"/></g><path d="M15 206 C27 212 40 214 50 214 C60 214 73 212 85 206" stroke="#ff4d4d" stroke-width="1.8" fill="none" stroke-linecap="round"/><g class="ewig"><path d="M24 30 Q50 42 76 30 M22 86 Q50 100 78 86 M24 146 Q50 160 76 146" fill="none" stroke="#14532d" stroke-width="1.6" stroke-linecap="round" opacity=".9"/><circle class="ewig-b b1" cx="30" cy="34" r="3.4" fill="#fde047"/><circle class="ewig-b b2" cx="50" cy="37" r="3.4" fill="#fb7185"/><circle class="ewig-b b3" cx="70" cy="34" r="3.4" fill="#38bdf8"/><circle class="ewig-b b4" cx="29" cy="91" r="3.6" fill="#4ade80"/><circle class="ewig-b b1" cx="50" cy="94" r="3.6" fill="#fde047"/><circle class="ewig-b b2" cx="71" cy="91" r="3.6" fill="#fb7185"/><circle class="ewig-b b3" cx="31" cy="151" r="3.4" fill="#38bdf8"/><circle class="ewig-b b4" cx="50" cy="154" r="3.4" fill="#fb923c"/><circle class="ewig-b b1" cx="69" cy="151" r="3.4" fill="#4ade80"/></g></svg></div>';
     d.style.display = 'none';
     var host = map && map.getContainer ? map.getContainer() : document.body;
     host.appendChild(d);
@@ -2147,6 +2147,26 @@
       if (routeOn) paintPanel();
     }).catch(function () {});
   }
+  function isGenericPinName(name) {
+    if (!name) return true;
+    var s = String(name).trim();
+    return !s || s === t('pin') || s === 'Точка на карті' || s === 'Точка на карте' || s === 'Map point';
+  }
+  function revGeoAddr(lat, lon, cb) {
+    var url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&lat=' +
+      Number(lat).toFixed(6) + '&lon=' + Number(lon).toFixed(6) + '&accept-language=' + L();
+    fetch(url).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j) return;
+      var a = j.address || {};
+      var street = a.road || a.pedestrian || a.footway || a.residential || a.path || a.square || '';
+      var house = a.house_number || '';
+      var addr = '';
+      if (street) addr = house ? (street + ' ' + house) : street;
+      else addr = j.name || a.neighbourhood || a.suburb || a.city || '';
+      addr = String(addr || '').replace(/,\s*/g, ' ').trim();
+      if (addr && cb) cb(addr);
+    }).catch(function () {});
+  }
 
   function osrm(a, b, alts) {
     var url = 'https://router.project-osrm.org/route/v1/driving/' +
@@ -2230,6 +2250,15 @@
   var awaitA = null;   // destination waiting for the user to choose A (no GPS, map zoomed out)
   function startPreviewRoute(d) {
     dest = { lat: +d.lat, lon: +d.lon, name: d.name || '' };
+    if (isGenericPinName(dest.name)) {
+      var targetDest = dest;
+      revGeoAddr(targetDest.lat, targetDest.lon, function (addr) {
+        if (dest === targetDest && addr) {
+          dest.name = addr;
+          if (routeOn) paintPanel();
+        }
+      });
+    }
     if (manualA) { aAuto = false; aCenter = false; buildFrom(manualA, d, true); return; }
     var z = 0;
     try { z = map.getZoom(); } catch (e) {}
@@ -2596,41 +2625,49 @@
     g: { a: '#e3fff0', b: '#7df5b3', c: '#1fbf6c', d: '#044d2a', rim: 'rgba(214,255,232,.85)', lens: '#c9ffe2', ink: '#05371f' },
     r: { a: '#ffe6e6', b: '#ff8f8f', c: '#e23a43', d: '#5e0a12', rim: 'rgba(255,224,224,.85)', lens: '#ffd6d6', ink: '#4a070d' }
   };
-  function frozenTreePinHTML(letter) {
-    var svg = '<svg viewBox="0 0 48 64" width="46" height="62" aria-hidden="true">' +
+  function ioniqGarlandPinHTML(letter) {
+    var svg = '<svg viewBox="0 -20 100 248" width="32" height="72" aria-hidden="true">' +
       '<defs>' +
-      '<linearGradient id="ewftIce" x1=".15" y1="0" x2=".85" y2="1">' +
-      '<stop offset="0" stop-color="#f0fcff"/><stop offset=".35" stop-color="#7dd3fc"/><stop offset=".75" stop-color="#0284c7"/><stop offset="1" stop-color="#0c4a6e"/>' +
-      '</linearGradient>' +
-      '<linearGradient id="ewftSnow" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#bae6fd"/>' +
-      '</linearGradient>' +
-      '<radialGradient id="ewftGlow" cx=".5" cy=".5" r=".5">' +
-      '<stop offset="0" stop-color="#e0f7ff" stop-opacity=".85"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/>' +
-      '</radialGradient>' +
+      '<linearGradient id="ewipB" x1="0" x2="1"><stop offset="0" stop-color="#020305"/><stop offset=".2" stop-color="#121720"/><stop offset=".5" stop-color="#28313e"/><stop offset=".8" stop-color="#121720"/><stop offset="1" stop-color="#020305"/></linearGradient>' +
+      '<linearGradient id="ewipG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#536880"/><stop offset=".45" stop-color="#16202c"/><stop offset="1" stop-color="#06090d"/></linearGradient>' +
+      '<linearGradient id="ewipR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06090d"/><stop offset="1" stop-color="#34414f"/></linearGradient>' +
+      '<radialGradient id="ewipS" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".24"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="ewipL" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#eaf6ff" stop-opacity=".46"/><stop offset="1" stop-color="#eaf6ff" stop-opacity="0"/></linearGradient>' +
+      '<filter id="ewipGl" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
       '</defs>' +
-      '<ellipse cx="24" cy="59.5" rx="11" ry="3.2" fill="rgba(4,24,44,.48)"/>' +
-      '<ellipse cx="24" cy="58.5" rx="9" ry="2.2" fill="rgba(186,236,255,.65)"/>' +
-      '<rect x="21" y="49" width="6" height="9.5" rx="1.6" fill="#0f3d5e" stroke="#bae6fd" stroke-width=".9"/>' +
-      '<path d="M24 31 L42 50 Q24 54.5 6 50 Z" fill="url(#ewftIce)" stroke="#e0f7ff" stroke-width="1.15" stroke-linejoin="round"/>' +
-      '<path d="M12.5 44.5 Q18 47.5 24 45.2 Q30 47.5 35.5 44.5 L40.5 49.5 Q32 52.5 24 50.8 Q16 52.5 7.5 49.5 Z" fill="url(#ewftSnow)" opacity=".92"/>' +
-      '<path d="M24 20 L38.5 37.5 Q24 41.5 9.5 37.5 Z" fill="url(#ewftIce)" stroke="#e0f7ff" stroke-width="1.15" stroke-linejoin="round"/>' +
-      '<path d="M14.5 32.5 Q19.5 35.2 24 33.2 Q28.5 35.2 33.5 32.5 L37.2 37 Q30.5 39.6 24 38 Q17.5 39.6 10.8 37 Z" fill="url(#ewftSnow)" opacity=".94"/>' +
-      '<path d="M24 9.5 L34 24.5 Q24 27.6 14 24.5 Z" fill="url(#ewftIce)" stroke="#ffffff" stroke-width="1.15" stroke-linejoin="round"/>' +
-      '<path d="M17.5 19.5 Q21 21.8 24 20.2 Q27 21.8 30.5 19.5 L33.2 23.8 Q28.5 26 24 24.8 Q19.5 26 14.8 23.8 Z" fill="url(#ewftSnow)" opacity=".96"/>' +
-      '<path d="M11 50.5 L12.2 54.5 L13.4 50.5 M34.6 50.5 L35.8 54.8 L37 50.5 M14.5 38.2 L15.4 41.4 L16.3 38.2 M31.7 38.2 L32.6 41.4 L33.5 38.2" fill="#e0f7ff" opacity=".9"/>' +
-      '<circle cx="19" cy="29.5" r="2.1" fill="#ffffff" stroke="#38bdf8" stroke-width=".7"/>' +
-      '<circle cx="29.5" cy="31" r="2.1" fill="#e0f7ff" stroke="#0284c7" stroke-width=".7"/>' +
-      '<circle cx="24" cy="41.5" r="2.3" fill="#ffffff" stroke="#38bdf8" stroke-width=".8"/>' +
-      '<circle cx="15.5" cy="44" r="1.9" fill="#bae6fd" stroke="#ffffff" stroke-width=".6"/>' +
-      '<circle cx="32.5" cy="44" r="1.9" fill="#bae6fd" stroke="#ffffff" stroke-width=".6"/>' +
-      '<circle cx="24" cy="7.5" r="6.8" fill="url(#ewftGlow)"/>' +
-      '<path d="M24 1.5 L25.6 5.8 L30 7.5 L25.6 9.2 L24 13.5 L22.4 9.2 L18 7.5 L22.4 5.8 Z" fill="#ffffff" stroke="#bae6fd" stroke-width=".6"/>' +
-      '</svg>';
-    return '<span class="ewnav-gp">' + svg + '</span>';
+      '<path d="M17 14 L3 -20 L40 -20 L33 8 Z" fill="url(#ewipL)"/>' +
+      '<path d="M83 14 L97 -20 L60 -20 L67 8 Z" fill="url(#ewipL)"/>' +
+      '<ellipse cx="50" cy="118" rx="46" ry="108" fill="rgba(0,0,0,.46)"/>' +
+      '<path d="M9 78 C3 76 0 81 2 86 L12 87 Z" fill="#05070a" stroke="#2c3440" stroke-width=".9"/>' +
+      '<path d="M91 78 C97 76 100 81 98 86 L88 87 Z" fill="#05070a" stroke="#2c3440" stroke-width=".9"/>' +
+      '<path d="M50 4 C66 4 80 8 85 18 C89 26 91 36 91 48 L92 60 C90 80 89 100 89 120 C89 140 90 156 92 172 C93 186 91 200 85 208 C78 215 64 217 50 217 C36 217 22 215 15 208 C9 200 7 186 8 172 C10 156 11 140 11 120 C11 100 10 80 8 60 L9 48 C9 36 11 26 15 18 C20 8 34 4 50 4 Z" fill="url(#ewipB)" stroke="#000" stroke-width="1.1"/>' +
+      '<ellipse cx="50" cy="40" rx="27" ry="30" fill="url(#ewipS)"/>' +
+      '<path d="M22 76 C34 70 66 70 78 76 L74 108 C62 104 38 104 26 108 Z" fill="url(#ewipG)" stroke="#000" stroke-width=".8"/>' +
+      '<path d="M21 82 C19 102 19 130 21 150 L25 149 C23 130 23 102 25 84 Z" fill="#1c2836"/>' +
+      '<path d="M79 82 C81 102 81 130 79 150 L75 149 C77 130 77 102 75 84 Z" fill="#1c2836"/>' +
+      '<ellipse cx="50" cy="128" rx="20" ry="22" fill="url(#ewipS)"/>' +
+      '<path d="M27 152 C38 149 62 149 73 152 L76 186 C62 189 38 189 24 186 Z" fill="url(#ewipR)" stroke="#000" stroke-width=".8"/>' +
+      '<path d="M14 21 C19 13 28 9 36 8 L35 11.5 C28 13 21 17 16.5 23 Z" fill="#fbfdff"/>' +
+      '<path d="M86 21 C81 13 72 9 64 8 L65 11.5 C72 13 79 17 83.5 23 Z" fill="#fbfdff"/>' +
+      '<path d="M15 206 C27 212 40 214 50 214 C60 214 73 212 85 206" stroke="#ff4d4d" stroke-width="2.2" fill="none" stroke-linecap="round"/>' +
+      '<g class="ewig" filter="url(#ewipGl)">' +
+      '<path d="M20 34 Q50 48 80 34 M19 88 Q50 104 81 88 M21 144 Q50 160 79 144 M24 188 Q50 198 76 188" fill="none" stroke="#15803d" stroke-width="2" stroke-linecap="round"/>' +
+      '<circle class="ewig-b b1" cx="27" cy="38" r="4.2" fill="#fde047"/>' +
+      '<circle class="ewig-b b2" cx="50" cy="42" r="4.2" fill="#fb7185"/>' +
+      '<circle class="ewig-b b3" cx="73" cy="38" r="4.2" fill="#38bdf8"/>' +
+      '<circle class="ewig-b b4" cx="27" cy="93" r="4.4" fill="#4ade80"/>' +
+      '<circle class="ewig-b b1" cx="50" cy="97" r="4.4" fill="#fde047"/>' +
+      '<circle class="ewig-b b2" cx="73" cy="93" r="4.4" fill="#fb7185"/>' +
+      '<circle class="ewig-b b3" cx="29" cy="149" r="4.2" fill="#38bdf8"/>' +
+      '<circle class="ewig-b b4" cx="50" cy="153" r="4.2" fill="#fb923c"/>' +
+      '<circle class="ewig-b b1" cx="71" cy="149" r="4.2" fill="#4ade80"/>' +
+      '<circle class="ewig-b b2" cx="38" cy="192" r="3.8" fill="#fde047"/>' +
+      '<circle class="ewig-b b3" cx="62" cy="192" r="3.8" fill="#fb7185"/>' +
+      '</g></svg>';
+    return '<span class="ewnav-gp ewnav-ioniq">' + svg + '</span>';
   }
   function glassPinHTML(kind, letter) {
-    if (kind !== 'r') return frozenTreePinHTML(letter);
+    if (kind !== 'r') return ioniqGarlandPinHTML(letter);
     var k = 'r', c = GP_COL[k], id = 'ewgp' + k;
     var body = 'M22 59C22 59 5.5 39 5.5 22A16.5 16.5 0 1 1 38.5 22C38.5 39 22 59 22 59Z';
     var svg = '<svg viewBox="0 0 44 60" aria-hidden="true"><defs>' +
@@ -2694,7 +2731,14 @@
     ui.pinSub.textContent = lngLat.lat.toFixed(5) + ', ' + lngLat.lng.toFixed(5);
     ui.pinRoute.textContent = t('route');
     if (ui.pinFrom) ui.pinFrom.textContent = t('fromHere');
-    card._dest = { lat: lngLat.lat, lon: lngLat.lng, name: t('pin') };
+    var pinDest = { lat: lngLat.lat, lon: lngLat.lng, name: t('pin'), _addrResolved: false };
+    card._dest = pinDest;
+    revGeoAddr(lngLat.lat, lngLat.lng, function (addr) {
+      if (card._dest !== pinDest) return;
+      pinDest.name = addr;
+      pinDest._addrResolved = true;
+      ui.pinTitle.textContent = addr;
+    });
   }
   function placePin() {
     if (!pinMk || !map) return;
@@ -2838,7 +2882,21 @@
       '.ewnav-speedo{background:rgba(8,12,20,.24)!important;-webkit-backdrop-filter:blur(14px) saturate(1.45)!important;backdrop-filter:blur(14px) saturate(1.45)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 8px 22px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.12)!important;text-shadow:0 1px 3px rgba(0,0,0,.78)}',
       '.ewnav-toast{background:rgba(8,12,20,.34)!important;-webkit-backdrop-filter:blur(14px) saturate(1.45)!important;backdrop-filter:blur(14px) saturate(1.45)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 8px 24px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.10)!important;text-shadow:0 1px 2px rgba(0,0,0,.75)}',
       '.ewnav-pincard{background:rgba(8,12,20,.42)!important;-webkit-backdrop-filter:blur(14px) saturate(1.45)!important;backdrop-filter:blur(14px) saturate(1.45)!important;border:1px solid rgba(255,255,255,.18)!important}',
-      '.ewnav-pin svg,.ewnav-apin svg{filter:drop-shadow(0 4px 10px rgba(80,200,255,.45)) drop-shadow(0 2px 4px rgba(0,0,0,.55))}'
+      '.ewnav-pin svg,.ewnav-apin svg{filter:drop-shadow(0 4px 10px rgba(0,0,0,.55))}',
+      /* t791u: slim bottom point card + translucent glass Звідси/Маршрут pills + Ioniq garland twinkle */
+      '.ewnav-pincard{background:rgba(8,12,20,.26)!important;padding:7px 10px!important;border-radius:14px!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:0 6px 20px rgba(0,0,0,.26),inset 0 1px 0 rgba(255,255,255,.10)!important}',
+      '.ewnav-pincard .ewnav-pinrow{gap:7px!important;align-items:center!important}',
+      '.ewnav-pincard .ewnav-pint{font-size:13.5px!important;line-height:1.2!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(0,0,0,.78)}',
+      '.ewnav-pincard .ewnav-pins{font-size:10.5px!important;margin-top:1px!important;color:rgba(215,228,245,.78)!important}',
+      '.ewnav-pincard .ewnav-pinbtns{flex-direction:row!important;gap:6px!important;align-items:center!important}',
+      '.ewnav-pincard .ewnav-btn{min-width:0!important;height:30px!important;padding:0 11px!important;border-radius:15px!important;font-size:12.5px!important;background:rgba(255,255,255,.10)!important;-webkit-backdrop-filter:blur(10px) saturate(1.45)!important;backdrop-filter:blur(10px) saturate(1.45)!important;border:1px solid rgba(255,255,255,.24)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)!important;color:#e6fffa!important;text-shadow:0 1px 2px rgba(0,0,0,.72)}',
+      '.ewnav-pincard .ewnav-btn:active{background:rgba(255,255,255,.22)!important}',
+      '.ewnav-pincard .ewnav-pinfrom{color:#dcfce7!important}',
+      '.ewnav-pincard .ewnav-x{width:28px!important;height:28px!important;border-radius:14px!important;font-size:14px!important;flex:none!important;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.18)!important;color:#e2e8f0!important}',
+      '.ewnav-ioniq{position:absolute;left:-16px;top:-44px;display:block;pointer-events:none}',
+      '@keyframes ewigTw{0%,100%{opacity:1}50%{opacity:.34}}',
+      '.ewig-b{animation:ewigTw 1.4s ease-in-out infinite}',
+      '.ewig-b.b2{animation-delay:.35s}.ewig-b.b3{animation-delay:.7s}.ewig-b.b4{animation-delay:1.05s}'
     ].join('');
     document.head.appendChild(s);
   }
@@ -2965,7 +3023,7 @@
       ui.pinTitle.textContent = t('pin');
       ui.pinRoute.textContent = t('route');
       if (ui.pinFrom) ui.pinFrom.textContent = t('fromHere');
-      if (ui.pinCard._dest) ui.pinCard._dest.name = t('pin');
+      if (ui.pinCard._dest && !ui.pinCard._dest._addrResolved) ui.pinCard._dest.name = t('pin');
     }
     document.querySelectorAll('.ewnav-route').forEach(function (b) { b.textContent = t('route'); });
     if (routeOn) { paintPanel(); paintSpeedo(); paintTime(); paintSummary(); }
