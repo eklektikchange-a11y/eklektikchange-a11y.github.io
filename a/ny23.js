@@ -211,8 +211,18 @@
     var yTop = rc.top + 6;
     var sag = 7.5;
 
+    // t874u-t875u: fast chaotic gust waves & jitter shaking the cord and bulbs in turn
+    var gustPos1 = (t * 0.58) % 1.85 - 0.42;
+    var gustPos2 = 1.42 - ((t * 0.41 + 0.73) % 1.85);
+    function gustAt(u) {
+      var d1 = u - gustPos1, d2 = u - gustPos2;
+      return Math.exp(-(d1 * d1) / 0.052) * 0.9 + Math.exp(-(d2 * d2) / 0.044) * 0.75;
+    }
     function wireY(u) {
-      return yTop + Math.sin(u * Math.PI) * sag;
+      var pin = Math.sin(u * Math.PI);
+      var g = gustAt(u);
+      var cordShake = pin * (Math.sin(t * 9.5 + u * 11.0) * 0.65 + Math.sin(t * 17.3 - u * 16.0) * 0.45) * (0.25 + g * 1.15);
+      return yTop + pin * sag + cordShake;
     }
 
     c.save();
@@ -255,13 +265,15 @@
       var power = Math.min(1, 0.24 + twinkle * 0.14 + wave * 0.76);
 
       var slope = Math.cos(u * Math.PI) * (sag * Math.PI / span);
-      // t862u: gentle natural wind sway on select bulbs only (others hang still)
-      var swayAmp = (i === 1 ? 0.24 : i === 2 ? 0.15 : i === 4 ? 0.28 : i === 6 ? 0.19 : i === 7 ? 0.23 : 0);
-      var windTilt = 0;
-      if (swayAmp) {
-        var bGust = 0.55 + 0.30 * Math.sin(t * 0.62 + i * 0.7) + 0.15 * Math.sin(t * 1.45 + i * 1.3);
-        windTilt = (Math.sin(t * (2.15 + (i % 3) * 0.32) + i * 1.9) * 0.72 + Math.sin(t * 3.55 + i * 2.7) * 0.28) * swayAmp * bGust;
-      }
+      // t874u-t875u: fast uneven gusty wind & chaotic shaking per bulb in turn
+      var sens = [0.68, 1.18, 0.86, 1.24, 0.94, 1.30, 0.78, 1.12, 0.82][i] || 1;
+      var gWave = gustAt(u);
+      var localBurst = Math.pow(Math.max(0, Math.sin(t * (1.55 + ((i * 37) % 11) * 0.11) + i * 2.41) * Math.sin(t * (2.35 + ((i * 53) % 13) * 0.10) + i * 1.17)), 1.5);
+      var env = 0.10 + gWave + localBurst * 1.05;
+      var swing = Math.sin(t * (5.4 + (i % 4) * 1.25) + i * 2.13) * 0.58 + Math.sin(t * (8.9 + (i % 3) * 1.55) + i * 3.71) * 0.42;
+      var shake = (Math.sin(t * (16.5 + i * 2.1) + i * 4.3) * 0.60 + Math.sin(t * (23.7 + i * 2.9) + i * 1.6) * 0.40) * Math.min(1.1, env * 0.85);
+      var windTilt = (swing * 0.34 + shake * 0.24) * env * sens;
+      if (windTilt > 0.62) windTilt = 0.62; else if (windTilt < -0.62) windTilt = -0.62;
       var tilt = Math.atan(slope) * 0.45 + windTilt;
 
       c.save();
