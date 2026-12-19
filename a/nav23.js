@@ -3303,6 +3303,8 @@
       '@keyframes ewnavManIn{0%{opacity:0;transform:translateY(-4px)}100%{opacity:1;transform:translateY(0)}}',
       /* t908u: in landscape, let right rail use full screen height */
       '@media (orientation:landscape) and (max-height:560px){.rail-stack{max-height:calc(100dvh - 16px)!important}}',
+      /* t909u: frameless high-contrast navigator status toast (no pill background) */
+      '.ewnav-toast{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:none!important;box-shadow:none!important;pointer-events:none!important;color:#ffffff!important;font-weight:700!important;font-size:14px!important;padding:4px 10px!important;text-shadow:-1px -1px 0 rgba(0,0,0,.92),1px -1px 0 rgba(0,0,0,.92),-1px 1px 0 rgba(0,0,0,.92),1px 1px 0 rgba(0,0,0,.92),0 2px 8px rgba(0,0,0,.95),0 0 12px rgba(0,0,0,.85)!important}',
       /* t878u: compact landscape HUD — 2-row top panel (A -> B on row 1, maneuver on row 2) and single-row bottom bar */
       '.ewnav-panel{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:none!important;box-shadow:none!important;overflow:visible!important}',
       '.ewnav-card{width:100%;box-sizing:border-box;border-radius:15px;background:rgba(8,12,20,.10);-webkit-backdrop-filter:blur(8px) saturate(1.35);backdrop-filter:blur(8px) saturate(1.35);border:1px solid rgba(255,255,255,.18);box-shadow:0 4px 18px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.14);overflow:hidden}',
