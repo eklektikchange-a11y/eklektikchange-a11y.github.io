@@ -1906,8 +1906,9 @@
   function fitTm() {
     try {
       var rows = ui.tm.querySelectorAll('.ewnav-tr'), i, over;
-      var hasGo = !!(ui.go && ui.go.style.display === 'flex');
-      var base = hasGo ? 16.5 : 19;
+      /* t830u: larger first-row font in bottom nav panel (fits max width cleanly) */
+      var hasGo = !!(ui.goBtn && ui.goBtn.style.display === 'flex');
+      var base = hasGo ? 20 : 22.5;
       var fs = base;
       for (i = 0; i < rows.length; i++) rows[i].style.fontSize = fs + 'px';
       while (fs > 12) {
@@ -2243,10 +2244,13 @@
   function railFit() {
     var st = document.getElementById('ewnav-railfit');
     if (!st) { st = document.createElement('style'); st.id = 'ewnav-railfit'; document.head.appendChild(st); }
-    var on = document.body.classList.contains('ewnav-navon') && ui.time && ui.time.style.display !== 'none';
-    var rail = on && document.querySelector('.rail');
+    /* t830u: lift right toolbar clear of either active bottom nav banner OR pin card */
+    var bar = (document.body.classList.contains('ewnav-navon') && ui.time && ui.time.style.display !== 'none')
+      ? ui.time
+      : (ui.pinCard && ui.pinCard.style.display !== 'none' ? ui.pinCard : null);
+    var rail = bar && document.querySelector('.rail');
     if (!rail) { if (st.textContent) { st.textContent = ''; setTimeout(placeMe, 480); } return; }
-    var vh = window.innerHeight, tr = ui.time.getBoundingClientRect();
+    var vh = window.innerHeight, tr = bar.getBoundingClientRect();
     if (!tr.height) return;
     var bottom = Math.max(parseFloat(rail.style.bottom) || 0, Math.round(vh - tr.top + 8));
     var cs = parseFloat(getComputedStyle(rail).scale); if (!(cs > 0)) cs = 1;
@@ -2260,7 +2264,7 @@
     if (ui.panel && ui.panel.style.display !== 'none') top = Math.max(top, ui.panel.getBoundingClientRect().bottom + 8);
     if (ui.speedo && ui.speedo.style.display !== 'none') { var sp = ui.speedo.getBoundingClientRect(); if (sp.right > r.left - 4) top = Math.max(top, sp.bottom + 8); }
     var sc = h > 0 ? Math.min(1, Math.max(0.68, (vh - bottom - top) / h)) : 1;
-    var css = 'body.ewnav-navon .rail{bottom:' + bottom + 'px!important;scale:' + sc.toFixed(3) + ';transform-origin:100% 100%}';
+    var css = '.rail{bottom:' + bottom + 'px!important;scale:' + sc.toFixed(3) + ';transform-origin:100% 100%}';
     if (st.textContent !== css) { st.textContent = css; setTimeout(placeMe, 480); }
   }
   function showRouteUi() {
@@ -2874,6 +2878,7 @@
     if (ui.pinCard) ui.pinCard.style.display = 'none';
     if (pinMk && pinMk.parentNode) pinMk.parentNode.removeChild(pinMk);
     pinMk = null;
+    railFit();
   }
   function showPin(lngLat) {
     closePinCard();
@@ -2886,6 +2891,8 @@
     placePin();
     var card = ui.pinCard;
     card.style.display = 'block';
+    railFit();
+    setTimeout(railFit, 50);
     ui.pinTitle.textContent = t('pin');
     ui.pinSub.textContent = lngLat.lat.toFixed(5) + ', ' + lngLat.lng.toFixed(5);
     ui.pinRoute.textContent = t('route');
@@ -3107,7 +3114,7 @@
       '.ewnav-time .ewnav-tr .ewnav-sep{color:rgba(200,218,240,.55)!important;font-weight:600!important;font-size:1em!important;margin:0 1px}',
       '.ewnav-time .ewnav-sum{margin-top:3px!important;padding-top:3px!important;font-size:12px!important;gap:8px!important;border-top:1px solid rgba(255,255,255,.14)!important}',
       '.ewnav-time .ewnav-go{margin-left:4px!important;height:36px!important;padding:0 14px!important;border-radius:18px!important;font-size:14.5px!important;flex:none!important}',
-      '.ewnav-hg{flex:none;display:inline-block;vertical-align:middle;transform-origin:10px 10px;animation:ewhgflip 4.2s ease-in-out infinite}',
+      '.ewnav-hg{flex:none;display:inline-block;width:1.05em!important;height:1.05em!important;vertical-align:middle;transform-origin:50% 50%;animation:ewhgflip 4.2s ease-in-out infinite}',
       '.ewnav-hg-top{transform-box:fill-box;transform-origin:50% 100%;animation:ewhgtop 4.2s linear infinite}',
       '.ewnav-hg-bot{transform-box:fill-box;transform-origin:50% 100%;animation:ewhgbot 4.2s linear infinite}',
       '.ewnav-hg-stream{animation:ewhgstr 4.2s linear infinite}',
