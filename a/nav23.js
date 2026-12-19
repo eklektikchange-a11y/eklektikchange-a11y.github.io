@@ -2813,7 +2813,7 @@
       '.ewnav-pinfrom{color:#bbf7d0}',
       '.ewnav-pininfo{flex:1 1 auto;min-width:0}.ewnav-pinbtns{display:flex;flex-direction:column;gap:6px;flex:none}.ewnav-pinbtns .ewnav-btn{min-width:96px}',
       'body:has(.sp-root) .ewnav-asheet,body:has(.sp-root) .ewnav-pickbar,body:has(.sp-root) .ewnav-apin{display:none!important}',
-      'body:has(.sp-root) .ewnav-me,body:has(.sp-root) .ewnav-toast,body:has(.sp-root) .ewnav-panel,body:has(.sp-root) .ewnav-speedo,body:has(.sp-root) .ewnav-pincard,body:has(.sp-root) .ewnav-dot,body:has(.sp-root) .ewnav-pin{display:none!important;visibility:hidden!important}',
+      'body:has(.sp-root) .ewnav-me,body:has(.sp-root) .ewnav-toast,body:has(.sp-root) .ewnav-panel,body:has(.sp-root) .ewnav-speedo,body:has(.sp-root) .ewnav-pincard,body:has(.sp-root) .ewnav-dot,body:has(.sp-root) .ewnav-pin,body:has(.qs-res) .ewnav-me{display:none!important;visibility:hidden!important}',
       '.ewnav-me.on{box-shadow:0 0 0 1.5px #38bdf8,0 0 14px 2px rgba(56,189,248,.45),inset 0 1px 0 rgba(160,200,255,.22)}',
       '.ewnav-dot{position:absolute;left:0;top:0;width:0;height:0;z-index:4;pointer-events:none}',
       '.ewnav-core{position:absolute;left:-8px;top:-8px;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e0f2fe,#38bdf8 45%,#1d4ed8);border:2.5px solid #fff;box-shadow:0 0 0 1px rgba(15,40,80,.35),0 2px 8px rgba(0,0,0,.45)}',

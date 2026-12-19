@@ -64,16 +64,32 @@
 
   function initFlakes(w, h) {
     flakes = [];
-    var count = Math.min(46, Math.max(24, Math.round((w * h) / 14500)));
+    var count = Math.min(64, Math.max(34, Math.round((w * h) / 10500)));
     for (var i = 0; i < count; i++) {
+      var pick = Math.random();
+      var tier = pick < 0.56 ? 0 : (pick < 0.88 ? 1 : 2);
+      var r = tier === 0 ? (0.55 + Math.random() * 0.85)
+            : tier === 1 ? (1.6 + Math.random() * 1.7)
+            : (3.6 + Math.random() * 3.1);
+      var vy = tier === 0 ? (7 + Math.random() * 11)
+             : tier === 1 ? (15 + Math.random() * 18)
+             : (24 + Math.random() * 22);
+      var al = tier === 0 ? (0.22 + Math.random() * 0.34)
+             : tier === 1 ? (0.36 + Math.random() * 0.38)
+             : (0.28 + Math.random() * 0.38);
       flakes.push({
         x: Math.random() * w,
         y: Math.random() * h,
-        r: 0.85 + Math.random() * 2.2,
-        vy: 11 + Math.random() * 22,
-        vx: -5 + Math.random() * 10,
+        r: r,
+        tier: tier,
+        star: tier === 2 && Math.random() < 0.48,
+        rot: Math.random() * Math.PI,
+        vrot: (Math.random() - 0.5) * 0.7,
+        vy: vy,
+        vx: -4 + Math.random() * 11,
+        sway: tier === 0 ? 5 : (tier === 1 ? 11 : 18),
         ph: Math.random() * Math.PI * 2,
-        al: 0.20 + Math.random() * 0.48
+        al: al
       });
     }
   }
@@ -221,104 +237,106 @@
     };
   }
 
-  // Generate one of 5 distinct photorealistic transparent Baikal ice patterns per tap!
+  // Build a localized liquid-to-ice freeze crystallization layer radiating from tap point (t806u)
   function buildFreezeLayer(nx, ny, style, seed, now) {
     var rnd = makeRng(seed);
     var ribbons = [];
     var rings = [];
     var facets = [];
     var bubbles = [];
+    var dendrites = [];
 
-    if (style === 0) {
-      // STYLE 0: Deep Baikal Slab Shear (Photo 2) — bold intersecting 3D fracture ribbons criss-crossing the whole glass dome
-      var nMain = 6 + Math.floor(rnd() * 3);
-      var baseAngle = rnd() * Math.PI;
-      for (var i = 0; i < nMain; i++) {
-        var ang = baseAngle + (i % 2 === 0 ? 0 : 1.05 + rnd() * 0.55) + (rnd() - 0.5) * 0.42;
-        var offset = (rnd() - 0.5) * 1.15;
-        var px = -Math.sin(ang) * offset - Math.cos(ang) * 1.05;
-        var py = Math.cos(ang) * offset - Math.sin(ang) * 1.05;
-        ribbons.push(makeFractureRibbon(rnd, px, py, ang, 2.15, 7, 0.24, 0.055 + rnd() * 0.075, 0.9 + rnd() * 0.6));
+    var freezeR = 0.46 + rnd() * 0.28;
+
+    // Feathery dendritic ice-crystal ferns growing radially from tap point as liquid freezes
+    var nArms = 7 + Math.floor(rnd() * 5);
+    var baseRot = rnd() * Math.PI * 2;
+    for (var a = 0; a < nArms; a++) {
+      var ang = baseRot + (a / nArms) * Math.PI * 2 + (rnd() - 0.5) * 0.34;
+      var len = freezeR * (0.58 + rnd() * 0.46);
+      var sub = [];
+      var nSub = 3 + Math.floor(rnd() * 3);
+      for (var sb = 1; sb <= nSub; sb++) {
+        var frac = sb / (nSub + 0.7);
+        var sLen = len * (0.24 + (1 - frac) * 0.22) * (0.7 + rnd() * 0.5);
+        var side = (sb % 2 === 0 ? 1 : -1);
+        sub.push({ frac: frac, ang: ang + side * (0.48 + rnd() * 0.28), len: sLen });
+        if (rnd() < 0.72) {
+          sub.push({ frac: frac + 0.04, ang: ang - side * (0.48 + rnd() * 0.28), len: sLen * (0.65 + rnd() * 0.3) });
+        }
       }
-    } else if (style === 1) {
-      // STYLE 1: Impact Shatter Spiderweb — radiating 3D cleavage rays from tap point + broken tension rings
-      var nRays = 8 + Math.floor(rnd() * 5);
-      for (var r = 0; r < nRays; r++) {
-        var ra = (r / nRays) * Math.PI * 2 + (rnd() - 0.5) * 0.32;
-        var rLen = 0.72 + rnd() * 0.95;
-        ribbons.push(makeFractureRibbon(rnd, nx, ny, ra, rLen, 6, 0.30, 0.032 + rnd() * 0.050, 0.8 + rnd() * 0.55));
+      dendrites.push({
+        x0: nx, y0: ny,
+        ang: ang, len: len,
+        bend: (rnd() - 0.5) * 0.28,
+        w: 0.55 + rnd() * 0.55,
+        al: 0.45 + rnd() * 0.38,
+        sub: sub
+      });
+    }
+
+    // Delicate, shorter, fine micro-cracks confined inside the frozen patch (NO cross-globe slashes)
+    if (style === 0 || style === 1) {
+      var nCracks = 4 + Math.floor(rnd() * 4);
+      for (var i = 0; i < nCracks; i++) {
+        var ca = (i / nCracks) * Math.PI * 2 + (rnd() - 0.5) * 0.45;
+        var cLen = freezeR * (0.36 + rnd() * 0.42);
+        ribbons.push(makeFractureRibbon(rnd, nx, ny, ca, cLen, 4, 0.32, 0.014 + rnd() * 0.018, 0.45 + rnd() * 0.38));
       }
-      var nRings = 2 + Math.floor(rnd() * 2);
+      var nRings = 1 + Math.floor(rnd() * 2);
       for (var k = 0; k < nRings; k++) {
-        var rad = 0.22 + k * 0.24 + rnd() * 0.09;
+        var rad = freezeR * (0.28 + k * 0.26 + rnd() * 0.08);
         var a0 = rnd() * Math.PI * 2;
-        var span = 1.6 + rnd() * 2.8;
-        rings.push({ cx: nx, cy: ny, rad: rad, a0: a0, a1: a0 + span, w: 0.7 + rnd() * 0.5 });
+        rings.push({ cx: nx, cy: ny, rad: rad, a0: a0, a1: a0 + 1.2 + rnd() * 1.9, w: 0.5 + rnd() * 0.35 });
       }
-    } else if (style === 2) {
-      // STYLE 2: Glacial Canyon Faults (Photo 1) — 3-4 wide dramatic 3D translucent ice curtains slicing deeply across
-      var nC = 3 + Math.floor(rnd() * 2);
-      var dir0 = rnd() * Math.PI;
-      for (var c = 0; c < nC; c++) {
-        var ca = dir0 + (c - 1) * (0.58 + rnd() * 0.35);
-        var sx = nx - Math.cos(ca) * (0.7 + rnd() * 0.5);
-        var sy = ny - Math.sin(ca) * (0.7 + rnd() * 0.5);
-        ribbons.push(makeFractureRibbon(rnd, sx, sy, ca, 1.95, 8, 0.34, 0.085 + rnd() * 0.095, 1.1 + rnd() * 0.65));
-      }
-      // Fine cross-veins
-      for (var v = 0; v < 4; v++) {
-        var va = dir0 + Math.PI * 0.5 + (rnd() - 0.5) * 0.6;
-        ribbons.push(makeFractureRibbon(rnd, (rnd() - 0.5) * 0.8, (rnd() - 0.5) * 0.8, va, 0.9 + rnd() * 0.6, 5, 0.40, 0.035 + rnd() * 0.04, 0.65));
-      }
-    } else if (style === 3) {
-      // STYLE 3: Crystalline Facet Plates — transparent angular glass plates with subtle prismatic edge glints
-      var nFac = 5 + Math.floor(rnd() * 4);
+    } else if (style === 2 || style === 3) {
+      var nFac = 4 + Math.floor(rnd() * 4);
       for (var f = 0; f < nFac; f++) {
         var fa = (f / nFac) * Math.PI * 2 + rnd() * 0.5;
-        var fd = 0.14 + rnd() * 0.48;
-        var fx = nx * 0.45 + Math.cos(fa) * fd;
-        var fy = ny * 0.45 + Math.sin(fa) * fd;
-        var fr = 0.24 + rnd() * 0.34;
-        var sides = 4 + Math.floor(rnd() * 3);
+        var fd = freezeR * (0.14 + rnd() * 0.45);
+        var fx = nx + Math.cos(fa) * fd;
+        var fy = ny + Math.sin(fa) * fd;
+        var fr = freezeR * (0.22 + rnd() * 0.26);
+        var sides = 5 + Math.floor(rnd() * 2);
         var poly = [];
         for (var p = 0; p < sides; p++) {
-          var pa = (p / sides) * Math.PI * 2 + rnd() * 0.45;
-          var pr = fr * (0.72 + rnd() * 0.52);
+          var pa = (p / sides) * Math.PI * 2 + rnd() * 0.35;
+          var pr = fr * (0.72 + rnd() * 0.42);
           poly.push({ x: fx + Math.cos(pa) * pr, y: fy + Math.sin(pa) * pr });
         }
-        facets.push({ poly: poly, sheen: 0.05 + rnd() * 0.08 });
+        facets.push({ poly: poly, sheen: 0.06 + rnd() * 0.08 });
       }
-      for (var rf = 0; rf < 5; rf++) {
+      for (var rf = 0; rf < 3; rf++) {
         var rfa = rnd() * Math.PI * 2;
-        ribbons.push(makeFractureRibbon(rnd, nx * 0.5, ny * 0.5, rfa, 1.15 + rnd() * 0.5, 5, 0.28, 0.04 + rnd() * 0.045, 0.8));
+        ribbons.push(makeFractureRibbon(rnd, nx, ny, rfa, freezeR * (0.42 + rnd() * 0.32), 4, 0.26, 0.015 + rnd() * 0.016, 0.45 + rnd() * 0.3));
       }
     } else {
-      // STYLE 4: Branching Stress-Wave Lightning Crackle — fast forked brittle veins across the clear sphere
-      var nL = 5 + Math.floor(rnd() * 3);
+      var nL = 4 + Math.floor(rnd() * 3);
       for (var l = 0; l < nL; l++) {
         var la = (l / nL) * Math.PI * 2 + (rnd() - 0.5) * 0.55;
-        ribbons.push(makeFractureRibbon(rnd, nx, ny, la, 1.25 + rnd() * 0.65, 9, 0.58, 0.028 + rnd() * 0.048, 0.75 + rnd() * 0.45));
+        ribbons.push(makeFractureRibbon(rnd, nx, ny, la, freezeR * (0.44 + rnd() * 0.38), 5, 0.45, 0.012 + rnd() * 0.016, 0.42 + rnd() * 0.35));
       }
     }
 
-    // Trapped micro-air bubbles suspended inside clear thick lake ice (just like Baikal ice!)
-    var nBub = 26 + Math.floor(rnd() * 24);
+    var nBub = 16 + Math.floor(rnd() * 14);
     for (var b = 0; b < nBub; b++) {
       var ba = rnd() * Math.PI * 2;
-      var bd = Math.sqrt(rnd()) * 0.90;
+      var bd = Math.sqrt(rnd()) * freezeR * 0.92;
       bubbles.push({
-        x: Math.cos(ba) * bd,
-        y: Math.sin(ba) * bd,
-        r: 0.0045 + rnd() * 0.014,
-        al: 0.25 + rnd() * 0.50
+        x: nx + Math.cos(ba) * bd,
+        y: ny + Math.sin(ba) * bd,
+        r: 0.004 + rnd() * 0.011,
+        al: 0.22 + rnd() * 0.48
       });
     }
 
     return {
       nx: nx,
       ny: ny,
+      freezeR: freezeR,
       style: style,
       t0: now,
+      dendrites: dendrites,
       ribbons: ribbons,
       rings: rings,
       facets: facets,
@@ -382,7 +400,7 @@
     var style = nextFreezeStyle();
     var seed = ((now * 31) | 0) ^ ((Math.random() * 0xffffffff) | 0);
     freezeLayers.push(buildFreezeLayer(dx, dy, style, seed, now));
-    if (freezeLayers.length > 3) freezeLayers.shift();
+    if (freezeLayers.length > 5) freezeLayers.shift();
 
     // Crisp transparent ice crystal splinters flying from tap point
     var px = drop.cx + dx * drop.r;
@@ -454,8 +472,8 @@
     var aspect = hatImg.naturalHeight / hatImg.naturalWidth;
     var drawH = drawW * aspect;
 
-    // Gentle subtle breathing pulse
-    var pulse = 1 + Math.sin(t * 2.15) * 0.020 + Math.sin(t * 4.3 + 0.7) * 0.005;
+    // No idle pulsing — hat sits naturally; only right tip & pom-pom flutter gently in the winter breeze (t806u)
+    var pulse = 1;
     var lift = Math.max(0, -hatJump);
     var liftNorm = Math.min(1, lift / Math.max(1, R * 0.25));
 
@@ -508,51 +526,44 @@
     bc.clearRect(0, 0, drawW + pad * 2, drawH + pad * 2);
 
     var hasRipples = hatRipples.length > 0;
-    if (!hasRipples) {
-      // Seamless single draw at idle — zero strip seams
-      bc.drawImage(hatImg, 0, 0, iw, ih, pad, pad, drawW, drawH);
-    } else {
-      // Continuous-edge mesh strips during touch ripples so neighboring strips can never open a seam
-      var strips = 28;
-      var dispYAt = function (u) {
-        var dy = 0;
+    // Seamless static crown + gentle breeze flutter on the right hanging tip & pom-pom (u >= 0.56)
+    var splitU = 0.56;
+    var splitSrcX = Math.floor(iw * splitU);
+    var splitDstX = pad + drawW * splitU;
+    bc.drawImage(hatImg, 0, 0, splitSrcX + 1, ih, pad, pad, (splitDstX - pad) + 1, drawH);
+
+    var vCols = 22;
+    var tailU = 1 - splitU;
+    var windAt = function (u) {
+      var k = Math.max(0, (u - splitU) / tailU);
+      var wgt = k * k * (0.45 + 0.55 * k);
+      var dy = (Math.sin(t * 1.85 - k * 2.4) * 0.72 + Math.sin(t * 3.45 - k * 3.8 + 0.6) * 0.28) * wgt * drawH * 0.038;
+      var dx = (Math.cos(t * 1.45 - k * 1.9) * 0.65 + Math.sin(t * 2.9 - k * 3.1) * 0.35) * wgt * drawW * 0.022;
+      if (hasRipples) {
         for (var r = 0; r < hatRipples.length; r++) {
           var rp = hatRipples[r];
           var age = t - rp.t0;
           if (age < 0 || age > 1.55) continue;
-          var env = Math.exp(-age * 2.35) * Math.min(1, age * 18);
-          var dist = Math.abs((0.86 - u) - age * 1.15);
-          var ring = Math.exp(-dist * dist * 16);
-          var wave = Math.sin((0.86 - u) * 20 - age * 20);
-          var clothFlex = 0.22 + 0.78 * Math.max(0, 1 - u * 0.9);
-          dy += wave * ring * env * R * 0.028 * clothFlex;
+          var env = Math.exp(-age * 2.4) * Math.min(1, age * 16);
+          dy += Math.sin(age * 16 - k * 5) * env * wgt * drawH * 0.035;
         }
-        return dy;
-      };
-      var prevY = pad + dispYAt(0);
-      for (var i = 0; i < strips; i++) {
-        var u0 = i / strips;
-        var u1 = (i + 1) / strips;
-        var um = (u0 + u1) * 0.5;
-        var nextY = pad + u1 * drawH + dispYAt(u1);
-        if (nextY < prevY + 0.5) nextY = prevY + 0.5;
-        var rStretchX = 0;
-        for (var r = 0; r < hatRipples.length; r++) {
-          var rp2s = hatRipples[r];
-          var ageS = t - rp2s.t0;
-          if (ageS < 0 || ageS > 1.55) continue;
-          var envS = Math.exp(-ageS * 2.35) * Math.min(1, ageS * 18);
-          var distS = Math.abs((0.86 - um) - ageS * 1.15);
-          var ringS = Math.exp(-distS * distS * 16);
-          var clothFlexS = 0.22 + 0.78 * Math.max(0, 1 - um * 0.9);
-          rStretchX += Math.cos((0.86 - um) * 20 - ageS * 20) * ringS * envS * drawW * 0.016 * clothFlexS;
-        }
-        var sy0 = Math.max(0, u0 * ih - 0.5);
-        var sy1 = Math.min(ih, u1 * ih + 0.5);
-        var dh = (nextY - prevY) + 1.5;
-        bc.drawImage(hatImg, 0, sy0, iw, sy1 - sy0, pad - rStretchX * 0.5, prevY - 0.5, drawW + rStretchX, dh);
-        prevY = nextY;
       }
+      return { dx: dx, dy: dy };
+    };
+    var prevX = splitDstX;
+    for (var vi = 0; vi < vCols; vi++) {
+      var u0 = splitU + (vi / vCols) * tailU;
+      var u1 = splitU + ((vi + 1) / vCols) * tailU;
+      var um = (u0 + u1) * 0.5;
+      var wM = windAt(um);
+      var w1 = windAt(u1);
+      var nextX = pad + u1 * drawW + w1.dx;
+      if (nextX < prevX + 0.5) nextX = prevX + 0.5;
+      var sx0 = Math.max(0, u0 * iw - 0.6);
+      var sx1 = Math.min(iw, u1 * iw + 0.6);
+      var dw = (nextX - prevX) + 1.4;
+      bc.drawImage(hatImg, sx0, 0, sx1 - sx0, ih, prevX - 0.5, pad + wM.dy, dw, drawH);
+      prevX = nextX;
     }
 
     // 3. Dynamic crushed-velvet fold creases & specular shimmer spreading with each ripple (clipped strictly to hat alpha!)
@@ -625,45 +636,90 @@
     c.fillStyle = glassG;
     c.fillRect(drop.cx - R * 1.05, drop.cy - R * 1.05, R * 2.1, R * 2.1);
 
-    // 2. Render each active freeze layer's 3D internal cleavage ribbons, facets, tension rings & trapped bubbles
+    // 2. Render each active freeze layer: gradual expanding freeze front + frost ferns + localized fine cracks (t806u)
     for (var li = 0; li < freezeLayers.length; li++) {
       var L = freezeLayers[li];
       var age = (now - L.t0) * 0.001;
-      // Fast realistic fracture propagation (0 -> 1 in ~0.38s)
-      var prog = Math.min(1, 1 - Math.pow(1 - Math.min(1, age / 0.38), 3));
-      // Older layers step back gently so overlapping taps stay crystal-clear & readable
-      var layerWeight = (li === freezeLayers.length - 1 ? 1.0 : (li === freezeLayers.length - 2 ? 0.52 : 0.28)) * iceAmt;
+      var prog = Math.min(1, 1 - Math.pow(1 - Math.min(1, age / 1.15), 2.4));
+      var crackProg = Math.min(1, 1 - Math.pow(1 - Math.min(1, age / 0.85), 2.2));
+      var layerWeight = (li === freezeLayers.length - 1 ? 1.0 : (li === freezeLayers.length - 2 ? 0.62 : 0.36)) * iceAmt;
       if (layerWeight < 0.03) continue;
 
-      // 2a. Optional transparent crystal facet plates (Style 3)
+      var tcx = drop.cx + L.nx * R;
+      var tcy = drop.cy + L.ny * R;
+      var curR = Math.max(4, L.freezeR * R * prog);
+
+      var patchG = c.createRadialGradient(tcx, tcy, curR * 0.05, tcx, tcy, curR);
+      patchG.addColorStop(0, "rgba(210, 244, 255, " + (0.16 * layerWeight).toFixed(3) + ")");
+      patchG.addColorStop(0.68, "rgba(150, 222, 250, " + (0.11 * layerWeight).toFixed(3) + ")");
+      patchG.addColorStop(0.92, "rgba(225, 248, 255, " + (0.20 * layerWeight * (1.15 - prog * 0.55)).toFixed(3) + ")");
+      patchG.addColorStop(1, "rgba(180, 235, 255, 0)");
+      c.fillStyle = patchG;
+      c.beginPath();
+      c.arc(tcx, tcy, curR, 0, Math.PI * 2);
+      c.fill();
+
+      if (L.dendrites && L.dendrites.length) {
+        c.lineCap = "round";
+        for (var di = 0; di < L.dendrites.length; di++) {
+          var D = L.dendrites[di];
+          var dLen = D.len * R * prog;
+          if (dLen < 2) continue;
+          var x0 = drop.cx + D.x0 * R, y0 = drop.cy + D.y0 * R;
+          var xm = x0 + Math.cos(D.ang + D.bend * 0.5) * dLen * 0.52;
+          var ym = y0 + Math.sin(D.ang + D.bend * 0.5) * dLen * 0.52;
+          var x1 = x0 + Math.cos(D.ang + D.bend) * dLen;
+          var y1 = y0 + Math.sin(D.ang + D.bend) * dLen;
+          c.strokeStyle = "rgba(232, 250, 255, " + (D.al * layerWeight * 0.72).toFixed(3) + ")";
+          c.lineWidth = D.w;
+          c.beginPath();
+          c.moveTo(x0, y0);
+          c.quadraticCurveTo(xm, ym, x1, y1);
+          c.stroke();
+
+          for (var si = 0; si < D.sub.length; si++) {
+            var S = D.sub[si];
+            if (prog < S.frac * 0.9) continue;
+            var sP = Math.min(1, (prog - S.frac * 0.9) / Math.max(0.12, 1 - S.frac * 0.9));
+            var sx = x0 + Math.cos(D.ang + D.bend * S.frac) * (D.len * R * S.frac);
+            var sy = y0 + Math.sin(D.ang + D.bend * S.frac) * (D.len * R * S.frac);
+            var sl = S.len * R * sP;
+            c.strokeStyle = "rgba(218, 246, 255, " + (D.al * layerWeight * 0.52).toFixed(3) + ")";
+            c.lineWidth = Math.max(0.45, D.w * 0.72);
+            c.beginPath();
+            c.moveTo(sx, sy);
+            c.lineTo(sx + Math.cos(S.ang) * sl, sy + Math.sin(S.ang) * sl);
+            c.stroke();
+          }
+        }
+      }
+
       if (L.facets && L.facets.length) {
         for (var fi = 0; fi < L.facets.length; fi++) {
           var F = L.facets[fi];
           c.beginPath();
           for (var pi = 0; pi < F.poly.length; pi++) {
-            var fx = drop.cx + F.poly[pi].x * R * (0.35 + 0.65 * prog);
-            var fy = drop.cy + F.poly[pi].y * R * (0.35 + 0.65 * prog);
+            var fx = tcx + (drop.cx + F.poly[pi].x * R - tcx) * prog;
+            var fy = tcy + (drop.cy + F.poly[pi].y * R - tcy) * prog;
             if (pi === 0) c.moveTo(fx, fy);
             else c.lineTo(fx, fy);
           }
           c.closePath();
-          c.fillStyle = 'rgba(185, 238, 255, ' + (F.sheen * layerWeight).toFixed(3) + ')';
+          c.fillStyle = "rgba(190, 240, 255, " + (F.sheen * layerWeight).toFixed(3) + ")";
           c.fill();
-          c.strokeStyle = 'rgba(232, 250, 255, ' + (0.38 * layerWeight).toFixed(3) + ')';
-          c.lineWidth = 0.85;
+          c.strokeStyle = "rgba(232, 250, 255, " + (0.28 * layerWeight).toFixed(3) + ")";
+          c.lineWidth = 0.7;
           c.stroke();
         }
       }
 
-      // 2b. Deep 3D Baikal fracture ribbons (tilted translucent internal glass cleavage planes!)
       for (var ri = 0; ri < L.ribbons.length; ri++) {
         var rb = L.ribbons[ri];
         var pts = rb.pts;
-        var maxIdx = Math.max(1, Math.min(pts.length - 1, Math.floor(prog * (pts.length - 1))));
-        var frac = Math.min(1, prog * (pts.length - 1) - Math.floor(prog * (pts.length - 1)));
-        if (prog >= 1) { maxIdx = pts.length - 1; frac = 0; }
+        var maxIdx = Math.max(1, Math.min(pts.length - 1, Math.floor(crackProg * (pts.length - 1))));
+        var frac = Math.min(1, crackProg * (pts.length - 1) - Math.floor(crackProg * (pts.length - 1)));
+        if (crackProg >= 1) { maxIdx = pts.length - 1; frac = 0; }
 
-        // Build current visible polyline points
         var vis = [];
         for (var k = 0; k <= maxIdx; k++) {
           vis.push({ x: drop.cx + pts[k].x * R, y: drop.cy + pts[k].y * R });
@@ -677,97 +733,42 @@
         }
         if (vis.length < 2) continue;
 
-        var dpx = rb.dx * R;
-        var dpy = rb.dy * R;
-        var rAl = rb.alpha * layerWeight;
-
-        // 3D tilted translucent depth ribbon (like real thick Baikal lake ice!)
-        c.beginPath();
-        c.moveTo(vis[0].x, vis[0].y);
-        for (var v1 = 1; v1 < vis.length; v1++) c.lineTo(vis[v1].x, vis[v1].y);
-        for (var v2 = vis.length - 1; v2 >= 0; v2--) {
-          // Taper depth gently toward fracture tips
-          var tap = Math.sin((v2 / Math.max(1, vis.length - 1)) * Math.PI);
-          var dm = 0.35 + 0.65 * tap;
-          c.lineTo(vis[v2].x + dpx * dm, vis[v2].y + dpy * dm);
-        }
-        c.closePath();
-
-        var mid = vis[Math.floor(vis.length * 0.5)];
-        var ribG = c.createLinearGradient(mid.x, mid.y, mid.x + dpx, mid.y + dpy);
-        ribG.addColorStop(0, 'rgba(235, 250, 255, ' + (0.34 * rAl).toFixed(3) + ')');
-        ribG.addColorStop(0.38, 'rgba(175, 230, 252, ' + (0.18 * rAl).toFixed(3) + ')');
-        ribG.addColorStop(0.82, 'rgba(110, 200, 240, ' + (0.06 * rAl).toFixed(3) + ')');
-        ribG.addColorStop(1, 'rgba(90, 185, 235, 0)');
-        c.fillStyle = ribG;
-        c.fill();
-
-        // Subtle feathery internal depth striation line halfway into the cleavage plane
-        c.beginPath();
-        for (var v3 = 0; v3 < vis.length; v3++) {
-          var tap2 = 0.35 + 0.65 * Math.sin((v3 / Math.max(1, vis.length - 1)) * Math.PI);
-          var sx2 = vis[v3].x + dpx * 0.48 * tap2;
-          var sy2 = vis[v3].y + dpy * 0.48 * tap2;
-          if (v3 === 0) c.moveTo(sx2, sy2);
-          else c.lineTo(sx2, sy2);
-        }
-        c.strokeStyle = 'rgba(205, 242, 255, ' + (0.24 * rAl).toFixed(3) + ')';
-        c.lineWidth = rb.w * 0.65;
-        c.stroke();
-
-        // Soft icy refraction halo along surface fissure
+        var rAl = rb.alpha * layerWeight * 0.85;
         c.beginPath();
         c.moveTo(vis[0].x, vis[0].y);
         for (var v4 = 1; v4 < vis.length; v4++) c.lineTo(vis[v4].x, vis[v4].y);
-        c.strokeStyle = 'rgba(165, 232, 255, ' + (0.34 * rAl).toFixed(3) + ')';
-        c.lineWidth = rb.w * 2.4;
-        c.lineCap = 'round';
-        c.lineJoin = 'round';
+        c.strokeStyle = "rgba(175, 236, 255, " + (0.28 * rAl).toFixed(3) + ")";
+        c.lineWidth = rb.w * 1.9;
+        c.lineCap = "round";
+        c.lineJoin = "round";
         c.stroke();
 
-        // Razor-sharp crisp white glass-surface fissure
-        c.strokeStyle = 'rgba(255, 255, 255, ' + (0.90 * rAl).toFixed(3) + ')';
-        c.lineWidth = rb.w;
+        c.strokeStyle = "rgba(255, 255, 255, " + (0.78 * rAl).toFixed(3) + ")";
+        c.lineWidth = Math.max(0.55, rb.w * 0.82);
         c.stroke();
-
-        // Micro-splinters branching off the crack
-        if (rb.splinters && prog > 0.35) {
-          var spAl = Math.min(1, (prog - 0.35) / 0.65) * rAl;
-          c.strokeStyle = 'rgba(235, 250, 255, ' + (0.62 * spAl).toFixed(3) + ')';
-          for (var si = 0; si < rb.splinters.length; si++) {
-            var sp = rb.splinters[si];
-            c.lineWidth = sp.w;
-            c.beginPath();
-            c.moveTo(drop.cx + sp.x0 * R, drop.cy + sp.y0 * R);
-            c.lineTo(drop.cx + sp.mx * R, drop.cy + sp.my * R);
-            c.lineTo(drop.cx + sp.x1 * R, drop.cy + sp.y1 * R);
-            c.stroke();
-          }
-        }
       }
 
-      // 2c. Broken concentric tension rings (Style 1 spiderweb)
-      if (L.rings && L.rings.length && prog > 0.25) {
-        var rgAl = Math.min(1, (prog - 0.25) / 0.65) * layerWeight;
+      if (L.rings && L.rings.length && crackProg > 0.25) {
+        var rgAl = Math.min(1, (crackProg - 0.25) / 0.75) * layerWeight * 0.72;
         for (var rgi = 0; rgi < L.rings.length; rgi++) {
           var rg = L.rings[rgi];
           c.beginPath();
-          c.arc(drop.cx + rg.cx * R, drop.cy + rg.cy * R, rg.rad * R, rg.a0, rg.a0 + (rg.a1 - rg.a0) * prog);
-          c.strokeStyle = 'rgba(235, 250, 255, ' + (0.68 * rgAl).toFixed(3) + ')';
+          c.arc(drop.cx + rg.cx * R, drop.cy + rg.cy * R, rg.rad * R, rg.a0, rg.a0 + (rg.a1 - rg.a0) * crackProg);
+          c.strokeStyle = "rgba(235, 250, 255, " + (0.55 * rgAl).toFixed(3) + ")";
           c.lineWidth = rg.w;
           c.stroke();
         }
       }
 
-      // 2d. Tiny trapped micro-bubbles suspended inside the clear ice
       if (L.bubbles && prog > 0.2) {
         var bAl = Math.min(1, (prog - 0.2) / 0.8) * layerWeight;
         for (var bi = 0; bi < L.bubbles.length; bi++) {
           var B = L.bubbles[bi];
           var bx = drop.cx + B.x * R;
           var by = drop.cy + B.y * R;
-          var br = Math.max(0.7, B.r * R);
-          c.fillStyle = 'rgba(232, 250, 255, ' + (B.al * bAl * 0.72).toFixed(3) + ')';
+          if (Math.hypot(bx - tcx, by - tcy) > curR) continue;
+          var br = Math.max(0.6, B.r * R);
+          c.fillStyle = "rgba(232, 250, 255, " + (B.al * bAl * 0.72).toFixed(3) + ")";
           c.beginPath();
           c.arc(bx, by, br, 0, Math.PI * 2);
           c.fill();
@@ -831,18 +832,46 @@
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.clearRect(0, 0, W, H);
 
-    // 1. Subtle background winter bokeh snowfall
+    // 1. Multi-depth winter snowfall (varied sizes: tiny distant specks, medium soft flakes, foreground bokeh/crystals)
     for (var i = 0; i < flakes.length; i++) {
       var f = flakes[i];
       f.y += f.vy * dt;
-      f.x += (f.vx + Math.sin(simT * 0.9 + f.ph) * 8) * dt;
-      if (f.y > H + 8) { f.y = -8; f.x = Math.random() * W; }
-      if (f.x < -8) f.x = W + 8;
-      if (f.x > W + 8) f.x = -8;
-      ctx.fillStyle = 'rgba(230, 245, 255, ' + f.al.toFixed(2) + ')';
-      ctx.beginPath();
-      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-      ctx.fill();
+      f.x += (f.vx + Math.sin(simT * (0.7 + f.tier * 0.25) + f.ph) * f.sway) * dt;
+      f.rot += f.vrot * dt;
+      if (f.y > H + 12) { f.y = -12; f.x = Math.random() * W; }
+      if (f.x < -12) f.x = W + 12;
+      if (f.x > W + 12) f.x = -12;
+      if (f.tier === 0) {
+        ctx.fillStyle = "rgba(232, 246, 255, " + f.al.toFixed(2) + ")";
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        var sg = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
+        sg.addColorStop(0, "rgba(255, 255, 255, " + Math.min(0.95, f.al * 1.15).toFixed(2) + ")");
+        sg.addColorStop(0.48, "rgba(225, 244, 255, " + (f.al * 0.65).toFixed(2) + ")");
+        sg.addColorStop(1, "rgba(210, 238, 255, 0)");
+        ctx.fillStyle = sg;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+        if (f.star) {
+          ctx.save();
+          ctx.translate(f.x, f.y);
+          ctx.rotate(f.rot);
+          ctx.strokeStyle = "rgba(240, 250, 255, " + (f.al * 0.65).toFixed(2) + ")";
+          ctx.lineWidth = 0.7;
+          var sr = f.r * 0.85;
+          ctx.beginPath();
+          for (var a = 0; a < 3; a++) {
+            var an = (a * Math.PI) / 3;
+            ctx.moveTo(-Math.cos(an) * sr, -Math.sin(an) * sr);
+            ctx.lineTo(Math.cos(an) * sr, Math.sin(an) * sr);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
     }
 
     // 2. Transparent Baikal lake ice + photorealistic velvet Santa hat
