@@ -2793,7 +2793,7 @@
     var s = document.createElement('style');
     s.id = 'ewnav-css';
     s.textContent = [
-      '.ewnav-me{position:fixed;z-index:6;width:var(--ew-rail-size,38px);height:var(--ew-rail-size,38px);border-radius:12px;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;background:rgba(12,22,44,.74);-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);border:1px solid rgba(130,170,230,.28);box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 1px 0 rgba(160,200,255,.22);touch-action:manipulation}',
+      '.ewnav-me{position:fixed;z-index:6;width:var(--ew-rail-size,38px);height:var(--ew-rail-size,38px);border-radius:12px;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;background:rgba(8,12,20,.26)!important;-webkit-backdrop-filter:blur(14px) saturate(1.45)!important;backdrop-filter:blur(14px) saturate(1.45)!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:0 6px 18px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.10)!important;touch-action:manipulation}',
       '.ewnav-arow{cursor:pointer;border-radius:10px;touch-action:manipulation}',
       '.ewnav-apin{position:absolute;left:0;top:0;width:0;height:0;z-index:5;pointer-events:none;display:none}',
       '.ewnav-apin i{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#22a55b;color:#fff;font:800 14px/1 -apple-system,system-ui,sans-serif;font-style:normal;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.5)}',
