@@ -1849,7 +1849,7 @@
     else if (s.type === 'depart') txt = M.depart;
     else if ((s.type === 'continue' || s.type === 'new name') && (!s.mod || s.mod === 'straight')) txt = M.cont;
     else txt = M[s.mod] || M.straight;
-    var nm = s.name || s.ref;
+    var nm = abbrStreet(s.name || s.ref);
     if (withName && nm && s.type !== 'depart') txt += ' ' + M.on + ' ' + nm;
     return txt;
   }
@@ -1871,8 +1871,11 @@
   }
 
   /* ---------- HUD painting ---------- */
+  function abbrStreet(s) {
+    return String(s || '').replace(/(^|[\s,(«"])вулиця(?=\s|$)/gi, '$1вул.').replace(/(^|[\s,(«"])улица(?=\s|$)/gi, '$1ул.');
+  }
   function shortName(s) {
-    s = String(s || '').split(',')[0].trim();
+    s = abbrStreet(String(s || '').split(',')[0].trim());
     return s; /* t768u: full names, wrapped on 2 lines and auto-shrunk by layoutHud */
   }
   function fmtClock(sec) {
@@ -3122,7 +3125,7 @@
       /* t797u: tight text-fitted top/bottom nav banners, pulsing time colon, Start ('В путь') button, day/night car headlights & brake lights */
       '.ewnav-panel{top:calc(4px + env(safe-area-inset-top,0px))!important;width:calc(100vw - 14px)!important;border-radius:15px!important}',
       '.ewnav-ab{padding:5px 8px 5px 10px!important;column-gap:6px!important;row-gap:2px!important;font-size:15.5px!important}',
-      '.ewnav-ab i{width:19px!important;height:19px!important;font-size:11px!important;line-height:19px!important}',
+      '.ewnav-ab i{width:26px!important;height:26px!important;font-size:15px!important;line-height:26px!important}',
       '.ewnav-ib{width:34px!important;height:34px!important;border-radius:50%!important}',
       '.ewnav-panel .ewnav-cancel{width:34px!important;height:34px!important;border-radius:50%!important;color:#f8fafc!important}',
       '.ewnav-panel .ewnav-cancel svg{width:21px!important;height:21px!important;display:block!important}',
@@ -3202,7 +3205,7 @@
       '.ewnav-ab>.ewnav-cancel{grid-column:3!important;grid-row:1!important;align-self:start!important;justify-self:end!important;margin:0!important}',
       '.ewnav-ab>.ab:nth-of-type(2){grid-column:1 / -1!important;grid-row:2!important;padding-top:6px!important;border-top:1px solid rgba(255,255,255,.13)!important}',
       '.ewnav-ab b{font-size:18.5px;font-weight:650!important;line-height:1.2!important}',
-      '.ewnav-ab i{width:23px!important;height:23px!important;font-size:13px!important;line-height:23px!important}',
+      '.ewnav-ab i{width:31px!important;height:31px!important;font-size:17px!important;line-height:31px!important}',
       /* t825u: 2-row bottom banner (row 1: ETA + dur + dist without pills; row 2: traffic summary) with larger crisp font */
       '.ewnav-time{padding:8px 11px 8px 12px!important}',
       '.ewnav-time .ewnav-tm{gap:0!important;width:100%!important}',
