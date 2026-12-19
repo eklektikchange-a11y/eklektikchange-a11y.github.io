@@ -2742,7 +2742,7 @@
   function buildASheet() {
     var el = document.createElement('div');
     el.className = 'ewnav-asheet notr';
-    el.innerHTML = '<div class="ewnav-ahead"><b></b><button type="button" class="ewnav-x" aria-label="✕">✕</button></div>' +
+    el.innerHTML = '<div class="ewnav-ahead"><b></b><button type="button" class="ewnav-x" aria-label="✕"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="display:block"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></div>' +
       '<div class="ewnav-aopts"><button type="button" class="ewnav-btn ewnav-ame"></button><button type="button" class="ewnav-btn ewnav-amap"></button><button type="button" class="ewnav-btn ewnav-actr"></button></div>' +
       '<input type="search" class="ewnav-ainp" autocomplete="off" autocorrect="off" spellcheck="false">' +
       '<div class="ewnav-ares"></div>';
@@ -3298,7 +3298,7 @@
 
     var pc = document.createElement('div');
     pc.className = 'ewnav-pincard notr';
-    pc.innerHTML = '<div class="ewnav-pinrow"><div class="ewnav-pininfo"><div class="ewnav-pint"></div><div class="ewnav-pins"></div></div><div class="ewnav-pinbtns"><button type="button" class="ewnav-btn ewnav-pinfrom"></button><button type="button" class="ewnav-btn ewnav-pinroute"></button></div><button type="button" class="ewnav-x" aria-label="✕">✕</button></div>';
+    pc.innerHTML = '<div class="ewnav-pinrow"><div class="ewnav-pininfo"><div class="ewnav-pint"></div><div class="ewnav-pins"></div></div><div class="ewnav-pinbtns"><button type="button" class="ewnav-btn ewnav-pinfrom"></button><button type="button" class="ewnav-btn ewnav-pinroute"></button></div><button type="button" class="ewnav-x" aria-label="✕"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="display:block"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></div>';
     document.body.appendChild(pc);
     ui.pinCard = pc;
     ui.pinTitle = pc.querySelector('.ewnav-pint');
