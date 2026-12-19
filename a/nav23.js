@@ -1872,7 +1872,23 @@
 
   /* ---------- HUD painting ---------- */
   function abbrStreet(s) {
-    return String(s || '').replace(/(^|[\s,(«"])вулиця(?=\s|$)/gi, '$1вул.').replace(/(^|[\s,(«"])улица(?=\s|$)/gi, '$1ул.').replace(/(^|[\s,(«"])проспект(?=\s|$)/gi, '$1просп.');
+    var v = String(s || '').trim();
+    if (!v) return v;
+    var rules = [
+      ['вулиця', 'вул.'], ['улица', 'ул.'],
+      ['провулок', 'пров.'], ['переулок', 'пер.'],
+      ['проспект', 'просп.'], ['бульвар', 'бул.'],
+      ['площа', 'пл.'], ['площадь', 'пл.']
+    ];
+    for (var i = 0; i < rules.length; i++) {
+      var full = rules[i][0], abbr = rules[i][1];
+      var reStart = new RegExp('^' + full + '\\s+(.+)$', 'i');
+      if (reStart.test(v)) return v.replace(reStart, abbr + ' $1');
+      var reEnd = new RegExp('^(.+?)\\s+' + full + '(?:\\s+([0-9].*))?$', 'i');
+      var m = reEnd.exec(v);
+      if (m) return abbr + ' ' + m[1].trim() + (m[2] ? ' ' + m[2].trim() : '');
+    }
+    return v;
   }
   function shortName(s) {
     s = abbrStreet(String(s || '').split(',')[0].trim());
