@@ -1872,7 +1872,7 @@
 
   /* ---------- HUD painting ---------- */
   function abbrStreet(s) {
-    return String(s || '').replace(/(^|[\s,(«"])вулиця(?=\s|$)/gi, '$1вул.').replace(/(^|[\s,(«"])улица(?=\s|$)/gi, '$1ул.');
+    return String(s || '').replace(/(^|[\s,(«"])вулиця(?=\s|$)/gi, '$1вул.').replace(/(^|[\s,(«"])улица(?=\s|$)/gi, '$1ул.').replace(/(^|[\s,(«"])проспект(?=\s|$)/gi, '$1просп.');
   }
   function shortName(s) {
     s = abbrStreet(String(s || '').split(',')[0].trim());
@@ -2952,7 +2952,7 @@
       if (card._dest !== pinDest) return;
       pinDest.name = addr;
       pinDest._addrResolved = true;
-      ui.pinTitle.textContent = addr;
+      ui.pinTitle.textContent = abbrStreet(addr);
     });
   }
   function placePin() {
