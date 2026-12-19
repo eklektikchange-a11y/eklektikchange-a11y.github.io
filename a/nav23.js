@@ -1956,11 +1956,12 @@
         '<span class="ewnav-lb">' + t('distL') + '</span>' +
         '<b class="ewnav-v ewnav-dist-v">' + fmtDist(left) + '</b></div>';
     } else {
-      /* t873u: match preview 2-row large crisp layout in driving mode */
+      /* t877u: single crisp natural-proportion row in driving mode (no scaleY stretch) */
       ui.tm.innerHTML =
-        '<div class="ewnav-tr ewnav-tr1"><span class="ewnav-lb">' + t('arrAt') + '</span>' +
-        '<b class="ewnav-v ewnav-eta-v">' + etaStr + '</b></div>' +
-        '<div class="ewnav-tr ewnav-tr2"><span class="ewnav-v ewnav-dur-v">' + hg + '<b>' + remStr + '</b></span>' +
+        '<div class="ewnav-tr"><span class="ewnav-lb">' + t('arrAt') + '</span>' +
+        '<b class="ewnav-v ewnav-eta-v">' + etaStr + '</b>' +
+        '<span class="ewnav-sep">·</span>' +
+        '<span class="ewnav-v ewnav-dur-v">' + hg + '<b>' + remStr + '</b></span>' +
         '<span class="ewnav-sep">·</span>' +
         '<span class="ewnav-lb">' + t('remL') + '</span>' +
         '<b class="ewnav-v ewnav-left-v">' + fmtDist(left) + '</b></div>';
@@ -3238,7 +3239,7 @@
       '.ewnav-time .ewnav-sum i{width:13px!important;height:13px!important}',
       /* t873u: driving ETA bar matches preview 2-row card look & font scale, with compact summary row when shown */
       '.ewnav-time:not(:has(.ewnav-go[style*="flex"])){padding:8px 11px 8px 12px!important;border-radius:16px!important}',
-      '.ewnav-time:not(:has(.ewnav-go[style*="flex"])) .ewnav-tr{gap:4.5px!important;letter-spacing:0!important;line-height:1.18!important;transform:none!important;margin:0!important}',
+      '.ewnav-time:not(:has(.ewnav-go[style*="flex"])) .ewnav-tr{justify-content:space-between!important;gap:4px!important;letter-spacing:-.01em!important;line-height:1.18!important;transform:none!important;margin:0!important}',
       '.ewnav-time:not(:has(.ewnav-go[style*="flex"])) .ewnav-tr span{font-size:.94em!important}',
       '.ewnav-time:not(:has(.ewnav-go[style*="flex"])) .ewnav-tr b{font-size:1.06em!important}',
       '.ewnav-time:not(:has(.ewnav-go[style*="flex"])) .ewnav-tr .ewnav-eta-v{font-size:1.18em!important}',
