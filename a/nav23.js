@@ -3236,6 +3236,13 @@
       '.ewnav-time .ewnav-sum{margin-top:7px!important;padding-top:7px!important;font-size:19.5px!important;font-weight:650!important;gap:10px!important;border-top:1px solid rgba(255,255,255,.16)!important}',
       '.ewnav-time .ewnav-sum img{width:23px!important;height:23px!important}',
       '.ewnav-time .ewnav-sum i{width:13px!important;height:13px!important}',
+      /* t867u: taller, bolder row 1 filling the vertical height of the driving ETA bar */
+      '.ewnav-time:not(:has(.ewnav-go[style*="flex"])){padding:7px 8px 8px 8px!important}',
+      '.ewnav-time:not(:has(.ewnav-go[style*="flex"])) .ewnav-tr{gap:3px!important;letter-spacing:-.025em!important;transform:scaleY(1.18)!important;transform-origin:center!important;margin:3px 0!important}',
+      '.ewnav-time:not(:has(.ewnav-go[style*="flex"])) .ewnav-tr span.ewnav-lb{font-size:.76em!important;letter-spacing:-.03em!important}',
+      '.ewnav-time:not(:has(.ewnav-go[style*="flex"])) .ewnav-tr .ewnav-eta-v{font-size:1.30em!important}',
+      '.ewnav-time:not(:has(.ewnav-go[style*="flex"])) .ewnav-tr .ewnav-dur-v,.ewnav-time:not(:has(.ewnav-go[style*="flex"])) .ewnav-tr .ewnav-left-v{font-size:1.22em!important}',
+      '.ewnav-time:not(:has(.ewnav-go[style*="flex"])) .ewnav-tr .ewnav-hg{transform:scaleY(0.85)!important}',
       /* t833u: unlock legacy 12.5px/13.5px :has(.ewnav-go) cap so fitTm scales row 1 to full width, and tighten 12:58 colon gap */
       '.ewnav-time .ewnav-tr .ewnav-eta-v{gap:0!important}',
       '.ewnav-time:has(.ewnav-go[style*="flex"]){padding:8px 9px 8px 10px!important}',
