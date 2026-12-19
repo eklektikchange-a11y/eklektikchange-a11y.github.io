@@ -3257,11 +3257,13 @@
       /* t845u: lighter, more transparent glass across all nav banners and cards with crisp text shadow */
       '.ewnav-panel,.ewnav-time,.ewnav-toast,.ewnav-pincard,.ewnav-speedo,.ewnav-asheet,.ewnav-pickbar{background:rgba(8,12,20,.10)!important;-webkit-backdrop-filter:blur(8px) saturate(1.35)!important;backdrop-filter:blur(8px) saturate(1.35)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 4px 18px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.14)!important;text-shadow:0 1px 3px rgba(0,0,0,.92),0 0 8px rgba(0,0,0,.48)}',
       /* t853u: no outer wrapper panel when Poikhaly button is visible — separate glass info card + standalone Poikhaly button */
-      '.ewnav-time:has(.ewnav-go[style*="flex"]){background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:none!important;box-shadow:none!important;padding:0!important;gap:8px!important;align-items:stretch!important}',
-      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-tl{padding:8px 11px 8px 12px!important;border-radius:16px!important;background:rgba(8,12,20,.10)!important;-webkit-backdrop-filter:blur(8px) saturate(1.35)!important;backdrop-filter:blur(8px) saturate(1.35)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 4px 18px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.14)!important}',
-      /* t854u: match Poikhaly height strictly to the top 2 rows (do not stretch down into the 3rd summary row) */
-      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-go{margin-left:0!important;height:auto!important;min-height:68px!important;align-self:stretch!important;border-radius:16px!important;font-size:24px!important;padding:0 18px!important}',
-      '.ewnav-time:has(.ewnav-go[style*="flex"]):has(.ewnav-sum:not(:empty)) .ewnav-go{height:76px!important;min-height:76px!important;align-self:flex-start!important}'
+      /* t869u: full-width bottom summary row below ETA card + Поїхали; driving mode stacks cleanly in 1 column */
+      '.ewnav-time:not(:has(.ewnav-go[style*="flex"])){flex-direction:column!important;align-items:stretch!important}',
+      '.ewnav-time:not(:has(.ewnav-go[style*="flex"])) .ewnav-tl{width:100%!important}',
+      '.ewnav-time:has(.ewnav-go[style*="flex"]){display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;column-gap:8px!important;row-gap:6px!important;align-items:stretch!important;background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:none!important;box-shadow:none!important;padding:0!important}',
+      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-tl{grid-column:1!important;grid-row:1!important;padding:8px 11px 8px 12px!important;border-radius:16px!important;background:rgba(8,12,20,.10)!important;-webkit-backdrop-filter:blur(8px) saturate(1.35)!important;backdrop-filter:blur(8px) saturate(1.35)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 4px 18px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.14)!important}',
+      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-go{grid-column:2!important;grid-row:1!important;margin-left:0!important;height:auto!important;min-height:68px!important;align-self:stretch!important;border-radius:16px!important;font-size:24px!important;padding:0 18px!important}',
+      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-sum{grid-column:1 / -1!important;grid-row:2!important;width:100%!important;box-sizing:border-box!important;margin-top:0!important;padding:7px 12px!important;border-radius:14px!important;font-size:18px!important;background:rgba(8,12,20,.10)!important;-webkit-backdrop-filter:blur(8px) saturate(1.35)!important;backdrop-filter:blur(8px) saturate(1.35)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 4px 18px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.14)!important}'
     ].join('');
     document.head.appendChild(s);
   }
@@ -3302,7 +3304,7 @@
 
     var tp = document.createElement('div');
     tp.className = 'ewnav-time notr';
-    tp.innerHTML = '<div class="ewnav-tl"><div class="ewnav-cd" style="display:none"></div><div class="ewnav-tm"></div><div class="ewnav-sum"></div></div><button type="button" class="ewnav-go" style="display:none"></button>';
+    tp.innerHTML = '<div class="ewnav-tl"><div class="ewnav-cd" style="display:none"></div><div class="ewnav-tm"></div></div><button type="button" class="ewnav-go" style="display:none"></button><div class="ewnav-sum"></div>';
     document.body.appendChild(tp);
     ui.time = tp; ui.cd = tp.querySelector('.ewnav-cd'); ui.tm = tp.querySelector('.ewnav-tm'); ui.sum = tp.querySelector('.ewnav-sum'); ui.goBtn = tp.querySelector('.ewnav-go');
     ui.goBtn.addEventListener('click', function (e) { e.stopPropagation(); beginDrive(); });
