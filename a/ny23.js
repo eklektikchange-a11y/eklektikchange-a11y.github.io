@@ -128,38 +128,31 @@
     c.fill();
     c.restore();
 
-    // 2. Seamless 40-strip mesh: gentle breeze play on white fur cuff (left/center) + lively wind flutter on tail & pom-pom (right)
+    // 2. t855u: 100% static crown & fur cuff body + natural wind flutter strictly on tail & constant-size pom-pom
     var iw = hatImg.naturalWidth;
     var ih = hatImg.naturalHeight;
     var anchorX = -drawW * 0.46;
     var anchorY = -drawH * 0.88;
-    var cols = 40;
-    var gust = 0.72 + 0.28 * Math.sin(t * 0.65 + 0.4);
+    var cols = 48;
+    // Organic winter breeze with variable gusts (never mechanical)
+    var gust = 0.58 + 0.28 * Math.sin(t * 0.62 + 0.3) + 0.14 * Math.sin(t * 1.48 + 1.2);
 
-    /* t827u: keep white fur cuff nearly static on the crown while hanging tail & pom-pom flutter independently */
     function offsetAt(u) {
       var dx = 0, dy = 0;
-
-      // Fur cuff sits calmly and statically on the crown (micro-breathing only, u in 0..0.58)
-      if (u < 0.58) {
-        var cu = u / 0.58;
-        var cw = Math.sin(cu * Math.PI);
-        dy += Math.sin(t * 1.35 + u * 5.0) * cw * drawH * 0.0022;
+      // Hat crown & fur cuff (u <= 0.62) stay completely still on the planet.
+      // Tail (0.62..0.78) flutters smoothly in the wind; pom-pom (u >= 0.78) moves rigidly at constant size.
+      if (u > 0.62) {
+        var k = Math.min(1, (u - 0.62) / 0.16);
+        var wgt = k * k * k * (10 - 15 * k + 6 * k * k);
+        var waveY = Math.sin(t * 2.15 - k * 1.35 + 0.6) * 0.68 + Math.sin(t * 3.70 - k * 1.9 + 2.0) * 0.32;
+        var waveX = Math.sin(t * 1.75 + 0.4) * 0.70 + Math.sin(t * 3.05 + 1.5) * 0.30;
+        dy = waveY * wgt * gust * drawH * 0.088;
+        dx = waveX * wgt * gust * drawW * 0.036;
       }
-
-      // t846u: wind flutter on hanging tail (0.60..0.78), then rigid constant-size motion for the pom-pom (u >= 0.78)
-      // Clamping k at 1 for u >= 0.78 guarantees zero horizontal stretching/squashing of the pom-pom ball.
-      if (u > 0.60) {
-        var k = Math.min(1, (u - 0.60) / 0.18);
-        var wgt = k * k * k * (10 - 15 * k + 6 * k * k); // smootherstep along tail, flat 1.0 across entire pom-pom
-        dy += (Math.sin(t * 2.25 - k * 1.1 + 0.7) * 0.70 + Math.sin(t * 3.85 - k * 1.6 + 1.9) * 0.30) * wgt * gust * drawH * 0.072;
-        dx += (Math.sin(t * 1.85 + 0.5) * 0.72 + Math.sin(t * 3.20 + 1.4) * 0.28) * wgt * gust * drawW * 0.032;
-      }
-
       return { dx: dx, dy: dy };
     }
 
-    var prevX = anchorX + offsetAt(0).dx;
+    var prevX = anchorX;
     for (var i = 0; i < cols; i++) {
       var u0 = i / cols;
       var u1 = (i + 1) / cols;
@@ -174,6 +167,67 @@
       c.drawImage(hatImg, sx0, 0, sx1 - sx0, ih, prevX - 0.4, anchorY + oM.dy, dw, drawH);
       prevX = nextX;
     }
+
+    // 3. t855u: Delicate wind-rippled fur wisps along the static white fur cuff (fur hairs flutter, cuff itself stays still)
+    c.save();
+    c.lineCap = 'round';
+    var hairCount = 34;
+    for (var h = 0; h < hairCount; h++) {
+      var f = (h + 0.5) / hairCount;
+      var hu = 0.09 + f * 0.50;
+      var arch = Math.sin(f * Math.PI);
+      // Root anchored along the lower & upper fluffy edge of the white cuff
+      var isTopEdge = (h % 3 === 0);
+      var rx = anchorX + hu * drawW;
+      var ry = anchorY + drawH * (isTopEdge ? (0.69 - arch * 0.05) : (0.87 - arch * 0.035));
+      var phase = t * (2.6 + (h % 5) * 0.18) - f * 7.2 + (h * 0.73);
+      var sway = (Math.sin(phase) * 0.65 + Math.sin(phase * 1.7 + 1.1) * 0.35) * gust;
+      var len = drawH * (0.042 + (h % 4) * 0.008);
+      var tipX = rx + drawW * 0.016 * gust + sway * len * 0.95;
+      var tipY = ry + (isTopEdge ? -len * 0.72 : len * 0.68) + Math.cos(phase) * len * 0.25;
+      var cpX = (rx + tipX) * 0.5 + sway * len * 0.25;
+      var cpY = (ry + tipY) * 0.5;
+      c.beginPath();
+      c.moveTo(rx, ry);
+      c.quadraticCurveTo(cpX, cpY, tipX, tipY);
+      c.strokeStyle = 'rgba(255, 255, 255, ' + (0.20 + 0.18 * Math.abs(Math.sin(phase * 0.5))).toFixed(2) + ')';
+      c.lineWidth = Math.max(0.8, drawW * 0.0042);
+      c.stroke();
+    }
+
+    // Soft wind sheen sweeping gently across the plush white fur cuff
+    var sheenU = 0.12 + ((t * 0.18) % 1) * 0.46;
+    var sheenX = anchorX + sheenU * drawW;
+    var sheenY = anchorY + drawH * 0.78;
+    var sheenG = c.createRadialGradient(sheenX, sheenY, 0, sheenX, sheenY, drawW * 0.13);
+    sheenG.addColorStop(0, 'rgba(255, 255, 255, 0.14)');
+    sheenG.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    c.fillStyle = sheenG;
+    c.beginPath();
+    c.ellipse(sheenX, sheenY, drawW * 0.13, drawH * 0.08, -0.06, 0, Math.PI * 2);
+    c.fill();
+
+    // 4. Delicate fluttering fur wisps around the constant-size pom-pom on the tail tip
+    var pomO = offsetAt(0.88);
+    var pomCx = anchorX + 0.87 * drawW + pomO.dx;
+    var pomCy = anchorY + drawH * 0.73 + pomO.dy;
+    var pomR = drawW * 0.085;
+    for (var p = 0; p < 12; p++) {
+      var ang = (p / 12) * Math.PI * 2;
+      var px0 = pomCx + Math.cos(ang) * pomR * 0.82;
+      var py0 = pomCy + Math.sin(ang) * pomR * 0.82;
+      var pPh = t * 3.1 - p * 0.9;
+      var pSway = Math.sin(pPh) * gust * pomR * 0.28;
+      var px1 = pomCx + Math.cos(ang) * pomR * 1.18 + pomR * 0.18 * gust + pSway;
+      var py1 = pomCy + Math.sin(ang) * pomR * 1.18 + Math.cos(pPh) * pomR * 0.18;
+      c.beginPath();
+      c.moveTo(px0, py0);
+      c.lineTo(px1, py1);
+      c.strokeStyle = 'rgba(255, 255, 255, 0.30)';
+      c.lineWidth = Math.max(0.75, drawW * 0.0038);
+      c.stroke();
+    }
+    c.restore();
 
     c.restore();
   }
