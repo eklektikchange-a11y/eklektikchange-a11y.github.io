@@ -1956,11 +1956,11 @@
         '<span class="ewnav-lb">' + t('distL') + '</span>' +
         '<b class="ewnav-v ewnav-dist-v">' + fmtDist(left) + '</b></div>';
     } else {
+      /* t873u: match preview 2-row large crisp layout in driving mode */
       ui.tm.innerHTML =
-        '<div class="ewnav-tr"><span class="ewnav-lb">' + t('arrAt') + '</span>' +
-        '<b class="ewnav-v ewnav-eta-v">' + etaStr + '</b>' +
-        '<span class="ewnav-sep">·</span>' +
-        '<span class="ewnav-v ewnav-dur-v">' + hg + '<b>' + remStr + '</b></span>' +
+        '<div class="ewnav-tr ewnav-tr1"><span class="ewnav-lb">' + t('arrAt') + '</span>' +
+        '<b class="ewnav-v ewnav-eta-v">' + etaStr + '</b></div>' +
+        '<div class="ewnav-tr ewnav-tr2"><span class="ewnav-v ewnav-dur-v">' + hg + '<b>' + remStr + '</b></span>' +
         '<span class="ewnav-sep">·</span>' +
         '<span class="ewnav-lb">' + t('remL') + '</span>' +
         '<b class="ewnav-v ewnav-left-v">' + fmtDist(left) + '</b></div>';
@@ -1972,7 +1972,7 @@
       var rows = ui.tm.querySelectorAll('.ewnav-tr'), i, over;
       /* t833u: fill available width cleanly with large crisp first-row font */
       var hasGo = !!(ui.goBtn && ui.goBtn.style.display === 'flex');
-      var base = hasGo ? 23 : 28;
+      var base = 23;
       var fs = base;
       for (i = 0; i < rows.length; i++) rows[i].style.fontSize = fs + 'px';
       while (fs > 12) {
@@ -3236,14 +3236,16 @@
       '.ewnav-time .ewnav-sum{margin-top:7px!important;padding-top:7px!important;font-size:19.5px!important;font-weight:650!important;gap:10px!important;border-top:1px solid rgba(255,255,255,.16)!important}',
       '.ewnav-time .ewnav-sum img{width:23px!important;height:23px!important}',
       '.ewnav-time .ewnav-sum i{width:13px!important;height:13px!important}',
-      /* t870u: full-height tall letters in driving top row + slimmer bottom summary row keeping exact font size */
-      '.ewnav-time:not(:has(.ewnav-go[style*="flex"])){padding:5px 8px 4px 8px!important}',
-      '.ewnav-time:not(:has(.ewnav-go[style*="flex"])) .ewnav-tr{gap:3px!important;letter-spacing:-.025em!important;line-height:1.02!important;transform:scaleY(1.42)!important;transform-origin:center!important;margin:6px 0 5px!important}',
-      '.ewnav-time:not(:has(.ewnav-go[style*="flex"])) .ewnav-tr span.ewnav-lb{font-size:.76em!important;letter-spacing:-.03em!important}',
-      '.ewnav-time:not(:has(.ewnav-go[style*="flex"])) .ewnav-tr .ewnav-eta-v{font-size:1.30em!important}',
-      '.ewnav-time:not(:has(.ewnav-go[style*="flex"])) .ewnav-tr .ewnav-dur-v,.ewnav-time:not(:has(.ewnav-go[style*="flex"])) .ewnav-tr .ewnav-left-v{font-size:1.22em!important}',
-      '.ewnav-time:not(:has(.ewnav-go[style*="flex"])) .ewnav-tr .ewnav-hg{transform:scaleY(0.705)!important}',
-      '.ewnav-time:not(:has(.ewnav-go[style*="flex"])) .ewnav-sum{margin-top:4px!important;padding-top:3px!important;padding-bottom:0!important;line-height:1.06!important}',
+      /* t873u: driving ETA bar matches preview 2-row card look & font scale, with compact summary row when shown */
+      '.ewnav-time:not(:has(.ewnav-go[style*="flex"])){padding:8px 11px 8px 12px!important;border-radius:16px!important}',
+      '.ewnav-time:not(:has(.ewnav-go[style*="flex"])) .ewnav-tr{gap:4.5px!important;letter-spacing:0!important;line-height:1.18!important;transform:none!important;margin:0!important}',
+      '.ewnav-time:not(:has(.ewnav-go[style*="flex"])) .ewnav-tr span{font-size:.94em!important}',
+      '.ewnav-time:not(:has(.ewnav-go[style*="flex"])) .ewnav-tr b{font-size:1.06em!important}',
+      '.ewnav-time:not(:has(.ewnav-go[style*="flex"])) .ewnav-tr .ewnav-eta-v{font-size:1.18em!important}',
+      '.ewnav-time:not(:has(.ewnav-go[style*="flex"])) .ewnav-tr .ewnav-dur-v,.ewnav-time:not(:has(.ewnav-go[style*="flex"])) .ewnav-tr .ewnav-dur-v b{font-size:1.06em!important}',
+      '.ewnav-time:not(:has(.ewnav-go[style*="flex"])) .ewnav-tr .ewnav-sep{font-size:.92em!important;margin:0!important}',
+      '.ewnav-time:not(:has(.ewnav-go[style*="flex"])) .ewnav-tr .ewnav-hg{transform:none!important}',
+      '.ewnav-time:not(:has(.ewnav-go[style*="flex"])) .ewnav-sum{margin-top:5px!important;padding-top:4px!important;padding-bottom:0!important;line-height:1.08!important}',
       '.ewnav-time .ewnav-sum:empty{display:none!important}',
       /* t833u: unlock legacy 12.5px/13.5px :has(.ewnav-go) cap so fitTm scales row 1 to full width, and tighten 12:58 colon gap */
       '.ewnav-time .ewnav-tr .ewnav-eta-v{gap:0!important}',
