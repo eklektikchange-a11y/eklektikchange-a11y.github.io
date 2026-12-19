@@ -3225,7 +3225,9 @@
       '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-tr .ewnav-dur-v,.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-tr .ewnav-dur-v b{font-size:1.06em!important}',
       '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-tr .ewnav-sep{font-size:.92em!important;margin:0!important}',
       '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-sum{font-size:14.5px!important;margin-top:5px!important;padding-top:5px!important}',
-      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-go{height:38px!important;padding:0 13px!important;border-radius:19px!important;font-size:15px!important}'
+      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-go{height:50px!important;min-width:118px!important;padding:0 20px!important;border-radius:25px!important;font-size:18px!important;font-weight:750!important;letter-spacing:.01em!important;align-self:center!important}',
+      /* t845u: lighter, more transparent glass across all nav banners and cards with crisp text shadow */
+      '.ewnav-panel,.ewnav-time,.ewnav-toast,.ewnav-pincard,.ewnav-speedo,.ewnav-asheet,.ewnav-pickbar{background:rgba(8,12,20,.10)!important;-webkit-backdrop-filter:blur(8px) saturate(1.35)!important;backdrop-filter:blur(8px) saturate(1.35)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 4px 18px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.14)!important;text-shadow:0 1px 3px rgba(0,0,0,.92),0 0 8px rgba(0,0,0,.48)}'
     ].join('');
     document.head.appendChild(s);
   }
