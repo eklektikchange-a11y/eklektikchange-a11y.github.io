@@ -1907,9 +1907,9 @@
   function fitTm() {
     try {
       var rows = ui.tm.querySelectorAll('.ewnav-tr'), i, over;
-      /* t830u: larger first-row font in bottom nav panel (fits max width cleanly) */
+      /* t833u: fill available width cleanly with large crisp first-row font */
       var hasGo = !!(ui.goBtn && ui.goBtn.style.display === 'flex');
-      var base = hasGo ? 20 : 22.5;
+      var base = hasGo ? 22 : 25;
       var fs = base;
       for (i = 0; i < rows.length; i++) rows[i].style.fontSize = fs + 'px';
       while (fs > 12) {
@@ -3168,9 +3168,17 @@
       '.ewnav-time .ewnav-sum{margin-top:6px!important;padding-top:6px!important;font-size:15.5px!important;font-weight:600!important;gap:10px!important;border-top:1px solid rgba(255,255,255,.14)!important}',
       '.ewnav-time .ewnav-sum img{width:19px!important;height:19px!important}',
       '.ewnav-time .ewnav-sum i{width:10px!important;height:10px!important}',
+      /* t833u: unlock legacy 12.5px/13.5px :has(.ewnav-go) cap so fitTm scales row 1 to full width, and tighten 12:58 colon gap */
+      '.ewnav-time .ewnav-tr .ewnav-eta-v{gap:0!important}',
+      '.ewnav-time:has(.ewnav-go[style*="flex"]){padding:8px 9px 8px 10px!important}',
       '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-tr{gap:4.5px!important}',
-      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-sum{font-size:14px!important;margin-top:5px!important;padding-top:5px!important}',
-      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-go{height:38px!important;padding:0 14px!important;border-radius:19px!important;font-size:15px!important}'
+      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-tr span{font-size:.94em!important}',
+      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-tr b{font-size:1.06em!important}',
+      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-tr .ewnav-eta-v{font-size:1.18em!important}',
+      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-tr .ewnav-dur-v,.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-tr .ewnav-dur-v b{font-size:1.06em!important}',
+      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-tr .ewnav-sep{font-size:.92em!important;margin:0!important}',
+      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-sum{font-size:14.5px!important;margin-top:5px!important;padding-top:5px!important}',
+      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-go{height:38px!important;padding:0 13px!important;border-radius:19px!important;font-size:15px!important}'
     ].join('');
     document.head.appendChild(s);
   }
