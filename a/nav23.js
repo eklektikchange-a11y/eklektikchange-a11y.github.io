@@ -2928,6 +2928,8 @@
     s.id = 'ewnav-css';
     s.textContent = [
       '.ewnav-me{position:fixed;z-index:6;width:var(--ew-rail-size,38px);height:var(--ew-rail-size,38px);border-radius:12px;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;background:rgba(8,12,20,.26)!important;-webkit-backdrop-filter:blur(14px) saturate(1.45)!important;backdrop-filter:blur(14px) saturate(1.45)!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:0 6px 18px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.10)!important;touch-action:manipulation}',
+      /* t835u: when mounted inside .rail-stack right below .rail-hide, behave as a native rail button */
+      '.rail-stack>.ewnav-me{position:static!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;z-index:auto!important}',
       '.ewnav-arow{cursor:pointer;border-radius:10px;touch-action:manipulation}',
       '.ewnav-apin{position:absolute;left:0;top:0;width:0;height:0;z-index:5;pointer-events:none;display:none}',
       '.ewnav-apin i{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#22a55b;color:#fff;font:800 14px/1 -apple-system,system-ui,sans-serif;font-style:normal;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.5)}',
@@ -3265,42 +3267,31 @@
     relabel();
   }
 
-  /* t744u: «Моє місце» sits in the right toolbar column, directly above the «›» (.rail-hide) button,
-     same x / width / style as the toolbar buttons, 5 px gap like the stack. */
+  /* t835u: «›» (.rail-hide) stays topmost in .rail-stack, with «Моє місце» (.ewnav-me) directly below it */
+  var _railObs = null;
   function placeMe() {
     if (!ui.me) return;
-    var size = 38;
-    try { size = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ew-rail-size')) || 38; } catch (e) {}
-    try { var rsc = parseFloat(getComputedStyle(document.querySelector('.rail')).scale); if (rsc > 0 && rsc < 1) size = Math.round(size * rsc); } catch (e) {} /* t765u: follows the scaled rail during navigation */
-    var hide = document.querySelector('.rail-hide');
-    var showB = document.querySelector('.rail-show');
-    var anchor = null, hr = hide ? hide.getBoundingClientRect() : null;
-    if (hr && hr.width > 0 && hr.height > 0) anchor = hr;
-    else {
-      var sr = showB ? showB.getBoundingClientRect() : null;
-      if (sr && sr.width > 0 && sr.height > 0) anchor = { top: sr.top, left: sr.right - size - 8, width: size };
+    var rail = document.querySelector('.rail');
+    if (rail && !_railObs && typeof MutationObserver !== 'undefined') {
+      try {
+        _railObs = new MutationObserver(function () { setTimeout(placeMe, 0); });
+        _railObs.observe(rail, { childList: true, subtree: true });
+      } catch (e) {}
     }
-    ui.me.style.width = size + 'px';
-    ui.me.style.height = size + 'px';
-    ui.me.style.right = 'auto';
-    ui.me.style.bottom = 'auto';
-    if (anchor) {
-      var gap = 5;
-      var stack = document.querySelector('.rail-stack');
-      try { var g = parseFloat(getComputedStyle(stack).rowGap); if (isFinite(g)) gap = g; } catch (e) {}
-      var top = anchor.top - gap - size;
-      var safe = 0;
-      try { safe = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ew-sat')) || 0; } catch (e) {}
-      ui.me.style.top = Math.max(4, top) + 'px';
-      ui.me.style.left = (anchor.left + (anchor.width - size) / 2) + 'px';
+    var hide = document.querySelector('.rail-hide');
+    if (hide && hide.parentNode) {
+      if (ui.me.previousElementSibling !== hide) {
+        hide.insertAdjacentElement('afterend', ui.me);
+      }
+      ui.me.style.width = '';
+      ui.me.style.height = '';
+      ui.me.style.top = '';
+      ui.me.style.left = '';
+      ui.me.style.right = '';
+      ui.me.style.bottom = '';
       ui.me.style.display = 'flex';
     } else {
-      var rail = document.querySelector('.rail');
-      if (rail && rail.getBoundingClientRect().width > 0) {
-        var rr = rail.getBoundingClientRect();
-        ui.me.style.top = Math.max(4, rr.top - 5 - size) + 'px';
-        ui.me.style.left = rr.left + 'px';
-      } else ui.me.style.display = 'none';
+      ui.me.style.display = 'none';
     }
     ui.me.classList.toggle('on', !!pos);
     ui.me.setAttribute('aria-label', t('me'));
