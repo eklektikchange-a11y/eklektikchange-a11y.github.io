@@ -1145,6 +1145,7 @@
     items = []; prof = { lim: [], way: [] };
     ovWin = { to: 0, busy: false, gen: ovWin.gen + 1 };
     buildItems(0, Math.min(nav.total, 12000)); // curves right away, OSM data follows
+    injectUaCams();
     renderTraffic(); renderSigns();
     loadWindow(0);
     incidents();
@@ -1246,7 +1247,7 @@
   }
 
   /* ---------- Overpass: limits, signs, hazards ---------- */
-  var OVS = ['https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+  var OVS = ['https://overpass.openstreetmap.fr/api/interpreter', 'https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
   var ROADS = '^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|road|motorway_link|trunk_link|primary_link|secondary_link|tertiary_link)$';
   function ovOne(url, q, ms) {
     var ac = window.AbortController ? new AbortController() : null;
@@ -1361,7 +1362,7 @@
     }
     return k ? { k: k, v: v } : null;
   }
-  var NODE_D = { stop: 7, yield: 7, ped: 8, lights: 14, cam: 32, rail: 16, bump: 10, hazard: 14, school: 14, limit: 18, noover: 18, oneway: 18, works: 30, accident: 60 };
+  var NODE_D = { stop: 7, yield: 7, ped: 8, lights: 14, cam: 55, rail: 16, bump: 10, hazard: 14, school: 14, limit: 18, noover: 18, oneway: 18, works: 30, accident: 60 };
 
   function windowPts(from, to) {
     var pts = [];
@@ -1379,7 +1380,7 @@
       'node(around:34,' + P + ')[traffic_calming];' +
       'node(around:34,' + P + ')[hazard];' +
       'node(around:34,' + P + ')[traffic_sign];' +
-      'node(around:34,' + P + ')[enforcement];' +
+      'node(around:55,' + P + ')[highway=speed_camera];node(around:55,' + P + ')[enforcement];relation(around:55,' + P + ')[type=enforcement][enforcement=maxspeed];' +
       'way(around:25,' + P + ')[highway=construction];' +
       ')->.r;.r out tags geom qt;' +
       '(node(around:220,' + P + ')[amenity=school];way(around:220,' + P + ')[amenity=school];node(around:12000,' + P + ')[place=city];node(around:3000,' + P + ')[place~"^(town|village|hamlet)$"];);out center tags qt;';
@@ -1398,6 +1399,7 @@
           var g = el.geometry || []; if (g.length) feats.nodes['w' + el.id] = { id: 'w' + el.id, k: 'works', lat: g[g.length >> 1].lat, lon: g[g.length >> 1].lon, v: 0 };
           return;
         }
+        if (el.type === 'relation' && tg.enforcement === 'maxspeed') { var rc = el.center || el; if (rc.lat != null) feats.nodes['r' + el.id] = { id: 'r' + el.id, k: 'cam', v: parseMs(tg.maxspeed), lat: rc.lat, lon: rc.lon }; return; }
         if (el.type === 'way') { addWay(el); return; }
         if (el.type === 'node') { var c2 = classify(el); if (c2) feats.nodes['n' + el.id] = { id: 'n' + el.id, k: c2.k, v: c2.v, lat: el.lat, lon: el.lon }; }
       });
@@ -1484,6 +1486,50 @@
       if (!last) out.push(it);
     });
     items = out;
+  }
+
+
+  /* t915u: instant embedded Ukraine speed cameras (2150+ OSM/KASKAD cameras) projected onto entire route */
+  var uaCams = null, uaCamsBusy = false;
+  function loadUaCams(cb) {
+    if (uaCams) { if (cb) cb(); return; }
+    if (uaCamsBusy) return;
+    uaCamsBusy = true;
+    fetch('a/cams_ua.json?v=t915u').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      uaCamsBusy = false;
+      if (Array.isArray(d)) { uaCams = d; if (cb) cb(); else injectUaCams(); }
+    }).catch(function () { uaCamsBusy = false; });
+  }
+  function injectUaCams() {
+    if (!nav || !nav.coords || !nav.coords.length) return;
+    if (!uaCams) { loadUaCams(function () { injectUaCams(); }); return; }
+    var minLat = 90, maxLat = -90, minLon = 180, maxLon = -180;
+    for (var i = 0; i < nav.coords.length; i++) {
+      var lo = nav.coords[i][0], la = nav.coords[i][1];
+      if (la < minLat) minLat = la; if (la > maxLat) maxLat = la;
+      if (lo < minLon) minLon = lo; if (lo > maxLon) maxLon = lo;
+    }
+    minLat -= 0.002; maxLat += 0.002; minLon -= 0.003; maxLon += 0.003;
+    var added = false;
+    for (var j = 0; j < uaCams.length; j++) {
+      var c = uaCams[j], la2 = c[0], lo2 = c[1], ms = c[2] || 0;
+      if (la2 < minLat || la2 > maxLat || lo2 < minLon || lo2 > maxLon) continue;
+      var pr = projRoute({ lat: la2, lon: lo2 });
+      if (pr.d > 55) continue;
+      var dup = false;
+      for (var k = 0; k < items.length; k++) {
+        if (items[k].kind === 'cam' && Math.abs(items[k].along - pr.along) < 55) { dup = true; break; }
+      }
+      if (dup) continue;
+      items.push({ id: 'uacam' + j, kind: 'cam', v: ms, along: pr.along, lat: la2, lon: lo2 });
+      added = true;
+    }
+    if (added) {
+      items.sort(function (x, y) { return x.along - y.along; });
+      renderSigns();
+      paintSummary();
+      if (routeOn) navTick();
+    }
   }
 
   /* live accidents: no free keyless feed covers Ukraine. A provider can be plugged in later:
@@ -1634,6 +1680,15 @@
         g.fillRect(cx - s * 0.18, cy - s * 0.22, s * 0.16, s * 0.08);
         g.fillStyle = BLUE; g.beginPath(); g.arc(cx - s * 0.05, cy + s * 0.01, s * 0.09, 0, Math.PI * 2); g.fill();
         g.fillStyle = '#fff'; g.beginPath(); g.arc(cx - s * 0.05, cy + s * 0.01, s * 0.045, 0, Math.PI * 2); g.fill();
+        if (v) {
+          var br = s * 0.25, bx = cx + s * 0.28, by = cy + s * 0.28;
+          g.fillStyle = '#fff'; g.beginPath(); g.arc(bx, by, br, 0, Math.PI * 2); g.fill();
+          g.strokeStyle = RED; g.lineWidth = s * 0.06; g.beginPath(); g.arc(bx, by, br * 0.86, 0, Math.PI * 2); g.stroke();
+          g.fillStyle = BLK; g.textAlign = 'center'; g.textBaseline = 'middle';
+          var vtxt = String(v), vfs = vtxt.length > 2 ? s * 0.2 : s * 0.25;
+          g.font = '800 ' + vfs + 'px "Arial Narrow","Roboto Condensed","Helvetica Neue",Arial,sans-serif';
+          g.fillText(vtxt, bx, by + s * 0.015);
+        }
       } else {
         g.fillStyle = '#fff';
         g.beginPath(); g.moveTo(cx, cy - s * 0.34); g.lineTo(cx + s * 0.22, cy - s * 0.08); g.lineTo(cx + s * 0.08, cy - s * 0.08); g.lineTo(cx + s * 0.08, cy + s * 0.34);
@@ -1675,15 +1730,15 @@
     plate(g, kind, v, dir, cx, cy, s);
     return cv;
   }
-  function iconId(it) { return 'ews-' + it.kind + (it.kind === 'limit' ? '-' + it.v : it.kind === 'curve' ? '-' + it.dir : ''); }
+  function iconId(it) { return 'ews-' + it.kind + (it.kind === 'limit' ? '-' + it.v : (it.kind === 'cam' && it.v) ? '-' + it.v : it.kind === 'curve' ? '-' + it.dir : ''); }
   function ensureIcon(id, it) {
     if (!map || map.hasImage(id)) return;
-    var cv = signCanvas(it.kind, it.v, it.dir, { size: 22 });
+    var cv = signCanvas(it.kind, it.v, it.dir, { size: it.kind === 'cam' ? 26 : 22 });
     var g = cv.getContext('2d');
     try { map.addImage(id, g.getImageData(0, 0, cv.width, cv.height), { pixelRatio: 3 }); } catch (e) {}
   }
 
-  var SRC_SG = 'ew-nav-signs', LYR_SG_HI = 'ew-nav-signs-hi', LYR_SG_LO = 'ew-nav-signs-lo';
+  var SRC_SG = 'ew-nav-signs', LYR_SG_HI = 'ew-nav-signs-hi', LYR_SG_LO = 'ew-nav-signs-lo', LYR_SG_CAM = 'ew-nav-cams';
   var SRC_TR = 'ew-nav-traffic';
   /* t843u: show traffic lights on the primary route sign layer from zoom 11.5+ */
   var LOWK = { ped: 1, yield: 1, bump: 1, oneway: 1, noover: 1 };
@@ -1693,7 +1748,7 @@
     var fs = [];
     if (nav && routeOn) items.forEach(function (it) {
       var id = iconId(it); ensureIcon(id, it);
-      fs.push({ type: 'Feature', properties: { icon: id, lo: LOWK[it.kind] ? 1 : 0, pri: 10 - (PRI[it.kind] || 1) }, geometry: { type: 'Point', coordinates: [it.lon, it.lat] } });
+      fs.push({ type: 'Feature', properties: { icon: id, lo: LOWK[it.kind] ? 1 : 0, cam: it.kind === 'cam' ? 1 : 0, pri: 10 - (PRI[it.kind] || 1) }, geometry: { type: 'Point', coordinates: [it.lon, it.lat] } });
     });
     var data = { type: 'FeatureCollection', features: fs };
     try {
@@ -1708,7 +1763,14 @@
         }
       };
       if (!map.getLayer(LYR_SG_LO)) map.addLayer(Object.assign({ id: LYR_SG_LO, minzoom: 14.6, filter: ['==', ['get', 'lo'], 1] }, base));
-      if (!map.getLayer(LYR_SG_HI)) map.addLayer(Object.assign({ id: LYR_SG_HI, minzoom: 11.5, filter: ['==', ['get', 'lo'], 0] }, base));
+      if (!map.getLayer(LYR_SG_HI)) map.addLayer(Object.assign({ id: LYR_SG_HI, minzoom: 11.5, filter: ['all', ['==', ['get', 'lo'], 0], ['!=', ['get', 'cam'], 1]] }, base));
+      if (!map.getLayer(LYR_SG_CAM)) map.addLayer({
+        id: LYR_SG_CAM, type: 'symbol', source: SRC_SG, minzoom: 8.5, filter: ['==', ['get', 'cam'], 1],
+        layout: {
+          'icon-image': ['get', 'icon'], 'icon-anchor': 'bottom', 'icon-allow-overlap': true, 'icon-ignore-placement': true,
+          'icon-size': ['interpolate', ['linear'], ['zoom'], 9, 0.56, 12, 0.78, 15, 0.96, 17.5, 1.12]
+        }
+      });
     } catch (e) {}
   }
 
@@ -1754,6 +1816,7 @@
       ensureRouteFx();
       if (map.getLayer(LYR_SG_LO)) map.moveLayer(LYR_SG_LO);
       if (map.getLayer(LYR_SG_HI)) map.moveLayer(LYR_SG_HI);
+      if (map.getLayer(LYR_SG_CAM)) map.moveLayer(LYR_SG_CAM);
     } catch (e) {}
     paintSummary();
   }
