@@ -3311,7 +3311,7 @@
     var me = document.createElement('button');
     me.type = 'button';
     me.className = 'ewnav-me notr';
-    me.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="#7dd3fc"/><circle cx="12" cy="12" r="7" fill="none" stroke="#e8eef9" stroke-width="1.7"/><path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6" stroke="#e8eef9" stroke-width="1.7" stroke-linecap="round"/></svg>';
+    me.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="#ffffff"/><circle cx="12" cy="12" r="7" fill="none" stroke="#e8eef9" stroke-width="1.7"/><path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6" stroke="#e8eef9" stroke-width="1.7" stroke-linecap="round"/></svg>';
     me.addEventListener('click', function (e) { e.stopPropagation(); if (splashOn()) return; askLocate(); });
     document.body.appendChild(me);
     ui.me = me;
