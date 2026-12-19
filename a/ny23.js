@@ -21,10 +21,11 @@
   hatImg.onload = function () { hatReady = true; };
   hatImg.src = 'a/ny_hat.webp?v=t789u';
 
-  // Live Santa hat spring-damper physics
-  var hatTilt = 0, hatTiltV = 0;
-  var tailWave = 0, tailWaveV = 0;
+  // Live Santa hat spring-damper physics (no left-right sway; gentle pulse + vertical touch bounce + velvet cloth ripples/folds)
+  var hatJump = 0, hatJumpV = 0;
   var hatSquash = 0, hatSquashV = 0;
+  var hatRipples = [];
+  var hatBuf = null, hatBufCtx = null;
 
   // Transparent Baikal ice state
   var freezeLevel = 0;
@@ -369,11 +370,13 @@
     lastTapTime = now;
     freezeTarget = Math.min(1.0, Math.max(0.76, freezeTarget + 0.24));
 
-    // Lively physical bounce & cloth-flutter impulse on the velvet Santa hat when you knock the drop
-    var dir = dx >= 0 ? -1 : 1;
-    hatTiltV += dir * (1.35 + Math.random() * 0.65);
-    tailWaveV += dir * (4.8 + Math.random() * 2.0);
-    hatSquashV -= (2.4 + Math.random() * 0.9);
+    // Tactile vertical bounce + spreading velvet ripple & fold waves on touch (no left-right sway)
+    hatJumpV -= (drop.r * 1.05 + Math.random() * drop.r * 0.28);
+    hatSquashV += (3.6 + Math.random() * 1.1);
+    var relX = Math.max(-1, Math.min(1, (cx - drop.cx) / Math.max(1, drop.r)));
+    var relY = Math.max(-1, Math.min(1, (cy - (drop.cy - drop.r * 0.95)) / Math.max(1, drop.r)));
+    hatRipples.push({ t0: simT, ox: relX, oy: relY, amp: 1.0 });
+    if (hatRipples.length > 4) hatRipples.shift();
 
     // Every single tap creates a brand-new, visually distinct transparent Baikal ice pattern
     var style = nextFreezeStyle();
@@ -427,21 +430,23 @@
   }
 
   function stepHatPhysics(dt, t) {
-    var gust = Math.sin(t * 1.75) * 0.55 + Math.sin(t * 3.25 + 1.1) * 0.30 + Math.sin(t * 5.4) * 0.15;
+    // Vertical spring-damper bounce (hat lifts up on touch and cushions back down softly)
+    hatJumpV += ((0 - hatJump) * 95 - hatJumpV * 7.2) * dt;
+    hatJump += hatJumpV * dt;
+    if (hatJump > 4) { hatJump = 4; if (hatJumpV > 0) hatJumpV *= -0.25; }
 
-    var tiltTarget = gust * 0.042;
-    hatTiltV += ((tiltTarget - hatTilt) * 30 - hatTiltV * 4.6) * dt;
-    hatTilt += hatTiltV * dt;
-
-    var waveTarget = gust * 0.24 + Math.sin(t * 4.2) * 0.08;
-    tailWaveV += ((waveTarget - tailWave) * 42 - tailWaveV * 3.9) * dt;
-    tailWave += tailWaveV * dt;
-
-    hatSquashV += ((0 - hatSquash) * 58 - hatSquashV * 5.5) * dt;
+    // Elastic squash-and-stretch on impact & rebound
+    hatSquashV += ((0 - hatSquash) * 72 - hatSquashV * 6.0) * dt;
     hatSquash += hatSquashV * dt;
+
+    // Prune expired cloth ripples (>1.55s)
+    for (var i = hatRipples.length - 1; i >= 0; i--) {
+      if (t - hatRipples[i].t0 > 1.55) hatRipples.splice(i, 1);
+    }
   }
 
-  // Draw photorealistic crushed-velvet Santa hat with live horizontal strip-mesh cloth/pom-pom sway
+  // Draw photorealistic crushed-velvet Santa hat: steady upright seat (no left-right sway),
+  // gentle breathing pulse, spring vertical bounce on touch, and spreading cloth ripples & velvet folds
   function drawSantaHat(c, drop, t, iceAmt) {
     if (!hatReady || !hatImg.naturalWidth) return;
     var R = drop.r;
@@ -449,51 +454,120 @@
     var aspect = hatImg.naturalHeight / hatImg.naturalWidth;
     var drawH = drawW * aspect;
 
+    // Gentle subtle breathing pulse
+    var pulse = 1 + Math.sin(t * 2.15) * 0.020 + Math.sin(t * 4.3 + 0.7) * 0.005;
+    var lift = Math.max(0, -hatJump);
+    var liftNorm = Math.min(1, lift / Math.max(1, R * 0.25));
+
     c.save();
-    // Seat the fur cuff naturally along the top-right curve of the liquid Earth drop
+    // Seat the fur cuff naturally along the top-right curve of the liquid Earth drop (fixed angle, no left-right sway)
     c.translate(drop.cx + R * 0.11, drop.cy - R * 0.86);
-    c.rotate(0.20 + hatTilt);
+    c.rotate(0.20);
 
-    var sx = 1 - hatSquash * 0.06;
-    var sy = 1 + hatSquash * 0.06;
-    c.scale(sx, sy);
-
-    // 1. Soft spherical contact shadow hugging the top of the Earth drop under the white fur cuff
+    // 1. Soft spherical contact shadow on the drop crown (expands & softens slightly as hat bounces upward)
     c.save();
     c.beginPath();
-    c.ellipse(-drawW * 0.04, drawH * 0.03, drawW * 0.43, R * 0.12, 0, 0, Math.PI * 2);
-    var shG = c.createRadialGradient(-drawW * 0.04, drawH * 0.03, drawW * 0.08, -drawW * 0.04, drawH * 0.03, drawW * 0.46);
-    shG.addColorStop(0, 'rgba(2, 6, 18, 0.72)');
-    shG.addColorStop(0.62, 'rgba(2, 6, 18, 0.36)');
+    var shW = drawW * (0.43 + liftNorm * 0.08);
+    var shH = R * (0.12 + liftNorm * 0.03);
+    c.ellipse(-drawW * 0.04, drawH * 0.03, shW, shH, 0, 0, Math.PI * 2);
+    var shG = c.createRadialGradient(-drawW * 0.04, drawH * 0.03, drawW * 0.08, -drawW * 0.04, drawH * 0.03, shW * 1.08);
+    var shAlpha = 0.72 * (1 - liftNorm * 0.36);
+    shG.addColorStop(0, 'rgba(2, 6, 18, ' + shAlpha.toFixed(3) + ')');
+    shG.addColorStop(0.62, 'rgba(2, 6, 18, ' + (shAlpha * 0.5).toFixed(3) + ')');
     shG.addColorStop(1, 'rgba(2, 6, 18, 0)');
     c.fillStyle = shG;
     c.fill();
     c.restore();
 
-    // 2. Render photorealistic velvet hat via 18 overlapping horizontal cloth-wave strips:
-    //    bottom fur cuff stays firmly anchored on the drop while upper velvet folds, drooping tail & pom-pom sway alive!
+    // Apply vertical jump + gentle breathing pulse + soft elastic cushion squash
+    c.translate(0, hatJump);
+    var sx = pulse * (1 + hatSquash * 0.055);
+    var sy = pulse * (1 - hatSquash * 0.055);
+    c.scale(sx, sy);
+
     var iw = hatImg.naturalWidth;
     var ih = hatImg.naturalHeight;
-    var anchorX = -drawW * 0.46; // centers the fur cuff on the drop crown
-    var anchorY = -drawH * 0.88; // bottom of fur cuff sits cleanly at y ≈ +0.12*drawH
-    var strips = 18;
+    var anchorX = -drawW * 0.46;
+    var anchorY = -drawH * 0.88;
+
+    // 2. Render hat onto cached offscreen buffer with spreading vertical cloth ripples & dynamic velvet fold shading
+    var pad = Math.ceil(R * 0.14);
+    var bw = Math.max(2, Math.ceil((drawW + pad * 2) * DPR));
+    var bh = Math.max(2, Math.ceil((drawH + pad * 2) * DPR));
+    if (!hatBuf) {
+      hatBuf = document.createElement('canvas');
+      hatBufCtx = hatBuf.getContext('2d');
+    }
+    if (hatBuf.width !== bw || hatBuf.height !== bh) {
+      hatBuf.width = bw;
+      hatBuf.height = bh;
+    }
+    var bc = hatBufCtx;
+    bc.save();
+    bc.setTransform(DPR, 0, 0, DPR, 0, 0);
+    bc.clearRect(0, 0, drawW + pad * 2, drawH + pad * 2);
+
+    var strips = 26;
+    var hasRipples = hatRipples.length > 0;
     for (var i = 0; i < strips; i++) {
       var u0 = i / strips;
       var u1 = (i + 1) / strips;
-      // Height factor: 0 at bottom fur cuff (u >= 0.72), smoothly ramping to 1 at upper crown/tail
-      var hFactor = Math.max(0, (0.74 - u0) / 0.74);
-      var flex = hFactor * hFactor;
-      var dx = tailWave * R * 0.095 * flex + Math.sin(t * 3.8 + u0 * 3.5) * R * 0.008 * flex;
-      var dy = Math.abs(tailWave) * R * 0.018 * flex;
-      // Slight overlap (+1.5px) prevents subpixel seams on Retina screens
+      var um = (u0 + u1) * 0.5;
+      var rDispY = 0;
+      var rStretchX = 0;
+      if (hasRipples) {
+        for (var r = 0; r < hatRipples.length; r++) {
+          var rp = hatRipples[r];
+          var age = t - rp.t0;
+          if (age < 0 || age > 1.55) continue;
+          var env = Math.exp(-age * 2.35) * Math.min(1, age * 18);
+          var dist = Math.abs((0.86 - um) - age * 1.15);
+          var ring = Math.exp(-dist * dist * 16);
+          var wave = Math.sin((0.86 - um) * 24 - age * 22);
+          var clothFlex = 0.25 + 0.75 * Math.max(0, 1 - um * 0.9);
+          rDispY += wave * ring * env * R * 0.042 * clothFlex;
+          rStretchX += Math.cos((0.86 - um) * 24 - age * 22) * ring * env * drawW * 0.018 * clothFlex;
+        }
+      }
       var sy0 = u0 * ih;
       var sh = (u1 - u0) * ih;
-      var dy0 = anchorY + u0 * drawH + dy;
-      var dh = (u1 - u0) * drawH + 1.2;
-      c.drawImage(hatImg, 0, sy0, iw, sh, anchorX + dx, dy0, drawW, dh);
+      var dy0 = pad + u0 * drawH + rDispY;
+      var dh = (u1 - u0) * drawH + 1.3;
+      bc.drawImage(hatImg, 0, sy0, iw, sh, pad - rStretchX * 0.5, dy0, drawW + rStretchX, dh);
     }
 
-    // 3. Subtle cool sapphire-cyan bounce reflection on the underside of the fur cuff when the drop freezes
+    // 3. Dynamic crushed-velvet fold creases & specular shimmer spreading with each ripple (clipped strictly to hat alpha!)
+    if (hasRipples) {
+      bc.globalCompositeOperation = 'source-atop';
+      for (var r2 = 0; r2 < hatRipples.length; r2++) {
+        var rp2 = hatRipples[r2];
+        var age2 = t - rp2.t0;
+        if (age2 < 0 || age2 > 1.55) continue;
+        var env2 = Math.exp(-age2 * 2.2) * Math.min(1, age2 * 16);
+        var cxR = pad + drawW * (0.5 + rp2.ox * 0.22);
+        var cyR = pad + drawH * (0.76 + rp2.oy * 0.12);
+        var rad = age2 * drawW * 1.18;
+        var band = drawW * 0.24;
+        if (rad > 1) {
+          var rIn = Math.max(0.5, rad - band);
+          var rOut = rad + band;
+          var fg = bc.createRadialGradient(cxR, cyR, rIn, cxR, cyR, rOut);
+          fg.addColorStop(0, 'rgba(0, 0, 0, 0)');
+          fg.addColorStop(0.28, 'rgba(38, 2, 8, ' + (env2 * 0.28).toFixed(3) + ')');
+          fg.addColorStop(0.52, 'rgba(255, 195, 195, ' + (env2 * 0.26).toFixed(3) + ')');
+          fg.addColorStop(0.76, 'rgba(42, 4, 10, ' + (env2 * 0.22).toFixed(3) + ')');
+          fg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          bc.fillStyle = fg;
+          bc.fillRect(0, 0, drawW + pad * 2, drawH + pad * 2);
+        }
+      }
+      bc.globalCompositeOperation = 'source-over';
+    }
+    bc.restore();
+
+    c.drawImage(hatBuf, 0, 0, bw, bh, anchorX - pad, anchorY - pad, drawW + pad * 2, drawH + pad * 2);
+
+    // 4. Subtle cool sapphire-cyan bounce reflection on the underside of the fur cuff when the drop freezes
     if (iceAmt > 0.05) {
       c.save();
       c.globalCompositeOperation = 'screen';
