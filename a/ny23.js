@@ -168,67 +168,6 @@
       prevX = nextX;
     }
 
-    // 3. t855u: Delicate wind-rippled fur wisps along the static white fur cuff (fur hairs flutter, cuff itself stays still)
-    c.save();
-    c.lineCap = 'round';
-    var hairCount = 34;
-    for (var h = 0; h < hairCount; h++) {
-      var f = (h + 0.5) / hairCount;
-      var hu = 0.09 + f * 0.50;
-      var arch = Math.sin(f * Math.PI);
-      // Root anchored along the lower & upper fluffy edge of the white cuff
-      var isTopEdge = (h % 3 === 0);
-      var rx = anchorX + hu * drawW;
-      var ry = anchorY + drawH * (isTopEdge ? (0.69 - arch * 0.05) : (0.87 - arch * 0.035));
-      var phase = t * (2.6 + (h % 5) * 0.18) - f * 7.2 + (h * 0.73);
-      var sway = (Math.sin(phase) * 0.65 + Math.sin(phase * 1.7 + 1.1) * 0.35) * gust;
-      var len = drawH * (0.042 + (h % 4) * 0.008);
-      var tipX = rx + drawW * 0.016 * gust + sway * len * 0.95;
-      var tipY = ry + (isTopEdge ? -len * 0.72 : len * 0.68) + Math.cos(phase) * len * 0.25;
-      var cpX = (rx + tipX) * 0.5 + sway * len * 0.25;
-      var cpY = (ry + tipY) * 0.5;
-      c.beginPath();
-      c.moveTo(rx, ry);
-      c.quadraticCurveTo(cpX, cpY, tipX, tipY);
-      c.strokeStyle = 'rgba(255, 255, 255, ' + (0.20 + 0.18 * Math.abs(Math.sin(phase * 0.5))).toFixed(2) + ')';
-      c.lineWidth = Math.max(0.8, drawW * 0.0042);
-      c.stroke();
-    }
-
-    // Soft wind sheen sweeping gently across the plush white fur cuff
-    var sheenU = 0.12 + ((t * 0.18) % 1) * 0.46;
-    var sheenX = anchorX + sheenU * drawW;
-    var sheenY = anchorY + drawH * 0.78;
-    var sheenG = c.createRadialGradient(sheenX, sheenY, 0, sheenX, sheenY, drawW * 0.13);
-    sheenG.addColorStop(0, 'rgba(255, 255, 255, 0.14)');
-    sheenG.addColorStop(1, 'rgba(255, 255, 255, 0)');
-    c.fillStyle = sheenG;
-    c.beginPath();
-    c.ellipse(sheenX, sheenY, drawW * 0.13, drawH * 0.08, -0.06, 0, Math.PI * 2);
-    c.fill();
-
-    // 4. Delicate fluttering fur wisps around the constant-size pom-pom on the tail tip
-    var pomO = offsetAt(0.88);
-    var pomCx = anchorX + 0.87 * drawW + pomO.dx;
-    var pomCy = anchorY + drawH * 0.73 + pomO.dy;
-    var pomR = drawW * 0.085;
-    for (var p = 0; p < 12; p++) {
-      var ang = (p / 12) * Math.PI * 2;
-      var px0 = pomCx + Math.cos(ang) * pomR * 0.82;
-      var py0 = pomCy + Math.sin(ang) * pomR * 0.82;
-      var pPh = t * 3.1 - p * 0.9;
-      var pSway = Math.sin(pPh) * gust * pomR * 0.28;
-      var px1 = pomCx + Math.cos(ang) * pomR * 1.18 + pomR * 0.18 * gust + pSway;
-      var py1 = pomCy + Math.sin(ang) * pomR * 1.18 + Math.cos(pPh) * pomR * 0.18;
-      c.beginPath();
-      c.moveTo(px0, py0);
-      c.lineTo(px1, py1);
-      c.strokeStyle = 'rgba(255, 255, 255, 0.30)';
-      c.lineWidth = Math.max(0.75, drawW * 0.0038);
-      c.stroke();
-    }
-    c.restore();
-
     c.restore();
   }
 
