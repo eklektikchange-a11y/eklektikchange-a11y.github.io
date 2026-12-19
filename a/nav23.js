@@ -3105,15 +3105,16 @@
       '.ewnav-pin svg,.ewnav-apin svg{filter:drop-shadow(0 4px 10px rgba(0,0,0,.55))}',
       /* t791u: slim bottom point card + translucent glass Звідси/Маршрут pills + Ioniq garland twinkle */
       /* t823u: lower pincard clear of right-rail bottom button + larger readable typography */
-      '.ewnav-pincard{left:8px!important;right:8px!important;bottom:max(4px,calc(env(safe-area-inset-bottom,0px) - 24px))!important;background:rgba(8,12,20,.26)!important;padding:8px 10px!important;border-radius:14px!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:0 6px 20px rgba(0,0,0,.26),inset 0 1px 0 rgba(255,255,255,.10)!important}',
-      '.ewnav-pincard .ewnav-pinrow{gap:7px!important;align-items:center!important}',
-      '.ewnav-pincard .ewnav-pint{font-size:16px!important;font-weight:650!important;line-height:1.22!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(0,0,0,.78)}',
-      '.ewnav-pincard .ewnav-pins{font-size:12.5px!important;margin-top:2px!important;color:rgba(215,228,245,.82)!important}',
-      '.ewnav-pincard .ewnav-pinbtns{flex-direction:row!important;gap:6px!important;align-items:center!important}',
-      '.ewnav-pincard .ewnav-btn{min-width:0!important;height:34px!important;padding:0 12px!important;border-radius:17px!important;font-size:14.5px!important;font-weight:650!important;background:rgba(255,255,255,.10)!important;-webkit-backdrop-filter:blur(10px) saturate(1.45)!important;backdrop-filter:blur(10px) saturate(1.45)!important;border:1px solid rgba(255,255,255,.24)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)!important;color:#e6fffa!important;text-shadow:0 1px 2px rgba(0,0,0,.72)}',
+      /* t852u: maximize left text room on pincard, shift buttons & close right, enlarge close × glyph */
+      '.ewnav-pincard{left:5px!important;right:5px!important;bottom:max(4px,calc(env(safe-area-inset-bottom,0px) - 24px))!important;background:rgba(8,12,20,.10)!important;padding:6px 5px 6px 9px!important;border-radius:14px!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 6px 20px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.14)!important}',
+      '.ewnav-pincard .ewnav-pinrow{gap:5px!important;align-items:center!important}',
+      '.ewnav-pincard .ewnav-pint{font-size:15.5px!important;font-weight:650!important;line-height:1.2!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px rgba(0,0,0,.9)}',
+      '.ewnav-pincard .ewnav-pins{font-size:12px!important;margin-top:1px!important;color:rgba(225,236,250,.88)!important}',
+      '.ewnav-pincard .ewnav-pinbtns{flex-direction:row!important;gap:4px!important;align-items:center!important;margin-left:auto!important}',
+      '.ewnav-pincard .ewnav-btn{min-width:0!important;height:34px!important;padding:0 9px!important;border-radius:17px!important;font-size:13.5px!important;font-weight:650!important;background:rgba(255,255,255,.10)!important;-webkit-backdrop-filter:blur(8px) saturate(1.35)!important;backdrop-filter:blur(8px) saturate(1.35)!important;border:1px solid rgba(255,255,255,.24)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)!important;color:#e6fffa!important;text-shadow:0 1px 2px rgba(0,0,0,.8)}',
       '.ewnav-pincard .ewnav-btn:active{background:rgba(255,255,255,.22)!important}',
       '.ewnav-pincard .ewnav-pinfrom{color:#dcfce7!important}',
-      '.ewnav-pincard .ewnav-x{width:34px!important;height:34px!important;border-radius:17px!important;font-size:23px!important;font-weight:700!important;line-height:1!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:0!important;flex:none!important;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.18)!important;color:#e2e8f0!important}',
+      '.ewnav-pincard .ewnav-x{width:34px!important;height:34px!important;border-radius:17px!important;font-size:29px!important;font-weight:600!important;line-height:1!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:0!important;margin-left:0!important;flex:none!important;background:rgba(255,255,255,.09)!important;border:1px solid rgba(255,255,255,.20)!important;color:#f1f5fb!important}',
       '.ewnav-ioniq{position:absolute;left:-16px;top:-44px;display:block;pointer-events:none}',
       '@keyframes ewigTw{0%,100%{opacity:1}50%{opacity:.34}}',
       '.ewig-b{animation:ewigTw 1.4s ease-in-out infinite}',
