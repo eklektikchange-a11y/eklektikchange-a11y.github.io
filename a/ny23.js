@@ -1,6 +1,6 @@
-/* Eklektik World — New Year Splash Atmosphere (t816u)
- * - Photorealistic crushed-velvet Santa hat (a/ny_hat.webp) sitting calmly on the Earth drop (no jumping, no pulsing)
- * - Delicate clinging frost/snow caps dusted along the upper edges of the "EKLEKTIK WORLD" splash title
+/* Eklektik World — New Year Splash Atmosphere (t819u)
+ * - Photorealistic crushed-velvet Santa hat (a/ny_hat.webp) seated steadily (no jumping, no pulsing):
+ *   hanging tail & pom-pom flutter gracefully in the winter breeze while the white fur cuff plays gently
  * - Festive fairy-light garland loading bar replacing the plain pre-load bar
  * - Multi-depth winter snowfall on the splash screen
  */
@@ -14,11 +14,6 @@
   var lastT = 0, simT = 0;
   var mountedRoot = null;
 
-  // Title snow overlay cache
-  var titleSnowCvs = null;
-  var titleSnowKey = '';
-  var titleSnowTitleEl = null;
-
   // Preload photorealistic velvet Santa hat asset
   var hatImg = new Image();
   var hatReady = false;
@@ -27,14 +22,6 @@
   hatImg.src = 'a/ny_hat.webp?v=t789u';
 
   var flakes = [];
-
-  function makeRng(seed) {
-    var s = (seed ^ 0x9e3779b9) >>> 0;
-    return function () {
-      s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
-      return s / 4294967296;
-    };
-  }
 
   function initFlakes(w, h) {
     flakes = [];
@@ -112,11 +99,11 @@
     cvs.width = Math.round(W * DPR);
     cvs.height = Math.round(H * DPR);
     if (!flakes.length) initFlakes(W, H);
-    titleSnowKey = '';
   }
 
-  // Draw calm, static photorealistic crushed-velvet Santa hat (no jumping, no pulsing)
-  function drawSantaHat(c, drop) {
+  // Draw photorealistic velvet Santa hat: steady seat (no jumping/pulsing),
+  // natural wind flutter on hanging tail & pom-pom, gentle breeze play along the white fur cuff
+  function drawSantaHat(c, drop, t) {
     if (!hatReady || !hatImg.naturalWidth) return;
     var R = drop.r;
     var drawW = R * 1.48;
@@ -127,7 +114,7 @@
     c.translate(drop.cx + R * 0.11, drop.cy - R * 0.86);
     c.rotate(0.20);
 
-    // Soft spherical contact shadow on the drop crown
+    // 1. Soft spherical contact shadow on the drop crown
     c.save();
     c.beginPath();
     var shW = drawW * 0.43;
@@ -141,222 +128,53 @@
     c.fill();
     c.restore();
 
+    // 2. Seamless 40-strip mesh: gentle breeze play on white fur cuff (left/center) + lively wind flutter on tail & pom-pom (right)
+    var iw = hatImg.naturalWidth;
+    var ih = hatImg.naturalHeight;
     var anchorX = -drawW * 0.46;
     var anchorY = -drawH * 0.88;
-    c.drawImage(hatImg, anchorX, anchorY, drawW, drawH);
+    var cols = 40;
+    var gust = 0.72 + 0.28 * Math.sin(t * 0.65 + 0.4);
+
+    function offsetAt(u) {
+      var dx = 0, dy = 0;
+
+      // Subtle playful ripple along the white fur trim (u in 0..0.66)
+      if (u < 0.68) {
+        var cu = u / 0.68;
+        var cw = Math.sin(cu * Math.PI);
+        dy += (Math.sin(t * 2.55 + u * 8.2) * 0.65 + Math.sin(t * 4.05 - u * 11.5 + 1.1) * 0.35) * cw * drawH * 0.0115;
+        dx += Math.sin(t * 2.05 + u * 6.4) * cw * drawW * 0.0045;
+      }
+
+      // Lively winter-wind flutter on the hanging red tail & white pom-pom (u >= 0.42)
+      if (u > 0.42) {
+        var k = Math.min(1, (u - 0.42) / 0.58);
+        var wgt = k * k * (3 - 2 * k); // smoothstep for zero seam
+        dy += (Math.sin(t * 2.15 - k * 2.85) * 0.68 + Math.sin(t * 3.75 - k * 4.3 + 0.9) * 0.32) * wgt * gust * drawH * 0.082;
+        dx += (Math.cos(t * 1.65 - k * 2.15) * 0.65 + Math.sin(t * 3.10 - k * 3.45) * 0.35) * wgt * gust * drawW * 0.042;
+      }
+
+      return { dx: dx, dy: dy };
+    }
+
+    var prevX = anchorX + offsetAt(0).dx;
+    for (var i = 0; i < cols; i++) {
+      var u0 = i / cols;
+      var u1 = (i + 1) / cols;
+      var um = (u0 + u1) * 0.5;
+      var oM = offsetAt(um);
+      var o1 = offsetAt(u1);
+      var nextX = anchorX + u1 * drawW + o1.dx;
+      if (nextX < prevX + 0.5) nextX = prevX + 0.5;
+      var sx0 = Math.max(0, u0 * iw - 0.5);
+      var sx1 = Math.min(iw, u1 * iw + 0.5);
+      var dw = (nextX - prevX) + 1.1;
+      c.drawImage(hatImg, sx0, 0, sx1 - sx0, ih, prevX - 0.4, anchorY + oM.dy, dw, drawH);
+      prevX = nextX;
+    }
+
     c.restore();
-  }
-
-  // Draw clinging snow dusting along the upper edges of "EKLEKTIK WORLD"
-  function drawTrackedLine(c, text, cx, cy, ls) {
-    var chars = text.split('');
-    var widths = [];
-    var totalW = 0;
-    for (var i = 0; i < chars.length; i++) {
-      var mw = c.measureText(chars[i]).width;
-      widths.push(mw);
-      totalW += mw;
-      if (i < chars.length - 1) totalW += ls;
-    }
-    var x = cx - totalW * 0.5;
-    for (var j = 0; j < chars.length; j++) {
-      c.fillText(chars[j], x, cy);
-      x += widths[j] + ls;
-    }
-  }
-
-  function syncTitleSnow(root) {
-    var titleEl = root.querySelector('.sp-title');
-    if (!titleEl) return;
-    var rc = titleEl.getBoundingClientRect();
-    if (!(rc.width > 20 && rc.height > 20)) return;
-
-    var cs = getComputedStyle(titleEl);
-    var fs = parseFloat(cs.fontSize) || 31;
-    var lh = parseFloat(cs.lineHeight) || (fs * 1.22);
-    var ls = parseFloat(cs.letterSpacing);
-    if (!isFinite(ls)) ls = fs * 0.3;
-    var ff = cs.fontFamily || '"Josefin Sans", sans-serif';
-    var fw = cs.fontWeight || '400';
-
-    var key = Math.round(rc.width) + 'x' + Math.round(rc.height) + ':' + fs.toFixed(1) + ':' + lh.toFixed(1) + ':' + ls.toFixed(1) + ':' + DPR;
-    if (titleSnowTitleEl !== titleEl || !titleSnowCvs || titleSnowCvs.parentNode !== titleEl) {
-      if (titleSnowCvs && titleSnowCvs.parentNode) titleSnowCvs.parentNode.removeChild(titleSnowCvs);
-      titleEl.style.position = 'relative';
-      titleSnowCvs = document.createElement('canvas');
-      titleSnowCvs.className = 'ew-title-snow';
-      titleSnowCvs.style.cssText = 'position:absolute;left:-10px;top:-10px;pointer-events:none;z-index:2;';
-      titleEl.appendChild(titleSnowCvs);
-      titleSnowTitleEl = titleEl;
-      titleSnowKey = '';
-    }
-    if (titleSnowKey === key) return;
-    titleSnowKey = key;
-
-    var pad = 10;
-    var cw = Math.ceil(rc.width) + pad * 2;
-    var ch = Math.ceil(rc.height) + pad * 2;
-    titleSnowCvs.style.width = cw + 'px';
-    titleSnowCvs.style.height = ch + 'px';
-    titleSnowCvs.width = Math.round(cw * DPR);
-    titleSnowCvs.height = Math.round(ch * DPR);
-
-    // Build 1x CSS-pixel text mask to find exact letter top edges
-    var mask = document.createElement('canvas');
-    mask.width = cw;
-    mask.height = ch;
-    var mc = mask.getContext('2d');
-    mc.clearRect(0, 0, cw, ch);
-    mc.fillStyle = '#ffffff';
-    mc.font = fw + ' ' + fs + 'px ' + ff;
-    mc.textBaseline = 'middle';
-    mc.textAlign = 'left';
-
-    var lines = ['EKLEKTIK', 'WORLD'];
-    var cx = pad + rc.width * 0.5;
-    for (var li = 0; li < lines.length; li++) {
-      var cy = pad + lh * (li + 0.5);
-      drawTrackedLine(mc, lines[li], cx, cy, ls);
-    }
-
-    var img = mc.getImageData(0, 0, cw, ch);
-    var data = img.data;
-
-    var sc = titleSnowCvs.getContext('2d');
-    sc.setTransform(DPR, 0, 0, DPR, 0, 0);
-    sc.clearRect(0, 0, cw, ch);
-
-    var rnd = makeRng(20261219);
-
-    // 1. Subtle clinging frost sheen strictly inside the upper rim of the letters
-    sc.save();
-    sc.drawImage(mask, 0, 0);
-    sc.globalCompositeOperation = 'source-in';
-    for (var li2 = 0; li2 < lines.length; li2++) {
-      var yBandTop = pad + li2 * lh + (lh - fs) * 0.35;
-      var yBandBot = yBandTop + fs * 0.42;
-      var fg = sc.createLinearGradient(0, yBandTop, 0, yBandBot);
-      fg.addColorStop(0, 'rgba(248, 253, 255, 0.52)');
-      fg.addColorStop(0.55, 'rgba(225, 242, 255, 0.20)');
-      fg.addColorStop(1, 'rgba(215, 238, 255, 0)');
-      sc.fillStyle = fg;
-      sc.fillRect(0, yBandTop, cw, yBandBot - yBandTop);
-    }
-    // Micro clinging snow specks inside the upper half of letters
-    for (var sp = 0; sp < 140; sp++) {
-      var sx = Math.floor(rnd() * cw);
-      var sy = Math.floor(rnd() * ch);
-      var a = data[(sy * cw + sx) * 4 + 3];
-      if (a > 120) {
-        // favor upper half of each line
-        var inLineY = ((sy - pad) % lh + lh) % lh;
-        if (inLineY < lh * 0.55) {
-          sc.fillStyle = 'rgba(255, 255, 255, ' + (0.35 + rnd() * 0.45).toFixed(2) + ')';
-          sc.beginPath();
-          sc.arc(sx + rnd() * 0.8, sy + rnd() * 0.8, 0.55 + rnd() * 0.85, 0, Math.PI * 2);
-          sc.fill();
-        }
-      }
-    }
-    sc.restore();
-
-    // 2. Natural delicate snow caps perched on top edges of letters (line by line)
-    for (var rIdx = 0; rIdx < lines.length; rIdx++) {
-      var yStart = Math.max(0, Math.floor(pad + rIdx * lh - 2));
-      var yEnd = Math.min(ch - 1, Math.ceil(pad + (rIdx + 1) * lh));
-      var yTopLimit = yStart + Math.floor((yEnd - yStart) * 0.56);
-
-      // Collect top-edge pixels per column x
-      var topY = new Int16Array(cw);
-      for (var x = 0; x < cw; x++) {
-        topY[x] = -1;
-        for (var y = yStart; y <= yTopLimit; y++) {
-          if (data[(y * cw + x) * 4 + 3] > 95) {
-            topY[x] = y;
-            break;
-          }
-        }
-      }
-
-      // Group contiguous x runs with similar topY into snow-cap segments
-      var segs = [];
-      var cur = null;
-      for (var x2 = 0; x2 < cw; x2++) {
-        var ty = topY[x2];
-        if (ty >= 0) {
-          if (!cur || Math.abs(ty - cur.lastY) > 3) {
-            if (cur) segs.push(cur);
-            cur = { xs: [x2], ys: [ty], lastY: ty };
-          } else {
-            cur.xs.push(x2);
-            cur.ys.push(ty);
-            cur.lastY = ty;
-          }
-        } else if (cur) {
-          segs.push(cur);
-          cur = null;
-        }
-      }
-      if (cur) segs.push(cur);
-
-      // Render soft snow puffs along ~78% of segments so it feels organic & lightly dusted
-      for (var si = 0; si < segs.length; si++) {
-        var sg = segs[si];
-        var len = sg.xs.length;
-        if (len < 2) continue;
-        // Skip a few tiny segments at random for natural unevenness
-        if (len < 4 && rnd() < 0.35) continue;
-
-        var maxThick = Math.min(3.5, 1.35 + len * 0.11 + rnd() * 0.7);
-        var phase = rnd() * Math.PI * 2;
-
-        // Subtle cool underside contact shadow on the letter top
-        sc.save();
-        for (var k = 0; k < len; k++) {
-          var u = len > 1 ? k / (len - 1) : 0.5;
-          var env = Math.sin(u * Math.PI); // smoothly tapers to 0 at edges
-          var mound = (0.55 + 0.45 * Math.sin(u * Math.PI * (1.2 + rnd() * 0.2) + phase)) * env;
-          var rPuff = Math.max(0.75, maxThick * (0.42 + 0.58 * mound));
-          var px = sg.xs[k];
-          var py = sg.ys[k];
-
-          // Tiny cool blue-white shadow right where snow clings to the letter
-          sc.fillStyle = 'rgba(162, 208, 242, 0.34)';
-          sc.beginPath();
-          sc.arc(px, py + 0.85, rPuff * 0.92, 0, Math.PI * 2);
-          sc.fill();
-        }
-
-        // Main fluffy white clinging snow ridge
-        for (var k2 = 0; k2 < len; k2++) {
-          var u2 = len > 1 ? k2 / (len - 1) : 0.5;
-          var env2 = Math.pow(Math.sin(u2 * Math.PI), 0.72);
-          var jitter = (rnd() - 0.5) * 0.45;
-          var rPuff2 = Math.max(0.65, maxThick * (0.38 + 0.62 * env2));
-          var px2 = sg.xs[k2];
-          var py2 = sg.ys[k2] - rPuff2 * 0.34 + jitter;
-
-          var g = sc.createRadialGradient(px2, py2 - rPuff2 * 0.25, 0.1, px2, py2, rPuff2 * 1.15);
-          g.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
-          g.addColorStop(0.68, 'rgba(238, 248, 255, 0.86)');
-          g.addColorStop(1, 'rgba(205, 232, 252, 0)');
-          sc.fillStyle = g;
-          sc.beginPath();
-          sc.arc(px2, py2, rPuff2 * 1.15, 0, Math.PI * 2);
-          sc.fill();
-        }
-
-        // Occasional tiny sparkling snow grain on the crest
-        if (len >= 5 && rnd() < 0.72) {
-          var gi = Math.floor(len * (0.25 + rnd() * 0.5));
-          sc.fillStyle = 'rgba(255, 255, 255, 0.95)';
-          sc.beginPath();
-          sc.arc(sg.xs[gi], sg.ys[gi] - maxThick * 0.52, 0.75 + rnd() * 0.4, 0, Math.PI * 2);
-          sc.fill();
-        }
-        sc.restore();
-      }
-    }
   }
 
   // Draw festive fairy-light garland in place of .pre-load bar
@@ -387,7 +205,7 @@
 
     c.save();
 
-    // 1. Subtle dark spruce-green braided cord with a gentle catenary sag
+    // 1. Dark spruce-green braided cord with gentle catenary sag
     c.beginPath();
     c.moveTo(x0, wireY(0));
     for (var s = 1; s <= 28; s++) {
@@ -399,7 +217,6 @@
     c.lineCap = 'round';
     c.stroke();
 
-    // Fine specular glint along upper wire edge
     c.beginPath();
     c.moveTo(x0, wireY(0) - 0.5);
     for (var s2 = 1; s2 <= 28; s2++) {
@@ -412,7 +229,7 @@
 
     // 2. 9 delicate glass teardrop bulbs with a smooth left-to-right loading wave
     var n = 9;
-    var wavePos = (t * 0.72) % 1.35 - 0.175; // smooth sweep across 0..1 with brief breathe
+    var wavePos = (t * 0.72) % 1.35 - 0.175;
 
     for (var i = 0; i < n; i++) {
       var u = (i + 0.5) / n;
@@ -420,13 +237,11 @@
       var wy = wireY(u);
       var pal = BULB_PALETTE[i % BULB_PALETTE.length];
 
-      // Loading wave intensity + gentle natural warm twinkle
       var dist = Math.abs(u - wavePos);
       var wave = Math.exp(-(dist * dist) / 0.022);
       var twinkle = 0.5 + 0.5 * Math.sin(t * 2.6 + i * 1.35);
       var power = Math.min(1, 0.24 + twinkle * 0.14 + wave * 0.76);
 
-      // Slight natural tilt following the cord slope
       var slope = Math.cos(u * Math.PI) * (sag * Math.PI / span);
       var tilt = Math.atan(slope) * 0.45;
 
@@ -434,13 +249,11 @@
       c.translate(bx, wy);
       c.rotate(tilt);
 
-      // Tiny metallic socket
       c.fillStyle = '#25332b';
       c.fillRect(-1.7, -0.5, 3.4, 3.1);
       c.fillStyle = 'rgba(195, 220, 205, 0.32)';
       c.fillRect(-1.2, 0.2, 1.0, 1.8);
 
-      // Outer warm atmospheric bloom
       var glowR = 9.5 + power * 12.5;
       var gl = c.createRadialGradient(0, 6.2, 0.6, 0, 6.2, glowR);
       gl.addColorStop(0, 'rgba(' + pal.glow + ', ' + (0.58 * power).toFixed(3) + ')');
@@ -451,7 +264,6 @@
       c.arc(0, 6.2, glowR, 0, Math.PI * 2);
       c.fill();
 
-      // Glass teardrop bulb body
       c.beginPath();
       c.moveTo(-1.5, 2.4);
       c.bezierCurveTo(-3.4, 4.8, -3.1, 9.2, 0, 10.4);
@@ -466,7 +278,6 @@
       c.fillStyle = bg;
       c.fill();
 
-      // Hot filament core highlight when lit by the loading wave
       if (power > 0.35) {
         c.globalAlpha = Math.min(1, (power - 0.25) * 1.15);
         c.fillStyle = '#ffffff';
@@ -475,7 +286,6 @@
         c.fill();
       }
 
-      // Tiny crisp glass specular dot
       c.globalAlpha = 0.65;
       c.fillStyle = '#ffffff';
       c.beginPath();
@@ -498,7 +308,6 @@
     if (!root) {
       if (cvs && cvs.parentNode) cvs.parentNode.removeChild(cvs);
       cvs = null; ctx = null; mountedRoot = null;
-      titleSnowCvs = null; titleSnowTitleEl = null; titleSnowKey = '';
       return;
     }
 
@@ -509,8 +318,6 @@
     } else if (cvs.style.opacity !== '1') {
       cvs.style.opacity = '1';
     }
-
-    syncTitleSnow(root);
 
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.clearRect(0, 0, W, H);
@@ -557,10 +364,10 @@
       }
     }
 
-    // 2. Calm static photorealistic velvet Santa hat
+    // 2. Velvet Santa hat with lively tail & pom-pom wind flutter + subtle fur cuff play
     var drop = getDropCircle(root);
     if (drop) {
-      drawSantaHat(ctx, drop);
+      drawSantaHat(ctx, drop, simT);
     }
 
     // 3. Festive fairy-light garland loading bar
@@ -568,10 +375,6 @@
   }
 
   window.addEventListener('resize', resize, { passive: true });
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(function () { titleSnowKey = ''; });
-  }
-
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () { rafId = requestAnimationFrame(frame); });
   } else {
