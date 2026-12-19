@@ -1802,30 +1802,30 @@
     var remStr = fmtDur(durSec);
     var hg = started ? HOURGLASS_SVG : HOURGLASS_SVG.replace('class="ewnav-hg"', 'class="ewnav-hg ewnav-hg-idle"');
     if (ui.cd) ui.cd.style.display = 'none';
+    /* t825u: single top row (ETA + hourglass duration + distance, no pill chips) + traffic summary on row 2 */
     ui.tm.innerHTML =
       '<div class="ewnav-tr"><span class="ewnav-lb">' + t('arrAt') + '</span>' +
-      '<b class="ewnav-v ewnav-chip ewnav-chip-eta">' + etaStr + '</b>' +
-      '<span class="ewnav-v ewnav-chip ewnav-chip-dur">' + hg + '<b>' + remStr + '</b></span></div>' +
-      '<div class="ewnav-tr"><span class="ewnav-lb">' + t('distL') + '</span>' +
-      '<b class="ewnav-v ewnav-chip ewnav-chip-dist">' + fmtDist(totalD) + '</b>' +
-      (started ? '<span class="ewnav-sep">·</span><span class="ewnav-lb">' + t('remL') + '</span><b class="ewnav-v ewnav-chip ewnav-chip-left">' + fmtDist(left) + '</b>' : '') +
-      '</div>';
+      '<b class="ewnav-v ewnav-eta-v">' + etaStr + '</b>' +
+      '<span class="ewnav-sep">·</span>' +
+      '<span class="ewnav-v ewnav-dur-v">' + hg + '<b>' + remStr + '</b></span>' +
+      '<span class="ewnav-sep">·</span>' +
+      '<b class="ewnav-v ' + (started ? 'ewnav-left-v' : 'ewnav-dist-v') + '">' + fmtDist(left) + '</b></div>';
     fitTm();
   }
   function fitTm() {
     try {
-      var rows = ui.tm.querySelectorAll('.ewnav-tr'), k = 0, i, over;
-      var set = function () {
-        for (i = 0; i < rows.length; i++) {
-          rows[i].style.fontSize = k ? Math.max(10.5, 14.5 - k * 0.7) + 'px' : '';
-        }
-      };
-      set();
-      do {
+      var rows = ui.tm.querySelectorAll('.ewnav-tr'), i, over;
+      var hasGo = !!(ui.go && ui.go.style.display === 'flex');
+      var base = hasGo ? 16.5 : 19;
+      var fs = base;
+      for (i = 0; i < rows.length; i++) rows[i].style.fontSize = fs + 'px';
+      while (fs > 12) {
         over = false;
         for (i = 0; i < rows.length; i++) if (rows[i].scrollWidth > rows[i].clientWidth + 1) over = true;
-        if (over && k < 6) { k++; set(); } else break;
-      } while (true);
+        if (!over) break;
+        fs -= 0.5;
+        for (i = 0; i < rows.length; i++) rows[i].style.fontSize = fs + 'px';
+      }
     } catch (e) {}
   }
   function paintSummary() {
@@ -3051,21 +3051,23 @@
       '.ewnav-ab>.ab:nth-of-type(2){grid-column:1 / -1!important;grid-row:2!important;padding-top:6px!important;border-top:1px solid rgba(255,255,255,.13)!important}',
       '.ewnav-ab b{font-size:18.5px;font-weight:650!important;line-height:1.2!important}',
       '.ewnav-ab i{width:23px!important;height:23px!important;font-size:13px!important;line-height:23px!important}',
-      '.ewnav-time{padding:7px 11px 7px 12px!important}',
+      /* t825u: 2-row bottom banner (row 1: ETA + dur + dist without pills; row 2: traffic summary) with larger crisp font */
+      '.ewnav-time{padding:8px 11px 8px 12px!important}',
       '.ewnav-time .ewnav-tm{gap:0!important;width:100%!important}',
-      '.ewnav-time .ewnav-tr{font-size:17px!important;gap:6px!important;line-height:1.22!important}',
-      '.ewnav-time .ewnav-tr:first-child{padding-bottom:6px!important;border-bottom:1px solid rgba(255,255,255,.13)!important}',
-      '.ewnav-time .ewnav-tr+.ewnav-tr{padding-top:6px!important}',
-      '.ewnav-time .ewnav-tr span.ewnav-lb{font-size:17px!important;font-weight:500!important}',
-      '.ewnav-time .ewnav-tr b.ewnav-v{font-size:18.5px!important;font-weight:750!important}',
-      '.ewnav-time .ewnav-tr .ewnav-sep{font-size:17px!important}',
-      '.ewnav-chip{padding:2.5px 9px!important;border-radius:9px!important;gap:5px!important}',
-      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-tr{font-size:14.5px!important;gap:4px!important}',
-      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-tr:first-child{padding-bottom:4px!important}',
-      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-tr+.ewnav-tr{padding-top:4px!important}',
-      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-tr span.ewnav-lb{font-size:14.5px!important}',
-      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-tr b.ewnav-v{font-size:15.5px!important}',
-      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-chip{padding:1.5px 6.5px!important}'
+      '.ewnav-time .ewnav-tr{font-size:19px;gap:6px!important;line-height:1.2!important;padding:0!important;border:none!important}',
+      '.ewnav-time .ewnav-tr span.ewnav-lb{font-size:.94em!important;font-weight:500!important;color:#dce6f4!important}',
+      '.ewnav-time .ewnav-tr .ewnav-v{font-size:1.06em!important;font-weight:750!important;display:inline-flex!important;align-items:center!important;gap:4px!important}',
+      '.ewnav-time .ewnav-tr .ewnav-eta-v{color:#fff!important}',
+      '.ewnav-time .ewnav-tr .ewnav-dur-v,.ewnav-time .ewnav-tr .ewnav-dur-v b{color:#fde68a!important;font-size:1em!important;font-weight:750!important}',
+      '.ewnav-time .ewnav-tr .ewnav-dist-v{color:#e0f2fe!important}',
+      '.ewnav-time .ewnav-tr .ewnav-left-v{color:#a7f3d0!important}',
+      '.ewnav-time .ewnav-tr .ewnav-sep{font-size:.95em!important;color:rgba(200,218,240,.55)!important;margin:0 1px!important}',
+      '.ewnav-time .ewnav-sum{margin-top:6px!important;padding-top:6px!important;font-size:15.5px!important;font-weight:600!important;gap:10px!important;border-top:1px solid rgba(255,255,255,.14)!important}',
+      '.ewnav-time .ewnav-sum img{width:19px!important;height:19px!important}',
+      '.ewnav-time .ewnav-sum i{width:10px!important;height:10px!important}',
+      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-tr{gap:4.5px!important}',
+      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-sum{font-size:14px!important;margin-top:5px!important;padding-top:5px!important}',
+      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-go{height:38px!important;padding:0 14px!important;border-radius:19px!important;font-size:15px!important}'
     ].join('');
     document.head.appendChild(s);
   }
