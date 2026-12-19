@@ -136,23 +136,23 @@
     var cols = 40;
     var gust = 0.72 + 0.28 * Math.sin(t * 0.65 + 0.4);
 
+    /* t827u: keep white fur cuff nearly static on the crown while hanging tail & pom-pom flutter independently */
     function offsetAt(u) {
       var dx = 0, dy = 0;
 
-      // Subtle playful ripple along the white fur trim (u in 0..0.66)
-      if (u < 0.68) {
-        var cu = u / 0.68;
+      // Fur cuff sits calmly and statically on the crown (micro-breathing only, u in 0..0.58)
+      if (u < 0.58) {
+        var cu = u / 0.58;
         var cw = Math.sin(cu * Math.PI);
-        dy += (Math.sin(t * 2.55 + u * 8.2) * 0.65 + Math.sin(t * 4.05 - u * 11.5 + 1.1) * 0.35) * cw * drawH * 0.0115;
-        dx += Math.sin(t * 2.05 + u * 6.4) * cw * drawW * 0.0045;
+        dy += Math.sin(t * 1.35 + u * 5.0) * cw * drawH * 0.0022;
       }
 
-      // Lively winter-wind flutter on the hanging red tail & white pom-pom (u >= 0.42)
-      if (u > 0.42) {
-        var k = Math.min(1, (u - 0.42) / 0.58);
-        var wgt = k * k * (3 - 2 * k); // smoothstep for zero seam
-        dy += (Math.sin(t * 2.15 - k * 2.85) * 0.68 + Math.sin(t * 3.75 - k * 4.3 + 0.9) * 0.32) * wgt * gust * drawH * 0.082;
-        dx += (Math.cos(t * 1.65 - k * 2.15) * 0.65 + Math.sin(t * 3.10 - k * 3.45) * 0.35) * wgt * gust * drawW * 0.042;
+      // Independent lively wind flutter strictly on the hanging tail & pom-pom (u > 0.60, zero pull on cuff)
+      if (u > 0.60) {
+        var k = Math.min(1, (u - 0.60) / 0.40);
+        var wgt = k * k * k * (10 - 15 * k + 6 * k * k); // smootherstep: zero slope at hinge, full sway at pom-pom
+        dy += (Math.sin(t * 2.35 - k * 2.6 + 0.7) * 0.66 + Math.sin(t * 4.10 - k * 4.2 + 1.9) * 0.34) * wgt * gust * drawH * 0.095;
+        dx += (Math.cos(t * 1.80 - k * 2.1 + 0.4) * 0.64 + Math.sin(t * 3.35 - k * 3.5 + 1.3) * 0.36) * wgt * gust * drawW * 0.048;
       }
 
       return { dx: dx, dy: dy };
