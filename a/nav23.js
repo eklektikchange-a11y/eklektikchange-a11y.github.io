@@ -1907,7 +1907,7 @@
     if (aRowEl) { aRowEl.setAttribute('aria-label', t('changeA')); aRowEl.title = t('changeA'); }
     ui.bn.textContent = shortName(dest && dest.name) || t('pin');
     ui.pCancel.setAttribute('aria-label', t('cancel')); ui.pCancel.title = t('cancel');
-    var s = nextStep();
+    var s = follow.started ? nextStep() : null;
     if (s) {
       ui.mi.innerHTML = arrowSvg(s);
       ui.md.textContent = s.type === 'arrive' && s.along - progM < 30 ? '' : fmtDist(Math.max(0, s.along - progM));
@@ -2259,6 +2259,7 @@
     if (ui.me) ui.me.classList.remove('follow-paused');
     syncCarVsAPin();
     updateGoBtn();
+    paintPanel();
     paintTime();
     followCamera(true);
     try { if (window.__ewNfsArrow && window.__ewNfsArrow.refresh) window.__ewNfsArrow.refresh(); } catch (e) {}
@@ -2273,6 +2274,7 @@
       follow.started = true;
       syncCarVsAPin();
       updateGoBtn();
+      paintPanel();
       paintTime();
       followCamera(true);
       return;
@@ -3283,6 +3285,11 @@
       /* t876u: tighten top & bottom safe-area gaps so top nav panel sits closer to status bar and bottom ETA card sits flush at map bottom */
       '.ewnav-panel{top:max(2px,calc(env(safe-area-inset-top,0px) - 12px))!important}',
       '.ewnav-time{bottom:max(10px,calc(env(safe-area-inset-bottom,0px) - 18px))!important}',
+      /* t905u: pulsing glow & glass sheen animation on Go button */
+      '.ewnav-go{position:relative!important;overflow:hidden!important;animation:ewnavGoPulse 2.1s ease-in-out infinite!important;-webkit-animation:ewnavGoPulse 2.1s ease-in-out infinite!important}',
+      '.ewnav-go::after{content:"";position:absolute;inset:-40% -60%;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.32) 50%,transparent 65%);transform:translateX(-110%);animation:ewnavGoShine 2.8s ease-in-out infinite;pointer-events:none}',
+      '@keyframes ewnavGoPulse{0%,100%{box-shadow:0 4px 16px rgba(16,185,129,.48),0 0 0 0 rgba(52,211,153,.45),inset 0 1px 0 rgba(255,255,255,.38);transform:scale(1)}50%{box-shadow:0 6px 26px rgba(16,185,129,.82),0 0 22px 4px rgba(52,211,153,.58),inset 0 1px 0 rgba(255,255,255,.55);transform:scale(1.03)}}',
+      '@keyframes ewnavGoShine{0%,45%{transform:translateX(-110%)}100%{transform:translateX(110%)}}',
       /* t878u: compact landscape HUD — 2-row top panel (A -> B on row 1, maneuver on row 2) and single-row bottom bar */
       '.ewnav-panel{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:none!important;box-shadow:none!important;overflow:visible!important}',
       '.ewnav-card{width:100%;box-sizing:border-box;border-radius:15px;background:rgba(8,12,20,.10);-webkit-backdrop-filter:blur(8px) saturate(1.35);backdrop-filter:blur(8px) saturate(1.35);border:1px solid rgba(255,255,255,.18);box-shadow:0 4px 18px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.14);overflow:hidden}',
