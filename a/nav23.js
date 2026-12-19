@@ -91,7 +91,7 @@
   };
   ['uk', 'ru', 'en'].forEach(function (l) { for (var k in T3[l]) T[l][k] = T3[l][k]; });
   /* t755u: explicit labels in the countdown card */
-  var T4 = { uk: { arrAt: 'Прибуття о', distL: 'Відстань' }, ru: { arrAt: 'Прибытие в', distL: 'Расстояние' }, en: { arrAt: 'Arrival at', distL: 'Distance' } };
+  var T4 = { uk: { arrAt: 'Прибуття о', distL: 'Відстань', remL: 'залиш.' }, ru: { arrAt: 'Прибытие в', distL: 'Расстояние', remL: 'ост.' }, en: { arrAt: 'Arrival at', distL: 'Distance', remL: 'left' } };
   ['uk', 'ru', 'en'].forEach(function (l) { for (var k in T4[l]) T[l][k] = T4[l][k]; });
 
   function L() {
@@ -1784,26 +1784,41 @@
     ui.mute.title = ui.mute.getAttribute('aria-label');
     ui.mute.classList.toggle('off', !voiceOn);
   }
+  var HOURGLASS_SVG = '<svg class="ewnav-hg" viewBox="0 0 20 20" width="15" height="15" aria-hidden="true">' +
+    '<path d="M5 2.5h10M5 17.5h10M6 2.5v2.2c0 2.2 4 4.1 4 5.3s-4 3.1-4 5.3v2.2M14 2.5v2.2c0 2.2-4 4.1-4 5.3s4 3.1 4 5.3v2.2" fill="none" stroke="#93c5fd" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<path class="ewnav-hg-top" d="M7.3 4.2h5.4c0 1.6-1.4 3.1-2.7 4-1.3-.9-2.7-2.4-2.7-4z" fill="#fde68a"/>' +
+    '<path class="ewnav-hg-bot" d="M7.3 15.8h5.4c0-1.6-1.4-3.1-2.7-4-1.3.9-2.7 2.4-2.7 4z" fill="#fde68a"/>' +
+    '<line class="ewnav-hg-stream" x1="10" y1="9.6" x2="10" y2="15.2" stroke="#fde68a" stroke-width="1.15" stroke-linecap="round"/>' +
+    '</svg>';
   function paintTime() {
     if (!ui.time) return;
-    ui.cd.innerHTML = fmtClock(remainSec).replace(/:/g, '<span class="ewnav-col">:</span>');
+    var totalD = nav ? nav.total : routeDist;
     var left = nav ? Math.max(0, nav.total - progM) : routeDist;
     var eta = new Date(Date.now() + remainSec * 1000);
     var hh = eta.getHours(), mm = eta.getMinutes();
-    ui.tm.innerHTML = '<div class="ewnav-tr"><span>' + t('arrAt') + '</span> <b>' + (hh < 10 ? '0' : '') + hh + '<span class="ewnav-col">:</span>' + (mm < 10 ? '0' : '') + mm + '</b></div>' +
-      '<div class="ewnav-tr"><span>' + t('distL') + '</span> <b>' + fmtDist(left) + '</b></div>';
+    var etaStr = (hh < 10 ? '0' : '') + hh + '<span class="ewnav-col">:</span>' + (mm < 10 ? '0' : '') + mm;
+    var remStr = fmtDur(remainSec);
+    if (ui.cd) ui.cd.style.display = 'none';
+    ui.tm.innerHTML =
+      '<div class="ewnav-tr"><span class="ewnav-lb">' + t('arrAt') + '</span> <b class="ewnav-v">' + etaStr + '</b>' +
+      '<span class="ewnav-sep">·</span>' + HOURGLASS_SVG + '<b class="ewnav-v ewnav-rem">' + remStr + '</b></div>' +
+      '<div class="ewnav-tr"><span class="ewnav-lb">' + t('distL') + '</span> <b class="ewnav-v">' + fmtDist(totalD) + '</b>' +
+      '<span class="ewnav-sep">·</span><span class="ewnav-lb">' + t('remL') + '</span> <b class="ewnav-v">' + fmtDist(left) + '</b></div>';
     fitTm();
   }
-  /* t768u: arrival/distance stay large (16.5/21 px) and shrink only when the left column (countdown + summary) is wide */
   function fitTm() {
     try {
       var rows = ui.tm.querySelectorAll('.ewnav-tr'), k = 0, i, over;
-      var set = function () { for (i = 0; i < rows.length; i++) { rows[i].firstChild.style.fontSize = k ? (16.5 - k * 0.7) + 'px' : ''; rows[i].lastChild.style.fontSize = k ? (21 - k) + 'px' : ''; } };
+      var set = function () {
+        for (i = 0; i < rows.length; i++) {
+          rows[i].style.fontSize = k ? Math.max(10.5, 14.5 - k * 0.7) + 'px' : '';
+        }
+      };
       set();
       do {
         over = false;
         for (i = 0; i < rows.length; i++) if (rows[i].scrollWidth > rows[i].clientWidth + 1) over = true;
-        if (over && k < 5) { k++; set(); } else break;
+        if (over && k < 6) { k++; set(); } else break;
       } while (true);
     } catch (e) {}
   }
@@ -2976,6 +2991,25 @@
       '.ewnav-col{display:inline-block;animation:ewnavcol 1.1s ease-in-out infinite}',
       '.ewnav-go{flex:none;margin-left:10px;height:38px;padding:0 16px;border-radius:19px;border:1px solid rgba(167,243,208,.55);background:linear-gradient(180deg,rgba(16,185,129,.92),rgba(5,150,105,.92));color:#fff;font:700 15px/1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;letter-spacing:.1px;cursor:pointer;touch-action:manipulation;box-shadow:0 4px 14px rgba(16,185,129,.45),inset 0 1px 0 rgba(255,255,255,.32);align-items:center;justify-content:center;white-space:nowrap}',
       '.ewnav-go:active{transform:scale(.96);filter:brightness(1.08)}',
+      /* t814u: logical ETA + animated hourglass remaining time + total/remaining distance + Start button */
+      '.ewnav-time{padding:6px 10px 6px 12px!important;gap:8px!important;align-items:center!important}',
+      '.ewnav-tl{flex:1 1 auto!important;min-width:0!important;padding-right:0!important;display:flex!important;flex-direction:column!important;gap:2px!important}',
+      '.ewnav-time .ewnav-tm{padding-left:0!important;border-left:none!important;display:flex!important;flex-direction:column!important;gap:3px!important;min-width:0!important}',
+      '.ewnav-time .ewnav-tr{display:flex!important;justify-content:flex-start!important;align-items:center!important;gap:5px!important;white-space:nowrap!important;overflow:hidden!important;font-size:14.5px;line-height:1.2!important}',
+      '.ewnav-time .ewnav-tr .ewnav-lb{font-size:1em!important;font-weight:500!important;color:#dce6f4!important}',
+      '.ewnav-time .ewnav-tr .ewnav-v{font-size:1.08em!important;font-weight:750!important;color:#fff!important;font-variant-numeric:tabular-nums}',
+      '.ewnav-time .ewnav-tr .ewnav-rem{color:#fde68a!important}',
+      '.ewnav-time .ewnav-tr .ewnav-sep{color:rgba(200,218,240,.55)!important;font-weight:600!important;font-size:1em!important;margin:0 1px}',
+      '.ewnav-time .ewnav-sum{margin-top:3px!important;padding-top:3px!important;font-size:12px!important;gap:8px!important;border-top:1px solid rgba(255,255,255,.14)!important}',
+      '.ewnav-time .ewnav-go{margin-left:4px!important;height:36px!important;padding:0 14px!important;border-radius:18px!important;font-size:14.5px!important;flex:none!important}',
+      '.ewnav-hg{flex:none;display:inline-block;vertical-align:middle;transform-origin:10px 10px;animation:ewhgflip 4.2s ease-in-out infinite}',
+      '.ewnav-hg-top{transform-box:fill-box;transform-origin:50% 100%;animation:ewhgtop 4.2s linear infinite}',
+      '.ewnav-hg-bot{transform-box:fill-box;transform-origin:50% 100%;animation:ewhgbot 4.2s linear infinite}',
+      '.ewnav-hg-stream{animation:ewhgstr 4.2s linear infinite}',
+      '@keyframes ewhgflip{0%,78%{transform:rotate(0deg)}92%,100%{transform:rotate(180deg)}}',
+      '@keyframes ewhgtop{0%{transform:scale(1);opacity:1}76%{transform:scale(.18);opacity:.75}79%,100%{transform:scale(1);opacity:1}}',
+      '@keyframes ewhgbot{0%{transform:scale(.18);opacity:.55}76%{transform:scale(1);opacity:1}79%,100%{transform:scale(.18);opacity:.55}}',
+      '@keyframes ewhgstr{0%,74%{opacity:.95}77%,100%{opacity:0}}',
       '.ewnav-car{transition:transform .28s linear!important}',
       '.ewnav-car .ewc-beam{opacity:.68;transition:opacity .4s ease}',
       '.ewnav-car .ewc-hl{opacity:.82;transition:opacity .4s ease}',
@@ -3027,7 +3061,7 @@
 
     var tp = document.createElement('div');
     tp.className = 'ewnav-time notr';
-    tp.innerHTML = '<div class="ewnav-tl"><div class="ewnav-cd"></div><div class="ewnav-sum"></div></div><div class="ewnav-tm"></div><button type="button" class="ewnav-go" style="display:none"></button>';
+    tp.innerHTML = '<div class="ewnav-tl"><div class="ewnav-cd" style="display:none"></div><div class="ewnav-tm"></div><div class="ewnav-sum"></div></div><button type="button" class="ewnav-go" style="display:none"></button>';
     document.body.appendChild(tp);
     ui.time = tp; ui.cd = tp.querySelector('.ewnav-cd'); ui.tm = tp.querySelector('.ewnav-tm'); ui.sum = tp.querySelector('.ewnav-sum'); ui.goBtn = tp.querySelector('.ewnav-go');
     ui.goBtn.addEventListener('click', function (e) { e.stopPropagation(); beginDrive(); });
