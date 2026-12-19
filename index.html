@@ -133,6 +133,10 @@ button{-webkit-appearance:none;appearance:none}
 .gm-sel .gm-bp.gm-p2{animation-delay:-.6s}
 .gm-sel .gm-bp.gm-p3{animation-delay:-1.2s}
 @keyframes gmp{0%{transform:scale(.35);opacity:.95}70%{opacity:.35}100%{transform:scale(3);opacity:0}}
+.gm-home .gm-bp,.gm-home.gm-sel .gm-bp{left:-16px;top:-16px;width:32px;height:32px;border:1.15px solid rgba(170,255,210,.8);box-shadow:0 0 4px rgba(120,255,190,.35);animation:gmhrip 2.4s cubic-bezier(.2,.6,.35,1) infinite;animation-delay:0s}
+.gm-home .gm-bp.gm-p2,.gm-home.gm-sel .gm-bp.gm-p2{animation-delay:-.8s}
+.gm-home .gm-bp.gm-p3,.gm-home.gm-sel .gm-bp.gm-p3{animation-delay:-1.6s}
+@keyframes gmhrip{0%{transform:scale(.32,.10);opacity:.72}65%{opacity:.32}100%{transform:scale(1.85,.59);opacity:0}}
 .gm-badge{position:absolute;left:22px;top:-32px;white-space:nowrap;padding:0;border:0;background:none;box-shadow:none;color:#fff;text-shadow:-1px -1px .5px rgba(0,0,0,.85),1px -1px .5px rgba(0,0,0,.85),-1px 1px .5px rgba(0,0,0,.85),1px 1px .5px rgba(0,0,0,.85),0 0 1.4px rgba(0,0,0,.85);font:400 var(--ewls,11px)/1.25 "Noto Sans","Noto Sans Regular","Helvetica Neue",Arial,Helvetica,sans-serif;font-weight:400;letter-spacing:0;will-change:transform;pointer-events:none}
 .gm-home .gm-badge{left:0;top:calc(-64px * var(--ewhs,.76));right:auto;transform:translateX(-50%);text-align:center;color:#fff;text-shadow:-1.25px -1.25px .6px rgba(0,0,0,.95),1.25px -1.25px .6px rgba(0,0,0,.95),-1.25px 1.25px .6px rgba(0,0,0,.95),1.25px 1.25px .6px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,.95),0 0 6px rgba(0,0,0,.85)}
 .gm-home .gm-badge-txt{display:inline-block;animation:gmbpulse 2.6s ease-in-out infinite;-webkit-animation:gmbpulse 2.6s ease-in-out infinite}
@@ -389,7 +393,7 @@ var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).conca
   s.onerror=function(){window.__astroLd=null};
   document.head.appendChild(s);
 };
-window.__ewBuild='t896u';if('serviceWorker' in navigator){
+window.__ewBuild='t897u';if('serviceWorker' in navigator){
   /* t749u: a new version no longer reloads the page under the user's hands (looked like a crash/restart after every deploy).
      It is used from the next launch; a page left in the background 30+ min reloads on return (never during a route or in space mode). */
   var __ewReloading=false,__ewUpd=false,__ewHidAt=0,__ewChk=0;
