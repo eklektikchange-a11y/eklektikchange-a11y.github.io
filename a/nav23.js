@@ -3281,7 +3281,7 @@
       '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-sum{grid-column:1 / -1!important;grid-row:2!important;width:100%!important;box-sizing:border-box!important;margin-top:0!important;padding:7px 12px!important;border-radius:14px!important;font-size:18px!important;background:rgba(8,12,20,.10)!important;-webkit-backdrop-filter:blur(8px) saturate(1.35)!important;backdrop-filter:blur(8px) saturate(1.35)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 4px 18px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.14)!important}',
       /* t876u: tighten top & bottom safe-area gaps so top nav panel sits closer to status bar and bottom ETA card sits flush at map bottom */
       '.ewnav-panel{top:max(2px,calc(env(safe-area-inset-top,0px) - 12px))!important}',
-      '.ewnav-time{bottom:max(2px,calc(env(safe-area-inset-bottom,0px) - 32px))!important}',
+      '.ewnav-time{bottom:max(10px,calc(env(safe-area-inset-bottom,0px) - 18px))!important}',
       /* t878u: compact landscape HUD — 2-row top panel (A -> B on row 1, maneuver on row 2) and single-row bottom bar */
       '.ewnav-panel{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:none!important;box-shadow:none!important;overflow:visible!important}',
       '.ewnav-card{width:100%;box-sizing:border-box;border-radius:15px;background:rgba(8,12,20,.10);-webkit-backdrop-filter:blur(8px) saturate(1.35);backdrop-filter:blur(8px) saturate(1.35);border:1px solid rgba(255,255,255,.18);box-shadow:0 4px 18px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.14);overflow:hidden}',
