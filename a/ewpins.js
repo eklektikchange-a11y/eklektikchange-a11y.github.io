@@ -354,164 +354,141 @@
     x.restore();
   }
 
-  /* ---------- HOME: green ring, white disc, green house, pointed tip ---------- */
+  /* ---------- HOME: standalone snowy festive house without circle/teardrop (t800u) ---------- */
   function drawHome(x, w, h, px, bob) {
     x.clearRect(0, 0, w, h);
-    var tipX = w * 0.5, tipY = h - 1.2 * px;
+    var tipX = w * 0.5, tipY = h - 2.2 * px;
     var sq = squashOf(bob, 0);
-    var lift = (bob * 0.5 + 0.5) * 2.6 * px;
+    var lift = (bob * 0.5 + 0.5) * 2.4 * px;
     x.save();
     x.translate(tipX, tipY);
     x.scale(2 - sq, sq);
     x.translate(-tipX, -tipY);
 
-    var rx = 13.2 * px, ry = 15.5 * px;
-    var cy = tipY - 18.6 * px - lift;
     var cx = tipX;
+    var baseY = tipY - 3.5 * px - lift;
+    var hs = 22.5 * px;
 
-    // shadow
+    // soft ground contact shadow
     x.save();
-    x.translate(tipX, tipY - 0.4 * px);
-    x.scale(1.2, 0.3);
-    var sh = x.createRadialGradient(0, 0, 0, 0, 0, 10 * px);
-    sh.addColorStop(0, "rgba(0,0,0,0.38)");
+    x.translate(tipX, tipY - 0.6 * px);
+    x.scale(1.35, 0.32);
+    var sh = x.createRadialGradient(0, 0, 0, 0, 0, 11 * px);
+    sh.addColorStop(0, "rgba(0,0,0,0.44)");
     sh.addColorStop(1, "rgba(0,0,0,0)");
     x.fillStyle = sh;
-    x.beginPath(); x.arc(0, 0, 10 * px, 0, Math.PI * 2); x.fill();
+    x.beginPath(); x.arc(0, 0, 11 * px, 0, Math.PI * 2); x.fill();
     x.restore();
 
-    // pointer (same green as the ring)
+    // Standalone house silhouette (crisp white walls, emerald-green roof/door, snow cap + fairy-light garland)
+    var cy = baseY - hs * 0.48;
+    x.save();
+    x.translate(cx, cy);
+    x.shadowColor = "rgba(0,20,10,0.72)";
+    x.shadowBlur = 3.2 * px;
+    x.shadowOffsetY = 1.1 * px;
+
+    // Walls
+    var wg = x.createLinearGradient(0, -hs * 0.12, 0, hs * 0.48);
+    wg.addColorStop(0, "#ffffff");
+    wg.addColorStop(1, "#dcfce7");
+    x.fillStyle = wg;
     x.beginPath();
-    x.moveTo(cx - 6.2 * px, cy + ry * 0.55);
-    x.lineTo(cx, tipY);
-    x.lineTo(cx + 6.2 * px, cy + ry * 0.55);
+    x.moveTo(-hs * 0.44, -hs * 0.04);
+    x.lineTo(0, -hs * 0.52);
+    x.lineTo(hs * 0.44, -hs * 0.04);
+    x.lineTo(hs * 0.44, hs * 0.48);
+    x.lineTo(-hs * 0.44, hs * 0.48);
     x.closePath();
-    var pg = x.createLinearGradient(cx - 6 * px, cy, cx + 6 * px, tipY);
-    pg.addColorStop(0, "#22c55e");
-    pg.addColorStop(0.5, "#16a34a");
-    pg.addColorStop(1, "#146c36");
-    x.fillStyle = pg;
     x.fill();
-    x.strokeStyle = "rgba(8,40,16,0.4)";
-    x.lineWidth = 0.5 * px;
+    x.lineWidth = 0.9 * px;
+    x.strokeStyle = "rgba(10,60,28,0.65)";
     x.stroke();
 
-    // t562u: slightly taller oval disc so the 1.5 house glyph fits; same width
-    var dg = x.createRadialGradient(cx - rx * 0.35, cy - ry * 0.45, ry * 0.1, cx, cy, ry);
-    dg.addColorStop(0, "#4ade80");
-    dg.addColorStop(0.55, "#16a34a");
-    dg.addColorStop(1, "#0b5d2c");
-    x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); x.fillStyle = dg; x.fill();
-    x.beginPath(); x.ellipse(cx, cy, rx - 1.25 * px, ry - 1.25 * px, 0, 0, Math.PI * 2);
-    x.strokeStyle = "#ffffff"; x.lineWidth = 2.1 * px; x.stroke();
-    x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-    x.strokeStyle = "rgba(4,40,18,0.7)"; x.lineWidth = 0.7 * px; x.stroke();
-    // gloss
-    x.save(); x.beginPath(); x.ellipse(cx, cy, rx - 2.4 * px, ry - 2.4 * px, 0, 0, Math.PI * 2); x.clip();
-    var gl = x.createLinearGradient(0, cy - ry, 0, cy + ry * 0.1);
-    gl.addColorStop(0, "rgba(255,255,255,0.28)"); gl.addColorStop(1, "rgba(255,255,255,0)");
-    x.fillStyle = gl; x.fillRect(cx - rx, cy - ry, rx * 2, ry * 1.1); x.restore();
-    // white house (t562u: ~50% taller, same width, inside the oval disc)
-    var hs = 15.5 * px;
-    x.save();
-    x.translate(cx, cy + 0.9 * px);
-    x.scale(1, 1.5);
-    x.shadowColor = "rgba(0,35,15,0.65)"; x.shadowBlur = 1.6 * px; x.shadowOffsetY = 0.5 * px;
-    x.fillStyle = "#ffffff";
-    x.lineJoin = "round";
+    // Emerald roof overhang
+    x.shadowColor = "rgba(0,25,12,0.55)";
+    x.shadowBlur = 2.0 * px;
+    var rg = x.createLinearGradient(0, -hs * 0.66, 0, hs * 0.04);
+    rg.addColorStop(0, "#22c55e");
+    rg.addColorStop(1, "#15803d");
+    x.fillStyle = rg;
     x.beginPath();
-    x.moveTo(-hs * 0.60, -hs * 0.04);
-    x.lineTo(0, -hs * 0.60);
-    x.lineTo(hs * 0.60, -hs * 0.04);
-    x.lineTo(hs * 0.42, -hs * 0.04);
-    x.lineTo(hs * 0.42, hs * 0.44);
-    x.lineTo(-hs * 0.42, hs * 0.44);
-    x.lineTo(-hs * 0.42, -hs * 0.04);
+    x.moveTo(-hs * 0.62, -hs * 0.02);
+    x.lineTo(0, -hs * 0.64);
+    x.lineTo(hs * 0.62, -hs * 0.02);
+    x.lineTo(hs * 0.48, hs * 0.05);
+    x.lineTo(0, -hs * 0.45);
+    x.lineTo(-hs * 0.48, hs * 0.05);
+    x.closePath();
+    x.fill();
+
+    // Chimney
+    x.shadowColor = "rgba(0,0,0,0)";
+    x.fillStyle = "#166534";
+    x.fillRect(hs * 0.19, -hs * 0.54, hs * 0.13, hs * 0.24);
+
+    // Door & warm lit window
+    x.fillStyle = "#15803d";
+    x.beginPath();
+    x.roundRect ? x.roundRect(-hs * 0.13, hs * 0.11, hs * 0.26, hs * 0.37, 1.4 * px) : x.rect(-hs * 0.13, hs * 0.11, hs * 0.26, hs * 0.37);
+    x.fill();
+
+    // Snow cap on roof + tiny icicles
+    x.shadowColor = "rgba(140,215,255,0.5)";
+    x.shadowBlur = 1.6 * px;
+    x.fillStyle = "#f8fdff";
+    x.beginPath();
+    x.moveTo(-hs * 0.64, -hs * 0.03);
+    x.quadraticCurveTo(-hs * 0.33, -hs * 0.40, 0, -hs * 0.70);
+    x.quadraticCurveTo(hs * 0.33, -hs * 0.40, hs * 0.64, -hs * 0.03);
+    x.quadraticCurveTo(hs * 0.47, hs * 0.04, hs * 0.35, -hs * 0.10);
+    x.quadraticCurveTo(hs * 0.17, -hs * 0.29, 0, -hs * 0.51);
+    x.quadraticCurveTo(-hs * 0.17, -hs * 0.29, -hs * 0.35, -hs * 0.10);
+    x.quadraticCurveTo(-hs * 0.47, hs * 0.04, -hs * 0.64, -hs * 0.03);
     x.closePath();
     x.fill();
     x.shadowColor = "rgba(0,0,0,0)";
-    x.fillStyle = "#0f7a3a";
-    x.fillRect(-hs * 0.11, hs * 0.12, hs * 0.22, hs * 0.32);
+    x.fillStyle = "rgba(186,236,255,0.95)";
+    x.beginPath();
+    x.moveTo(-hs * 0.53, 0); x.lineTo(-hs * 0.49, hs * 0.14); x.lineTo(-hs * 0.45, 0);
+    x.moveTo(hs * 0.45, 0); x.lineTo(hs * 0.49, hs * 0.15); x.lineTo(hs * 0.53, 0);
+    x.fill();
 
-    // t788u: snow cap draping over house roof + tiny icicles
-    x.shadowColor = "rgba(120,200,255,0.45)"; x.shadowBlur = 1.4 * px; x.shadowOffsetY = 0;
-    x.fillStyle = "#f4fbff";
+    // Twinkling fairy-light garland across eaves
+    var wireY = hs * 0.03;
+    x.strokeStyle = "rgba(18,52,32,0.8)";
+    x.lineWidth = 0.75 * px;
     x.beginPath();
-    x.moveTo(-hs * 0.65, -hs * 0.01);
-    x.quadraticCurveTo(-hs * 0.34, -hs * 0.38, 0, -hs * 0.67);
-    x.quadraticCurveTo(hs * 0.34, -hs * 0.38, hs * 0.65, -hs * 0.01);
-    x.quadraticCurveTo(hs * 0.48, hs * 0.05, hs * 0.36, -hs * 0.08);
-    x.quadraticCurveTo(hs * 0.18, -hs * 0.25, 0, -hs * 0.46);
-    x.quadraticCurveTo(-hs * 0.18, -hs * 0.25, -hs * 0.36, -hs * 0.08);
-    x.quadraticCurveTo(-hs * 0.48, hs * 0.05, -hs * 0.65, -hs * 0.01);
-    x.closePath();
-    x.fill();
-    x.fillStyle = "rgba(186,236,255,0.92)";
-    x.beginPath();
-    x.moveTo(-hs * 0.54, hs * 0.01); x.lineTo(-hs * 0.50, hs * 0.13); x.lineTo(-hs * 0.46, hs * 0.01);
-    x.moveTo(hs * 0.46, hs * 0.01); x.lineTo(hs * 0.50, hs * 0.14); x.lineTo(hs * 0.54, hs * 0.01);
-    x.fill();
-    x.restore();
-
-    // t788u: snow frosting on top of emerald disc + snowdrift at base
-    x.save();
-    x.beginPath(); x.ellipse(cx, cy, rx - 0.6 * px, ry - 0.6 * px, 0, 0, Math.PI * 2); x.clip();
-    var ts = x.createLinearGradient(0, cy - ry, 0, cy - ry * 0.42);
-    ts.addColorStop(0, "rgba(255,255,255,0.96)");
-    ts.addColorStop(0.6, "rgba(220,244,255,0.82)");
-    ts.addColorStop(1, "rgba(200,235,255,0)");
-    x.fillStyle = ts;
-    x.beginPath();
-    x.moveTo(cx - rx, cy - ry * 0.58);
-    x.quadraticCurveTo(cx - rx * 0.4, cy - ry * 0.40, cx, cy - ry * 0.52);
-    x.quadraticCurveTo(cx + rx * 0.45, cy - ry * 0.36, cx + rx, cy - ry * 0.58);
-    x.lineTo(cx + rx, cy - ry * 1.1);
-    x.lineTo(cx - rx, cy - ry * 1.1);
-    x.closePath();
-    x.fill();
-    x.fillStyle = "rgba(240,250,255,0.88)";
-    x.beginPath();
-    x.ellipse(cx, cy + ry * 0.92, rx * 0.95, ry * 0.30, 0, 0, Math.PI * 2);
-    x.fill();
-    x.restore();
-
-    // t788u: tiny twinkling fairy-light garland across the house eaves
-    var wireY = cy + 0.6 * px;
-    x.save();
-    x.strokeStyle = "rgba(18,52,32,0.75)";
-    x.lineWidth = 0.65 * px;
-    x.beginPath();
-    x.moveTo(cx - rx * 0.78, wireY - 1.5 * px);
-    x.quadraticCurveTo(cx, wireY + 3.2 * px, cx + rx * 0.78, wireY - 1.5 * px);
+    x.moveTo(-hs * 0.46, wireY - 1.2 * px);
+    x.quadraticCurveTo(0, wireY + 3.0 * px, hs * 0.46, wireY - 1.2 * px);
     x.stroke();
     var bulbs = [
       { t: 0.08, c: "#ffd166" },
-      { t: 0.24, c: "#ff4d5a" },
-      { t: 0.41, c: "#67e8f9" },
+      { t: 0.25, c: "#ff4d5a" },
+      { t: 0.42, c: "#67e8f9" },
       { t: 0.58, c: "#fde047" },
       { t: 0.75, c: "#fb7185" },
       { t: 0.92, c: "#6ee7b7" }
     ];
     for (var bi = 0; bi < bulbs.length; bi++) {
       var u = bulbs[bi].t, iu = 1 - u;
-      var bx = iu * iu * (cx - rx * 0.78) + 2 * iu * u * cx + u * u * (cx + rx * 0.78);
-      var by = iu * iu * (wireY - 1.5 * px) + 2 * iu * u * (wireY + 3.2 * px) + u * u * (wireY - 1.5 * px);
+      var bx = iu * iu * (-hs * 0.46) + u * u * (hs * 0.46);
+      var by = iu * iu * (wireY - 1.2 * px) + 2 * iu * u * (wireY + 3.0 * px) + u * u * (wireY - 1.2 * px);
       var tw = 0.65 + 0.35 * Math.sin(bob * Math.PI + bi * 1.4);
       var bg = x.createRadialGradient(bx, by, 0, bx, by, 2.8 * px);
       bg.addColorStop(0, bulbs[bi].c);
       bg.addColorStop(0.45, bulbs[bi].c);
       bg.addColorStop(1, "rgba(255,255,255,0)");
-      x.globalAlpha = 0.58 * tw;
+      x.globalAlpha = 0.62 * tw;
       x.fillStyle = bg;
       x.beginPath(); x.arc(bx, by, 2.8 * px, 0, Math.PI * 2); x.fill();
-      x.globalAlpha = 0.95;
+      x.globalAlpha = 0.98;
       x.fillStyle = bulbs[bi].c;
-      x.beginPath(); x.arc(bx, by, 1.05 * px, 0, Math.PI * 2); x.fill();
+      x.beginPath(); x.arc(bx, by, 1.15 * px, 0, Math.PI * 2); x.fill();
       x.fillStyle = "#ffffff";
-      x.beginPath(); x.arc(bx - 0.25 * px, by - 0.25 * px, 0.38 * px, 0, Math.PI * 2); x.fill();
+      x.beginPath(); x.arc(bx - 0.25 * px, by - 0.25 * px, 0.4 * px, 0, Math.PI * 2); x.fill();
     }
     x.restore();
-
     x.restore();
   }
 
@@ -1113,6 +1090,7 @@
         map.setPaintProperty("uav-sel", "circle-stroke-color", "#4ade80");
       }
     } catch (e) {}
+    applySettlementLabels(map, visitOn);
     hookVisitFade(map);
     startLoop();
     installed = true;
@@ -1244,12 +1222,32 @@
     bump();
   }
 
+  function applySettlementLabels(map, on) {
+    if (!map || !map.getStyle) return;
+    try {
+      var st = map.getStyle();
+      var layers = (st && st.layers) || [];
+      var vis = on ? "visible" : "none";
+      for (var i = 0; i < layers.length; i++) {
+        var ly = layers[i];
+        if (!ly || ly.type !== "symbol") continue;
+        var id = String(ly.id || "");
+        if (/^(?:label_(?:city|city_capital|town|village|other)|s-place-)/.test(id) ||
+            (/(?:place|city|town|village|hamlet|suburb|neighbourhood|neighborhood|settlement|locality|capital)/i.test(id) &&
+             !/country|continent|ocean|sea|water|road|street|highway|aeroway|airport/i.test(id))) {
+          try { map.setLayoutProperty(id, "visibility", vis); } catch (eL) {}
+        }
+      }
+    } catch (eS) {}
+  }
+
   function setVisit(on) {
     visitOn = !!on;
     staticDrawn = false;
     if (mapRef) {
       try { if (mapRef.getLayer("uav-pin")) mapRef.setLayoutProperty("uav-pin", "visibility", visitOn ? "visible" : "none"); } catch (e) {}
       try { if (mapRef.getLayer("uav-dot")) mapRef.setLayoutProperty("uav-dot", "visibility", "none"); } catch (e) {}
+      applySettlementLabels(mapRef, visitOn);
     }
     if (visitOn) startLoop();
   }

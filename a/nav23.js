@@ -2054,7 +2054,7 @@
     ui.goBtn.style.display = show ? 'flex' : 'none';
     if (show) {
       var l = L();
-      ui.goBtn.textContent = l === 'uk' ? 'У путь' : (l === 'en' ? 'Start' : 'В путь');
+      ui.goBtn.textContent = l === 'uk' ? 'Поїхали' : (l === 'en' ? 'Go' : 'Поехали');
     }
   }
   function beginDrive() {
@@ -2921,7 +2921,8 @@
       '.ewnav-panel{background:rgba(8,12,20,.22)!important;-webkit-backdrop-filter:blur(14px) saturate(1.45)!important;backdrop-filter:blur(14px) saturate(1.45)!important;border:1px solid rgba(255,255,255,.15)!important;box-shadow:0 6px 20px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.10)!important;text-shadow:0 1px 3px rgba(0,0,0,.78)}',
       '.ewnav-time{background:rgba(8,12,20,.20)!important;-webkit-backdrop-filter:blur(14px) saturate(1.45)!important;backdrop-filter:blur(14px) saturate(1.45)!important;border:1px solid rgba(255,255,255,.15)!important;box-shadow:0 6px 20px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.10)!important;text-shadow:0 1px 3px rgba(0,0,0,.82),0 0 8px rgba(0,0,0,.35)}',
       '.ewnav-speedo{background:rgba(8,12,20,.24)!important;-webkit-backdrop-filter:blur(14px) saturate(1.45)!important;backdrop-filter:blur(14px) saturate(1.45)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 8px 22px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.12)!important;text-shadow:0 1px 3px rgba(0,0,0,.78)}',
-      '.ewnav-toast{background:rgba(8,12,20,.34)!important;-webkit-backdrop-filter:blur(14px) saturate(1.45)!important;backdrop-filter:blur(14px) saturate(1.45)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 8px 24px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.10)!important;text-shadow:0 1px 2px rgba(0,0,0,.75)}',
+      '.ewnav-toast{left:10px!important;right:10px!important;top:calc(46px + env(safe-area-inset-top,0px))!important;bottom:auto!important;transform:none!important;width:auto!important;max-width:none!important;padding:7px 14px!important;border-radius:13px!important;font-size:13px!important;line-height:1.25!important;text-align:center!important;background:rgba(8,12,20,.42)!important;-webkit-backdrop-filter:blur(14px) saturate(1.45)!important;backdrop-filter:blur(14px) saturate(1.45)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 8px 24px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.10)!important;text-shadow:0 1px 2px rgba(0,0,0,.75)}',
+      'body.ewnav-navon .ewnav-toast{top:calc(120px + env(safe-area-inset-top,0px))!important;bottom:auto!important}',
       '.ewnav-pincard{background:rgba(8,12,20,.42)!important;-webkit-backdrop-filter:blur(14px) saturate(1.45)!important;backdrop-filter:blur(14px) saturate(1.45)!important;border:1px solid rgba(255,255,255,.18)!important}',
       '.ewnav-pin svg,.ewnav-apin svg{filter:drop-shadow(0 4px 10px rgba(0,0,0,.55))}',
       /* t791u: slim bottom point card + translucent glass Звідси/Маршрут pills + Ioniq garland twinkle */
@@ -2942,8 +2943,9 @@
       '.ewnav-panel{top:calc(4px + env(safe-area-inset-top,0px))!important;width:calc(100vw - 14px)!important;border-radius:15px!important}',
       '.ewnav-ab{padding:5px 8px 5px 10px!important;column-gap:6px!important;row-gap:2px!important;font-size:15.5px!important}',
       '.ewnav-ab i{width:19px!important;height:19px!important;font-size:11px!important;line-height:19px!important}',
-      '.ewnav-ib{width:32px!important;height:32px!important;border-radius:16px!important}',
-      '.ewnav-panel .ewnav-cancel{width:42px!important;height:42px!important;border-radius:50%!important;font-size:21px!important;line-height:1!important;font-weight:700!important;color:#f8fafc!important}',
+      '.ewnav-ib{width:34px!important;height:34px!important;border-radius:50%!important}',
+      '.ewnav-panel .ewnav-cancel{width:34px!important;height:34px!important;border-radius:50%!important;color:#f8fafc!important}',
+      '.ewnav-panel .ewnav-cancel svg{width:21px!important;height:21px!important;display:block!important}',
       '.ewnav-man{padding:5px 10px 6px 8px!important;gap:8px!important}',
       '.ewnav-mi{width:38px!important;height:38px!important;border-radius:10px!important}',
       '.ewnav-mi svg{width:25px!important;height:25px!important}',
@@ -2954,8 +2956,8 @@
       '.ewnav-time .ewnav-cd{font-size:26px!important;line-height:1.02!important}',
       '.ewnav-time .ewnav-sum{margin-top:2px!important;padding-top:2px!important;font-size:13px!important;gap:8px!important}',
       '.ewnav-time .ewnav-tm{padding-left:10px!important;gap:1px!important}',
-      '.ewnav-time .ewnav-tr span{font-size:14px!important;line-height:1.15!important}',
-      '.ewnav-time .ewnav-tr b{font-size:17.5px!important;line-height:1.15!important}',
+      '.ewnav-time .ewnav-tr span{font-size:17.5px!important;font-weight:600!important;line-height:1.15!important;color:#f1f5fb!important}',
+      '.ewnav-time .ewnav-tr b{font-size:18.5px!important;line-height:1.15!important}',
       '@keyframes ewnavcol{0%,100%{opacity:1}50%{opacity:.22}}',
       '.ewnav-col{display:inline-block;animation:ewnavcol 1.1s ease-in-out infinite}',
       '.ewnav-go{flex:none;margin-left:10px;height:38px;padding:0 16px;border-radius:19px;border:1px solid rgba(167,243,208,.55);background:linear-gradient(180deg,rgba(16,185,129,.92),rgba(5,150,105,.92));color:#fff;font:700 15px/1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;letter-spacing:.1px;cursor:pointer;touch-action:manipulation;box-shadow:0 4px 14px rgba(16,185,129,.45),inset 0 1px 0 rgba(255,255,255,.32);align-items:center;justify-content:center;white-space:nowrap}',
@@ -2990,7 +2992,7 @@
     panel.innerHTML = '<div class="ewnav-ab"><span class="ab"><i class="ia">A</i><b class="an"></b></span>' +
       '<svg class="to" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 12h15M14 6.5l5.5 5.5-5.5 5.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
       '<span class="ab"><i class="ib">B</i><b class="bn"></b></span><span class="sp"></span>' +
-      '<button type="button" class="ewnav-ib ewnav-mute"></button><button type="button" class="ewnav-ib ewnav-cancel">✕</button></div>' +
+      '<button type="button" class="ewnav-ib ewnav-mute"></button><button type="button" class="ewnav-ib ewnav-cancel" aria-label="✕"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>' +
       '<div class="ewnav-man"><div class="ewnav-mi"></div><div class="ewnav-md"></div><div class="ewnav-mt"></div></div><div class="ewnav-lanes" style="display:none"></div>';
     document.body.appendChild(panel);
     ui.panel = panel;
