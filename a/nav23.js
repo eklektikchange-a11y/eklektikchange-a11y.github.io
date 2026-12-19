@@ -91,7 +91,7 @@
   };
   ['uk', 'ru', 'en'].forEach(function (l) { for (var k in T3[l]) T[l][k] = T3[l][k]; });
   /* t755u: explicit labels in the countdown card */
-  var T4 = { uk: { arrAt: 'Прибуття о', distL: 'Відстань', remL: 'залиш.' }, ru: { arrAt: 'Прибытие в', distL: 'Расстояние', remL: 'ост.' }, en: { arrAt: 'Arrival at', distL: 'Distance', remL: 'left' } };
+  var T4 = { uk: { arrAt: 'Прибуття', distL: 'Відстань', remL: 'залиш.' }, ru: { arrAt: 'Прибытие', distL: 'Расстояние', remL: 'ост.' }, en: { arrAt: 'Arrival', distL: 'Distance', remL: 'left' } };
   ['uk', 'ru', 'en'].forEach(function (l) { for (var k in T4[l]) T[l][k] = T4[l][k]; });
 
   function L() {
@@ -1792,18 +1792,24 @@
     '</svg>';
   function paintTime() {
     if (!ui.time) return;
+    var started = !!follow.started;
     var totalD = nav ? nav.total : routeDist;
-    var left = nav ? Math.max(0, nav.total - progM) : routeDist;
-    var eta = new Date(Date.now() + remainSec * 1000);
+    var left = started ? (nav ? Math.max(0, nav.total - progM) : routeDist) : totalD;
+    var durSec = started ? remainSec : (nav ? nav.totalDur : routeDur);
+    var eta = new Date(Date.now() + durSec * 1000);
     var hh = eta.getHours(), mm = eta.getMinutes();
     var etaStr = (hh < 10 ? '0' : '') + hh + '<span class="ewnav-col">:</span>' + (mm < 10 ? '0' : '') + mm;
-    var remStr = fmtDur(remainSec);
+    var remStr = fmtDur(durSec);
+    var hg = started ? HOURGLASS_SVG : HOURGLASS_SVG.replace('class="ewnav-hg"', 'class="ewnav-hg ewnav-hg-idle"');
     if (ui.cd) ui.cd.style.display = 'none';
     ui.tm.innerHTML =
-      '<div class="ewnav-tr"><span class="ewnav-lb">' + t('arrAt') + '</span> <b class="ewnav-v">' + etaStr + '</b>' +
-      '<span class="ewnav-sep">·</span>' + HOURGLASS_SVG + '<b class="ewnav-v ewnav-rem">' + remStr + '</b></div>' +
-      '<div class="ewnav-tr"><span class="ewnav-lb">' + t('distL') + '</span> <b class="ewnav-v">' + fmtDist(totalD) + '</b>' +
-      '<span class="ewnav-sep">·</span><span class="ewnav-lb">' + t('remL') + '</span> <b class="ewnav-v">' + fmtDist(left) + '</b></div>';
+      '<div class="ewnav-tr"><span class="ewnav-lb">' + t('arrAt') + '</span>' +
+      '<b class="ewnav-v ewnav-chip ewnav-chip-eta">' + etaStr + '</b>' +
+      '<span class="ewnav-v ewnav-chip ewnav-chip-dur">' + hg + '<b>' + remStr + '</b></span></div>' +
+      '<div class="ewnav-tr"><span class="ewnav-lb">' + t('distL') + '</span>' +
+      '<b class="ewnav-v ewnav-chip ewnav-chip-dist">' + fmtDist(totalD) + '</b>' +
+      (started ? '<span class="ewnav-sep">·</span><span class="ewnav-lb">' + t('remL') + '</span><b class="ewnav-v ewnav-chip ewnav-chip-left">' + fmtDist(left) + '</b>' : '') +
+      '</div>';
     fitTm();
   }
   function fitTm() {
@@ -1987,9 +1993,11 @@
     if (!nav || !pos || !routeOn || preview) return;
     var pr = progI ? projRoute(pos, progI - 25, progI + 500) : projRoute(pos);
     if (pr.d > 45 && progI) pr = projRoute(pos);
-    if (pr.d <= 45) { progM = pr.along; progI = pr.i; }
-    var rem = nav.totalDur - (nav.cd[pr.i - 1] + pr.u * (nav.cd[pr.i] - nav.cd[pr.i - 1]));
-    if (pr.d <= 45) remainSec = Math.max(0, rem);
+    if (follow.started) {
+      if (pr.d <= 45) { progM = pr.along; progI = pr.i; }
+      var rem = nav.totalDur - (nav.cd[pr.i - 1] + pr.u * (nav.cd[pr.i] - nav.cd[pr.i - 1]));
+      if (pr.d <= 45) remainSec = Math.max(0, rem);
+    }
     if (pr.d <= 40) limitNow = limitAt(progM);
     else { var nw = nearWays(pos, 30, pos.heading); limitNow = nw.m ? wayLimit(nw.m.w, nw.m.fwd, nw.urban) : (nw.urban ? 50 : limitNow); }
     checkOffRoute(pr);
@@ -2082,6 +2090,7 @@
     clearTimeout(follow.idleTm); follow.idleTm = null;
     if (ui.me) ui.me.classList.remove('follow-paused');
     updateGoBtn();
+    paintTime();
     followCamera(true);
     setTimeout(railFit, 80);
   }
@@ -2093,6 +2102,7 @@
       if ((speedKmh || 0) < 8) return;
       follow.started = true;
       updateGoBtn();
+      paintTime();
       followCamera(true);
       return;
     }
@@ -2165,7 +2175,7 @@
     ui.speedo.style.display = preview ? 'none' : 'flex';
     paintPanel(); paintTime(); paintSpeedo(); paintSummary();
     clearInterval(cdTimer);
-    cdTimer = setInterval(function () { if (!routeOn || preview) return; remainSec = Math.max(0, remainSec - 1); paintTime(); }, 1000);
+    cdTimer = setInterval(function () { if (!routeOn || preview) return; if (follow.started) remainSec = Math.max(0, remainSec - 1); paintTime(); }, 1000);
     if (ui.dot) ui.dot.classList.add('car');
     document.body.classList.add('ewnav-navon');
     clearInterval(railTimer); railTimer = setInterval(railFit, 1000); setTimeout(railFit, 60);
@@ -3007,6 +3017,14 @@
       '.ewnav-hg-top{transform-box:fill-box;transform-origin:50% 100%;animation:ewhgtop 4.2s linear infinite}',
       '.ewnav-hg-bot{transform-box:fill-box;transform-origin:50% 100%;animation:ewhgbot 4.2s linear infinite}',
       '.ewnav-hg-stream{animation:ewhgstr 4.2s linear infinite}',
+      '.ewnav-hg-idle,.ewnav-hg-idle .ewnav-hg-top,.ewnav-hg-idle .ewnav-hg-bot{animation:none!important}',
+      '.ewnav-hg-idle .ewnav-hg-stream{animation:none!important;opacity:0!important}',
+      '.ewnav-chip{display:inline-flex!important;align-items:center!important;gap:4px!important;padding:2px 7px!important;border-radius:8px!important;line-height:1.15!important;letter-spacing:.01em!important}',
+      '.ewnav-chip-eta{background:rgba(255,255,255,.15)!important;border:1px solid rgba(255,255,255,.26)!important;color:#fff!important}',
+      '.ewnav-chip-dur{background:rgba(253,230,138,.16)!important;border:1px solid rgba(253,230,138,.36)!important;color:#fde68a!important}',
+      '.ewnav-chip-dur b{font-weight:750!important;color:#fde68a!important}',
+      '.ewnav-chip-dist{background:rgba(147,197,253,.16)!important;border:1px solid rgba(147,197,253,.34)!important;color:#e0f2fe!important}',
+      '.ewnav-chip-left{background:rgba(52,211,153,.18)!important;border:1px solid rgba(52,211,153,.38)!important;color:#a7f3d0!important}',
       '@keyframes ewhgflip{0%,78%{transform:rotate(0deg)}92%,100%{transform:rotate(180deg)}}',
       '@keyframes ewhgtop{0%{transform:scale(1);opacity:1}76%{transform:scale(.18);opacity:.75}79%,100%{transform:scale(1);opacity:1}}',
       '@keyframes ewhgbot{0%{transform:scale(.18);opacity:.55}76%{transform:scale(1);opacity:1}79%,100%{transform:scale(.18);opacity:.55}}',
