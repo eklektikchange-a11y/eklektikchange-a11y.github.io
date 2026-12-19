@@ -1530,7 +1530,30 @@
     g.save();
     g.shadowColor = 'rgba(0,0,0,.42)'; g.shadowBlur = s * 0.09; g.shadowOffsetY = s * 0.04;
     g.lineJoin = 'round';
-    if (WARNK[kind] != null && kind !== 'rail') {
+    /* t844u: clean vertical pill traffic light icon (dark rounded body, white border, 3 bright lights, no triangle/pole) */
+    if (kind === 'lights') {
+      var lw = s * 0.50, lh = s * 1.06, lrad = lw * 0.36;
+      var lx = cx - lw / 2, ly = cy - lh / 2;
+      var rr = function (x, y, w, h, rd) {
+        g.beginPath();
+        if (g.roundRect) g.roundRect(x, y, w, h, rd);
+        else g.rect(x, y, w, h);
+      };
+      g.shadowColor = 'rgba(0,0,0,.38)'; g.shadowBlur = s * 0.10; g.shadowOffsetY = s * 0.04;
+      rr(lx - s * 0.065, ly - s * 0.065, lw + s * 0.13, lh + s * 0.13, lrad + s * 0.055);
+      g.fillStyle = '#ffffff'; g.fill();
+      g.shadowColor = 'transparent';
+      var bg = g.createLinearGradient(0, ly, 0, ly + lh);
+      bg.addColorStop(0, '#585e68'); bg.addColorStop(1, '#3f454e');
+      rr(lx, ly, lw, lh, lrad);
+      g.fillStyle = bg; g.fill();
+      var lr = lw * 0.285;
+      [['#ff453a', -0.29], ['#ffd60a', 0], ['#19c948', 0.29]].forEach(function (c) {
+        var oy = cy + lh * c[1];
+        g.fillStyle = c[0];
+        g.beginPath(); g.arc(cx, oy, lr, 0, Math.PI * 2); g.fill();
+      });
+    } else if (WARNK[kind] != null && kind !== 'rail') {
       var R = r * 1.12, ty = cy + r * 0.12;
       triPath(g, cx, ty, R * 1.06, true); g.fillStyle = '#fff'; g.lineWidth = s * 0.06; g.strokeStyle = '#fff'; g.fill(); g.stroke();
       g.shadowColor = 'transparent';
@@ -1639,7 +1662,7 @@
   }
   function signCanvas(kind, v, dir, opt) {
     opt = opt || {};
-    var pr = 3, s = opt.size || 22, pole = opt.pole !== false;
+    var pr = 3, s = opt.size || 22, pole = opt.pole !== false && kind !== 'lights';
     var W = Math.ceil(s * 1.36), H = pole ? Math.ceil(s * 1.7) : W;
     var cv = document.createElement('canvas'); cv.width = W * pr; cv.height = H * pr;
     var g = cv.getContext('2d'); g.scale(pr, pr);
