@@ -93,7 +93,9 @@ button{-webkit-appearance:none;appearance:none}
 .gm-sel .gm-pin{transform:scale(1.22)}
 .gm-sel .gm-pin path{fill:#ffcc4d}
 .gm-sel .gm-label{color:#ffe3a3}
-.gm-house{position:absolute;left:-18px;top:-45px;width:36px;height:46px;display:block;transform-origin:50% 100%;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6)) drop-shadow(0 0 7px rgba(34,197,94,.55))}
+.gm-house{position:absolute;left:-18px;top:-45px;width:36px;height:46px;display:block;transform-origin:50% 100%;transform:scale(var(--ewhs,.76));transition:transform .12s linear;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6)) drop-shadow(0 0 7px rgba(34,197,94,.55))}
+.gm-home canvas{transform:scale(var(--ewhs,.76));transform-origin:50% 100%;transition:transform .12s linear}
+.gm-home .gm-pulse{width:calc(22px * var(--ewhs,.76));height:calc(22px * var(--ewhs,.76));left:calc(-11px * var(--ewhs,.76));top:calc(-11px * var(--ewhs,.76))}
 .rail button::after{content:"";position:absolute;top:-20%;bottom:-20%;left:-80%;width:55%;background:linear-gradient(105deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.08) 30%,rgba(255,255,255,.55) 50%,rgba(255,255,255,.08) 70%,rgba(255,255,255,0) 100%);transform:skewX(-18deg);opacity:0;pointer-events:none}.rail button.shine::after{animation:railshine .6s cubic-bezier(.3,.7,.4,1) both}@keyframes railshine{0%{left:-80%;opacity:0}15%{opacity:1}100%{left:130%;opacity:0}}.rail button.shine{animation:railglow .6s ease-out}@keyframes railglow{0%{box-shadow:0 0 0 rgba(160,220,255,0)}30%{box-shadow:0 0 14px rgba(160,220,255,.55)}100%{box-shadow:0 0 0 rgba(160,220,255,0)}}
 .rail button{transition:transform .22s cubic-bezier(.22,1.45,.36,1)}
 .rail button:active{transform:scale(.9)}
@@ -127,12 +129,12 @@ button{-webkit-appearance:none;appearance:none}
 .gm-bp.gm-p2{animation-delay:calc(var(--pdl,0s) - .7s)}
 .gm-bp.gm-p3{animation-delay:calc(var(--pdl,0s) - 1.4s)}
 @keyframes gmbp{0%,100%{transform:scale(var(--bps0,.45));opacity:var(--bpo0,.28)}50%{transform:scale(var(--bps1,1.55));opacity:var(--bpo1,.8)}}
-.gm-sel .gm-bp{border-color:rgba(56,189,248,.95);box-shadow:0 0 6px rgba(56,189,248,.5);animation:gmp 1.8s cubic-bezier(.22,.61,.36,1) infinite;animation-delay:0s}
+.gm-sel .gm-bp{border-color:rgba(74,222,128,.95);box-shadow:0 0 8px rgba(34,197,94,.6);animation:gmp 1.8s cubic-bezier(.22,.61,.36,1) infinite;animation-delay:0s}
 .gm-sel .gm-bp.gm-p2{animation-delay:-.6s}
 .gm-sel .gm-bp.gm-p3{animation-delay:-1.2s}
 @keyframes gmp{0%{transform:scale(.35);opacity:.95}70%{opacity:.35}100%{transform:scale(3);opacity:0}}
 .gm-badge{position:absolute;left:22px;top:-32px;white-space:nowrap;padding:0;border:0;background:none;box-shadow:none;color:#fff;text-shadow:-1px -1px .5px rgba(0,0,0,.85),1px -1px .5px rgba(0,0,0,.85),-1px 1px .5px rgba(0,0,0,.85),1px 1px .5px rgba(0,0,0,.85),0 0 1.4px rgba(0,0,0,.85);font:400 var(--ewls,11px)/1.25 "Noto Sans","Noto Sans Regular","Helvetica Neue",Arial,Helvetica,sans-serif;font-weight:400;letter-spacing:0;will-change:transform;pointer-events:none}
-.gm-home .gm-badge{left:0;top:-64px;right:auto;transform:translateX(-50%);text-align:center;color:#fff;text-shadow:-1.25px -1.25px .6px rgba(0,0,0,.95),1.25px -1.25px .6px rgba(0,0,0,.95),-1.25px 1.25px .6px rgba(0,0,0,.95),1.25px 1.25px .6px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,.95),0 0 6px rgba(0,0,0,.85)}
+.gm-home .gm-badge{left:0;top:calc(-64px * var(--ewhs,.76));right:auto;transform:translateX(-50%);text-align:center;color:#fff;text-shadow:-1.25px -1.25px .6px rgba(0,0,0,.95),1.25px -1.25px .6px rgba(0,0,0,.95),-1.25px 1.25px .6px rgba(0,0,0,.95),1.25px 1.25px .6px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,.95),0 0 6px rgba(0,0,0,.85)}
 .gm-home .gm-badge-txt{display:inline-block;animation:gmbpulse 2.6s ease-in-out infinite;-webkit-animation:gmbpulse 2.6s ease-in-out infinite}
 @keyframes gmbpulse{0%,100%{opacity:.78}50%{opacity:1}}
 @-webkit-keyframes gmbpulse{0%,100%{opacity:.78}50%{opacity:1}}
@@ -383,7 +385,7 @@ var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).conca
   s.onerror=function(){window.__astroLd=null};
   document.head.appendChild(s);
 };
-window.__ewBuild='t870u';if('serviceWorker' in navigator){
+window.__ewBuild='t872u';if('serviceWorker' in navigator){
   /* t749u: a new version no longer reloads the page under the user's hands (looked like a crash/restart after every deploy).
      It is used from the next launch; a page left in the background 30+ min reloads on return (never during a route or in space mode). */
   var __ewReloading=false,__ewUpd=false,__ewHidAt=0,__ewChk=0;

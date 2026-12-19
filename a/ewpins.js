@@ -944,7 +944,7 @@
   function uaInView(map) {
     if (!map) return false;
     try {
-      if (map.getZoom() < 3) return false;
+      if (map.getZoom() < 8) return false;
       var b = map.getBounds();
       if (b.getEast() < UA_BB[0][0] || b.getWest() > UA_BB[1][0] || b.getNorth() < UA_BB[0][1] || b.getSouth() > UA_BB[1][1]) return false;
       return true;
@@ -1046,7 +1046,7 @@
     uaReady = true;
   }
 
-  var UA_ICON_SIZE = ["interpolate", ["linear"], ["zoom"], 3, 0.5, 5, 0.62, 7, 0.8, 11, 1.1];
+  var UA_ICON_SIZE = ["interpolate", ["linear"], ["zoom"], 8, 0.45, 9.5, 0.72, 11.5, 1.0];
   function installLayer(map) {
     if (!map) return;
     mapRef = map;
@@ -1065,7 +1065,7 @@
           id: "uav-pin",
           type: "symbol",
           source: "uav",
-          minzoom: 3,
+          minzoom: 8,
           filter: ["!=", ["get", "id"], HOME_ID],
           layout: {
             "icon-image": expr,
@@ -1078,7 +1078,7 @@
             visibility: visitOn ? "visible" : "none"
           },
           paint: {
-            "icon-opacity": ["interpolate", ["linear"], ["zoom"], 3, 0, 3.5, 1]
+            "icon-opacity": ["interpolate", ["linear"], ["zoom"], 8.2, 0, 9.4, 1]
           }
         }, map.getLayer("uav-sel") ? "uav-sel" : undefined);
       } catch (e) { console.warn("uav-pin", e); }
@@ -1096,7 +1096,7 @@
     installed = true;
   }
 
-  var lastFade = -1, fadeHooked = false, lastPinScale = -1, lastRingAmt = -1, worldRingAmt = 1;
+  var lastFade = -1, fadeHooked = false, lastPinScale = -1, lastHomeScale = -1, lastRingAmt = -1, worldRingAmt = 1;
   function viewWidthPx(map) {
     try {
       var c = map && map.getContainer && map.getContainer();
@@ -1152,6 +1152,16 @@
     if (z <= 2) return 0.416 + 0.104 * (z - 1.5) / 0.5;
     return 0.52 + 0.78 * (z - 2) / 3;
   }
+  function homeScaleOf(z) {
+    /* t871u: smaller Odesa house that smoothly shrinks as camera zooms out */
+    if (!(z > 0) && z !== 0) return 0.72;
+    if (z >= 12) return 0.78;
+    if (z >= 10) return 0.66 + 0.12 * (z - 10) / 2;
+    if (z >= 8) return 0.50 + 0.16 * (z - 8) / 2;
+    if (z >= 5) return 0.38 + 0.12 * (z - 5) / 3;
+    if (z >= 2.5) return 0.30 + 0.08 * (z - 2.5) / 2.5;
+    return 0.30;
+  }
   function ringAmtOf(z) {
     if (!(z > 0) && z !== 0) return 1;
     if (z >= 4) return 1;
@@ -1172,14 +1182,16 @@
   function applyVisitFade(map) {
     if (!map) return 1;
     var f = visitFadeOf(map);
-    var z = 0, ps = 1, ra = 1, dirty;
+    var z = 0, ps = 1, hs = 0.72, ra = 1, dirty;
     try { z = map.getZoom(); } catch (e0) {}
     ps = pinScaleOf(z);
+    hs = homeScaleOf(z);
     ra = ringAmtOf(z);
-    dirty = lastFade < 0 || Math.abs(f - lastFade) >= 0.008 || Math.abs(ps - lastPinScale) >= 0.0005 || Math.abs(ra - lastRingAmt) >= 0.02;
+    dirty = lastFade < 0 || Math.abs(f - lastFade) >= 0.008 || Math.abs(ps - lastPinScale) >= 0.0005 || Math.abs(hs - lastHomeScale) >= 0.004 || Math.abs(ra - lastRingAmt) >= 0.02;
     if (!dirty) return f;
     lastFade = f;
     lastPinScale = ps;
+    lastHomeScale = hs;
     lastRingAmt = ra;
     worldRingAmt = ra;
     try {
@@ -1188,6 +1200,7 @@
         if (!node || !node.style) return;
         node.style.setProperty("--ewvf", f.toFixed(3));
         node.style.setProperty("--ewps", ps.toFixed(3));
+        node.style.setProperty("--ewhs", hs.toFixed(3));
         node.style.setProperty("--ewring", ra.toFixed(3));
         if (f <= 0.001) node.classList.add("ew-visit-far");
         else node.classList.remove("ew-visit-far");
@@ -1202,7 +1215,7 @@
     } catch (eS) {}
     try {
       if (map.getLayer && map.getLayer("uav-pin")) {
-        map.setPaintProperty("uav-pin", "icon-opacity", ["*", f, ["interpolate", ["linear"], ["zoom"], 3, 0, 3.5, 1]]);
+        map.setPaintProperty("uav-pin", "icon-opacity", ["*", f, ["interpolate", ["linear"], ["zoom"], 8.2, 0, 9.4, 1]]);
       }
       if (map.getLayer && map.getLayer("uav-sel")) {
         map.setPaintProperty("uav-sel", "circle-opacity", f);
