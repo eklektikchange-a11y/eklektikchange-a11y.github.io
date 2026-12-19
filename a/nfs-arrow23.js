@@ -351,7 +351,8 @@
       } catch (e) {}
     }
 
-    var brgToTarget = bearingDeg(curPos, targetPos);
+    // t797u: 1-to-1 heading sync with the car icon — rear of arrow = rear of car, tip of arrow = hood of car
+    var brgToTarget = (d && d.carHeading != null && isFinite(d.carHeading)) ? d.carHeading : bearingDeg(curPos, targetPos);
     var mapBrg = 0;
     try { if (m && m.getBearing) mapBrg = m.getBearing() || 0; } catch (e) {}
     targetYaw = shortestDelta(mapBrg, brgToTarget);
