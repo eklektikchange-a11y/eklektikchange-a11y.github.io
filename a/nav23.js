@@ -91,7 +91,7 @@
   };
   ['uk', 'ru', 'en'].forEach(function (l) { for (var k in T3[l]) T[l][k] = T3[l][k]; });
   /* t755u: explicit labels in the countdown card */
-  var T4 = { uk: { arrAt: 'Прибуття', distL: 'Відстань', remL: 'залиш.' }, ru: { arrAt: 'Прибытие', distL: 'Расстояние', remL: 'ост.' }, en: { arrAt: 'Arrival', distL: 'Distance', remL: 'left' } };
+  var T4 = { uk: { arrAt: 'Прибуття', distL: 'всього', remL: 'залиш.' }, ru: { arrAt: 'Прибытие', distL: 'всего', remL: 'ост.' }, en: { arrAt: 'Arrival', distL: 'total', remL: 'left' } };
   ['uk', 'ru', 'en'].forEach(function (l) { for (var k in T4[l]) T[l][k] = T4[l][k]; });
 
   function L() {
@@ -1809,6 +1809,7 @@
       '<span class="ewnav-sep">·</span>' +
       '<span class="ewnav-v ewnav-dur-v">' + hg + '<b>' + remStr + '</b></span>' +
       '<span class="ewnav-sep">·</span>' +
+      '<span class="ewnav-lb">' + (started ? t('remL') : t('distL')) + '</span>' +
       '<b class="ewnav-v ' + (started ? 'ewnav-left-v' : 'ewnav-dist-v') + '">' + fmtDist(left) + '</b></div>';
     fitTm();
   }
@@ -3042,12 +3043,12 @@
       '.ewnav-car.brake .ewc-bhalo{opacity:.95!important}',
       '.ewnav-car.brake .ewc-bl{opacity:1!important;filter:drop-shadow(0 0 9px rgba(255,30,30,1))!important}',
       /* t822u: distinct two-row layout + larger readable typography on both top (A/B) and bottom (ETA/distance) nav panels */
-      /* t824u: move mute + close buttons to top-right corner of banner, full-width B row with crisp flat divider */
-      '.ewnav-ab{padding:6px 7px 7px 11px!important;column-gap:6px!important;row-gap:0!important;font-size:18.5px!important;align-items:center!important}',
+      /* t826u: pin mute + close icons cleanly into the top-right corner of the banner on row 1, full-width B row with crisp flat divider */
+      '.ewnav-ab{padding:5px 6px 7px 11px!important;column-gap:6px!important;row-gap:0!important;font-size:18.5px!important;align-items:center!important}',
       '.ewnav-ab>.ab{gap:8px!important;width:100%!important}',
-      '.ewnav-ab>.ab:first-child{grid-column:1!important;grid-row:1!important;padding-bottom:6px!important;border-bottom:none!important;border-radius:0!important}',
-      '.ewnav-ab>.ewnav-mute{grid-column:2!important;grid-row:1!important;align-self:start!important;margin-top:-1px!important}',
-      '.ewnav-ab>.ewnav-cancel{grid-column:3!important;grid-row:1!important;align-self:start!important;margin-top:-1px!important}',
+      '.ewnav-ab>.ab:first-child{grid-column:1!important;grid-row:1!important;padding-top:2px!important;padding-bottom:6px!important;border-bottom:none!important;border-radius:0!important}',
+      '.ewnav-ab>.ewnav-mute{grid-column:2!important;grid-row:1!important;align-self:start!important;justify-self:end!important;margin:0!important}',
+      '.ewnav-ab>.ewnav-cancel{grid-column:3!important;grid-row:1!important;align-self:start!important;justify-self:end!important;margin:0!important}',
       '.ewnav-ab>.ab:nth-of-type(2){grid-column:1 / -1!important;grid-row:2!important;padding-top:6px!important;border-top:1px solid rgba(255,255,255,.13)!important}',
       '.ewnav-ab b{font-size:18.5px;font-weight:650!important;line-height:1.2!important}',
       '.ewnav-ab i{width:23px!important;height:23px!important;font-size:13px!important;line-height:23px!important}',
