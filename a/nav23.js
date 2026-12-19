@@ -3162,13 +3162,14 @@
       '.ewnav-time .ewnav-tr .ewnav-sep{color:rgba(200,218,240,.55)!important;font-weight:600!important;font-size:1em!important;margin:0 1px}',
       '.ewnav-time .ewnav-sum{margin-top:3px!important;padding-top:3px!important;font-size:12px!important;gap:8px!important;border-top:1px solid rgba(255,255,255,.14)!important}',
       '.ewnav-time .ewnav-go{margin-left:4px!important;height:36px!important;padding:0 14px!important;border-radius:18px!important;font-size:14.5px!important;flex:none!important}',
-      '.ewnav-hg{flex:none;display:inline-block;width:1.12em!important;height:1.12em!important;vertical-align:middle;transform-origin:50% 50%;filter:drop-shadow(0 1px 2.5px rgba(0,0,0,.95)) drop-shadow(0 0 7px rgba(250,204,21,.55));animation:ewhgflip 3.0s ease-in-out infinite}',
-      '.ewnav-hg-top{transform-box:fill-box;transform-origin:50% 100%;animation:ewhgtop 3.0s linear infinite}',
-      '.ewnav-hg-bot{transform-box:fill-box;transform-origin:50% 100%;animation:ewhgbot 3.0s linear infinite}',
-      '.ewnav-hg-stream{animation:ewhgstr 3.0s linear infinite,ewhgflow .42s linear infinite}',
-      '.ewnav-hg-idle{animation-duration:3.8s}',
-      '.ewnav-hg-idle .ewnav-hg-top,.ewnav-hg-idle .ewnav-hg-bot{animation-duration:3.8s}',
-      '.ewnav-hg-idle .ewnav-hg-stream{animation:ewhgstr 3.8s linear infinite,ewhgflow .52s linear infinite}',
+      /* t847u: faster hourglass flip & sand flow cycle */
+      '.ewnav-hg{flex:none;display:inline-block;width:1.12em!important;height:1.12em!important;vertical-align:middle;transform-origin:50% 50%;filter:drop-shadow(0 1px 2.5px rgba(0,0,0,.95)) drop-shadow(0 0 7px rgba(250,204,21,.55));animation:ewhgflip 1.7s ease-in-out infinite}',
+      '.ewnav-hg-top{transform-box:fill-box;transform-origin:50% 100%;animation:ewhgtop 1.7s linear infinite}',
+      '.ewnav-hg-bot{transform-box:fill-box;transform-origin:50% 100%;animation:ewhgbot 1.7s linear infinite}',
+      '.ewnav-hg-stream{animation:ewhgstr 1.7s linear infinite,ewhgflow .30s linear infinite}',
+      '.ewnav-hg-idle{animation-duration:2.0s}',
+      '.ewnav-hg-idle .ewnav-hg-top,.ewnav-hg-idle .ewnav-hg-bot{animation-duration:2.0s}',
+      '.ewnav-hg-idle .ewnav-hg-stream{animation:ewhgstr 2.0s linear infinite,ewhgflow .34s linear infinite}',
       '@keyframes ewhgflow{from{stroke-dashoffset:0}to{stroke-dashoffset:-7.6}}',
       '.ewnav-chip{display:inline-flex!important;align-items:center!important;gap:4px!important;padding:2px 7px!important;border-radius:8px!important;line-height:1.15!important;letter-spacing:.01em!important}',
       '.ewnav-chip-eta{background:rgba(255,255,255,.15)!important;border:1px solid rgba(255,255,255,.26)!important;color:#fff!important}',
@@ -3225,7 +3226,7 @@
       '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-tr .ewnav-dur-v,.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-tr .ewnav-dur-v b{font-size:1.06em!important}',
       '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-tr .ewnav-sep{font-size:.92em!important;margin:0!important}',
       '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-sum{font-size:14.5px!important;margin-top:5px!important;padding-top:5px!important}',
-      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-go{height:50px!important;min-width:118px!important;padding:0 20px!important;border-radius:25px!important;font-size:18px!important;font-weight:750!important;letter-spacing:.01em!important;align-self:center!important}',
+      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-go{height:60px!important;min-width:130px!important;padding:0 20px!important;border-radius:18px!important;font-size:20px!important;font-weight:800!important;letter-spacing:.01em!important;align-self:flex-start!important;margin-left:8px!important}',
       /* t845u: lighter, more transparent glass across all nav banners and cards with crisp text shadow */
       '.ewnav-panel,.ewnav-time,.ewnav-toast,.ewnav-pincard,.ewnav-speedo,.ewnav-asheet,.ewnav-pickbar{background:rgba(8,12,20,.10)!important;-webkit-backdrop-filter:blur(8px) saturate(1.35)!important;backdrop-filter:blur(8px) saturate(1.35)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 4px 18px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.14)!important;text-shadow:0 1px 3px rgba(0,0,0,.92),0 0 8px rgba(0,0,0,.48)}'
     ].join('');
