@@ -1302,7 +1302,8 @@
         var ax = (a[0] - p.lon) * k[0], ay = (a[1] - p.lat) * k[1], bx = (b[0] - p.lon) * k[0], by = (b[1] - p.lat) * k[1];
         var dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy, u = l2 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / l2)) : 0;
         var d = Math.sqrt(Math.pow(ax + u * dx, 2) + Math.pow(ay + u * dy, 2));
-        if ((w.cls === 'residential' || w.cls === 'living_street') && d < 130) urban = true;
+        /* t843u: broader urban detection so city streets never default to 90 km/h */
+        if ((w.cls === 'residential' || w.cls === 'living_street' || w.cls === 'service' || w.cls === 'unclassified' || w.cls === 'pedestrian' || w.cls === 'tertiary' || w.cls === 'secondary') && d < 260) urban = true;
         if (d > rad) continue;
         var sb = bearing({ lon: a[0], lat: a[1] }, { lon: b[0], lat: b[1] });
         var fwd = true, cost = d;
@@ -1321,7 +1322,7 @@
       case 'motorway_link': return urban ? 50 : 90;
       case 'trunk': case 'trunk_link': return urban ? 50 : 110;
       case 'living_street': return 20;
-      case 'residential': return 50;
+      case 'residential': case 'secondary': case 'tertiary': case 'unclassified': case 'service': return 50;
       default: return urban ? 50 : 90;
     }
   }
@@ -1661,8 +1662,9 @@
 
   var SRC_SG = 'ew-nav-signs', LYR_SG_HI = 'ew-nav-signs-hi', LYR_SG_LO = 'ew-nav-signs-lo';
   var SRC_TR = 'ew-nav-traffic';
-  var LOWK = { lights: 1, ped: 1, yield: 1, bump: 1, oneway: 1, noover: 1 };
-  var PRI = { accident: 9, cam: 8, rail: 8, school: 7, works: 7, hazard: 7, curve: 6, stop: 6, limit: 5, bump: 4, lights: 3, yield: 3, noover: 2, oneway: 2, ped: 1 };
+  /* t843u: show traffic lights on the primary route sign layer from zoom 11.5+ */
+  var LOWK = { ped: 1, yield: 1, bump: 1, oneway: 1, noover: 1 };
+  var PRI = { accident: 9, cam: 8, rail: 8, lights: 7, school: 7, works: 7, hazard: 7, curve: 6, stop: 6, limit: 5, bump: 4, yield: 3, noover: 2, oneway: 2, ped: 1 };
   function renderSigns() {
     if (!map) return;
     var fs = [];
