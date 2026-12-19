@@ -384,43 +384,13 @@
     var d = Math.hypot(dx, dy);
     if (d > 0.86) { dx = (dx / d) * 0.76; dy = (dy / d) * 0.76; }
 
-    var now = performance.now();
-    lastTapTime = now;
-    freezeTarget = Math.min(1.0, Math.max(0.76, freezeTarget + 0.24));
-
-    // Tactile vertical bounce + spreading velvet ripple & fold waves on touch (no left-right sway)
+    // Tactile vertical bounce + spreading velvet ripple & fold waves on touch (no freeze)
     hatJumpV -= (drop.r * 1.05 + Math.random() * drop.r * 0.28);
     hatSquashV += (3.6 + Math.random() * 1.1);
     var relX = Math.max(-1, Math.min(1, (cx - drop.cx) / Math.max(1, drop.r)));
     var relY = Math.max(-1, Math.min(1, (cy - (drop.cy - drop.r * 0.95)) / Math.max(1, drop.r)));
     hatRipples.push({ t0: simT, ox: relX, oy: relY, amp: 1.0 });
     if (hatRipples.length > 4) hatRipples.shift();
-
-    // Every single tap creates a brand-new, visually distinct transparent Baikal ice pattern
-    var style = nextFreezeStyle();
-    var seed = ((now * 31) | 0) ^ ((Math.random() * 0xffffffff) | 0);
-    freezeLayers.push(buildFreezeLayer(dx, dy, style, seed, now));
-    if (freezeLayers.length > 5) freezeLayers.shift();
-
-    // Crisp transparent ice crystal splinters flying from tap point
-    var px = drop.cx + dx * drop.r;
-    var py = drop.cy + dy * drop.r;
-    for (var i = 0; i < 16; i++) {
-      var a = Math.random() * Math.PI * 2;
-      var sp = 36 + Math.random() * 115;
-      shards.push({
-        x: px, y: py,
-        vx: Math.cos(a) * sp,
-        vy: Math.sin(a) * sp - 18,
-        rot: Math.random() * Math.PI,
-        vr: (Math.random() - 0.5) * 10,
-        len: 2.2 + Math.random() * 4.4,
-        life: 0.45 + Math.random() * 0.50,
-        age: 0
-      });
-    }
-
-    playIceCreakAndCrack(style, freezeTarget);
   }
 
   function ensureCanvas(root) {
@@ -874,11 +844,10 @@
       }
     }
 
-    // 2. Transparent Baikal lake ice + photorealistic velvet Santa hat
+    // 2. Photorealistic velvet Santa hat (freeze removed — snow + hat only)
     var drop = getDropCircle(root);
     if (drop) {
-      drawBaikalIce(ctx, drop, now, freezeLevel);
-      drawSantaHat(ctx, drop, simT, freezeLevel);
+      drawSantaHat(ctx, drop, simT, 0);
     }
 
     // 3. Flying transparent crystalline ice splinters on tap
