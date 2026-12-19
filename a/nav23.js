@@ -2761,7 +2761,7 @@
     el.className = 'ewnav-asheet notr';
     el.innerHTML = '<div class="ewnav-ahead"><b></b><button type="button" class="ewnav-x" aria-label="✕"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="display:block"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></div>' +
       '<div class="ewnav-aopts"><button type="button" class="ewnav-btn ewnav-ame"></button><button type="button" class="ewnav-btn ewnav-amap"></button><button type="button" class="ewnav-btn ewnav-actr"></button></div>' +
-      '<input type="search" class="ewnav-ainp" autocomplete="off" autocorrect="off" spellcheck="false">' +
+      '<input type="text" inputmode="text" enterkeyhint="search" class="ewnav-ainp" autocomplete="on" autocorrect="on" autocapitalize="sentences" spellcheck="true">' +
       '<div class="ewnav-ares"></div>';
     document.body.appendChild(el);
     ui.aSheet = el;

@@ -329,6 +329,7 @@
     if (panel.parentNode !== b) b.appendChild(panel);
     var lg = lang();
     var html = "";
+    panel.setAttribute("data-busy", state.busy && state.q === q ? "1" : "0");
     if (state.busy && state.q === q) {
       html = '<div class="ew-addr700-msg">' + T.busy[lg] + "</div>";
     } else if (state.offline && state.q === q) {
@@ -339,7 +340,7 @@
         html += '<button type="button" data-i="' + idx + '"><span class="ew-addr700-t"><span>' + esc(it.title) +
           '</span><span class="ew-addr700-sub">' + esc(it.sub || "") + "</span></span></button>";
       });
-    } else if (state.q === q && !state.busy && looksAddress(q)) {
+    } else if (state.q === q && !state.busy && looksAddress(q) && !b.querySelector(".qs-res .qs-item") && !b.querySelector(".qs-res .qs-none")) {
       html = '<div class="ew-addr700-h">' + T.group[lg] + '</div><div class="ew-addr700-msg">' +
         (state.err ? T.off[lg] : T.none[lg]) + "</div>";
     }
