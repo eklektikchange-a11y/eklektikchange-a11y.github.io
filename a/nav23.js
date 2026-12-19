@@ -3237,7 +3237,8 @@
       '.ewnav-time:has(.ewnav-go[style*="flex"]){background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:none!important;box-shadow:none!important;padding:0!important;gap:8px!important;align-items:stretch!important}',
       '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-tl{padding:8px 11px 8px 12px!important;border-radius:16px!important;background:rgba(8,12,20,.10)!important;-webkit-backdrop-filter:blur(8px) saturate(1.35)!important;backdrop-filter:blur(8px) saturate(1.35)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 4px 18px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.14)!important}',
       /* t854u: match Poikhaly height strictly to the top 2 rows (do not stretch down into the 3rd summary row) */
-      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-go{margin-left:0!important;height:68px!important;min-height:68px!important;align-self:flex-start!important;border-radius:16px!important}'
+      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-go{margin-left:0!important;height:auto!important;min-height:68px!important;align-self:stretch!important;border-radius:16px!important;font-size:24px!important;padding:0 18px!important}',
+      '.ewnav-time:has(.ewnav-go[style*="flex"]):has(.ewnav-sum:not(:empty)) .ewnav-go{height:76px!important;min-height:76px!important;align-self:flex-start!important}'
     ].join('');
     document.head.appendChild(s);
   }
