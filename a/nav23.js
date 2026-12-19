@@ -1778,8 +1778,8 @@
   function paintMute() {
     if (!ui.mute) return;
     ui.mute.innerHTML = voiceOn
-      ? '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="#e8eef9"/><path d="M15.5 8.8a4.5 4.5 0 0 1 0 6.4M18 6.3a8 8 0 0 1 0 11.4" fill="none" stroke="#e8eef9" stroke-width="1.8" stroke-linecap="round"/></svg>'
-      : '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="#8b98ad"/><path d="M16 9.5l5 5M21 9.5l-5 5" stroke="#ff6b6b" stroke-width="1.9" stroke-linecap="round"/></svg>';
+      ? '<svg viewBox="2 3.5 20.5 17" width="22" height="22" aria-hidden="true"><path d="M3.2 9.2h3.8L12.2 4.8v14.4L7 14.8H3.2z" fill="#f8fafc"/><path d="M15.6 8.3a5 5 0 0 1 0 7.4M18.5 5.8a8.6 8.6 0 0 1 0 12.4" fill="none" stroke="#f8fafc" stroke-width="2.1" stroke-linecap="round"/></svg>'
+      : '<svg viewBox="2 3.5 20.5 17" width="22" height="22" aria-hidden="true"><path d="M3.2 9.2h3.8L12.2 4.8v14.4L7 14.8H3.2z" fill="#94a3b8"/><path d="M15.5 8.8l6 6.4M21.5 8.8l-6 6.4" stroke="#ff6b6b" stroke-width="2.2" stroke-linecap="round"/></svg>';
     ui.mute.setAttribute('aria-label', voiceOn ? t('vMute') : t('vUnmute'));
     ui.mute.title = ui.mute.getAttribute('aria-label');
     ui.mute.classList.toggle('off', !voiceOn);
@@ -2966,6 +2966,7 @@
       '.ewnav-ib{width:34px!important;height:34px!important;border-radius:50%!important}',
       '.ewnav-panel .ewnav-cancel{width:34px!important;height:34px!important;border-radius:50%!important;color:#f8fafc!important}',
       '.ewnav-panel .ewnav-cancel svg{width:21px!important;height:21px!important;display:block!important}',
+      '.ewnav-panel .ewnav-mute svg{width:22px!important;height:22px!important;display:block!important}',
       '.ewnav-man{padding:5px 10px 6px 8px!important;gap:8px!important}',
       '.ewnav-mi{width:38px!important;height:38px!important;border-radius:10px!important}',
       '.ewnav-mi svg{width:25px!important;height:25px!important}',
