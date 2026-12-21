@@ -405,7 +405,7 @@
       ".ew-addr700 .ew-addr700-sub{color:#9fb3d9;font-size:12px}" +
       ".ew-addr700-msg{padding:10px 12px;color:#9fb3d9;font-size:12.5px}" +
       ".ew-addr-pin{display:flex;flex-direction:column;align-items:center;pointer-events:none}" +
-      ".ew-addr-label{max-width:220px;margin-bottom:4px;padding:4px 8px;border-radius:8px;background:rgba(8,14,32,.92);color:#fff;font:600 12px/1.25 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+      ".ew-addr-label{max-width:220px;margin-bottom:4px;padding:4px 9px;border-radius:999px;background:rgba(8,14,32,.34);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);color:#fff;font:600 12px/1.25 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
       ".ew-addr-pin svg{display:block;filter:drop-shadow(0 6px 6px rgba(0,0,0,.45))}" + ".qs-box[data-coord=\"1\"] .qs-res,.qs-box[data-addr-top=\"1\"] .qs-res{display:none!important}";
     document.head.appendChild(s);
   }
