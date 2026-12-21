@@ -6,7 +6,7 @@
  * Unversioned files cached before the current version was activated are revalidated (cheap 304) on first use,
  * so in-place replaced files still show up right after a deploy. Range requests (video/audio streaming) go to the network.
  * Nothing is precached beyond the shell (a/voice/** clips are cached lazily on first use only). */
-const CACHE = 'eklektik-world-v23-t920u';
+const CACHE = 'eklektik-world-v23-t921u';
 const RT = 'eklektik-world-rt';
 const META = './__ew_meta';
 const SHELL = [
@@ -22,10 +22,10 @@ const SHELL = [
   './a/liberty.js',
   './a/limb.js',
   './a/tr.js?v=t648u',
-  './a/app.js?v=t911u',
+  './a/app.js?v=t921u',
   './a/perf23.js?v=t749u',
   './a/addr700.js?v=t919u',
-  './a/poi23.js?v=t724u',
+  './a/poi23.js?v=t921u',
   './a/data/poi/index.json?v=t698u',
   './a/dseg7.woff2',
   './a/ewpins.js?v=t872u',
