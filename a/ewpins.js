@@ -944,7 +944,7 @@
   function uaInView(map) {
     if (!map) return false;
     try {
-      if (map.getZoom() < 8) return false;
+      if (map.getZoom() < 4.5) return false;
       var b = map.getBounds();
       if (b.getEast() < UA_BB[0][0] || b.getWest() > UA_BB[1][0] || b.getNorth() < UA_BB[0][1] || b.getSouth() > UA_BB[1][1]) return false;
       return true;
@@ -1046,7 +1046,7 @@
     uaReady = true;
   }
 
-  var UA_ICON_SIZE = ["interpolate", ["linear"], ["zoom"], 8, 0.45, 9.5, 0.72, 11.5, 1.0];
+  var UA_ICON_SIZE = ["interpolate", ["linear"], ["zoom"], 4.5, 0.34, 6.5, 0.52, 9.0, 0.78, 11.5, 1.0];
   function installLayer(map) {
     if (!map) return;
     mapRef = map;
@@ -1065,7 +1065,7 @@
           id: "uav-pin",
           type: "symbol",
           source: "uav",
-          minzoom: 8,
+          minzoom: 4.5,
           filter: ["!=", ["get", "id"], HOME_ID],
           layout: {
             "icon-image": expr,
@@ -1078,7 +1078,7 @@
             visibility: visitOn ? "visible" : "none"
           },
           paint: {
-            "icon-opacity": ["interpolate", ["linear"], ["zoom"], 8.2, 0, 9.4, 1]
+            "icon-opacity": ["interpolate", ["linear"], ["zoom"], 4.5, 0, 5.3, 1]
           }
         }, map.getLayer("uav-sel") ? "uav-sel" : undefined);
       } catch (e) { console.warn("uav-pin", e); }
@@ -1090,7 +1090,7 @@
         map.setPaintProperty("uav-sel", "circle-stroke-color", "#4ade80");
       }
     } catch (e) {}
-    applySettlementLabels(map, visitOn);
+    /* keep country/city labels always visible */
     hookVisitFade(map);
     startLoop();
     installed = true;
@@ -1215,7 +1215,7 @@
     } catch (eS) {}
     try {
       if (map.getLayer && map.getLayer("uav-pin")) {
-        map.setPaintProperty("uav-pin", "icon-opacity", ["*", f, ["interpolate", ["linear"], ["zoom"], 8.2, 0, 9.4, 1]]);
+        map.setPaintProperty("uav-pin", "icon-opacity", ["*", f, ["interpolate", ["linear"], ["zoom"], 4.5, 0, 5.3, 1]]);
       }
       if (map.getLayer && map.getLayer("uav-sel")) {
         map.setPaintProperty("uav-sel", "circle-opacity", f);
@@ -1260,7 +1260,7 @@
     if (mapRef) {
       try { if (mapRef.getLayer("uav-pin")) mapRef.setLayoutProperty("uav-pin", "visibility", visitOn ? "visible" : "none"); } catch (e) {}
       try { if (mapRef.getLayer("uav-dot")) mapRef.setLayoutProperty("uav-dot", "visibility", "none"); } catch (e) {}
-      applySettlementLabels(mapRef, visitOn);
+      /* keep country/city labels always visible */
     }
     if (visitOn) startLoop();
   }
