@@ -23,6 +23,7 @@
   var T = {
     group: { uk: "Адреси", ru: "Адреса", en: "Addresses" },
     busy: { uk: "Шукаємо адреси…", ru: "Ищем адреса…", en: "Searching addresses…" },
+    coord: { uk: "Точка за координатами", ru: "Точка по координатам", en: "Coordinates" },
     none: { uk: "Не знайдено", ru: "Не найдено", en: "Not found" },
     off: { uk: "Немає з’єднання. Перевірте інтернет.", ru: "Нет соединения. Проверьте интернет.", en: "No connection. Check the internet." }
   };
@@ -208,11 +209,67 @@
     return items.slice(0, 8);
   }
 
-  function fetchJson(url, signal) {
-    return fetch(url, { signal: signal, headers: { Accept: "application/json" } }).then(function (r) {
+  function fetchJson(url, signal, timeoutMs) {
+    var ms = timeoutMs || 6500;
+    var ac = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var tm = ac ? setTimeout(function () { try { ac.abort(); } catch (e) {} }, ms) : null;
+    if (ac && signal && signal.addEventListener) {
+      if (signal.aborted) { try { ac.abort(); } catch (e) {} }
+      else signal.addEventListener("abort", function () { try { ac.abort(); } catch (e) {} }, { once: true });
+    }
+    return fetch(url, { signal: ac ? ac.signal : signal, headers: { Accept: "application/json" } }).then(function (r) {
+      if (tm) clearTimeout(tm);
       if (!r.ok) throw new Error("http " + r.status);
       return r.json();
+    }, function (e) {
+      if (tm) clearTimeout(tm);
+      throw e;
     });
+  }
+
+  /* t919u: instant coordinate parser ("46.52706 30.728758", "46.52706, 30.728758", "46,52706; 30,728758", DMS) */
+  function parseCoords(raw) {
+    if (!raw) return null;
+    var s0 = String(raw).trim();
+    if (s0.length < 5 || s0.length > 80) return null;
+    // DMS format: e.g. 46°31'37.4"N 30°43'43.5"E
+    var dms = /^([+-]?\d{1,2})\s*[°º]\s*(\d{1,2})\s*['’′]\s*(\d{1,2}(?:[.,]\d+)?)\s*["”″]?\s*([NSEWСЮВЗ])?[\s,;]+([+-]?\d{1,3})\s*[°º]\s*(\d{1,2})\s*['’′]\s*(\d{1,2}(?:[.,]\d+)?)\s*["”″]?\s*([NSEWСЮВЗ])?$/i.exec(s0);
+    if (dms) {
+      var la = (+dms[1] < 0 ? -1 : 1) * (Math.abs(+dms[1]) + (+dms[2]) / 60 + parseFloat(dms[3].replace(",", ".")) / 3600);
+      var lo = (+dms[5] < 0 ? -1 : 1) * (Math.abs(+dms[5]) + (+dms[6]) / 60 + parseFloat(dms[7].replace(",", ".")) / 3600);
+      if (dms[4] && /[SЮ]/i.test(dms[4])) la = -Math.abs(la);
+      if (dms[8] && /[WЗ]/i.test(dms[8])) lo = -Math.abs(lo);
+      if (isFinite(la) && isFinite(lo) && Math.abs(la) <= 90 && Math.abs(lo) <= 180) return { lat: la, lon: lo };
+    }
+    // Decimal degrees: "46.52706 30.728758", "46.52706, 30.728758", "46.52706°N 30.728758°E", "46,52706; 30,728758"
+    var dec = /^([+-]?\d{1,2}[.,]\d+)\s*[°º]?\s*([NSСЮ])?\s*(?:[,;\s]+)\s*([+-]?\d{1,3}[.,]\d+)\s*[°º]?\s*([EWВЗ])?$/i.exec(s0);
+    if (!dec) return null;
+    // Reject ambiguous "46,52706,30,728758" with only commas and no spaces/semicolons
+    var la2 = parseFloat(dec[1].replace(",", "."));
+    var lo2 = parseFloat(dec[3].replace(",", "."));
+    if (dec[2] && /[SЮ]/i.test(dec[2])) la2 = -Math.abs(la2);
+    if (dec[4] && /[WЗ]/i.test(dec[4])) lo2 = -Math.abs(lo2);
+    if (!isFinite(la2) || !isFinite(lo2) || Math.abs(la2) > 90 || Math.abs(lo2) > 180) return null;
+    return { lat: la2, lon: lo2 };
+  }
+
+  function reverseCoord(c, signal) {
+    var lg = lang();
+    var al = lg === "en" ? "en,uk,ru" : lg === "uk" ? "uk,ru,en" : "ru,uk,en";
+    var url = "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&accept-language=" +
+      encodeURIComponent(al) + "&lat=" + c.lat.toFixed(6) + "&lon=" + c.lon.toFixed(6);
+    return fetchJson(url, signal, 4500).then(function (d) {
+      if (!d || d.error) return "";
+      var a = d.address || {};
+      var road = a.road || a.pedestrian || a.footway || a.path || a.neighbourhood || a.suburb || "";
+      var house = a.house_number || "";
+      var city = a.city || a.town || a.village || a.municipality || a.county || "";
+      var parts = [];
+      if (road) parts.push(house ? road + ", " + house : road);
+      if (city) parts.push(city);
+      if (!parts.length && d.display_name) parts.push(String(d.display_name).split(",").slice(0, 2).join(", "));
+      return parts.join(" · ");
+    }).catch(function () { return ""; });
   }
 
   function photon(q, signal) {
@@ -244,6 +301,33 @@
     abort = typeof AbortController !== "undefined" ? new AbortController() : null;
     var signal = abort ? abort.signal : undefined;
     state.q = q;
+    var cc = parseCoords(q);
+    if (cc) {
+      var lg0 = lang();
+      var coordLabel = cc.lat.toFixed(5) + ", " + cc.lon.toFixed(5);
+      var coordItem = {
+        key: "coord:" + coordLabel,
+        title: coordLabel,
+        sub: T.coord[lg0],
+        street: "",
+        house: "1",
+        city: "",
+        lat: cc.lat,
+        lon: cc.lon,
+        isCoord: true
+      };
+      state.items = [coordItem];
+      state.busy = false;
+      state.err = "";
+      state.offline = false;
+      render();
+      reverseCoord(cc, signal).then(function (addr) {
+        if (seq !== state.seq || !addr) return;
+        coordItem.sub = addr;
+        render();
+      });
+      return;
+    }
     state.busy = true;
     state.err = "";
     state.offline = false;
@@ -303,7 +387,7 @@
       ".ew-addr700-msg{padding:10px 12px;color:#9fb3d9;font-size:12.5px}" +
       ".ew-addr-pin{display:flex;flex-direction:column;align-items:center;pointer-events:none}" +
       ".ew-addr-label{max-width:220px;margin-bottom:4px;padding:4px 8px;border-radius:8px;background:rgba(8,14,32,.92);color:#fff;font:600 12px/1.25 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
-      ".ew-addr-pin svg{display:block;filter:drop-shadow(0 6px 6px rgba(0,0,0,.45))}";
+      ".ew-addr-pin svg{display:block;filter:drop-shadow(0 6px 6px rgba(0,0,0,.45))}" + ".qs-box[data-coord=\"1\"] .qs-res{display:none!important}";
     document.head.appendChild(s);
   }
 
@@ -317,6 +401,8 @@
     var inp = input();
     var q = inp ? String(inp.value || "").trim() : "";
     var open = b.style.display !== "none";
+    var isCoordQ = open && !!parseCoords(q);
+    try { b.setAttribute("data-coord", isCoordQ ? "1" : "0"); } catch (e) {}
     if (!open || q.length < 3) {
       if (panel && panel.parentNode) panel.parentNode.removeChild(panel);
       panel = null;
@@ -538,6 +624,10 @@
       render();
       return;
     }
+    if (parseCoords(q)) {
+      search(q);
+      return;
+    }
     state.busy = true;
     state.q = q;
     render();
@@ -549,6 +639,13 @@
     inp.__ewAddr700 = true;
     inp.addEventListener("input", schedule);
     inp.addEventListener("search", schedule);
+    inp.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter" && state.items.length && (state.items[0].isCoord || parseCoords(inp.value))) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        select(state.items[0]);
+      }
+    });
   }
 
   function scan() {
