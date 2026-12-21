@@ -48,13 +48,24 @@
       ".ew-iss-inspect .astro-thrust{visibility:hidden!important;pointer-events:none!important}" +
       /* t666u: no satellite-count pill while in astronaut mode (it popped up after tapping МКС) */
       "body.astro-on .sats23-cnt{display:none!important}" +
+      "@keyframes ewIssFloat{0%,100%{transform:translate3d(-1px,-1.5px,0) rotate(-3.5deg);filter:drop-shadow(0 0 4px rgba(255,215,110,.55))}50%{transform:translate3d(2px,1.5px,0) rotate(3.5deg);filter:drop-shadow(0 0 8px rgba(255,230,150,.88))}}" +
+      "@keyframes ewIssTap{0%{transform:scale(1)}28%{transform:scale(.90)}66%{transform:scale(1.06)}100%{transform:scale(1)}}" +
+      "@keyframes ewIssBoost{0%{transform:translate3d(0,0,0) scale(1)}40%{transform:translate3d(4px,-2px,0) scale(1.16) rotate(8deg)}100%{transform:translate3d(0,0,0) scale(1)}}" +
+      "@keyframes ewIssSheen{0%{transform:translateX(-140%) skewX(-22deg);opacity:0}25%{opacity:.85}100%{transform:translateX(240%) skewX(-22deg);opacity:0}}" +
       ".ew-iss-chip{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));z-index:46;" +
-        "pointer-events:auto;display:none;align-items:center;gap:8px;height:48px;min-height:48px;padding:0 16px 0 12px;border-radius:12px;" +
-        "color:#ffe9a8;font:800 14px/1 " + FONT + ";letter-spacing:.06em;text-shadow:0 1px 4px rgba(0,0,0,0.72);" +
-        "background:rgba(12,22,44,0.26);border:1px solid rgba(255,200,60,0.34);" +
+        "pointer-events:auto;display:none;align-items:center;gap:9px;height:50px;min-height:50px;padding:0 16px 0 11px;border-radius:14px;overflow:hidden;" +
+        "color:#fff2c6;font:800 17px/1 " + FONT + ";letter-spacing:.08em;text-shadow:0 1px 5px rgba(0,0,0,0.78);" +
+        "background:rgba(12,22,44,0.28);border:1px solid rgba(255,205,70,0.40);" +
         "backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);cursor:pointer;" +
+        "transition:border-color .22s ease,box-shadow .22s ease,background .22s ease;" +
         "touch-action:manipulation;-webkit-appearance:none;appearance:none}" +
-      ".ew-iss-chip i{display:block;width:22px;height:10px;border-radius:1px;background:linear-gradient(90deg,#c9a24a,#ffe9a8 40%,#c9a24a);box-shadow:0 0 8px rgba(255,220,120,.65);flex:none}" +
+      ".ew-iss-chip:after{content:'';position:absolute;top:-20%;left:0;width:44%;height:140%;pointer-events:none;opacity:0;" +
+        "background:linear-gradient(90deg,transparent,rgba(255,240,185,0.55),transparent)}" +
+      ".ew-iss-chip.ew-iss-tap{animation:ewIssTap .38s cubic-bezier(.22,1.28,.36,1);border-color:rgba(255,232,145,.88);background:rgba(36,48,74,0.46);box-shadow:0 0 18px rgba(255,210,95,.55)}" +
+      ".ew-iss-chip.ew-iss-tap:after{animation:ewIssSheen .46s ease-out}" +
+      ".ew-iss-chip i{display:flex;align-items:center;justify-content:center;width:36px;height:22px;flex:none}" +
+      ".ew-iss-chip i svg{display:block;width:36px;height:22px;animation:ewIssFloat 4s ease-in-out infinite;will-change:transform,filter}" +
+      ".ew-iss-chip.ew-iss-tap i svg{animation:ewIssBoost .42s cubic-bezier(.22,1.2,.36,1),ewIssFloat 4s ease-in-out .42s infinite}" +
       ".ew-iss-hint{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:46;" +
         "pointer-events:none;display:none;max-width:88vw;padding:4px 8px;border-radius:0;" +
         "color:#ffffff;font:700 15px/1.3 " + FONT + ";letter-spacing:.02em;text-align:center;" +
@@ -98,10 +109,19 @@
     var b = document.createElement("button");
     b.type = "button";
     b.className = "ew-iss-chip notr";
-    b.innerHTML = "<i></i><span></span>";
+    b.innerHTML = "<i>" + "<svg viewBox=\"0 0 38 22\" fill=\"none\" aria-hidden=\"true\"><defs><linearGradient id=\"ewIssP\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0%\" stop-color=\"#fff1bd\"/><stop offset=\"50%\" stop-color=\"#e3b146\"/><stop offset=\"100%\" stop-color=\"#b47e20\"/></linearGradient></defs><rect x=\"2\" y=\"2\" width=\"4.2\" height=\"7.2\" rx=\".7\" fill=\"url(#ewIssP)\"/><rect x=\"7.4\" y=\"2\" width=\"4.2\" height=\"7.2\" rx=\".7\" fill=\"url(#ewIssP)\"/><rect x=\"2\" y=\"12.8\" width=\"4.2\" height=\"7.2\" rx=\".7\" fill=\"url(#ewIssP)\"/><rect x=\"7.4\" y=\"12.8\" width=\"4.2\" height=\"7.2\" rx=\".7\" fill=\"url(#ewIssP)\"/><rect x=\"26.4\" y=\"2\" width=\"4.2\" height=\"7.2\" rx=\".7\" fill=\"url(#ewIssP)\"/><rect x=\"31.8\" y=\"2\" width=\"4.2\" height=\"7.2\" rx=\".7\" fill=\"url(#ewIssP)\"/><rect x=\"26.4\" y=\"12.8\" width=\"4.2\" height=\"7.2\" rx=\".7\" fill=\"url(#ewIssP)\"/><rect x=\"31.8\" y=\"12.8\" width=\"4.2\" height=\"7.2\" rx=\".7\" fill=\"url(#ewIssP)\"/><rect x=\"1.5\" y=\"10.2\" width=\"35\" height=\"1.6\" rx=\".8\" fill=\"#dce8ff\"/><rect x=\"17.2\" y=\"5.6\" width=\"3.6\" height=\"10.8\" rx=\"1.3\" fill=\"#f4f8ff\"/><rect x=\"14.2\" y=\"8.8\" width=\"9.6\" height=\"4.4\" rx=\"1.2\" fill=\"#e6f0ff\"/><rect x=\"14.4\" y=\"4.2\" width=\"1.5\" height=\"3.2\" rx=\".4\" fill=\"#9fb8db\"/><rect x=\"22.1\" y=\"14.6\" width=\"1.5\" height=\"3.2\" rx=\".4\" fill=\"#9fb8db\"/></svg>" + "</i><span></span>";
+    function pulseChip() {
+      b.classList.remove("ew-iss-tap");
+      void b.offsetWidth;
+      b.classList.add("ew-iss-tap");
+      clearTimeout(b._tapT);
+      b._tapT = setTimeout(function () { b.classList.remove("ew-iss-tap"); }, 480);
+    }
+    b.addEventListener("pointerdown", function () { pulseChip(); });
     b.addEventListener("click", function (e) {
       e.preventDefault();
       e.stopPropagation();
+      pulseChip();
       go();
     });
     document.body.appendChild(b);
