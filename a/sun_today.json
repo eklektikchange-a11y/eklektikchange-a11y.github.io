@@ -1,12 +1,12 @@
 {
   "date": "2026-12-20",
-  "utc": "2026-12-20T06:17:42Z",
-  "aia": "2026-12-20T06:17:42Z",
-  "hmi": "2026-12-20T05:45:00Z",
+  "utc": "2026-12-20T20:27:54Z",
+  "aia": "2026-12-20T20:27:54Z",
+  "hmi": "2026-12-21T06:15:00Z",
   "src": "NASA SDO / AIA 304 + HMI continuum",
   "disc": 0.998,
-  "bytes": 333774,
+  "bytes": 333470,
   "white": "sun_white.webp",
-  "white_bytes": 510712,
-  "fetched_at": "2026-12-20T06:29:10Z"
+  "white_bytes": 502510,
+  "fetched_at": "2026-12-21T06:54:38Z"
 }
