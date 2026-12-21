@@ -96,9 +96,9 @@
       ".ew-iss-vert b.on{background:rgba(180,220,255,0.28);border-color:rgba(210,235,255,0.52);box-shadow:inset 0 0 0 1px rgba(210,235,255,.35),0 0 12px rgba(140,200,255,.28)}" +
       ".ew-iss-vert b svg{display:block;opacity:.88}" +
       "@media (orientation:landscape){" +
-        ".ew-iss-chip{top:calc(16px + env(safe-area-inset-top,0px));right:16px}" +
-        ".ew-iss-vert{left:16px;right:auto;bottom:16px}" +
-        ".ew-iss-stick{left:auto;right:16px;bottom:16px}" +
+        ".ew-iss-chip{top:calc(20px + env(safe-area-inset-top,0px));right:64px}" +
+        ".ew-iss-vert{left:22px;right:auto;bottom:20px}" +
+        ".ew-iss-stick{left:auto;right:22px;bottom:20px}" +
       "}";
     document.head.appendChild(s);
   }
