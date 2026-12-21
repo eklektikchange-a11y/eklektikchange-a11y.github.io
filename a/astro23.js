@@ -82,14 +82,19 @@
         "backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer;" +
         "touch-action:manipulation;-webkit-appearance:none;appearance:none}" +
       ".astro-back span{font-size:18px;line-height:1}" +
-      ".astro-thrust{position:fixed;left:calc(8px + env(safe-area-inset-left,0px));top:58%;transform:translateY(-50%);" +
-        "z-index:45;pointer-events:auto;width:38px;height:154px;border-radius:19px;padding:3px;box-sizing:border-box;" +
-        "display:flex;flex-direction:column;gap:4px;" +
-        "background:rgba(8,12,20,0.22);border:1px solid rgba(255,255,255,0.16);box-shadow:0 6px 18px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.08);" +
-        "backdrop-filter:blur(12px) saturate(1.35);-webkit-backdrop-filter:blur(12px) saturate(1.35);touch-action:none;-webkit-user-select:none;user-select:none}" +
-      ".astro-thrust b{flex:1;display:flex;align-items:center;justify-content:center;border-radius:15px;cursor:pointer}" +
-      ".astro-thrust b.on{background:rgba(180,220,255,0.22);box-shadow:inset 0 0 0 1px rgba(200,230,255,.28)}" +
-      ".astro-thrust b svg{display:block;opacity:.78}@media (orientation:landscape){.astro-thrust{top:auto;transform:none;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px))}}";
+      ".astro-thrust{position:fixed;left:calc(14px + env(safe-area-inset-left,0px));top:auto;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:none;" +
+        "z-index:45;pointer-events:none;width:48px;height:auto;padding:0;box-sizing:border-box;" +
+        "display:flex;flex-direction:column;gap:10px;background:none;border:none;-webkit-user-select:none;user-select:none}" +
+      ".astro-thrust b{flex:0 0 48px;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:15px;cursor:pointer;" +
+        "pointer-events:auto;touch-action:none;box-sizing:border-box;" +
+        "background:rgba(12,22,44,0.34);border:1px solid rgba(160,195,245,0.26);" +
+        "backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 4px 14px rgba(0,0,0,0.28)}" +
+      ".astro-thrust b.on{background:rgba(180,220,255,0.28);border-color:rgba(210,235,255,0.52);box-shadow:inset 0 0 0 1px rgba(210,235,255,.35),0 0 12px rgba(140,200,255,.28)}" +
+      ".astro-thrust b svg{display:block;opacity:.88}" +
+      "@media (orientation:landscape){" +
+        ".astro-backwrap{padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px 8px}" +
+        ".astro-thrust{top:auto;transform:none;left:10px;bottom:10px}" +
+      "}";
     document.head.appendChild(s);
   }
 
@@ -103,35 +108,29 @@
   }
 
   function bindThrust(el) {
-    var hold = 0, pid = -1;
-    function valFrom(e) {
-      var r = el.getBoundingClientRect();
-      var y = (e.clientY - r.top) / Math.max(1, r.height);
-      return y < 0.5 ? 1 : -1;
+    var bs = el.querySelectorAll("b");
+    function bindBtn(btn, dir) {
+      if (!btn) return;
+      var pid = -1;
+      function down(e) {
+        try { e.preventDefault(); e.stopPropagation(); } catch (err) {}
+        pid = e.pointerId != null ? e.pointerId : 1;
+        try { btn.setPointerCapture(pid); } catch (err) {}
+        setThr(dir);
+      }
+      function up(e) {
+        if (e && pid >= 0 && e.pointerId != null && e.pointerId !== pid) return;
+        pid = -1;
+        setThr(0);
+      }
+      btn.addEventListener("pointerdown", down);
+      btn.addEventListener("pointerup", up);
+      btn.addEventListener("pointercancel", up);
+      btn.addEventListener("lostpointercapture", up);
+      window.addEventListener("blur", function () { if (pid >= 0) up(); });
     }
-    function down(e) {
-      try { e.preventDefault(); e.stopPropagation(); } catch (err) {}
-      pid = e.pointerId != null ? e.pointerId : 1;
-      try { el.setPointerCapture(pid); } catch (err) {}
-      hold = valFrom(e);
-      setThr(hold);
-    }
-    function move(e) {
-      if (!hold) return;
-      hold = valFrom(e);
-      setThr(hold);
-    }
-    function up(e) {
-      if (e && pid >= 0 && e.pointerId != null && e.pointerId !== pid) return;
-      hold = 0;
-      pid = -1;
-      setThr(0);
-    }
-    el.addEventListener("pointerdown", down);
-    el.addEventListener("pointermove", move);
-    el.addEventListener("pointerup", up);
-    el.addEventListener("pointercancel", up);
-    el.addEventListener("lostpointercapture", up);
+    bindBtn(bs[0], 1);
+    bindBtn(bs[1], -1);
   }
 
   function seedDust() {

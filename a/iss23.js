@@ -60,25 +60,28 @@
         "color:#ffffff;font:700 15px/1.3 " + FONT + ";letter-spacing:.02em;text-align:center;" +
         "text-shadow:0 1px 3px rgba(0,0,0,0.96),0 2px 12px rgba(0,0,0,0.88),0 0 20px rgba(0,0,0,0.65);" +
         "background:none;border:none;backdrop-filter:none;-webkit-backdrop-filter:none}" +
-      ".ew-iss-stick{position:fixed;left:calc(6px + env(safe-area-inset-left,0px));bottom:calc(26% + env(safe-area-inset-bottom,0px));" +
-        "z-index:45;display:none;width:118px;height:118px;border-radius:50%;box-sizing:border-box;padding:0;" +
-        "background:rgba(12,22,44,0.42);border:1px solid rgba(130,170,230,0.22);" +
+      ".ew-iss-stick{position:fixed;left:auto;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));" +
+        "z-index:45;display:none;width:116px;height:116px;border-radius:50%;box-sizing:border-box;padding:0;" +
+        "background:rgba(12,22,44,0.38);border:1px solid rgba(150,190,245,0.26);" +
         "backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);touch-action:none;" +
         "-webkit-user-select:none;user-select:none;pointer-events:auto}" +
       ".ew-iss-stick i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;" +
-        "background:rgba(180,220,255,0.28);box-shadow:inset 0 0 0 1px rgba(200,230,255,.3),0 2px 10px rgba(0,0,0,.25);pointer-events:none}" +
-      ".ew-iss-vert{position:fixed;left:calc(146px + env(safe-area-inset-left,0px));bottom:calc(22% + env(safe-area-inset-bottom,0px));" +
-        "z-index:45;display:none;width:46px;height:156px;border-radius:23px;padding:4px;box-sizing:border-box;" +
-        "flex-direction:column;gap:4px;" +
-        "background:rgba(12,22,44,0.48);border:1px solid rgba(130,170,230,0.22);" +
-        "backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);touch-action:none;" +
-        "-webkit-user-select:none;user-select:none;pointer-events:auto}" +
-      ".ew-iss-vert b{flex:1;display:flex;align-items:center;justify-content:center;border-radius:19px;cursor:pointer}" +
-      ".ew-iss-vert b.on{background:rgba(180,220,255,0.22);box-shadow:inset 0 0 0 1px rgba(200,230,255,.28)}" +
-      ".ew-iss-vert b svg{display:block;opacity:.78}" +
+        "background:rgba(180,220,255,0.30);box-shadow:inset 0 0 0 1px rgba(210,235,255,.38),0 2px 10px rgba(0,0,0,.28);pointer-events:none}" +
+      ".ew-iss-stick:not(.drag) i{transition:transform .14s ease-out}" +
+      ".ew-iss-vert{position:fixed;left:calc(14px + env(safe-area-inset-left,0px));right:auto;bottom:calc(18px + env(safe-area-inset-bottom,0px));" +
+        "z-index:45;display:none;width:48px;height:auto;padding:0;box-sizing:border-box;" +
+        "flex-direction:column;gap:10px;background:none;border:none;" +
+        "-webkit-user-select:none;user-select:none;pointer-events:none}" +
+      ".ew-iss-vert b{flex:0 0 48px;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:15px;cursor:pointer;" +
+        "pointer-events:auto;touch-action:none;box-sizing:border-box;" +
+        "background:rgba(12,22,44,0.34);border:1px solid rgba(160,195,245,0.26);" +
+        "backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 4px 14px rgba(0,0,0,0.28)}" +
+      ".ew-iss-vert b.on{background:rgba(180,220,255,0.28);border-color:rgba(210,235,255,0.52);box-shadow:inset 0 0 0 1px rgba(210,235,255,.35),0 0 12px rgba(140,200,255,.28)}" +
+      ".ew-iss-vert b svg{display:block;opacity:.88}" +
       "@media (orientation:landscape){" +
-        ".ew-iss-vert{left:calc(10px + env(safe-area-inset-left,0px));right:auto;bottom:calc(10px + env(safe-area-inset-bottom,0px))}" +
-        ".ew-iss-stick{left:auto;right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px))}" +
+        ".ew-iss-chip{top:calc(8px + env(safe-area-inset-top,0px));right:8px}" +
+        ".ew-iss-vert{left:10px;right:auto;bottom:10px}" +
+        ".ew-iss-stick{left:auto;right:10px;bottom:10px}" +
       "}";
     document.head.appendChild(s);
   }
@@ -121,23 +124,35 @@
 
   function setKnob(nx, ny) {
     if (!knob) return;
-    knob.style.transform = "translate(" + (nx * 32).toFixed(1) + "px," + (-ny * 32).toFixed(1) + "px)";
+    knob.style.transform = "translate(" + (nx * 34).toFixed(1) + "px," + (-ny * 34).toFixed(1) + "px)";
   }
 
   function bindStick(el) {
+    var DEAD = 0.14;
     function fromEv(e) {
       var r = el.getBoundingClientRect();
       var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-      var dx = (e.clientX - cx) / (r.width * 0.42);
-      var dy = (cy - e.clientY) / (r.height * 0.42);
-      var len = Math.hypot(dx, dy);
-      if (len > 1) { dx /= len; dy /= len; }
-      setInput(clamp(dx, -1, 1), clamp(dy, -1, 1), null);
-      setKnob(clamp(dx, -1, 1), clamp(dy, -1, 1));
+      var maxR = Math.max(18, Math.min(r.width, r.height) * 0.40);
+      var rx = (e.clientX - cx) / maxR;
+      var ry = (cy - e.clientY) / maxR;
+      var len = Math.hypot(rx, ry);
+      var vx = rx, vy = ry;
+      if (len > 1) { vx /= len; vy /= len; }
+      setKnob(clamp(vx, -1, 1), clamp(vy, -1, 1));
+      if (len <= DEAD) {
+        setInput(0, 0, null);
+        return;
+      }
+      var mag = clamp((len - DEAD) / (1 - DEAD), 0, 1);
+      var curved = mag * (0.35 + 0.65 * mag);
+      var nx = (rx / len) * curved;
+      var ny = (ry / len) * curved;
+      setInput(clamp(nx, -1, 1), clamp(ny, -1, 1), null);
     }
     function down(e) {
       try { e.preventDefault(); e.stopPropagation(); } catch (err) {}
       stickPid = e.pointerId != null ? e.pointerId : 1;
+      el.classList.add("drag");
       try { el.setPointerCapture(stickPid); } catch (err) {}
       fromEv(e);
     }
@@ -149,6 +164,7 @@
     function up(e) {
       if (e && stickPid >= 0 && e.pointerId != null && e.pointerId !== stickPid) return;
       stickPid = -1;
+      el.classList.remove("drag");
       setInput(0, 0, null);
       setKnob(0, 0);
     }
@@ -156,45 +172,37 @@
     el.addEventListener("pointermove", move);
     el.addEventListener("pointerup", up);
     el.addEventListener("pointercancel", up);
+    el.addEventListener("lostpointercapture", up);
+    window.addEventListener("blur", function () { if (stickPid >= 0) up(); });
   }
 
   function bindVert(el) {
-    var hold = 0, pid = -1;
-    function valFrom(e) {
-      var r = el.getBoundingClientRect();
-      var y = (e.clientY - r.top) / Math.max(1, r.height);
-      return y < 0.5 ? 1 : -1;
+    var bs = el.querySelectorAll("b");
+    function bindBtn(btn, dir) {
+      if (!btn) return;
+      var pid = -1;
+      function down(e) {
+        try { e.preventDefault(); e.stopPropagation(); } catch (err) {}
+        pid = e.pointerId != null ? e.pointerId : 1;
+        try { btn.setPointerCapture(pid); } catch (err) {}
+        if (bs[0]) bs[0].classList.toggle("on", dir > 0);
+        if (bs[1]) bs[1].classList.toggle("on", dir < 0);
+        setInput(null, null, dir);
+      }
+      function up(e) {
+        if (e && pid >= 0 && e.pointerId != null && e.pointerId !== pid) return;
+        pid = -1;
+        btn.classList.remove("on");
+        setInput(null, null, 0);
+      }
+      btn.addEventListener("pointerdown", down);
+      btn.addEventListener("pointerup", up);
+      btn.addEventListener("pointercancel", up);
+      btn.addEventListener("lostpointercapture", up);
+      window.addEventListener("blur", function () { if (pid >= 0) up(); });
     }
-    function paint(v) {
-      var bs = el.querySelectorAll("b");
-      if (bs[0]) bs[0].classList.toggle("on", v > 0);
-      if (bs[1]) bs[1].classList.toggle("on", v < 0);
-    }
-    function down(e) {
-      try { e.preventDefault(); e.stopPropagation(); } catch (err) {}
-      pid = e.pointerId != null ? e.pointerId : 1;
-      try { el.setPointerCapture(pid); } catch (err) {}
-      hold = valFrom(e);
-      setInput(null, null, hold);
-      paint(hold);
-    }
-    function move(e) {
-      if (!hold) return;
-      if (e.pointerId != null && e.pointerId !== pid) return;
-      hold = valFrom(e);
-      setInput(null, null, hold);
-      paint(hold);
-    }
-    function up(e) {
-      if (e && pid >= 0 && e.pointerId != null && e.pointerId !== pid) return;
-      hold = 0; pid = -1;
-      setInput(null, null, 0);
-      paint(0);
-    }
-    el.addEventListener("pointerdown", down);
-    el.addEventListener("pointermove", move);
-    el.addEventListener("pointerup", up);
-    el.addEventListener("pointercancel", up);
+    bindBtn(bs[0], 1);
+    bindBtn(bs[1], -1);
   }
 
   function ensureControls() {
