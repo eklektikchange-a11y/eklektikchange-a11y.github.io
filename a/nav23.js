@@ -48,17 +48,17 @@
   var T2 = {
     uk: { vOn: 'Голосові підказки увімкнено', vMute: 'Вимкнути голос', vUnmute: 'Увімкнути голос', built: 'Маршрут побудовано', arrived: 'Ви прибули', rerouted: 'Маршрут перебудовано',
       overV: 'Перевищення швидкості. Обмеження {n}', slowDown: 'Знизьте швидкість', slowTo: 'Знизьте швидкість до {n}', limAhead: 'Попереду обмеження {n}', limN: 'Обмеження {n}', slow: 'повільно',
-      k_cam: 'Камера контролю швидкості', k_rail: 'Залізничний переїзд', k_works: 'Дорожні роботи', k_hazard: 'Небезпека на дорозі', k_accident: 'ДТП попереду', k_school: 'Обережно, діти', k_bump: 'Штучна нерівність',
+      k_cam: 'Камера контролю швидкості', k_phantom: 'Можливий фантомний автомобіль', phantomSub: 'Підвищте увагу, не розганяйтеся', k_rail: 'Залізничний переїзд', k_works: 'Дорожні роботи', k_hazard: 'Небезпека на дорозі', k_accident: 'ДТП попереду', k_school: 'Обережно, діти', k_bump: 'Штучна нерівність',
       k_curveL: 'Небезпечний поворот ліворуч', k_curveR: 'Небезпечний поворот праворуч', k_stop: 'Знак STOP — зупиніться', k_lights: 'Світлофор', k_limit: 'Обмеження швидкості',
       mic: 'Голосовий ввід', micNo: 'Голосовий ввід недоступний у цьому браузері.', micDenied: 'Немає доступу до мікрофона. Дозвольте його в налаштуваннях.', micNone: 'Не почули — спробуйте ще раз.', micFail: 'Не вдалося розпізнати мовлення.' },
     ru: { vOn: 'Голосовые подсказки включены', vMute: 'Выключить голос', vUnmute: 'Включить голос', built: 'Маршрут построен', arrived: 'Вы прибыли', rerouted: 'Маршрут перестроен',
       overV: 'Превышение скорости. Ограничение {n}', slowDown: 'Снизьте скорость', slowTo: 'Снизьте скорость до {n}', limAhead: 'Впереди ограничение {n}', limN: 'Ограничение {n}', slow: 'медленно',
-      k_cam: 'Камера контроля скорости', k_rail: 'Железнодорожный переезд', k_works: 'Дорожные работы', k_hazard: 'Опасность на дороге', k_accident: 'ДТП впереди', k_school: 'Осторожно, дети', k_bump: 'Искусственная неровность',
+      k_cam: 'Камера контроля скорости', k_phantom: 'Возможен фантомный автомобиль', phantomSub: 'Повысьте внимание, не разгоняйтесь', k_rail: 'Железнодорожный переезд', k_works: 'Дорожные работы', k_hazard: 'Опасность на дороге', k_accident: 'ДТП впереди', k_school: 'Осторожно, дети', k_bump: 'Искусственная неровность',
       k_curveL: 'Опасный поворот налево', k_curveR: 'Опасный поворот направо', k_stop: 'Знак STOP — остановитесь', k_lights: 'Светофор', k_limit: 'Ограничение скорости',
       mic: 'Голосовой ввод', micNo: 'Голосовой ввод недоступен в этом браузере.', micDenied: 'Нет доступа к микрофону. Разрешите его в настройках.', micNone: 'Не расслышали — попробуйте ещё раз.', micFail: 'Не удалось распознать речь.' },
     en: { vOn: 'Voice guidance on', vMute: 'Mute voice', vUnmute: 'Unmute voice', built: 'Route ready', arrived: 'You have arrived', rerouted: 'Route recalculated',
       overV: 'You are speeding. Limit {n}', slowDown: 'Slow down', slowTo: 'Slow down to {n}', limAhead: 'Speed limit {n} ahead', limN: 'Limit {n}', slow: 'slow',
-      k_cam: 'Speed camera', k_rail: 'Railway crossing', k_works: 'Roadworks', k_hazard: 'Road hazard', k_accident: 'Accident ahead', k_school: 'Caution, children', k_bump: 'Speed bump',
+      k_cam: 'Speed camera', k_phantom: 'Possible phantom patrol car', phantomSub: 'Stay alert, keep speed down', k_rail: 'Railway crossing', k_works: 'Roadworks', k_hazard: 'Road hazard', k_accident: 'Accident ahead', k_school: 'Caution, children', k_bump: 'Speed bump',
       k_curveL: 'Sharp bend to the left', k_curveR: 'Sharp bend to the right', k_stop: 'STOP sign — stop', k_lights: 'Traffic lights', k_limit: 'Speed limit',
       mic: 'Voice input', micNo: 'Voice input is not available in this browser.', micDenied: 'No microphone access. Allow it in settings.', micNone: 'Didn’t catch that — try again.', micFail: 'Could not recognise speech.' }
   };
@@ -619,7 +619,8 @@
         curveL: ['{d} опасный поворот налево', '{d} крутой левый поворот'],
         curveR: ['{d} опасный поворот направо', '{d} крутой правый поворот'],
         stop: ['{d} знак STOP, остановись', '{d} STOP — остановись, {a}'],
-        lights: ["{d} светофор","{d} светофор впереди — помигаем друг другу","{d} впереди светофор, ловим зелёный","{d} светофор, будь готов притормозить"]
+        lights: ["{d} светофор","{d} светофор впереди — помигаем друг другу","{d} впереди светофор, ловим зелёный","{d} светофор, будь готов притормозить"],
+        phantom: ["{d} возможное место стоянки фантомного автомобиля. Повысь внимание и сильно не разгоняйся", "{d} здесь может стоять фантомный автомобиль. Будь внимательнее и не разгоняйся"]
       },
       limN: 'ограничение {n}'
     },
@@ -660,7 +661,8 @@
         curveL: ['{d} небезпечний поворот ліворуч', '{d} крутий лівий поворот'],
         curveR: ['{d} небезпечний поворот праворуч', '{d} крутий правий поворот'],
         stop: ['{d} знак STOP, зупинися', '{d} STOP — зупинися, {a}'],
-        lights: ['{d} світлофор', '{d} світлофор попереду']
+        lights: ['{d} світлофор', '{d} світлофор попереду'],
+        phantom: ['{d} можливе місце стоянки фантомного автомобіля. Підвищ увагу та сильно не розганяйся', '{d} тут може стояти фантомний автомобіль. Будь уважнішим і не розганяйся']
       },
       limN: 'обмеження {n}'
     },
@@ -701,7 +703,8 @@
         curveL: ['{d}, sharp bend to the left', '{d}, tight left bend'],
         curveR: ['{d}, sharp bend to the right', '{d}, tight right bend'],
         stop: ['{d}, STOP sign, come to a stop', '{d}, STOP — full stop, {a}'],
-        lights: ['{d}, traffic lights ahead', '{d}, traffic lights']
+        lights: ['{d}, traffic lights ahead', '{d}, traffic lights'],
+        phantom: ['{d}, possible phantom patrol car spot. Stay alert and keep your speed down', '{d}, watch out, possible phantom patrol car ahead. Keep your speed down']
       },
       limN: 'limit {n}'
     }
@@ -873,7 +876,7 @@
     if (EA.man[lang]) return Promise.resolve(EA.man[lang]);
     if (lang !== 'ru' && lang !== 'uk') return Promise.resolve(null); /* t765u: recorded clips only for RU/UK; EN uses speechSynthesis */
     if (EA.manP[lang]) return EA.manP[lang];
-    EA.manP[lang] = fetch('a/voice/' + lang + '/manifest.json?v=' + (lang === 'ru' ? 't784u' : 't764u')).then(function (r) {
+    EA.manP[lang] = fetch('a/voice/' + lang + '/manifest.json?v=t920u').then(function (r) {
       if (!r.ok) throw new Error('manifest');
       return r.json();
     }).then(function (j) { EA.man[lang] = (j && j.clips) || {}; EA.manV[lang] = (j && j.v) || ''; return EA.man[lang]; }, function () { EA.manP[lang] = null; return null; });
@@ -1201,6 +1204,7 @@
     ovWin = { to: 0, busy: false, gen: ovWin.gen + 1 };
     buildItems(0, Math.min(nav.total, 12000)); // curves right away, OSM data follows
     injectUaCams();
+    injectPhantomSpots();
     renderTraffic(); renderSigns();
     loadWindow(0);
     incidents();
@@ -1587,6 +1591,30 @@
     }
   }
 
+  /* t920u: possible phantom patrol car spots — shown & announced ONLY during active navigation */
+  var PHANTOM_SPOTS = [
+    { id: 'phantom0', lat: 46.52706, lon: 30.728758 }
+  ];
+  function injectPhantomSpots() {
+    if (!nav || !nav.coords || !nav.coords.length) return;
+    var added = false;
+    for (var j = 0; j < PHANTOM_SPOTS.length; j++) {
+      var sp = PHANTOM_SPOTS[j];
+      var pr = projRoute({ lat: sp.lat, lon: sp.lon });
+      if (pr.d > 85) continue;
+      var dup = false;
+      for (var k = 0; k < items.length; k++) {
+        if (items[k].id === sp.id) { dup = true; break; }
+      }
+      if (dup) continue;
+      items.push({ id: sp.id, kind: 'phantom', v: 0, along: pr.along, lat: sp.lat, lon: sp.lon });
+      added = true;
+    }
+    if (added) {
+      items.sort(function (x, y) { return x.along - y.along; });
+    }
+  }
+
   /* live accidents: no free keyless feed covers Ukraine. A provider can be plugged in later:
      window.__ewNavIncidents = function (bbox) { return Promise<[{lat, lon, kind:'accident'|'hazard', text}]> } */
   function incidents() {
@@ -1718,6 +1746,53 @@
       g.shadowColor = 'transparent';
       triPath(g, cx, ty2, R2, false); g.fillStyle = RED; g.strokeStyle = RED; g.lineWidth = s * 0.07; g.fill(); g.stroke();
       triPath(g, cx, ty2, R2 * 0.62, false); g.fillStyle = '#fff'; g.fill();
+    } else if (kind === 'phantom') {
+      /* t920u: high-contrast phantom patrol car warning sign (dark navy plate, red-blue beacon, car silhouette + radar arcs) */
+      var ph = s * 0.98, px0 = cx - ph / 2, py0 = cy - ph / 2;
+      g.fillStyle = '#fff';
+      g.beginPath(); g.roundRect ? g.roundRect(px0, py0, ph, ph, s * 0.16) : g.rect(px0, py0, ph, ph); g.fill();
+      g.shadowColor = 'transparent';
+      var pbg = g.createLinearGradient(0, py0, 0, py0 + ph);
+      pbg.addColorStop(0, '#1a2540'); pbg.addColorStop(1, '#0c1222');
+      g.fillStyle = pbg;
+      g.beginPath(); g.roundRect ? g.roundRect(px0 + s * 0.055, py0 + s * 0.055, ph - s * 0.11, ph - s * 0.11, s * 0.12) : g.rect(px0 + s * 0.055, py0 + s * 0.055, ph - s * 0.11, ph - s * 0.11); g.fill();
+      /* red/blue warning top rim */
+      g.lineWidth = s * 0.055; g.lineCap = 'round';
+      g.strokeStyle = '#ff334b';
+      g.beginPath(); g.moveTo(cx - s * 0.28, py0 + s * 0.13); g.lineTo(cx - s * 0.03, py0 + s * 0.13); g.stroke();
+      g.strokeStyle = '#2e90ff';
+      g.beginPath(); g.moveTo(cx + s * 0.03, py0 + s * 0.13); g.lineTo(cx + s * 0.28, py0 + s * 0.13); g.stroke();
+      /* radar waves above roof */
+      g.strokeStyle = 'rgba(255,214,10,.92)'; g.lineWidth = s * 0.045;
+      g.beginPath(); g.arc(cx, cy - s * 0.02, s * 0.21, -Math.PI * 0.78, -Math.PI * 0.22); g.stroke();
+      g.beginPath(); g.arc(cx, cy - s * 0.02, s * 0.30, -Math.PI * 0.74, -Math.PI * 0.26); g.stroke();
+      /* red-blue roof beacon */
+      g.fillStyle = '#ff334b'; g.fillRect(cx - s * 0.09, cy - s * 0.10, s * 0.09, s * 0.06);
+      g.fillStyle = '#2e90ff'; g.fillRect(cx, cy - s * 0.10, s * 0.09, s * 0.06);
+      /* sleek car front silhouette */
+      g.fillStyle = '#ffffff';
+      g.beginPath();
+      g.moveTo(cx - s * 0.22, cy + s * 0.05);
+      g.lineTo(cx - s * 0.16, cy - s * 0.05);
+      g.lineTo(cx + s * 0.16, cy - s * 0.05);
+      g.lineTo(cx + s * 0.22, cy + s * 0.05);
+      g.closePath(); g.fill();
+      g.beginPath(); g.roundRect ? g.roundRect(cx - s * 0.28, cy + s * 0.04, s * 0.56, s * 0.19, s * 0.06) : g.rect(cx - s * 0.28, cy + s * 0.04, s * 0.56, s * 0.19); g.fill();
+      /* dark windshield */
+      g.fillStyle = '#18243e';
+      g.beginPath();
+      g.moveTo(cx - s * 0.16, cy + s * 0.04);
+      g.lineTo(cx - s * 0.12, cy - s * 0.03);
+      g.lineTo(cx + s * 0.12, cy - s * 0.03);
+      g.lineTo(cx + s * 0.16, cy + s * 0.04);
+      g.closePath(); g.fill();
+      /* headlights */
+      g.fillStyle = '#ffd60a';
+      g.beginPath(); g.arc(cx - s * 0.19, cy + s * 0.12, s * 0.045, 0, Math.PI * 2); g.arc(cx + s * 0.19, cy + s * 0.12, s * 0.045, 0, Math.PI * 2); g.fill();
+      /* wheels */
+      g.fillStyle = '#cfd6e4';
+      g.fillRect(cx - s * 0.24, cy + s * 0.22, s * 0.10, s * 0.07);
+      g.fillRect(cx + s * 0.14, cy + s * 0.22, s * 0.10, s * 0.07);
     } else if (kind === 'ped' || kind === 'cam' || kind === 'oneway') {
       var h = s * 0.96, x0 = cx - h / 2, y0 = cy - h / 2;
       g.fillStyle = '#fff'; g.beginPath(); g.roundRect ? g.roundRect(x0, y0, h, h, s * 0.12) : g.rect(x0, y0, h, h); g.fill();
@@ -1788,7 +1863,7 @@
   function iconId(it) { return 'ews-' + it.kind + (it.kind === 'limit' ? '-' + it.v : (it.kind === 'cam' && it.v) ? '-' + it.v : it.kind === 'curve' ? '-' + it.dir : ''); }
   function ensureIcon(id, it) {
     if (!map || map.hasImage(id)) return;
-    var cv = signCanvas(it.kind, it.v, it.dir, { size: it.kind === 'cam' ? 26 : 22 });
+    var cv = signCanvas(it.kind, it.v, it.dir, { size: (it.kind === 'cam' || it.kind === 'phantom') ? 27 : 22 });
     var g = cv.getContext('2d');
     try { map.addImage(id, g.getImageData(0, 0, cv.width, cv.height), { pixelRatio: 3 }); } catch (e) {}
   }
@@ -1797,14 +1872,24 @@
   var SRC_TR = 'ew-nav-traffic';
   /* t843u: show traffic lights on the primary route sign layer from zoom 11.5+ */
   var LOWK = { ped: 1, yield: 1, bump: 1, oneway: 1, noover: 1 };
-  var PRI = { accident: 9, cam: 8, rail: 8, lights: 7, school: 7, works: 7, hazard: 7, curve: 6, stop: 6, limit: 5, bump: 4, yield: 3, noover: 2, oneway: 2, ped: 1 };
+  var PRI = { phantom: 9, accident: 9, cam: 8, rail: 8, lights: 7, school: 7, works: 7, hazard: 7, curve: 6, stop: 6, limit: 5, bump: 4, yield: 3, noover: 2, oneway: 2, ped: 1 };
   function renderSigns() {
     if (!map) return;
     var fs = [];
-    if (nav && routeOn) items.forEach(function (it) {
-      var id = iconId(it); ensureIcon(id, it);
-      fs.push({ type: 'Feature', properties: { icon: id, lo: LOWK[it.kind] ? 1 : 0, cam: it.kind === 'cam' ? 1 : 0, pri: 10 - (PRI[it.kind] || 1) }, geometry: { type: 'Point', coordinates: [it.lon, it.lat] } });
-    });
+    if (nav && routeOn) {
+      var seenPh = {};
+      items.forEach(function (it) {
+        if (it.kind === 'phantom') seenPh[it.id] = 1;
+        var id = iconId(it); ensureIcon(id, it);
+        fs.push({ type: 'Feature', properties: { icon: id, lo: LOWK[it.kind] ? 1 : 0, cam: (it.kind === 'cam' || it.kind === 'phantom') ? 1 : 0, pri: 10 - (PRI[it.kind] || 1) }, geometry: { type: 'Point', coordinates: [it.lon, it.lat] } });
+      });
+      PHANTOM_SPOTS.forEach(function (sp) {
+        if (seenPh[sp.id]) return;
+        var pit = { id: sp.id, kind: 'phantom', v: 0, lat: sp.lat, lon: sp.lon };
+        var pid = iconId(pit); ensureIcon(pid, pit);
+        fs.push({ type: 'Feature', properties: { icon: pid, lo: 0, cam: 1, pri: 1 }, geometry: { type: 'Point', coordinates: [sp.lon, sp.lat] } });
+      });
+    }
     var data = { type: 'FeatureCollection', features: fs };
     try {
       if (map.getSource(SRC_SG)) map.getSource(SRC_SG).setData(data);
@@ -2106,10 +2191,11 @@
   function paintSummary() {
     if (!ui.sum) return;
     if (!nav || !routeOn) { ui.sum.style.display = 'none'; return; }
-    var sk = slowKm(), cams = 0, hz = 0;
-    items.forEach(function (it) { if (it.along < progM) return; if (it.kind === 'cam') cams++; else if (/works|hazard|accident|rail/.test(it.kind)) hz++; });
+    var sk = slowKm(), cams = 0, ph = 0, hz = 0;
+    items.forEach(function (it) { if (it.along < progM) return; if (it.kind === 'cam') cams++; else if (it.kind === 'phantom') ph++; else if (/works|hazard|accident|rail/.test(it.kind)) hz++; });
     var h = '';
     if (sk >= 150) h += '<span><i style="background:#ff7a1a"></i>' + fmtDist(sk) + ' ' + t('slow') + '</span>';
+    if (ph) h += '<span><img alt="" src="' + iconURL('phantom') + '">' + ph + '</span>';
     if (cams) h += '<span><img alt="" src="' + iconURL('cam') + '">' + cams + '</span>';
     if (hz) h += '<span><img alt="" src="' + iconURL('hazard') + '">' + hz + '</span>';
     ui.sum.innerHTML = h;
@@ -2199,8 +2285,9 @@
     var tt = it.kind === 'curve' ? t(it.dir === 'l' ? 'k_curveL' : 'k_curveR') : it.kind === 'limit' ? fmt(t('limAhead'), { n: it.v }) : (it.text || t('k_' + it.kind));
     var sub = '', tgt = target(it);
     if (it.kind === 'cam' && (it.v || limitAt(it.along))) sub = fmt(t('limN'), { n: it.v || limitAt(it.along) });
+    if (it.kind === 'phantom') sub = t('phantomSub');
     if (tgt && speedKmh > tgt + 3) sub = fmt(t('slowTo'), { n: tgt });
-    ui.alert.className = 'ewnav-alert notr ' + (/accident|rail|works|hazard|school|curve/.test(it.kind) ? 'danger' : 'warn');
+    ui.alert.className = 'ewnav-alert notr ' + (/phantom|accident|rail|works|hazard|school|curve/.test(it.kind) ? 'danger' : 'warn');
     var src = iconURL(it.kind, it.v, it.dir);
     if (ui.aImg.getAttribute('src') !== src) ui.aImg.setAttribute('src', src);
     ui.aT.textContent = tt;
@@ -2218,7 +2305,7 @@
     if (CAP[it.kind]) return Math.min(CAP[it.kind], limitAt(it.along));
     return 0;
   }
-  var WARN = { accident: [650, 520], cam: [500, 400], rail: [450, 350], works: [500, 400], hazard: [500, 400], school: [350, 260], bump: [220, 160], curve: [400, 320], stop: [180, 140], lights: [160, 0], limit: [450, 380] };
+  var WARN = { phantom: [650, 550], accident: [650, 520], cam: [500, 400], rail: [450, 350], works: [500, 400], hazard: [500, 400], school: [350, 260], bump: [220, 160], curve: [400, 320], stop: [180, 140], lights: [160, 0], limit: [450, 380] };
   var saidKind = {};
   function sayItem(it, d) {
     var tgt = target(it), slow = tgt && speedKmh > tgt + 3, txt;
