@@ -820,56 +820,68 @@
     try { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.lang = LC(); ss.speak(u); vUnlocked = true; } catch (e) {}
   }
 
-  /* ================= t747u: pre-recorded Eve clips (a/voice/<lang>/) =================
-     Clips are concatenable pieces keyed like the phrase tables. Only the active language's manifest
-     is loaded (on the route-start tap); clips load on first use and a few are prefetched after the
-     route starts. Any missing piece -> the existing speechSynthesis path for the whole phrase. */
-  var EA = { ctx: null, man: {}, manV: {}, manP: {}, buf: {}, gen: 0, playing: false, q: [], cur: null, ducked: [] };
-  function eaCtx() {
-    if (EA.ctx) return EA.ctx;
-    var AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return null;
-    try { EA.ctx = new AC(); } catch (e) { EA.ctx = null; }
-    return EA.ctx;
+  /* ================= t917u: iOS-safe HTMLAudioElement Eve clips (a/voice/<lang>/) =================
+     Plays through a single unlocked <audio> element with navigator.audioSession.type = 'playback'
+     so voice guidance works on iPhone even with the Silent switch on, never stalls on suspended
+     AudioContext, and always falls back to speechSynthesis if a clip cannot play. */
+  var EA_SILENT = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+  var EA = { el: null, unlocked: false, man: {}, manV: {}, manP: {}, gen: 0, playing: false, curChat: false, q: [], wd: null, gapTm: null, ducked: [] };
+  function eaAudioSession() {
+    try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) {}
+  }
+  function eaEl() {
+    if (EA.el) return EA.el;
+    try {
+      var a = new Audio();
+      a.preload = 'auto';
+      a.playsInline = true;
+      a.setAttribute('playsinline', '');
+      a.setAttribute('webkit-playsinline', '');
+      EA.el = a;
+    } catch (e) { EA.el = null; }
+    return EA.el;
   }
   function eaUnlock() {
-    var c = eaCtx(); if (!c) return;
+    eaAudioSession();
+    var a = eaEl();
+    if (!a || EA.unlocked || EA.playing) return;
     try {
-      if (c.state !== 'running' && c.resume) c.resume();
-      var b = c.createBuffer(1, 1, 22050), s = c.createBufferSource();
-      s.buffer = b; s.connect(c.destination); s.start(0);
-    } catch (e) {}
+      a.muted = true;
+      a.src = EA_SILENT;
+      var pr = a.play();
+      if (pr && pr.then) {
+        pr.then(function () {
+          try { a.pause(); a.muted = false; } catch (e) {}
+          EA.unlocked = true;
+        }, function () {
+          try { a.muted = false; } catch (e) {}
+        });
+      } else {
+        try { a.pause(); a.muted = false; } catch (e) {}
+        EA.unlocked = true;
+      }
+    } catch (e) { try { a.muted = false; } catch (e2) {} }
   }
+  try {
+    document.addEventListener('pointerdown', eaUnlock, { passive: true, capture: true });
+    document.addEventListener('touchstart', eaUnlock, { passive: true, capture: true });
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) { eaAudioSession(); if (EA.playing && EA.el && EA.el.paused) { EA.playing = false; eaNext(); } }
+    });
+  } catch (e) {}
   function eaManifest(lang) {
     if (EA.man[lang]) return Promise.resolve(EA.man[lang]);
-    if (lang !== 'ru' && lang !== 'uk') return Promise.resolve(null); /* t765u: recorded clips only for RU/UK (Torri Miles); EN uses speechSynthesis */
+    if (lang !== 'ru' && lang !== 'uk') return Promise.resolve(null); /* t765u: recorded clips only for RU/UK; EN uses speechSynthesis */
     if (EA.manP[lang]) return EA.manP[lang];
-    EA.manP[lang] = fetch('a/voice/' + lang + '/manifest.json?v=' + (lang === 'ru' ? 't784u' : 't764u')) /* t774u: RU expanded (Tatyana Voloshina), UK stays t764u */.then(function (r) {
+    EA.manP[lang] = fetch('a/voice/' + lang + '/manifest.json?v=' + (lang === 'ru' ? 't784u' : 't764u')).then(function (r) {
       if (!r.ok) throw new Error('manifest');
       return r.json();
     }).then(function (j) { EA.man[lang] = (j && j.clips) || {}; EA.manV[lang] = (j && j.v) || ''; return EA.man[lang]; }, function () { EA.manP[lang] = null; return null; });
     return EA.manP[lang];
   }
-  function eaBuf(lang, key) {
-    var id = lang + '/' + key;
-    if (EA.buf[id]) return EA.buf[id];
-    var c = eaCtx();
-    EA.buf[id] = eaManifest(lang).then(function (m) {
-      var f = m && m[key];
-      if (!f || !c) throw new Error('noclip');
-      /* t764u: versioned clip URLs (manifest "v") so re-recorded voices never play stale cached audio */
-      return fetch('a/voice/' + lang + '/' + f + (EA.manV[lang] ? '?v=' + EA.manV[lang] : ''));
-    }).then(function (r) {
-      if (!r.ok) throw new Error('clip ' + r.status);
-      return r.arrayBuffer();
-    }).then(function (ab) {
-      return new Promise(function (res, rej) {
-        var p = c.decodeAudioData(ab, res, rej);
-        if (p && p.then) p.then(res, rej);
-      });
-    });
-    EA.buf[id].catch(function () { EA.buf[id] = null; });
-    return EA.buf[id];
+  function eaClipUrl(lang, m, key) {
+    var f = m && m[key];
+    return f ? ('a/voice/' + lang + '/' + f + (EA.manV[lang] ? '?v=' + EA.manV[lang] : '')) : null;
   }
   function eaDuck(on) {
     try {
@@ -882,48 +894,89 @@
       }
     } catch (e) {}
   }
+  function eaClearTimers() {
+    if (EA.wd) { clearTimeout(EA.wd); EA.wd = null; }
+    if (EA.gapTm) { clearTimeout(EA.gapTm); EA.gapTm = null; }
+  }
   function eaStop() {
     EA.gen++;
     EA.q = [];
-    if (EA.cur) { try { EA.cur.stop(); } catch (e) {} EA.cur = null; }
+    eaClearTimers();
+    if (EA.el) {
+      try { EA.el.onended = null; EA.el.onerror = null; EA.el.pause(); } catch (e) {}
+    }
     EA.playing = false; EA.curChat = false;
     eaDuck(false);
   }
   function eaPlaySeq(lang, keys, txt, urgent) {
-    var c = eaCtx();
-    if (!c) { synthSay(txt, urgent); return; }
+    var a = eaEl();
+    if (!a) { synthSay(txt, urgent); return; }
     eaManifest(lang).then(function (m) {
       if (!m) { synthSay(txt, urgent); return; }
-      for (var i = 0; i < keys.length; i++) if (!m[keys[i]]) { synthSay(txt, urgent); return; }
-      return Promise.all(keys.map(function (k) { return eaBuf(lang, k); })).then(function (bufs) {
-        if (!voiceOn) return;
-        if (urgent) eaStop();
-        EA.q.push({ bufs: bufs, txt: txt });
-        eaNext();
-      }, function () { synthSay(txt, urgent); });
+      var urls = [];
+      for (var i = 0; i < keys.length; i++) {
+        var u = eaClipUrl(lang, m, keys[i]);
+        if (!u) { synthSay(txt, urgent); return; }
+        urls.push(u);
+      }
+      if (!voiceOn) return;
+      if (urgent) eaStop();
+      EA.q.push({ urls: urls, txt: txt, urgent: !!urgent });
+      eaNext();
     }, function () { synthSay(txt, urgent); });
   }
   function eaNext() {
     if (EA.playing || !EA.q.length) { if (!EA.q.length && !EA.playing) eaDuck(false); return; }
-    var c = EA.ctx, item = EA.q.shift(), gen = EA.gen;
+    var a = eaEl();
+    if (!a) { var it0 = EA.q.shift(); if (it0 && it0.txt && !it0.chat) synthSay(it0.txt, it0.urgent); eaNext(); return; }
+    var item = EA.q.shift(), gen = EA.gen, idx = 0;
     EA.playing = true; EA.curChat = !!item.chat;
+    eaAudioSession();
     eaDuck(true);
-    try { if (c.state !== 'running' && c.resume) c.resume(); } catch (e) {}
-    var t = c.currentTime + 0.03, last = null;
-    item.bufs.forEach(function (b, i) {
-      var s = c.createBufferSource();
-      s.buffer = b; s.connect(c.destination);
-      s.start(t);
-      t += b.duration + 0.14;
-      last = s;
-      EA.cur = s;
-    });
-    var done = function () {
+    function finish() {
       if (gen !== EA.gen) return;
-      EA.playing = false; EA.cur = null; if (EA.curChat) chat.lastAt = Date.now(); EA.curChat = false;
+      eaClearTimers();
+      a.onended = null; a.onerror = null;
+      EA.playing = false;
+      if (EA.curChat) chat.lastAt = Date.now();
+      EA.curChat = false;
       eaNext();
-    };
-    if (last) last.onended = done; else done();
+    }
+    function fail() {
+      if (gen !== EA.gen) return;
+      eaClearTimers();
+      a.onended = null; a.onerror = null;
+      if (item.txt && !item.chat && voiceOn) synthSay(item.txt, false);
+      EA.playing = false;
+      EA.curChat = false;
+      eaNext();
+    }
+    function playOne() {
+      if (gen !== EA.gen) return;
+      if (!voiceOn) { finish(); return; }
+      if (idx >= item.urls.length) { finish(); return; }
+      eaClearTimers();
+      a.muted = false;
+      a.volume = 1;
+      a.src = item.urls[idx++];
+      a.onended = function () {
+        if (gen !== EA.gen) return;
+        eaClearTimers();
+        if (idx < item.urls.length) EA.gapTm = setTimeout(playOne, 110);
+        else finish();
+      };
+      a.onerror = fail;
+      EA.wd = setTimeout(finish, 15000);
+      try {
+        var pr = a.play();
+        if (pr && pr.then) {
+          pr.then(function () { EA.unlocked = true; }, fail);
+        } else {
+          EA.unlocked = true;
+        }
+      } catch (e) { fail(); }
+    }
+    playOne();
   }
   function eaPrefetch() {
     var lang = L();
@@ -931,7 +984,8 @@
       if (!m) return;
       function nextIdx(k) { var st = eveBags[lang + ':' + k]; return (st && st.b && st.b.length) ? st.b[st.b.length - 1] : 0; }
       ['pre0_d300', 'built_' + nextIdx('built'), 'arrive_' + nextIdx('arrive'), 'reroute_' + nextIdx('reroute')].forEach(function (k) {
-        if (m[k]) eaBuf(lang, k).catch(function () {});
+        var u = eaClipUrl(lang, m, k);
+        if (u) fetch(u).catch(function () {});
       });
     });
   }
@@ -973,18 +1027,19 @@
     if (!chat.lastAt) chat.lastAt = now; /* first quip ~45–75 s into the drive */
     if (chat.busy || now - Math.max(chat.lastAt, chat.navAt + 15000) < chat.nextGap) return;
     if (!chatQuiet()) return;
-    var lang = 'ru', c = eaCtx(); if (!c) return;
+    var lang = 'ru', a = eaEl(); if (!a) return;
     chat.busy = true;
     eaManifest(lang).then(function (m) {
       if (!m) throw 0;
       var k = chatKey(m); if (!k) throw 0;
+      var u = eaClipUrl(lang, m, k); if (!u) throw 0;
       chat.last = k;
-      return eaBuf(lang, k);
-    }).then(function (b) {
+      return u;
+    }).then(function (u) {
       chat.busy = false;
       if (!chatQuiet()) return; /* something real came up meanwhile — skip, never overlap */
       chat.lastAt = Date.now(); chat.nextGap = chatGap();
-      EA.q.push({ bufs: [b], txt: '', chat: true });
+      EA.q.push({ urls: [u], txt: '', chat: true });
       eaNext();
     }, function () { chat.busy = false; chat.lastAt = Date.now(); chat.nextGap = chatGap(); });
   }
@@ -2326,6 +2381,7 @@
     paintTime();
     followCamera(true);
     try { if (window.__ewNfsArrow && window.__ewNfsArrow.refresh) window.__ewNfsArrow.refresh(); } catch (e) {}
+    if (!preview) navTick();
     setTimeout(railFit, 80);
   }
   function followTick() {
@@ -3389,7 +3445,14 @@
       '.ewnav-q{display:inline-flex!important;align-items:center!important;justify-content:center!important;line-height:1!important;text-align:center!important;padding:0 12px!important;vertical-align:middle!important}',
       '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-tm,.ewnav-time .ewnav-tm{padding-left:0!important}',
       '.ewnav-time:not(:has(.ewnav-go[style*="flex"])){padding:8px 7px!important}',
-      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-tl{padding:8px 8px 8px 7px!important}'
+      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-tl{padding:8px 8px 8px 7px!important}',
+      /* t917u: frameless high-contrast speedometer (no blurred plate) + razor-sharp speed-limit badge */
+      '.ewnav-speedo{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:none!important;box-shadow:none!important;text-shadow:none!important}',
+      '.ewnav-speedo.over{animation:none!important;box-shadow:none!important;background:transparent!important}',
+      '.ewnav-speedo .ewnav-sn{color:#ffffff!important;font-weight:800!important;text-shadow:-1.5px -1.5px 0 rgba(0,0,0,.95),1.5px -1.5px 0 rgba(0,0,0,.95),-1.5px 1.5px 0 rgba(0,0,0,.95),1.5px 1.5px 0 rgba(0,0,0,.95),0 3px 10px rgba(0,0,0,.96),0 0 16px rgba(0,0,0,.85)!important}',
+      '.ewnav-speedo.over .ewnav-sn{animation:ewnavdialn .9s ease-in-out infinite!important;text-shadow:-1.5px -1.5px 0 rgba(0,0,0,.95),1.5px -1.5px 0 rgba(0,0,0,.95),-1.5px 1.5px 0 rgba(0,0,0,.95),1.5px 1.5px 0 rgba(0,0,0,.95),0 0 18px rgba(255,40,40,.85),0 3px 10px rgba(0,0,0,.96)!important}',
+      '.ewnav-speedo .ewnav-su{color:#ffffff!important;font-size:13.5px!important;font-weight:700!important;letter-spacing:.25px!important;text-shadow:-1px -1px 0 rgba(0,0,0,.95),1px -1px 0 rgba(0,0,0,.95),-1px 1px 0 rgba(0,0,0,.95),1px 1px 0 rgba(0,0,0,.95),0 2px 7px rgba(0,0,0,.96)!important}',
+      '.ewnav-speedo .ewnav-lim{width:50px!important;height:50px!important;box-sizing:border-box!important;background:#ffffff!important;border:5.5px solid #e11d24!important;box-shadow:0 0 0 2px #ffffff,0 3px 12px rgba(0,0,0,.82)!important;color:#000000!important;font:900 22px/39px "Arial Narrow","Roboto Condensed","Helvetica Neue",Arial,sans-serif!important;letter-spacing:-.5px!important;text-shadow:none!important;-webkit-font-smoothing:antialiased!important}'
     ].join('');
     document.head.appendChild(s);
   }
