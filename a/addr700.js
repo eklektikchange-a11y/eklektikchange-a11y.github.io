@@ -575,7 +575,10 @@
     }
   }
 
+  var geomSeq = 0;
+
   function geomOfStreet(it, onPart) {
+    var mySeq = ++geomSeq;
     var base = (it.geom && (it.geom.type === "LineString" || it.geom.type === "MultiLineString")) ? it.geom : null;
     if (base && onPart) onPart(base);
     var coordsOf = function (g) {
@@ -589,20 +592,48 @@
     var lg = lang();
     var al = lg === "en" ? "en,uk" : lg === "uk" ? "uk,ru" : "ru,uk";
     var vb = (isFinite(it.lat) && isFinite(it.lon))
-      ? "&viewbox=" + [(it.lon - 0.12).toFixed(4), (it.lat + 0.08).toFixed(4), (it.lon + 0.12).toFixed(4), (it.lat - 0.08).toFixed(4)].join(",") + "&bounded=1"
+      ? "&viewbox=" + [(it.lon - 0.25).toFixed(4), (it.lat + 0.18).toFixed(4), (it.lon + 0.25).toFixed(4), (it.lat - 0.18).toFixed(4)].join(",") + "&bounded=1"
       : "";
-    var url = "https://nominatim.openstreetmap.org/search?format=jsonv2&polygon_geojson=1&dedupe=0&limit=40&countrycodes=ua&accept-language=" +
+    var baseUrl = "https://nominatim.openstreetmap.org/search?format=jsonv2&polygon_geojson=1&dedupe=0&limit=50&accept-language=" +
       encodeURIComponent(al) + vb + "&q=" + encodeURIComponent(streetQ);
-    return fetchJson(url).then(function (arr) {
-      var segs = [];
-      (arr || []).forEach(function (r) {
-        if ((r.category || r.class) !== "highway") return;
-        if (isFinite(it.lat) && isFinite(it.lon) && distKm(+r.lat, +r.lon, it.lat, it.lon) > 8) return;
-        segs = segs.concat(coordsOf(r.geojson));
+
+    var segs = coordsOf(base).slice();
+    var seenIds = {};
+    var excl = [];
+    var MAX_PAGES = 6;
+
+    function step(page) {
+      if (mySeq !== geomSeq) return Promise.resolve(null);
+      var url = baseUrl + (excl.length ? "&exclude_place_ids=" + excl.join(",") : "");
+      return fetchJson(url).then(function (arr) {
+        if (mySeq !== geomSeq) return null;
+        if (!Array.isArray(arr) || !arr.length) {
+          return segs.length ? { type: "MultiLineString", coordinates: segs } : base;
+        }
+        var added = 0;
+        arr.forEach(function (r) {
+          var pid = r && r.place_id != null ? String(r.place_id) : "";
+          if (pid && !seenIds[pid]) {
+            seenIds[pid] = 1;
+            excl.push(pid);
+          }
+          if ((r.category || r.class) !== "highway") return;
+          if (isFinite(it.lat) && isFinite(it.lon) && distKm(+r.lat, +r.lon, it.lat, it.lon) > 25) return;
+          var cs = coordsOf(r.geojson);
+          if (cs.length) {
+            segs = segs.concat(cs);
+            added += cs.length;
+          }
+        });
+        var cur = segs.length ? { type: "MultiLineString", coordinates: segs } : base;
+        if (added && onPart && cur) onPart(cur);
+        if (arr.length < 40 || page + 1 >= MAX_PAGES) return cur;
+        return step(page + 1);
+      }).catch(function () {
+        return segs.length ? { type: "MultiLineString", coordinates: segs } : base;
       });
-      if (!segs.length) return base;
-      return { type: "MultiLineString", coordinates: segs };
-    }).catch(function () { return base; });
+    }
+    return step(0);
   }
 
   function select(it) {
