@@ -506,7 +506,17 @@
         var src = m.getSource("ew-addr-hl");
         if (!src) return;
         if (!geomWanted) src.setData(emptyFc());
-        else src.setData({ type: "FeatureCollection", features: [{ type: "Feature", properties: {}, geometry: geomWanted }] });
+        else if (geomWanted.type === "MultiLineString" && Array.isArray(geomWanted.coordinates)) {
+          src.setData({
+            type: "FeatureCollection",
+            features: geomWanted.coordinates.map(function (coords) {
+              return { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: coords } };
+            })
+          });
+        } else {
+          src.setData({ type: "FeatureCollection", features: [{ type: "Feature", properties: {}, geometry: geomWanted }] });
+        }
+        try { if (m.getLayer("ew-addr-hl-line")) m.moveLayer("ew-addr-hl-line"); } catch (e) {}
       } catch (e) {}
     };
     apply();
@@ -587,53 +597,121 @@
       if (g.type === "MultiLineString" && g.coordinates) return g.coordinates.filter(function (c) { return c && c.length >= 2; });
       return [];
     };
-    var streetQ = [it.street || it.title, it.city].filter(Boolean).join(", ");
-    if (!streetQ) return Promise.resolve(base);
+    var rawName = String(it.street || it.title || "").trim();
+    if (!rawName) return Promise.resolve(base);
+    var streetQ = [rawName, it.city].filter(Boolean).join(", ");
     var lg = lang();
     var al = lg === "en" ? "en,uk" : lg === "uk" ? "uk,ru" : "ru,uk";
     var vb = (isFinite(it.lat) && isFinite(it.lon))
-      ? "&viewbox=" + [(it.lon - 0.25).toFixed(4), (it.lat + 0.18).toFixed(4), (it.lon + 0.25).toFixed(4), (it.lat - 0.18).toFixed(4)].join(",") + "&bounded=1"
+      ? "&viewbox=" + [(it.lon - 0.22).toFixed(4), (it.lat + 0.16).toFixed(4), (it.lon + 0.22).toFixed(4), (it.lat - 0.16).toFixed(4)].join(",") + "&bounded=1"
       : "";
-    var baseUrl = "https://nominatim.openstreetmap.org/search?format=jsonv2&polygon_geojson=1&dedupe=0&limit=50&accept-language=" +
-      encodeURIComponent(al) + vb + "&q=" + encodeURIComponent(streetQ);
 
     var segs = coordsOf(base).slice();
-    var seenIds = {};
-    var excl = [];
-    var MAX_PAGES = 6;
-
-    function step(page) {
-      if (mySeq !== streetFetchSeq) return Promise.resolve(null);
-      var url = baseUrl + (excl.length ? "&exclude_place_ids=" + excl.join(",") : "");
-      return fetchJson(url).then(function (arr) {
-        if (mySeq !== streetFetchSeq) return null;
-        if (!Array.isArray(arr) || !arr.length) {
-          return segs.length ? { type: "MultiLineString", coordinates: segs } : base;
-        }
-        var added = 0;
-        arr.forEach(function (r) {
-          var pid = r && r.place_id != null ? String(r.place_id) : "";
-          if (pid && !seenIds[pid]) {
-            seenIds[pid] = 1;
-            excl.push(pid);
-          }
-          if ((r.category || r.class) !== "highway") return;
-          if (isFinite(it.lat) && isFinite(it.lon) && distKm(+r.lat, +r.lon, it.lat, it.lon) > 25) return;
-          var cs = coordsOf(r.geojson);
-          if (cs.length) {
-            segs = segs.concat(cs);
-            added += cs.length;
-          }
+    var segKeys = {};
+    segs.forEach(function (c) {
+      segKeys[c[0][0].toFixed(5) + "," + c[0][1].toFixed(5) + ":" + c[c.length - 1][0].toFixed(5) + "," + c[c.length - 1][1].toFixed(5)] = 1;
+    });
+    function addSegs(list) {
+      var added = 0;
+      (list || []).forEach(function (c) {
+        if (!c || c.length < 2) return;
+        var k = c[0][0].toFixed(5) + "," + c[0][1].toFixed(5) + ":" + c[c.length - 1][0].toFixed(5) + "," + c[c.length - 1][1].toFixed(5);
+        if (segKeys[k]) return;
+        segKeys[k] = 1;
+        segs.push(c);
+        added++;
+      });
+      return added;
+    }
+    function emit() {
+      var cur = segs.length ? { type: "MultiLineString", coordinates: segs.slice() } : base;
+      if (onPart && cur && mySeq === streetFetchSeq) onPart(cur);
+      return cur;
+    }
+    function waitMs(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
+    function fetchRetry(url, tries) {
+      return fetchJson(url, undefined, 9000).catch(function () {
+        if (mySeq !== streetFetchSeq || tries <= 1) return null;
+        return waitMs(1150).then(function () {
+          if (mySeq !== streetFetchSeq) return null;
+          return fetchRetry(url, tries - 1);
         });
-        var cur = segs.length ? { type: "MultiLineString", coordinates: segs } : base;
-        if (added && onPart && cur) onPart(cur);
-        if (arr.length < 40 || page + 1 >= MAX_PAGES) return cur;
-        return step(page + 1);
-      }).catch(function () {
-        return segs.length ? { type: "MultiLineString", coordinates: segs } : base;
       });
     }
-    return step(0);
+
+    // Non-blocking Overpass backup (Unicode-safe street core extraction)
+    if (isFinite(it.lat) && isFinite(it.lon)) {
+      var core = rawName
+        .replace(/(?:^|[\s.,])(?:вулиця|улица|вул\.?|ул\.?|провулок|переулок|пров\.?|пер\.?|проспект|просп\.?|пр-т|бульвар|бульв\.?|площа|площадь|пл\.?|дорога|шосе|шоссе|набережна|набережная|спуск|узвіз|street|st\.?|avenue|ave\.?|road|rd\.?|blvd\.?)(?=$|[\s.,])/gi, " ")
+        .replace(/[.*+?^${}()|[\]\\"']/g, "")
+        .replace(/\s+/g, " ").trim();
+      if (core.length >= 3) {
+        var bbox = [(it.lat - 0.10).toFixed(4), (it.lon - 0.14).toFixed(4), (it.lat + 0.10).toFixed(4), (it.lon + 0.14).toFixed(4)].join(",");
+        var ovQ = '[out:json][timeout:10];way["highway"]["name"~"' + core + '",i](' + bbox + ');out geom;';
+        fetch("https://overpass-api.de/api/interpreter", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+          body: "data=" + encodeURIComponent(ovQ)
+        }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+          if (mySeq !== streetFetchSeq || !j || !Array.isArray(j.elements)) return;
+          var ovSegs = [];
+          j.elements.forEach(function (el) {
+            if (el.type === "way" && Array.isArray(el.geometry) && el.geometry.length >= 2) {
+              ovSegs.push(el.geometry.map(function (pt) { return [pt.lon, pt.lat]; }));
+            }
+          });
+          if (addSegs(ovSegs)) emit();
+        }).catch(function () {});
+      }
+    }
+
+    function runNom(qStr) {
+      var baseUrl = "https://nominatim.openstreetmap.org/search?format=jsonv2&polygon_geojson=1&dedupe=0&limit=50&accept-language=" +
+        encodeURIComponent(al) + vb + "&q=" + encodeURIComponent(qStr);
+      var seenIds = {};
+      var excl = [];
+      var MAX_PAGES = 6;
+      var totalGot = 0;
+
+      function step(page) {
+        if (mySeq !== streetFetchSeq) return Promise.resolve(totalGot);
+        var url = baseUrl + (excl.length ? "&exclude_place_ids=" + excl.join(",") : "");
+        return fetchRetry(url, 3).then(function (arr) {
+          if (mySeq !== streetFetchSeq || !Array.isArray(arr) || !arr.length) return totalGot;
+          var batch = [];
+          arr.forEach(function (r) {
+            var pid = r && r.place_id != null ? String(r.place_id) : "";
+            if (pid && !seenIds[pid]) { seenIds[pid] = 1; excl.push(pid); }
+            if ((r.category || r.class) !== "highway") return;
+            if (isFinite(it.lat) && isFinite(it.lon) && distKm(+r.lat, +r.lon, it.lat, it.lon) > 25) return;
+            coordsOf(r.geojson).forEach(function (c) { batch.push(c); });
+          });
+          var added = addSegs(batch);
+          totalGot += batch.length;
+          if (added) emit();
+          if (arr.length < 40 || page + 1 >= MAX_PAGES) return totalGot;
+          return waitMs(1100).then(function () { return step(page + 1); });
+        });
+      }
+      return step(0);
+    }
+
+    // Small initial pause so Nominatim does not 429 right after the autocomplete query
+    return waitMs(400).then(function () {
+      if (mySeq !== streetFetchSeq) return null;
+      return runNom(streetQ);
+    }).then(function (cnt) {
+      if (mySeq !== streetFetchSeq) return null;
+      if (cnt <= 1 && vb && streetQ !== rawName) {
+        return waitMs(1100).then(function () { return runNom(rawName); });
+      }
+      return cnt;
+    }).then(function () {
+      if (mySeq !== streetFetchSeq) return null;
+      return emit();
+    }).catch(function () {
+      return emit();
+    });
   }
 
   function select(it) {
