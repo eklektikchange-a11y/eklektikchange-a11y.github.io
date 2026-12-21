@@ -96,9 +96,10 @@
       ".ew-iss-vert b.on{background:rgba(180,220,255,0.28);border-color:rgba(210,235,255,0.52);box-shadow:inset 0 0 0 1px rgba(210,235,255,.35),0 0 12px rgba(140,200,255,.28)}" +
       ".ew-iss-vert b svg{display:block;opacity:.88}" +
       "@media (orientation:landscape){" +
-        ".ew-iss-chip{top:calc(20px + env(safe-area-inset-top,0px));right:calc(66px + env(safe-area-inset-right,0px))}" +
-        ".ew-iss-vert{left:calc(24px + env(safe-area-inset-left,0px));right:auto;bottom:calc(22px + env(safe-area-inset-bottom,0px))}" +
-        ".ew-iss-stick{left:auto;right:calc(24px + env(safe-area-inset-right,0px));bottom:calc(22px + env(safe-area-inset-bottom,0px))}" +
+        ".ew-iss-chip{top:calc(20px + env(safe-area-inset-top,0px));right:64px}" +
+        "body.ew-iss-eva .ew-iss-chip{right:22px}" +
+        ".ew-iss-vert{left:22px;right:auto;bottom:20px}" +
+        ".ew-iss-stick{left:auto;right:22px;bottom:20px}" +
       "}";
     document.head.appendChild(s);
   }
@@ -250,6 +251,7 @@
     ensureControls();
     stick.style.display = on ? "grid" : "none";
     vert.style.display = on ? "flex" : "none";
+    document.body.classList.toggle("ew-iss-eva", !!on);
     if (!on) {
       setInput(0, 0, 0);
       setKnob(0, 0);
