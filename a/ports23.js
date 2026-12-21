@@ -272,7 +272,7 @@ window.__ewAnchorMaker = function (opt) {
       type: 'FeatureCollection',
       features: (data || []).map(function (f) {
         var on = f.id === selId;
-        return { type: 'Feature', properties: { id: f.id, n: mapName(tx(f.sn) || tx(f.n)), on: on ? 1 : 0 }, geometry: { type: 'Point', coordinates: [f.lon, f.lat] } };
+        var lbl = f.id === 'odesa' ? (tx(f.sn) || tx(f.n)) : mapName(tx(f.sn) || tx(f.n)); return { type: 'Feature', properties: { id: f.id, n: lbl, on: on ? 1 : 0 }, geometry: { type: 'Point', coordinates: [f.lon, f.lat] } };
       })
     };
   }
