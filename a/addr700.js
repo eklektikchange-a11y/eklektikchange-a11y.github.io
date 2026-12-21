@@ -575,10 +575,10 @@
     }
   }
 
-  var geomSeq = 0;
+  var streetFetchSeq = 0;
 
   function geomOfStreet(it, onPart) {
-    var mySeq = ++geomSeq;
+    var mySeq = ++streetFetchSeq;
     var base = (it.geom && (it.geom.type === "LineString" || it.geom.type === "MultiLineString")) ? it.geom : null;
     if (base && onPart) onPart(base);
     var coordsOf = function (g) {
@@ -603,10 +603,10 @@
     var MAX_PAGES = 6;
 
     function step(page) {
-      if (mySeq !== geomSeq) return Promise.resolve(null);
+      if (mySeq !== streetFetchSeq) return Promise.resolve(null);
       var url = baseUrl + (excl.length ? "&exclude_place_ids=" + excl.join(",") : "");
       return fetchJson(url).then(function (arr) {
-        if (mySeq !== geomSeq) return null;
+        if (mySeq !== streetFetchSeq) return null;
         if (!Array.isArray(arr) || !arr.length) {
           return segs.length ? { type: "MultiLineString", coordinates: segs } : base;
         }
