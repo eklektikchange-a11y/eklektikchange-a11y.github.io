@@ -1,6 +1,6 @@
 /*! Eklektik World t597u — first-person EVA free-flight around the ISS in astronaut mode. */
 (function () {
-  if (window.__iss23 && window.__iss23._v === "t628u") return;
+  if (window.__iss23 && window.__iss23._v === "t928u") return;
   var ISS = 25544;
   var FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif";
   var opening = false, inspectOn = false, hint = null, chip = null, scanT = 0, srcObs = null;
@@ -50,16 +50,16 @@
       "body.astro-on .sats23-cnt{display:none!important}" +
       ".ew-iss-chip{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));z-index:46;" +
         "pointer-events:auto;display:none;align-items:center;gap:8px;height:48px;min-height:48px;padding:0 16px 0 12px;border-radius:12px;" +
-        "color:#ffe9a8;font:800 14px/1 " + FONT + ";letter-spacing:.06em;" +
-        "background:rgba(12,22,44,0.74);border:1px solid rgba(255,200,60,0.55);" +
-        "backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer;" +
+        "color:#ffe9a8;font:800 14px/1 " + FONT + ";letter-spacing:.06em;text-shadow:0 1px 4px rgba(0,0,0,0.72);" +
+        "background:rgba(12,22,44,0.26);border:1px solid rgba(255,200,60,0.34);" +
+        "backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);cursor:pointer;" +
         "touch-action:manipulation;-webkit-appearance:none;appearance:none}" +
       ".ew-iss-chip i{display:block;width:22px;height:10px;border-radius:1px;background:linear-gradient(90deg,#c9a24a,#ffe9a8 40%,#c9a24a);box-shadow:0 0 8px rgba(255,220,120,.65);flex:none}" +
       ".ew-iss-hint{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:46;" +
-        "pointer-events:none;display:none;max-width:86vw;padding:8px 14px;border-radius:14px;" +
-        "color:#e8eef9;font:600 14px/1.3 " + FONT + ";text-align:center;" +
-        "background:rgba(8,14,32,0.62);border:1px solid rgba(130,170,230,0.22);" +
-        "backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}" +
+        "pointer-events:none;display:none;max-width:88vw;padding:4px 8px;border-radius:0;" +
+        "color:#ffffff;font:700 15px/1.3 " + FONT + ";letter-spacing:.02em;text-align:center;" +
+        "text-shadow:0 1px 3px rgba(0,0,0,0.96),0 2px 12px rgba(0,0,0,0.88),0 0 20px rgba(0,0,0,0.65);" +
+        "background:none;border:none;backdrop-filter:none;-webkit-backdrop-filter:none}" +
       ".ew-iss-stick{position:fixed;left:calc(6px + env(safe-area-inset-left,0px));bottom:calc(26% + env(safe-area-inset-bottom,0px));" +
         "z-index:45;display:none;width:118px;height:118px;border-radius:50%;box-sizing:border-box;padding:0;" +
         "background:rgba(12,22,44,0.42);border:1px solid rgba(130,170,230,0.22);" +
@@ -77,8 +77,8 @@
       ".ew-iss-vert b.on{background:rgba(180,220,255,0.22);box-shadow:inset 0 0 0 1px rgba(200,230,255,.28)}" +
       ".ew-iss-vert b svg{display:block;opacity:.78}" +
       "@media (orientation:landscape){" +
-        ".ew-iss-stick{left:calc(8px + env(safe-area-inset-left,0px));bottom:calc(18% + env(safe-area-inset-bottom,0px))}" +
-        ".ew-iss-vert{left:calc(148px + env(safe-area-inset-left,0px));bottom:calc(14% + env(safe-area-inset-bottom,0px))}" +
+        ".ew-iss-vert{left:calc(10px + env(safe-area-inset-left,0px));right:auto;bottom:calc(10px + env(safe-area-inset-bottom,0px))}" +
+        ".ew-iss-stick{left:auto;right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px))}" +
       "}";
     document.head.appendChild(s);
   }

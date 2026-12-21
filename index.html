@@ -381,19 +381,19 @@ function late(){pf("music-b64");setTimeout(grb,1500);window.__loadTR();setTimeou
 fetch("a/cur-img.json").then(function(r){return r.text()}).then(function(t){var e=document.createElement("script");e.type="application/json";e.id="cur-img";e.text=t;document.body.appendChild(e);window.dispatchEvent(new Event("asset:cur-img"))}).catch(function(){})},400)}
 var TRL=0;window.__loadTR=function(){if(TRL)return;TRL=1;var e=document.createElement("script");e.src="a/tr.js";e.async=true;document.body.appendChild(e)};
 var lg="ru";try{lg=localStorage.getItem("ew_lang")||"ru"}catch(e){}
-var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).concat(["ewpins.js","ewcompass.js","app.js","addr700.js","baikonur23.js","gas23.js","iss23.js","ports23.js","places23.js","nav23.js","nfs-arrow23.js"]);if(lg!="ru")TRL=1;L.forEach(function(f,i){var e=document.createElement("script");e.src="a/"+f+(f==="app.js"?"?v=t927u":f==="addr700.js"?"?v=t926u":(f==="ewpins.js"?"?v=t800u":(f==="tr.js"||f==="ewcompass.js"?"?v=t648u":(f==="iss23.js"?"?v=t666u":(f==="baikonur23.js"?"?v=t558u":(f==="gas23.js"?"?v=t755u":(f==="places23.js"?"?v=t695u":(f==="ports23.js"?"?v=t755u":(f==="nav23.js"?"?v=t925u":(f==="nfs-arrow23.js"?"?v=t904u":""))))))))));e.async=false;if(i==L.length-1)e.onload=e.onerror=after;document.body.appendChild(e)});})();</script><script>window.__ewAstroTap=function(){
+var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).concat(["ewpins.js","ewcompass.js","app.js","addr700.js","baikonur23.js","gas23.js","iss23.js","ports23.js","places23.js","nav23.js","nfs-arrow23.js"]);if(lg!="ru")TRL=1;L.forEach(function(f,i){var e=document.createElement("script");e.src="a/"+f+(f==="app.js"?"?v=t928u":f==="addr700.js"?"?v=t926u":(f==="ewpins.js"?"?v=t800u":(f==="tr.js"||f==="ewcompass.js"?"?v=t648u":(f==="iss23.js"?"?v=t928u":(f==="baikonur23.js"?"?v=t558u":(f==="gas23.js"?"?v=t755u":(f==="places23.js"?"?v=t695u":(f==="ports23.js"?"?v=t755u":(f==="nav23.js"?"?v=t925u":(f==="nfs-arrow23.js"?"?v=t904u":""))))))))));e.async=false;if(i==L.length-1)e.onload=e.onerror=after;document.body.appendChild(e)});})();</script><script>window.__ewAstroTap=function(){
   try{if(window.J&&J.unlock)J.unlock()}catch(e){}
   var go=function(){window.__astro23&&window.__astro23.onHelmet()};
   if(window.__astro23){go();return}
   if(window.__astroLd){window.__astroLd.push(go);return}
   window.__astroLd=[go];
   var s=document.createElement("script");
-  s.src="a/astro23.js?v=t815u";  s.async=true;
+  s.src="a/astro23.js?v=t928u";  s.async=true;
   s.onload=function(){(window.__astroLd||[]).forEach(function(f){f&&f()});window.__astroLd=null};
   s.onerror=function(){window.__astroLd=null};
   document.head.appendChild(s);
 };
-window.__ewBuild='t927u';if('serviceWorker' in navigator){
+window.__ewBuild='t928u';if('serviceWorker' in navigator){
   /* t749u: a new version no longer reloads the page under the user's hands (looked like a crash/restart after every deploy).
      It is used from the next launch; a page left in the background 30+ min reloads on return (never during a route or in space mode). */
   var __ewReloading=false,__ewUpd=false,__ewHidAt=0,__ewChk=0;
