@@ -406,7 +406,7 @@
       ".ew-addr700-msg{padding:10px 12px;color:#9fb3d9;font-size:12.5px}" +
       ".ew-addr-pin{display:flex;flex-direction:column;align-items:center;pointer-events:none}" +
       ".ew-addr-label{max-width:220px;margin-bottom:4px;padding:4px 8px;border-radius:8px;background:rgba(8,14,32,.92);color:#fff;font:600 12px/1.25 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
-      ".ew-addr-pin svg{display:block;filter:drop-shadow(0 6px 6px rgba(0,0,0,.45))}" + ".qs-box[data-coord=\"1\"] .qs-res{display:none!important}";
+      ".ew-addr-pin svg{display:block;filter:drop-shadow(0 6px 6px rgba(0,0,0,.45))}" + ".qs-box[data-coord=\"1\"] .qs-res,.qs-box[data-addr-top=\"1\"] .qs-res{display:none!important}";
     document.head.appendChild(s);
   }
 
@@ -423,7 +423,7 @@
     var isCoordQ = open && !!parseCoords(q);
     try { b.setAttribute("data-coord", isCoordQ ? "1" : "0"); } catch (e) {}
     if (!open || q.length < 3) {
-      if (panel && panel.parentNode) panel.parentNode.removeChild(panel);
+      try { b.setAttribute("data-addr-top", "0"); } catch (e) {} if (panel && panel.parentNode) panel.parentNode.removeChild(panel);
       panel = null;
       return;
     }
@@ -431,7 +431,7 @@
       panel = document.createElement("div");
       panel.className = "ew-addr700 notr";
     }
-    if (panel.parentNode !== b) b.appendChild(panel);
+    var isAddrQ = looksAddress(q);var hasAddrItems = state.q === q && state.items.length > 0;try { b.setAttribute("data-addr-top", (isAddrQ && hasAddrItems) ? "1" : "0"); } catch (e) {}var qr = b.querySelector(".qs-res");if (isAddrQ || hasAddrItems) { if (qr && panel.nextSibling !== qr) b.insertBefore(panel, qr); else if (!qr && panel.parentNode !== b) b.appendChild(panel); }else { if (panel.parentNode !== b) b.appendChild(panel); }
     var lg = lang();
     var html = "";
     panel.setAttribute("data-busy", state.busy && state.q === q ? "1" : "0");
