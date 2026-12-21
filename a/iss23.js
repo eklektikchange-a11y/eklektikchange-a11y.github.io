@@ -71,14 +71,20 @@
         "color:#ffffff;font:700 15px/1.3 " + FONT + ";letter-spacing:.02em;text-align:center;" +
         "text-shadow:0 1px 3px rgba(0,0,0,0.96),0 2px 12px rgba(0,0,0,0.88),0 0 20px rgba(0,0,0,0.65);" +
         "background:none;border:none;backdrop-filter:none;-webkit-backdrop-filter:none}" +
-      ".ew-iss-stick{position:fixed;left:auto;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));" +
-        "z-index:45;display:none;width:116px;height:116px;border-radius:50%;box-sizing:border-box;padding:0;" +
-        "background:rgba(12,22,44,0.38);border:1px solid rgba(150,190,245,0.26);" +
-        "backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);touch-action:none;" +
-        "-webkit-user-select:none;user-select:none;pointer-events:auto}" +
-      ".ew-iss-stick i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;" +
-        "background:rgba(180,220,255,0.30);box-shadow:inset 0 0 0 1px rgba(210,235,255,.38),0 2px 10px rgba(0,0,0,.28);pointer-events:none}" +
-      ".ew-iss-stick:not(.drag) i{transition:transform .14s ease-out}" +
+      ".ew-iss-stick{position:fixed;left:auto;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));" +
+        "z-index:45;display:none;width:146px;height:146px;box-sizing:border-box;padding:0;" +
+        "grid-template-columns:repeat(3,46px);grid-template-rows:repeat(3,46px);gap:4px;" +
+        "background:none;border:none;pointer-events:none;-webkit-user-select:none;user-select:none}" +
+      ".ew-iss-stick b{width:46px;height:46px;display:flex;align-items:center;justify-content:center;border-radius:14px;cursor:pointer;" +
+        "pointer-events:auto;touch-action:none;box-sizing:border-box;" +
+        "background:rgba(12,22,44,0.34);border:1px solid rgba(160,195,245,0.26);" +
+        "backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 4px 14px rgba(0,0,0,0.28)}" +
+      ".ew-iss-stick b.on{background:rgba(180,220,255,0.28);border-color:rgba(210,235,255,0.52);box-shadow:inset 0 0 0 1px rgba(210,235,255,.35),0 0 12px rgba(140,200,255,.28)}" +
+      ".ew-iss-stick b svg{display:block;opacity:.88}" +
+      ".ew-iss-stick b[data-d=f]{grid-column:2;grid-row:1}" +
+      ".ew-iss-stick b[data-d=l]{grid-column:1;grid-row:2}" +
+      ".ew-iss-stick b[data-d=r]{grid-column:3;grid-row:2}" +
+      ".ew-iss-stick b[data-d=b]{grid-column:2;grid-row:3}" +
       ".ew-iss-vert{position:fixed;left:calc(14px + env(safe-area-inset-left,0px));right:auto;bottom:calc(18px + env(safe-area-inset-bottom,0px));" +
         "z-index:45;display:none;width:48px;height:auto;padding:0;box-sizing:border-box;" +
         "flex-direction:column;gap:10px;background:none;border:none;" +
@@ -90,9 +96,9 @@
       ".ew-iss-vert b.on{background:rgba(180,220,255,0.28);border-color:rgba(210,235,255,0.52);box-shadow:inset 0 0 0 1px rgba(210,235,255,.35),0 0 12px rgba(140,200,255,.28)}" +
       ".ew-iss-vert b svg{display:block;opacity:.88}" +
       "@media (orientation:landscape){" +
-        ".ew-iss-chip{top:calc(8px + env(safe-area-inset-top,0px));right:8px}" +
-        ".ew-iss-vert{left:10px;right:auto;bottom:10px}" +
-        ".ew-iss-stick{left:auto;right:10px;bottom:10px}" +
+        ".ew-iss-chip{top:calc(16px + env(safe-area-inset-top,0px));right:16px}" +
+        ".ew-iss-vert{left:16px;right:auto;bottom:16px}" +
+        ".ew-iss-stick{left:auto;right:16px;bottom:16px}" +
       "}";
     document.head.appendChild(s);
   }
@@ -148,52 +154,38 @@
   }
 
   function bindStick(el) {
-    var DEAD = 0.14;
-    function fromEv(e) {
-      var r = el.getBoundingClientRect();
-      var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-      var maxR = Math.max(18, Math.min(r.width, r.height) * 0.40);
-      var rx = (e.clientX - cx) / maxR;
-      var ry = (cy - e.clientY) / maxR;
-      var len = Math.hypot(rx, ry);
-      var vx = rx, vy = ry;
-      if (len > 1) { vx /= len; vy /= len; }
-      setKnob(clamp(vx, -1, 1), clamp(vy, -1, 1));
-      if (len <= DEAD) {
-        setInput(0, 0, null);
-        return;
+    var active = { f: false, b: false, l: false, r: false };
+    function sync() {
+      var nx = (active.r ? 1 : 0) - (active.l ? 1 : 0);
+      var ny = (active.f ? 1 : 0) - (active.b ? 1 : 0);
+      if (nx && ny) { nx *= 0.707; ny *= 0.707; }
+      setInput(nx, ny, null);
+    }
+    var bs = el.querySelectorAll("b[data-d]");
+    for (var i = 0; i < bs.length; i++) (function (btn) {
+      var d = btn.getAttribute("data-d");
+      var pid = -1;
+      function down(e) {
+        try { e.preventDefault(); e.stopPropagation(); } catch (err) {}
+        pid = e.pointerId != null ? e.pointerId : 1;
+        try { btn.setPointerCapture(pid); } catch (err) {}
+        active[d] = true;
+        btn.classList.add("on");
+        sync();
       }
-      var mag = clamp((len - DEAD) / (1 - DEAD), 0, 1);
-      var curved = mag * (0.35 + 0.65 * mag);
-      var nx = (rx / len) * curved;
-      var ny = (ry / len) * curved;
-      setInput(clamp(nx, -1, 1), clamp(ny, -1, 1), null);
-    }
-    function down(e) {
-      try { e.preventDefault(); e.stopPropagation(); } catch (err) {}
-      stickPid = e.pointerId != null ? e.pointerId : 1;
-      el.classList.add("drag");
-      try { el.setPointerCapture(stickPid); } catch (err) {}
-      fromEv(e);
-    }
-    function move(e) {
-      if (stickPid < 0) return;
-      if (e.pointerId != null && e.pointerId !== stickPid) return;
-      fromEv(e);
-    }
-    function up(e) {
-      if (e && stickPid >= 0 && e.pointerId != null && e.pointerId !== stickPid) return;
-      stickPid = -1;
-      el.classList.remove("drag");
-      setInput(0, 0, null);
-      setKnob(0, 0);
-    }
-    el.addEventListener("pointerdown", down);
-    el.addEventListener("pointermove", move);
-    el.addEventListener("pointerup", up);
-    el.addEventListener("pointercancel", up);
-    el.addEventListener("lostpointercapture", up);
-    window.addEventListener("blur", function () { if (stickPid >= 0) up(); });
+      function up(e) {
+        if (e && pid >= 0 && e.pointerId != null && e.pointerId !== pid) return;
+        pid = -1;
+        active[d] = false;
+        btn.classList.remove("on");
+        sync();
+      }
+      btn.addEventListener("pointerdown", down);
+      btn.addEventListener("pointerup", up);
+      btn.addEventListener("pointercancel", up);
+      btn.addEventListener("lostpointercapture", up);
+      window.addEventListener("blur", function () { if (pid >= 0) up(); });
+    })(bs[i]);
   }
 
   function bindVert(el) {
@@ -230,10 +222,18 @@
     if (!stick) {
       stick = document.createElement("div");
       stick.className = "ew-iss-stick notr";
-      stick.setAttribute("role", "slider");
+      stick.setAttribute("role", "group");
       stick.setAttribute("aria-label", "EVA translate");
-      knob = document.createElement("i");
-      stick.appendChild(knob);
+      var arr = function (d) {
+        return '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="' + d +
+          '" stroke="rgba(220,235,255,0.92)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      };
+      stick.innerHTML =
+        '<b data-d="f" aria-label="Forward">' + arr("M4 10l4-4 4 4") + '</b>' +
+        '<b data-d="l" aria-label="Left">' + arr("M10 4L6 8l4 4") + '</b>' +
+        '<b data-d="r" aria-label="Right">' + arr("M6 4l4 4-4 4") + '</b>' +
+        '<b data-d="b" aria-label="Back">' + arr("M4 6l4 4 4-4") + '</b>';
+      knob = null;
       bindStick(stick);
       document.body.appendChild(stick);
     }
@@ -248,7 +248,7 @@
 
   function showControls(on) {
     ensureControls();
-    stick.style.display = on ? "block" : "none";
+    stick.style.display = on ? "grid" : "none";
     vert.style.display = on ? "flex" : "none";
     if (!on) {
       setInput(0, 0, 0);

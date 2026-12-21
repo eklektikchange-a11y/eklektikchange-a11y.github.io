@@ -92,8 +92,8 @@
       ".astro-thrust b.on{background:rgba(180,220,255,0.28);border-color:rgba(210,235,255,0.52);box-shadow:inset 0 0 0 1px rgba(210,235,255,.35),0 0 12px rgba(140,200,255,.28)}" +
       ".astro-thrust b svg{display:block;opacity:.88}" +
       "@media (orientation:landscape){" +
-        ".astro-backwrap{padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px 8px}" +
-        ".astro-thrust{top:auto;transform:none;left:10px;bottom:10px}" +
+        ".astro-backwrap{padding:calc(16px + env(safe-area-inset-top,0px)) 16px 8px 16px}" +
+        ".astro-thrust{top:auto;transform:none;left:16px;bottom:16px}" +
       "}";
     document.head.appendChild(s);
   }
