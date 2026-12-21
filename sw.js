@@ -6,8 +6,9 @@
  * Unversioned files cached before the current version was activated are revalidated (cheap 304) on first use,
  * so in-place replaced files still show up right after a deploy. Range requests (video/audio streaming) go to the network.
  * Nothing is precached beyond the shell (a/voice/** clips are cached lazily on first use only). */
-const CACHE = 'eklektik-world-v23-t921u';
+const CACHE = 'eklektik-world-v23-t925u';
 const RT = 'eklektik-world-rt';
+const TILES = 'eklektik-world-tiles-v1';
 const META = './__ew_meta';
 const SHELL = [
   './',
@@ -35,7 +36,7 @@ const SHELL = [
   './a/iss23.js?v=t666u',
   './a/ports23.js?v=t755u',
   './a/places23.js?v=t695u',
-  './a/nav23.js?v=t920u',
+  './a/nav23.js?v=t925u',
   './a/cams_ua.json?v=t915u',
   './a/nfs-arrow23.js?v=t904u',
   './a/ny23.js?v=t907u',
@@ -99,7 +100,7 @@ self.addEventListener('activate', function (event) {
     const shellPaths = {};
     SHELL.forEach(function (u) { try { const x = new URL(u, self.location.href); shellPaths[x.pathname] = x.search; } catch (e) {} });
     for (const k of keys) {
-      if (k === CACHE || k === RT) continue;
+      if (k === CACHE || k === RT || k === TILES) continue;
       /* one-time move of runtime entries from older per-version caches into RT (unversioned ones get revalidated on first use) */
       if (k.indexOf('eklektik-world-v23-') === 0) {
         try {
@@ -201,12 +202,63 @@ async function cacheFirst(req, url) {
   return fromNet(req);
 }
 
+/* t925u: offline-in-road tile/font/sprite cache (OpenFreeMap + ArcGIS World Imagery) */
+function isCacheableMapAsset(url) {
+  const h = url.hostname.toLowerCase();
+  if (h === 'tiles.openfreemap.org') return true;
+  if (h === 'server.arcgisonline.com' && url.pathname.indexOf('/World_Imagery/MapServer/tile/') >= 0) return true;
+  return false;
+}
+
+let tileTrimBusy = false;
+async function trimTilesCache() {
+  if (tileTrimBusy) return;
+  tileTrimBusy = true;
+  try {
+    const c = await caches.open(TILES);
+    const ks = await c.keys();
+    if (ks.length > 900) {
+      const drop = ks.length - 750;
+      for (let i = 0; i < drop; i++) await c.delete(ks[i]);
+    }
+  } catch (e) {}
+  tileTrimBusy = false;
+}
+
+async function tileFetch(req, url) {
+  const isTileJson = url.hostname.toLowerCase() === 'tiles.openfreemap.org' && url.pathname === '/planet';
+  const c = await caches.open(TILES);
+  if (isTileJson) {
+    try {
+      const res = await fetch(req);
+      if (res && (res.ok || res.type === 'opaque')) c.put(req, res.clone()).catch(function () {});
+      return res;
+    } catch (e) {
+      const hit = await c.match(req);
+      if (hit) return hit;
+      throw e;
+    }
+  }
+  const hit = await c.match(req);
+  if (hit) return hit;
+  const res = await fetch(req);
+  if (res && (res.ok || res.type === 'opaque')) {
+    c.put(req, res.clone()).then(function () { if (Math.random() < 0.04) trimTilesCache(); }).catch(function () {});
+  }
+  return res;
+}
+
 self.addEventListener('fetch', function (event) {
   const req = event.request;
   if (req.method !== 'GET') return;
   if (req.headers.has('range')) return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin) {
+    if (isCacheableMapAsset(url)) {
+      event.respondWith(tileFetch(req, url));
+    }
+    return;
+  }
   if (isLiveData(url)) return;
   const dest = req.destination;
   const isDoc = dest === 'document' || url.pathname.endsWith('/') || url.pathname.endsWith('.html') || url.pathname.endsWith('sw.js');

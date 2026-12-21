@@ -48,17 +48,17 @@
   var T2 = {
     uk: { vOn: 'Голосові підказки увімкнено', vMute: 'Вимкнути голос', vUnmute: 'Увімкнути голос', built: 'Маршрут побудовано', arrived: 'Ви прибули', rerouted: 'Маршрут перебудовано',
       overV: 'Перевищення швидкості. Обмеження {n}', slowDown: 'Знизьте швидкість', slowTo: 'Знизьте швидкість до {n}', limAhead: 'Попереду обмеження {n}', limN: 'Обмеження {n}', slow: 'повільно',
-      k_cam: 'Камера контролю швидкості', k_phantom: 'Можливий фантомний автомобіль', phantomSub: 'Підвищте увагу, не розганяйтеся', k_rail: 'Залізничний переїзд', k_works: 'Дорожні роботи', k_hazard: 'Небезпека на дорозі', k_accident: 'ДТП попереду', k_school: 'Обережно, діти', k_bump: 'Штучна нерівність',
+      k_cam: 'Камера контролю швидкості', k_phantom: 'Можливий фантомний автомобіль', phantomSub: 'Підвищте увагу, не розганяйтеся', offBadge: 'Офлайн · маршрут збережено', offNoNet: 'Немає зв’язку — веду за збереженим маршрутом', k_rail: 'Залізничний переїзд', k_works: 'Дорожні роботи', k_hazard: 'Небезпека на дорозі', k_accident: 'ДТП попереду', k_school: 'Обережно, діти', k_bump: 'Штучна нерівність',
       k_curveL: 'Небезпечний поворот ліворуч', k_curveR: 'Небезпечний поворот праворуч', k_stop: 'Знак STOP — зупиніться', k_lights: 'Світлофор', k_limit: 'Обмеження швидкості',
       mic: 'Голосовий ввід', micNo: 'Голосовий ввід недоступний у цьому браузері.', micDenied: 'Немає доступу до мікрофона. Дозвольте його в налаштуваннях.', micNone: 'Не почули — спробуйте ще раз.', micFail: 'Не вдалося розпізнати мовлення.' },
     ru: { vOn: 'Голосовые подсказки включены', vMute: 'Выключить голос', vUnmute: 'Включить голос', built: 'Маршрут построен', arrived: 'Вы прибыли', rerouted: 'Маршрут перестроен',
       overV: 'Превышение скорости. Ограничение {n}', slowDown: 'Снизьте скорость', slowTo: 'Снизьте скорость до {n}', limAhead: 'Впереди ограничение {n}', limN: 'Ограничение {n}', slow: 'медленно',
-      k_cam: 'Камера контроля скорости', k_phantom: 'Возможен фантомный автомобиль', phantomSub: 'Повысьте внимание, не разгоняйтесь', k_rail: 'Железнодорожный переезд', k_works: 'Дорожные работы', k_hazard: 'Опасность на дороге', k_accident: 'ДТП впереди', k_school: 'Осторожно, дети', k_bump: 'Искусственная неровность',
+      k_cam: 'Камера контроля скорости', k_phantom: 'Возможен фантомный автомобиль', phantomSub: 'Повысьте внимание, не разгоняйтесь', offBadge: 'Офлайн · маршрут сохранён', offNoNet: 'Нет связи — продолжаю по сохранённому маршруту', k_rail: 'Железнодорожный переезд', k_works: 'Дорожные работы', k_hazard: 'Опасность на дороге', k_accident: 'ДТП впереди', k_school: 'Осторожно, дети', k_bump: 'Искусственная неровность',
       k_curveL: 'Опасный поворот налево', k_curveR: 'Опасный поворот направо', k_stop: 'Знак STOP — остановитесь', k_lights: 'Светофор', k_limit: 'Ограничение скорости',
       mic: 'Голосовой ввод', micNo: 'Голосовой ввод недоступен в этом браузере.', micDenied: 'Нет доступа к микрофону. Разрешите его в настройках.', micNone: 'Не расслышали — попробуйте ещё раз.', micFail: 'Не удалось распознать речь.' },
     en: { vOn: 'Voice guidance on', vMute: 'Mute voice', vUnmute: 'Unmute voice', built: 'Route ready', arrived: 'You have arrived', rerouted: 'Route recalculated',
       overV: 'You are speeding. Limit {n}', slowDown: 'Slow down', slowTo: 'Slow down to {n}', limAhead: 'Speed limit {n} ahead', limN: 'Limit {n}', slow: 'slow',
-      k_cam: 'Speed camera', k_phantom: 'Possible phantom patrol car', phantomSub: 'Stay alert, keep speed down', k_rail: 'Railway crossing', k_works: 'Roadworks', k_hazard: 'Road hazard', k_accident: 'Accident ahead', k_school: 'Caution, children', k_bump: 'Speed bump',
+      k_cam: 'Speed camera', k_phantom: 'Possible phantom patrol car', phantomSub: 'Stay alert, keep speed down', offBadge: 'Offline · route cached', offNoNet: 'No connection — keeping saved route', k_rail: 'Railway crossing', k_works: 'Roadworks', k_hazard: 'Road hazard', k_accident: 'Accident ahead', k_school: 'Caution, children', k_bump: 'Speed bump',
       k_curveL: 'Sharp bend to the left', k_curveR: 'Sharp bend to the right', k_stop: 'STOP sign — stop', k_lights: 'Traffic lights', k_limit: 'Speed limit',
       mic: 'Voice input', micNo: 'Voice input is not available in this browser.', micDenied: 'No microphone access. Allow it in settings.', micNone: 'Didn’t catch that — try again.', micFail: 'Could not recognise speech.' }
   };
@@ -985,11 +985,40 @@
     var lang = L();
     eaManifest(lang).then(function (m) {
       if (!m) return;
-      function nextIdx(k) { var st = eveBags[lang + ':' + k]; return (st && st.b && st.b.length) ? st.b[st.b.length - 1] : 0; }
-      ['pre0_d300', 'built_' + nextIdx('built'), 'arrive_' + nextIdx('arrive'), 'reroute_' + nextIdx('reroute')].forEach(function (k) {
-        var u = eaClipUrl(lang, m, k);
-        if (u) fetch(u).catch(function () {});
+      var keys = {};
+      function add(k) { if (k && m[k]) keys[k] = 1; }
+      [50, 100, 150, 200, 300, 400, 500, 600, 800, 1000].forEach(function (d) {
+        add('pre0_d' + d); add('pre1_d' + d); add('pre2_d' + d); add('hd_d' + d);
       });
+      ['built', 'arrive', 'reroute'].forEach(function (k) {
+        for (var i = 0; i < 4; i++) add(k + '_' + i);
+      });
+      ['cam', 'phantom', 'rail', 'works', 'hazard', 'accident', 'school', 'bump', 'stop', 'lights'].forEach(function (hk) {
+        for (var i = 0; i < 3; i++) add('h_' + hk + '_' + i);
+      });
+      [30, 40, 50, 60, 70, 80, 90, 110].forEach(function (lim) {
+        add('limN_n' + lim); add('lim_0_n' + lim); add('slow_0_n' + lim); add('over_0_n' + lim);
+      });
+      var mTypes = { left: 1, right: 1, slight_left: 1, slight_right: 1, sharp_left: 1, sharp_right: 1, uturn: 1, straight: 1, cont: 1, round0: 1 };
+      if (nav && nav.steps) {
+        nav.steps.forEach(function (st) {
+          if (st.type === 'roundabout' || st.type === 'rotary') {
+            if (st.exit >= 1 && st.exit <= 6) { add('m_round_e' + st.exit + '_0'); add('now0_round_e' + st.exit + '_0'); }
+          }
+        });
+      }
+      Object.keys(mTypes).forEach(function (mk) {
+        add('m_' + mk + '_0'); add('m_' + mk + '_1');
+        add('now0_' + mk + '_0'); add('now1_' + mk + '_0'); add('now2_' + mk + '_0');
+      });
+      var urls = Object.keys(keys).map(function (k) { return eaClipUrl(lang, m, k); }).filter(Boolean);
+      var gen = offGen, idx = 0;
+      function pump() {
+        if (gen !== offGen || !routeOn || idx >= urls.length) return;
+        var u = urls[idx++];
+        fetch(u).catch(function () {}).then(function () { setTimeout(pump, 25); });
+      }
+      for (var w = 0; w < 3; w++) pump();
     });
   }
   /* ================= t768u: live RU commentary (chat_* clips, Tatyana Voloshina) =================
@@ -1171,6 +1200,146 @@
   function angDiff(a, b) { var d = Math.abs(((a - b) % 360 + 540) % 360 - 180); return d; }
 
   /* ---------- route model ---------- */
+  /* ================= t925u: offline mode in road =================
+     1) Persists active route in localStorage so an offline iOS PWA reload resumes seamlessly.
+     2) Prefetches OpenFreeMap vector tiles (z12, z14) + ArcGIS satellite tiles (z15) along the route corridor into SW TILES cache.
+     3) Tracks navigator.onLine to pause failed reroutes when offline and show a subtle HUD indicator. */
+  var OFF_KEY = 'ewnav-active-route-v1', offGen = 0, lastRawRoute = null, offToastAt = 0, offRestoreTries = 0;
+  var isOffline = (typeof navigator !== 'undefined' && navigator.onLine === false);
+  function saveOfflineRoute(r) {
+    if (r) lastRawRoute = r;
+    if (!routeOn || !dest || !lastRawRoute) return;
+    try {
+      var payload = {
+        ts: Date.now(),
+        dest: dest,
+        originPt: originPt,
+        manualA: manualA,
+        aAuto: aAuto,
+        aCenter: aCenter,
+        preview: preview,
+        started: !!(follow && follow.started),
+        route: lastRawRoute
+      };
+      var str = JSON.stringify(payload);
+      if (str.length < 1800000) localStorage.setItem(OFF_KEY, str);
+    } catch (e) {}
+  }
+  function clearOfflineRoute() {
+    lastRawRoute = null;
+    try { localStorage.removeItem(OFF_KEY); } catch (e) {}
+  }
+  function lonLatToTile(lon, lat, z) {
+    var n = Math.pow(2, z);
+    var x = Math.floor((lon + 180) / 360 * n);
+    var lr = lat * Math.PI / 180;
+    var y = Math.floor((1 - Math.log(Math.tan(lr) + 1 / Math.cos(lr)) / Math.PI) / 2 * n);
+    return [x, y];
+  }
+  function prefetchRouteTiles() {
+    if (!nav || !nav.coords || !nav.coords.length) return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+    var gen = ++offGen;
+    var coords = nav.coords, total = nav.total || 0;
+    var stepM = Math.max(450, total / 150);
+    var pts = [coords[0]];
+    var lastCum = 0;
+    for (var i = 1; i < coords.length; i++) {
+      if (nav.cum[i] - lastCum >= stepM || i === coords.length - 1) {
+        pts.push(coords[i]);
+        lastCum = nav.cum[i];
+      }
+    }
+    var seen = {}, vec12 = [], vec14 = [], sat15 = [];
+    function addT(arr, z, x, y) {
+      var k = z + '/' + x + '/' + y;
+      if (seen[k]) return;
+      seen[k] = 1;
+      arr.push([z, x, y]);
+    }
+    pts.forEach(function (c) {
+      var t12 = lonLatToTile(c[0], c[1], 12);
+      addT(vec12, 12, t12[0], t12[1]);
+      var t14 = lonLatToTile(c[0], c[1], 14);
+      addT(vec14, 14, t14[0], t14[1]);
+      addT(vec14, 14, t14[0] + 1, t14[1]); addT(vec14, 14, t14[0] - 1, t14[1]);
+      addT(vec14, 14, t14[0], t14[1] + 1); addT(vec14, 14, t14[0], t14[1] - 1);
+      var t15 = lonLatToTile(c[0], c[1], 15);
+      addT(sat15, 15, t15[0], t15[1]);
+    });
+    var vecAll = vec12.slice(0, 30).concat(vec14.slice(0, 110));
+    var satAll = sat15.slice(0, 90);
+    fetch('https://tiles.openfreemap.org/planet').then(function (r) { return r.ok ? r.json() : null; }).then(function (tj) {
+      if (gen !== offGen || !routeOn) return;
+      var urls = [];
+      var tpl = tj && Array.isArray(tj.tiles) && tj.tiles[0] ? tj.tiles[0] : null;
+      if (tpl) {
+        vecAll.forEach(function (t) {
+          urls.push(tpl.replace('{z}', t[0]).replace('{x}', t[1]).replace('{y}', t[2]));
+        });
+      }
+      satAll.forEach(function (t) {
+        urls.push('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/' + t[0] + '/' + t[2] + '/' + t[1]);
+      });
+      var idx = 0;
+      function pump() {
+        if (gen !== offGen || !routeOn || idx >= urls.length) return;
+        var u = urls[idx++];
+        fetch(u, { mode: u.indexOf('arcgisonline') >= 0 ? 'no-cors' : 'cors' }).catch(function () {}).then(function () {
+          setTimeout(pump, 40);
+        });
+      }
+      for (var w = 0; w < 4; w++) pump();
+    }).catch(function () {});
+  }
+  function restoreOfflineRoute() {
+    if (routeOn || !map) return;
+    try {
+      var raw = localStorage.getItem(OFF_KEY);
+      if (!raw) return;
+      var st = JSON.parse(raw);
+      if (!st || !st.route || !st.dest || !st.ts || (Date.now() - st.ts > 4 * 3600 * 1000)) {
+        localStorage.removeItem(OFF_KEY);
+        return;
+      }
+      if (splashOn()) {
+        if (++offRestoreTries < 20) setTimeout(restoreOfflineRoute, 1200);
+        return;
+      }
+      dest = st.dest;
+      originPt = st.originPt || null;
+      manualA = st.manualA || null;
+      aAuto = st.aAuto !== false;
+      aCenter = !!st.aCenter;
+      preview = !!st.preview;
+      routeOn = true;
+      lastRawRoute = st.route;
+      setRoute(st.route);
+      ensureRouteLayer();
+      showRouteUi();
+      placeAPin();
+      if (!preview && st.started) {
+        startWatch();
+        if (follow) { follow.started = true; follow.on = true; }
+        updateGoBtn();
+        navTick();
+      } else {
+        fitRoute();
+        paintPreview();
+      }
+    } catch (e) {}
+  }
+  if (typeof window !== 'undefined') {
+    window.addEventListener('offline', function () {
+      isOffline = true;
+      if (routeOn) { paintSummary(); toast(t('offNoNet')); }
+    });
+    window.addEventListener('online', function () {
+      isOffline = false;
+      if (routeOn) { paintSummary(); prefetchRouteTiles(); }
+    });
+  }
+
   function setRoute(r) {
     var c = r.geometry.coordinates;
     var ann = r.legs && r.legs[0] && r.legs.length === 1 ? r.legs[0].annotation : null;
@@ -1208,6 +1377,8 @@
     renderTraffic(); renderSigns();
     loadWindow(0);
     incidents();
+    saveOfflineRoute(r);
+    prefetchRouteTiles();
   }
 
   /* t768u: lane guidance for a manoeuvre — OSRM lanes of the intersection at the manoeuvre point
@@ -2194,6 +2365,7 @@
     var sk = slowKm(), cams = 0, ph = 0, hz = 0;
     items.forEach(function (it) { if (it.along < progM) return; if (it.kind === 'cam') cams++; else if (it.kind === 'phantom') ph++; else if (/works|hazard|accident|rail/.test(it.kind)) hz++; });
     var h = '';
+    if (isOffline) h += '<span style="color:#ffd666"><i style="background:#ffd666"></i>' + t('offBadge') + '</span>';
     if (sk >= 150) h += '<span><i style="background:#ff7a1a"></i>' + fmtDist(sk) + ' ' + t('slow') + '</span>';
     if (ph) h += '<span><img alt="" src="' + iconURL('phantom') + '">' + ph + '</span>';
     if (cams) h += '<span><img alt="" src="' + iconURL('cam') + '">' + cams + '</span>';
@@ -2352,7 +2524,7 @@
     var s = nextStep(); if (!s) return;
     var d = s.along - progM, fast = speedKmh > 70;
     if (s.type === 'arrive') {
-      if (d <= 35 && !arrived) { arrived = true; say(eve(evePick('arrive', EVE[L()].arrive)), true, ['arrive_' + eaIdx('arrive')]); }
+      if (d <= 35 && !arrived) { arrived = true; clearOfflineRoute(); say(eve(evePick('arrive', EVE[L()].arrive)), true, ['arrive_' + eaIdx('arrive')]); }
       return;
     }
     if (fast && d <= 1200 && d > 700 && !s.said.f) { s.said.f = 1; say(eveManeuver(s, d), false, eaManeuverKeys(s, d)); return; }
@@ -2454,6 +2626,7 @@
   }
   function beginDrive() {
     if (!routeOn) return;
+    setTimeout(function () { saveOfflineRoute(); }, 50);
     unlockVoice();
     startSensors();
     if (!pos && navigator.geolocation && !denied) startWatch();
@@ -2778,6 +2951,8 @@
   }
 
   function cancelRoute() {
+    offGen++;
+    clearOfflineRoute();
     routeOn = false;
     dest = null;
     routeCoords = null; nav = null;
@@ -2807,6 +2982,10 @@
     wrongCount = wrong ? wrongCount + 1 : 0;
     var now = Date.now();
     if ((offCount >= 3 || wrongCount >= 3) && now - rerouteAt > 10000) {
+      if (isOffline || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+        if (now - offToastAt > 45000) { offToastAt = now; toast(t('offNoNet')); }
+        return;
+      }
       rerouteAt = now;
       routing = true;
       toast(t('off'));
@@ -4085,6 +4264,7 @@
       if (watchId == null && !pos) quietWatch();
     });
     scan();
+    setTimeout(restoreOfflineRoute, 900);
     return true;
   }
 
