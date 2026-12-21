@@ -66,7 +66,7 @@
       ".ew-iss-chip i{display:flex;align-items:center;justify-content:center;width:36px;height:22px;flex:none}" +
       ".ew-iss-chip i svg{display:block;width:36px;height:22px;animation:ewIssFloat 4s ease-in-out infinite;will-change:transform,filter}" +
       ".ew-iss-chip.ew-iss-tap i svg{animation:ewIssBoost .42s cubic-bezier(.22,1.2,.36,1),ewIssFloat 4s ease-in-out .42s infinite}" +
-      ".ew-iss-hint{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:46;" +
+      ".ew-iss-hint{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);z-index:46;" +
         "pointer-events:none;display:none;max-width:88vw;padding:4px 8px;border-radius:0;" +
         "color:#ffffff;font:700 15px/1.3 " + FONT + ";letter-spacing:.02em;text-align:center;" +
         "text-shadow:0 1px 3px rgba(0,0,0,0.96),0 2px 12px rgba(0,0,0,0.88),0 0 20px rgba(0,0,0,0.65);" +
