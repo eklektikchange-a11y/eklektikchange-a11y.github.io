@@ -446,7 +446,7 @@
     loadCat(cat).then(function (j) {
       if (!active || active.cat !== cat || active.scope !== scope) return;
       var items = scopeItems(j, scope); active.items = items;
-      ensureLayers(mp, CM[cat]); setData(mp, cat, items); fit(mp, items, el);
+      ensureLayers(mp, CM[cat]); setData(mp, cat, items); /* t921u: keep camera still on category toggle */
       try { window.J && J.chime && J.chime("city"); } catch (e) {}
     }).catch(function () { active = null; renderAll(); });
   }
