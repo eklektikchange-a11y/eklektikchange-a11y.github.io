@@ -210,20 +210,39 @@
   }
 
   function fetchJson(url, signal, timeoutMs) {
-    var ms = timeoutMs || 6500;
+    var ms = timeoutMs || 4500;
+    var timedOut = false;
     var ac = typeof AbortController !== "undefined" ? new AbortController() : null;
-    var tm = ac ? setTimeout(function () { try { ac.abort(); } catch (e) {} }, ms) : null;
     if (ac && signal && signal.addEventListener) {
       if (signal.aborted) { try { ac.abort(); } catch (e) {} }
       else signal.addEventListener("abort", function () { try { ac.abort(); } catch (e) {} }, { once: true });
     }
-    return fetch(url, { signal: ac ? ac.signal : signal, headers: { Accept: "application/json" } }).then(function (r) {
-      if (tm) clearTimeout(tm);
-      if (!r.ok) throw new Error("http " + r.status);
-      return r.json();
-    }, function (e) {
-      if (tm) clearTimeout(tm);
-      throw e;
+    return new Promise(function (resolve, reject) {
+      var done = false;
+      var tm = setTimeout(function () {
+        if (done) return;
+        done = true;
+        timedOut = true;
+        if (ac) try { ac.abort(); } catch (e) {}
+        reject(new Error("timeout"));
+      }, ms);
+      fetch(url, { signal: ac ? ac.signal : signal, headers: { Accept: "application/json" } })
+        .then(function (r) {
+          if (!r.ok) throw new Error("http " + r.status);
+          return r.json();
+        })
+        .then(function (j) {
+          if (done) return;
+          done = true;
+          clearTimeout(tm);
+          resolve(j);
+        }, function (e) {
+          if (done) return;
+          done = true;
+          clearTimeout(tm);
+          if (timedOut) reject(new Error("timeout"));
+          else reject(e);
+        });
     });
   }
 
@@ -346,8 +365,8 @@
     }
     var jobs = [];
     variants.forEach(function (v) {
-      jobs.push(photon(v, signal).catch(function (e) { if (e && e.name === "AbortError") throw e; return []; }));
-      jobs.push(nominatim(v, signal).catch(function (e) { if (e && e.name === "AbortError") throw e; return []; }));
+      jobs.push(photon(v, signal).catch(function (e) { if (signal && signal.aborted) throw e; return []; }));
+      jobs.push(nominatim(v, signal).catch(function (e) { if (signal && signal.aborted) throw e; return []; }));
     });
     Promise.all(jobs).then(function (parts) {
       if (seq !== state.seq) return;
@@ -359,7 +378,7 @@
       render();
     }).catch(function (e) {
       if (seq !== state.seq) return;
-      if (e && e.name === "AbortError") return;
+      if (signal && signal.aborted) return;
       state.busy = false;
       state.items = [];
       state.offline = typeof navigator !== "undefined" && navigator.onLine === false;
