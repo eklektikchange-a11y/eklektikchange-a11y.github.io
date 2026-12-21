@@ -44,8 +44,8 @@
         "linear-gradient(180deg,rgba(190,215,255,.1) 0%,transparent 26%,transparent 68%,rgba(10,18,40,.22) 100%)}" +
       ".astro-shell{position:absolute;left:-4%;right:-4%;top:-3%;height:17%;z-index:6;pointer-events:none;background:linear-gradient(180deg,rgba(22,24,28,.96) 0%,rgba(36,38,44,.92) 38%,rgba(214,208,196,.94) 62%,rgba(168,160,146,0) 100%);border-radius:0 0 50% 50%/0 0 100% 100%;box-shadow:inset 0 -10px 16px rgba(0,0,0,.28),0 10px 18px rgba(0,0,0,.25)}" +
       ".astro-shell:after{content:'';position:absolute;left:8%;right:8%;bottom:18%;height:7px;border-radius:6px;background:linear-gradient(180deg,rgba(190,170,120,.55),rgba(80,70,50,.15));opacity:.7}" +
-      ".astro-rim{position:absolute;inset:0;border-radius:22% / 16%;z-index:5;box-shadow:" +
-        "inset 0 0 0 14px rgba(6,10,18,.82),inset 0 0 0 16px rgba(200,220,245,.22),inset 0 0 70px 18px rgba(0,0,0,.45);pointer-events:none}" +
+      ".astro-rim{position:absolute;inset:0;border-radius:46px;z-index:5;box-shadow:" +
+        "inset 0 0 0 12px rgba(6,10,18,.82),inset 0 0 0 14px rgba(200,220,245,.22),inset 0 0 70px 18px rgba(0,0,0,.45);pointer-events:none}" +
       ".astro-reflect{position:absolute;left:10%;right:22%;top:5%;height:26%;border-radius:50% 50% 46% 46%/80% 80% 40% 40%;" +
         "background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0));transform:rotate(-9deg);filter:blur(1.2px);opacity:.75}" +
       ".astro-glint{position:absolute;right:16%;top:14%;width:18%;height:10%;border-radius:50%;" +
@@ -73,7 +73,7 @@
         "transform:rotate(-8deg);filter:blur(1.4px);opacity:.8;mix-blend-mode:screen}" +
       "body.astro-on .sp23-back{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}" +
       ".astro-backwrap{position:fixed;top:0;left:0;z-index:46;pointer-events:none;display:flex;align-items:center;gap:8px;" +
-        "padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px calc(14px + env(safe-area-inset-left,0px))}" +
+        "padding:calc(28px + env(safe-area-inset-top,0px)) 14px 10px calc(24px + env(safe-area-inset-left,0px))}" +
       ".astro-sunbtn{pointer-events:auto;flex:0 0 52px;width:52px;height:52px;padding:0;border-radius:14px;display:flex;align-items:center;justify-content:center;background:rgba(12,22,44,0.26);border:1px solid rgba(160,195,245,0.24);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);cursor:pointer;touch-action:manipulation;-webkit-appearance:none;appearance:none}" +
       ".astro-sunbtn[aria-pressed=\"true\"]{box-shadow:0 0 0 1.5px rgba(255,200,80,.7),0 0 14px rgba(255,170,40,.45)}" +
       ".astro-back{pointer-events:auto;display:flex;align-items:center;gap:6px;height:48px;min-height:48px;padding:0 14px 0 10px;" +
@@ -82,7 +82,7 @@
         "backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer;" +
         "touch-action:manipulation;-webkit-appearance:none;appearance:none}" +
       ".astro-back span{font-size:18px;line-height:1}" +
-      ".astro-thrust{position:fixed;left:calc(14px + env(safe-area-inset-left,0px));top:auto;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:none;" +
+      ".astro-thrust{position:fixed;left:calc(24px + env(safe-area-inset-left,0px));top:auto;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:none;" +
         "z-index:45;pointer-events:none;width:48px;height:auto;padding:0;box-sizing:border-box;" +
         "display:flex;flex-direction:column;gap:10px;background:none;border:none;-webkit-user-select:none;user-select:none}" +
       ".astro-thrust b{flex:0 0 48px;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:15px;cursor:pointer;" +
@@ -93,8 +93,8 @@
       ".astro-thrust b svg{display:block;opacity:.88}" +
       "@media (orientation:landscape){" +
         ".astro-rim{border-radius:36px;box-shadow:inset 0 0 0 12px rgba(6,10,18,.82),inset 0 0 0 14px rgba(200,220,245,.22),inset 0 0 70px 18px rgba(0,0,0,.45)}" +
-        ".astro-backwrap{padding:calc(20px + env(safe-area-inset-top,0px)) 10px 8px 22px}" +
-        ".astro-thrust{top:auto;transform:none;left:22px;bottom:20px}" +
+        ".astro-backwrap{padding:calc(20px + env(safe-area-inset-top,0px)) 10px 8px calc(24px + env(safe-area-inset-left,0px))}" +
+        ".astro-thrust{top:auto;transform:none;left:calc(24px + env(safe-area-inset-left,0px));bottom:calc(22px + env(safe-area-inset-bottom,0px))}" +
       "}";
     document.head.appendChild(s);
   }
