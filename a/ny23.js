@@ -362,7 +362,8 @@
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.clearRect(0, 0, W, H);
 
-    // 1. Multi-depth winter snowfall
+    // 1. Multi-depth winter snowfall (masked cleanly around Earth drop & Santa hat)
+    var drop = getDropCircle(root);
     for (var i = 0; i < flakes.length; i++) {
       var f = flakes[i];
       f.y += f.vy * dt;
@@ -371,15 +372,38 @@
       if (f.y > H + 12) { f.y = -12; f.x = Math.random() * W; }
       if (f.x < -12) f.x = W + 12;
       if (f.x > W + 12) f.x = -12;
+      var mask = 1;
+      if (drop) {
+        var dx = f.x - drop.cx, dy = f.y - drop.cy;
+        var dd = Math.sqrt(dx * dx + dy * dy);
+        var rIn = drop.r * 1.10, rOut = drop.r * 1.28;
+        if (dd <= rIn) mask = 0;
+        else if (dd < rOut) {
+          var mt = (dd - rIn) / (rOut - rIn);
+          mask = mt * mt * (3 - 2 * mt);
+        }
+        if (mask > 0.01) {
+          var hx = (f.x - (drop.cx + drop.r * 0.14)) / (drop.r * 0.66);
+          var hy = (f.y - (drop.cy - drop.r * 1.04)) / (drop.r * 0.56);
+          var hd = Math.sqrt(hx * hx + hy * hy);
+          if (hd <= 0.96) mask = 0;
+          else if (hd < 1.20) {
+            var ht = (hd - 0.96) / 0.24;
+            mask *= ht * ht * (3 - 2 * ht);
+          }
+        }
+      }
+      var fal = f.al * mask;
+      if (fal <= 0.015) continue;
       if (f.tier === 0) {
-        ctx.fillStyle = 'rgba(232, 246, 255, ' + f.al.toFixed(2) + ')';
+        ctx.fillStyle = 'rgba(232, 246, 255, ' + fal.toFixed(2) + ')';
         ctx.beginPath();
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
         ctx.fill();
       } else {
         var sg = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
-        sg.addColorStop(0, 'rgba(255, 255, 255, ' + Math.min(0.95, f.al * 1.15).toFixed(2) + ')');
-        sg.addColorStop(0.48, 'rgba(225, 244, 255, ' + (f.al * 0.65).toFixed(2) + ')');
+        sg.addColorStop(0, 'rgba(255, 255, 255, ' + Math.min(0.95, fal * 1.15).toFixed(2) + ')');
+        sg.addColorStop(0.48, 'rgba(225, 244, 255, ' + (fal * 0.65).toFixed(2) + ')');
         sg.addColorStop(1, 'rgba(210, 238, 255, 0)');
         ctx.fillStyle = sg;
         ctx.beginPath();
@@ -389,7 +413,7 @@
           ctx.save();
           ctx.translate(f.x, f.y);
           ctx.rotate(f.rot);
-          ctx.strokeStyle = 'rgba(240, 250, 255, ' + (f.al * 0.65).toFixed(2) + ')';
+          ctx.strokeStyle = 'rgba(240, 250, 255, ' + (fal * 0.65).toFixed(2) + ')';
           ctx.lineWidth = 0.7;
           var sr = f.r * 0.85;
           ctx.beginPath();
