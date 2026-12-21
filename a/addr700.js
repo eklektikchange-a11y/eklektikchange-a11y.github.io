@@ -575,39 +575,71 @@
     }
   }
 
-  function geomOfStreet(it) {
-    if (it.geom && (it.geom.type === "LineString" || it.geom.type === "MultiLineString")) return Promise.resolve(it.geom);
+  function geomOfStreet(it, onPart) {
+    var base = (it.geom && (it.geom.type === "LineString" || it.geom.type === "MultiLineString")) ? it.geom : null;
+    if (base && onPart) onPart(base);
+    var coordsOf = function (g) {
+      if (!g) return [];
+      if (g.type === "LineString" && g.coordinates && g.coordinates.length >= 2) return [g.coordinates];
+      if (g.type === "MultiLineString" && g.coordinates) return g.coordinates.filter(function (c) { return c && c.length >= 2; });
+      return [];
+    };
+    var cleanStreet = String(it.street || it.title || "")
+      .replace(/\b(?:вулиця|улица|вул\.?|ул\.?|провулок|переулок|пров\.?|пер\.?|проспект|просп\.?|пр-т|бульвар|бульв\.?|площа|площадь|шосе|шоссе|дорога|набережна|набережная|street|st\.?|avenue|ave\.?|road|rd\.?)\b/gi, "")
+      .replace(/[,\d]+/g, " ").replace(/\s+/g, " ").trim();
+
     var tasks = [];
-    if (it.osmId && it.osmType) {
-      var id = String(it.osmType).charAt(0).toUpperCase() + it.osmId;
-      tasks.push(fetchJson("https://nominatim.openstreetmap.org/lookup?format=json&polygon_geojson=1&osm_ids=" + encodeURIComponent(id))
-        .then(function (arr) { return arr && arr[0] && arr[0].geojson; })
-        .catch(function () { return null; }));
+    // (A) Overpass API: fetch EVERY OSM way segment of this street within 4.5 km of the matched point
+    if (cleanStreet.length >= 3 && isFinite(it.lat) && isFinite(it.lon)) {
+      var escRe = cleanStreet.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      var ovq = '[out:json][timeout:6];way["highway"]["name"~"' + escRe + '",i](around:4500,' +
+        it.lat.toFixed(5) + ',' + it.lon.toFixed(5) + ');out geom;';
+      var tryOv = function (ep) {
+        return fetch(ep, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+          body: "data=" + encodeURIComponent(ovq)
+        }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {
+          var segs = [];
+          (j && j.elements || []).forEach(function (el) {
+            if (el.type === "way" && el.geometry && el.geometry.length >= 2) {
+              segs.push(el.geometry.map(function (pt) { return [pt.lon, pt.lat]; }));
+            }
+          });
+          return segs.length ? { type: "MultiLineString", coordinates: segs } : null;
+        });
+      };
+      tasks.push(
+        tryOv("https://overpass-api.de/api/interpreter")
+          .catch(function () { return tryOv("https://overpass.kumi.systems/api/interpreter"); })
+          .catch(function () { return null; })
+      );
     }
-    var streetQ = [it.street, it.city].filter(Boolean).join(", ");
+
+    // (B) Nominatim multi-segment fallback (merge ALL highway segments within 5 km, not just 1!)
+    var streetQ = [it.street || it.title, it.city].filter(Boolean).join(", ");
     if (streetQ) {
       var lg = lang();
       var al = lg === "en" ? "en,uk" : lg === "uk" ? "uk,ru" : "ru,uk";
-      tasks.push(fetchJson("https://nominatim.openstreetmap.org/search?format=jsonv2&polygon_geojson=1&limit=5&countrycodes=ua&accept-language=" +
+      tasks.push(fetchJson("https://nominatim.openstreetmap.org/search?format=jsonv2&polygon_geojson=1&limit=25&countrycodes=ua&accept-language=" +
         encodeURIComponent(al) + "&q=" + encodeURIComponent(streetQ)).then(function (arr) {
-          var best = null, bestD = 1e9;
+          var segs = [];
           (arr || []).forEach(function (r) {
             if ((r.category || r.class) !== "highway") return;
-            var g = r.geojson;
-            if (!g || (g.type !== "LineString" && g.type !== "MultiLineString")) return;
-            var d = distKm(+r.lat, +r.lon, it.lat, it.lon);
-            if (d < bestD) { bestD = d; best = g; }
+            if (distKm(+r.lat, +r.lon, it.lat, it.lon) > 5) return;
+            segs = segs.concat(coordsOf(r.geojson));
           });
-          return best;
+          return segs.length ? { type: "MultiLineString", coordinates: segs } : null;
         }).catch(function () { return null; }));
     }
+
     return Promise.all(tasks).then(function (gs) {
+      var best = base, bestLen = coordsOf(base).length;
       for (var i = 0; i < gs.length; i++) {
-        var g = gs[i];
-        if (g && (g.type === "LineString" || g.type === "MultiLineString")) return g;
+        var c = coordsOf(gs[i]);
+        if (c.length > bestLen) { best = gs[i]; bestLen = c.length; }
       }
-      for (var j = 0; j < gs.length; j++) if (gs[j]) return gs[j];
-      return it.geom || null;
+      return best;
     });
   }
 
@@ -627,7 +659,7 @@
       });
     }
     setGeom(null);
-    geomOfStreet(it).then(function (g) { if (g) setGeom(g); });
+    geomOfStreet(it, function (g0) { if (g0) setGeom(g0); }).then(function (g) { if (g) setGeom(g); });
     closeSearch();
   }
 
