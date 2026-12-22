@@ -298,6 +298,33 @@
     return { type: 'Feature', geometry: { type: 'Polygon', coordinates: [coords] }, properties: {} };
   }
 
+  /* t1003u: snap active-nav car/camera/arrow to road centerline and lock heading to straight road tangent */
+  var _snapCache = { t: -1, p: null };
+  function snapToRoute(p) {
+    if (!p || !routeOn || !follow.started || !nav || !nav.coords || nav.coords.length < 2) return null;
+    if (_snapCache.t === p.t && _snapCache.gen === ovWin.gen && _snapCache.p) return _snapCache.p;
+    var pr = progI ? projRoute(p, Math.max(1, progI - 25), Math.min(nav.coords.length - 1, progI + 500)) : projRoute(p);
+    if (pr.d > 45 && progI) pr = projRoute(p);
+    if (pr.d > 35) { _snapCache = { t: p.t, gen: ovWin.gen, p: null }; return null; }
+    var c = nav.coords, i = Math.max(1, Math.min(c.length - 1, pr.i)), u = pr.u;
+    var slon = c[i - 1][0] + (c[i][0] - c[i - 1][0]) * u;
+    var slat = c[i - 1][1] + (c[i][1] - c[i - 1][1]) * u;
+    // Smooth lookahead tangent (~18m ahead) so short vertex zigzags never wiggle the car or arrow
+    var pNow = { lon: slon, lat: slat };
+    var pAhd = pointAt(Math.min(nav.total, pr.along + 18));
+    var brg = hav(pNow, pAhd) >= 3 ? bearing(pNow, pAhd) : segBrg(i);
+    var res = { lon: slon, lat: slat, d: pr.d, along: pr.along, i: i, u: u, brg: brg };
+    _snapCache = { t: p.t, gen: ovWin.gen, p: res };
+    return res;
+  }
+  function navHeading(snapped, fallback) {
+    if (snapped && snapped.brg != null && isFinite(snapped.brg)) {
+      if (speedKmh >= 2.5 || fallback == null || !isFinite(fallback)) return snapped.brg;
+      if (Math.abs(angDelta(fallback, snapped.brg)) < 110) return snapped.brg;
+    }
+    return fallback;
+  }
+
   function ensureAcc() {
     if (!map || !pos) return;
     var r = Math.max(8, Math.min(pos.acc || 30, 400));
@@ -308,13 +335,13 @@
       if (!map.getLayer(LYR_ACC)) {
         map.addLayer({
           id: LYR_ACC, type: 'fill', source: SRC_ACC,
-          paint: { 'fill-color': '#3b82f6', 'fill-opacity': 0.16 }
+          paint: { 'fill-color': '#10b981', 'fill-opacity': 0.08 }
         });
       }
       if (!map.getLayer(LYR_ACC_LINE)) {
         map.addLayer({
           id: LYR_ACC_LINE, type: 'line', source: SRC_ACC,
-          paint: { 'line-color': '#60a5fa', 'line-opacity': 0.55, 'line-width': 1.2 }
+          paint: { 'line-color': '#34d399', 'line-opacity': 0.34, 'line-width': 1.0 }
         });
       }
     } catch (e) {}
@@ -345,7 +372,7 @@
     if (ui.dot) return;
     var d = document.createElement('div');
     d.className = 'ewnav-dot notr';
-    d.innerHTML = '<div class="ewnav-cone"></div><div class="ewnav-pulse"></div><div class="ewnav-core"></div><div class="ewnav-car"><svg viewBox="0 -64 100 290" width="26" height="75" aria-hidden="true"><defs><linearGradient id="ewcB" x1="0" x2="1"><stop offset="0" stop-color="#020305"/><stop offset=".2" stop-color="#11151c"/><stop offset=".5" stop-color="#262d38"/><stop offset=".8" stop-color="#11151c"/><stop offset="1" stop-color="#020305"/></linearGradient><linearGradient id="ewcG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a5d73"/><stop offset=".45" stop-color="#16202c"/><stop offset="1" stop-color="#06090d"/></linearGradient><linearGradient id="ewcR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06090d"/><stop offset="1" stop-color="#34414f"/></linearGradient><radialGradient id="ewcS" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="ewcL" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#eaf6ff" stop-opacity=".42"/><stop offset="1" stop-color="#eaf6ff" stop-opacity="0"/></linearGradient><filter id="ewcF" x="-40%" y="-20%" width="180%" height="140%"><feGaussianBlur stdDeviation="5"/></filter><filter id="ewcH" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6"/></filter></defs><g class="ewc-beam"><path d="M17 14 L-10 -86 L46 -86 L33 8 Z" fill="url(#ewcL)"/><path d="M83 14 L110 -86 L54 -86 L67 8 Z" fill="url(#ewcL)"/></g><g class="ewc-bhalo"><ellipse cx="50" cy="222" rx="44" ry="18" fill="#ff1e1e" filter="url(#ewcF)"/></g><rect x="5" y="12" width="90" height="210" rx="36" fill="#000" opacity=".6" filter="url(#ewcF)"/><path d="M9 78 C3 76 0 81 2 86 L12 87 Z" fill="#05070a" stroke="#2c3440" stroke-width=".8"/><path d="M91 78 C97 76 100 81 98 86 L88 87 Z" fill="#05070a" stroke="#2c3440" stroke-width=".8"/><path d="M50 4 C66 4 80 8 85 18 C89 26 91 36 91 48 L92 60 C90 80 89 100 89 120 C89 140 90 156 92 172 C93 186 91 200 85 208 C78 215 64 217 50 217 C36 217 22 215 15 208 C9 200 7 186 8 172 C10 156 11 140 11 120 C11 100 10 80 8 60 L9 48 C9 36 11 26 15 18 C20 8 34 4 50 4 Z" fill="url(#ewcB)" stroke="#000" stroke-width="1"/><ellipse cx="50" cy="40" rx="27" ry="30" fill="url(#ewcS)"/><path d="M33 14 C36 40 38 58 39 72 M67 14 C64 40 62 58 61 72" stroke="#fff" stroke-opacity=".08" stroke-width="1.2" fill="none"/><path d="M22 76 C34 70 66 70 78 76 L74 108 C62 104 38 104 26 108 Z" fill="url(#ewcG)" stroke="#000" stroke-width=".8"/><path d="M30 76 C40 73 50 73 58 74 L40 100 C35 101 31 102 28 103 Z" fill="#fff" opacity=".07"/><path d="M21 82 C19 102 19 130 21 150 L25 149 C23 130 23 102 25 84 Z" fill="#1c2836"/><path d="M79 82 C81 102 81 130 79 150 L75 149 C77 130 77 102 75 84 Z" fill="#1c2836"/><ellipse cx="50" cy="128" rx="20" ry="22" fill="url(#ewcS)"/><path d="M27 152 C38 149 62 149 73 152 L76 186 C62 189 38 189 24 186 Z" fill="url(#ewcR)" stroke="#000" stroke-width=".8"/><path d="M23 188 C38 191 62 191 77 188 L77 193 C62 196 38 196 23 193 Z" fill="#0c0f14"/><path d="M24 188.6 C38 191.4 62 191.4 76 188.6" stroke="#fff" stroke-opacity=".18" stroke-width=".8" fill="none"/><path d="M25 195 C38 197 62 197 75 195 L73 203 C62 205 38 205 27 203 Z" fill="url(#ewcR)" opacity=".9"/><ellipse cx="50" cy="10.5" rx="4.2" ry="2.6" fill="none" stroke="#b9c2cc" stroke-width="1"/><g class="ewc-hl" filter="url(#ewcH)"><path d="M14 21 C19 13 28 9 36 8 L35 12 C28 13 21 17 17 24 Z" fill="#dff4ff"/><path d="M86 21 C81 13 72 9 64 8 L65 12 C72 13 79 17 83 24 Z" fill="#dff4ff"/></g><path d="M14 21 C19 13 28 9 36 8 L35 11 C28 12.5 21 16.5 16.5 23 Z" fill="#ffffff"/><path d="M86 21 C81 13 72 9 64 8 L65 11 C72 12.5 79 16.5 83.5 23 Z" fill="#ffffff"/><g class="ewc-bl" filter="url(#ewcH)"><path d="M14 205 C26 212 40 215 50 215 C60 215 74 212 86 205" stroke="#ff1e1e" stroke-width="5.2" fill="none" stroke-linecap="round"/></g><path class="ewc-bl-core" d="M15 206 C27 212 40 214 50 214 C60 214 73 212 85 206" stroke="#ff4d4d" stroke-width="2.4" fill="none" stroke-linecap="round"/><g class="ewig"><path d="M24 30 Q50 42 76 30 M22 86 Q50 100 78 86 M24 146 Q50 160 76 146" fill="none" stroke="#14532d" stroke-width="1.6" stroke-linecap="round" opacity=".9"/><circle class="ewig-b b1" cx="30" cy="34" r="3.4" fill="#fde047"/><circle class="ewig-b b2" cx="50" cy="37" r="3.4" fill="#fb7185"/><circle class="ewig-b b3" cx="70" cy="34" r="3.4" fill="#38bdf8"/><circle class="ewig-b b4" cx="29" cy="91" r="3.6" fill="#4ade80"/><circle class="ewig-b b1" cx="50" cy="94" r="3.6" fill="#fde047"/><circle class="ewig-b b2" cx="71" cy="91" r="3.6" fill="#fb7185"/><circle class="ewig-b b3" cx="31" cy="151" r="3.4" fill="#38bdf8"/><circle class="ewig-b b4" cx="50" cy="154" r="3.4" fill="#fb923c"/><circle class="ewig-b b1" cx="69" cy="151" r="3.4" fill="#4ade80"/></g></svg></div>';
+    d.innerHTML = '<div class="ewnav-cone"></div><div class="ewnav-ring"></div><div class="ewnav-pulse"></div><div class="ewnav-pulse ewnav-pulse2"></div><div class="ewnav-core"></div><div class="ewnav-car"><svg viewBox="0 -64 100 290" width="26" height="75" aria-hidden="true"><defs><linearGradient id="ewcB" x1="0" x2="1"><stop offset="0" stop-color="#020305"/><stop offset=".2" stop-color="#11151c"/><stop offset=".5" stop-color="#262d38"/><stop offset=".8" stop-color="#11151c"/><stop offset="1" stop-color="#020305"/></linearGradient><linearGradient id="ewcG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a5d73"/><stop offset=".45" stop-color="#16202c"/><stop offset="1" stop-color="#06090d"/></linearGradient><linearGradient id="ewcR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06090d"/><stop offset="1" stop-color="#34414f"/></linearGradient><radialGradient id="ewcS" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="ewcL" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#eaf6ff" stop-opacity=".42"/><stop offset="1" stop-color="#eaf6ff" stop-opacity="0"/></linearGradient><filter id="ewcF" x="-40%" y="-20%" width="180%" height="140%"><feGaussianBlur stdDeviation="5"/></filter><filter id="ewcH" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6"/></filter></defs><g class="ewc-beam"><path d="M17 14 L-10 -86 L46 -86 L33 8 Z" fill="url(#ewcL)"/><path d="M83 14 L110 -86 L54 -86 L67 8 Z" fill="url(#ewcL)"/></g><g class="ewc-bhalo"><ellipse cx="50" cy="222" rx="44" ry="18" fill="#ff1e1e" filter="url(#ewcF)"/></g><rect x="5" y="12" width="90" height="210" rx="36" fill="#000" opacity=".6" filter="url(#ewcF)"/><path d="M9 78 C3 76 0 81 2 86 L12 87 Z" fill="#05070a" stroke="#2c3440" stroke-width=".8"/><path d="M91 78 C97 76 100 81 98 86 L88 87 Z" fill="#05070a" stroke="#2c3440" stroke-width=".8"/><path d="M50 4 C66 4 80 8 85 18 C89 26 91 36 91 48 L92 60 C90 80 89 100 89 120 C89 140 90 156 92 172 C93 186 91 200 85 208 C78 215 64 217 50 217 C36 217 22 215 15 208 C9 200 7 186 8 172 C10 156 11 140 11 120 C11 100 10 80 8 60 L9 48 C9 36 11 26 15 18 C20 8 34 4 50 4 Z" fill="url(#ewcB)" stroke="#000" stroke-width="1"/><ellipse cx="50" cy="40" rx="27" ry="30" fill="url(#ewcS)"/><path d="M33 14 C36 40 38 58 39 72 M67 14 C64 40 62 58 61 72" stroke="#fff" stroke-opacity=".08" stroke-width="1.2" fill="none"/><path d="M22 76 C34 70 66 70 78 76 L74 108 C62 104 38 104 26 108 Z" fill="url(#ewcG)" stroke="#000" stroke-width=".8"/><path d="M30 76 C40 73 50 73 58 74 L40 100 C35 101 31 102 28 103 Z" fill="#fff" opacity=".07"/><path d="M21 82 C19 102 19 130 21 150 L25 149 C23 130 23 102 25 84 Z" fill="#1c2836"/><path d="M79 82 C81 102 81 130 79 150 L75 149 C77 130 77 102 75 84 Z" fill="#1c2836"/><ellipse cx="50" cy="128" rx="20" ry="22" fill="url(#ewcS)"/><path d="M27 152 C38 149 62 149 73 152 L76 186 C62 189 38 189 24 186 Z" fill="url(#ewcR)" stroke="#000" stroke-width=".8"/><path d="M23 188 C38 191 62 191 77 188 L77 193 C62 196 38 196 23 193 Z" fill="#0c0f14"/><path d="M24 188.6 C38 191.4 62 191.4 76 188.6" stroke="#fff" stroke-opacity=".18" stroke-width=".8" fill="none"/><path d="M25 195 C38 197 62 197 75 195 L73 203 C62 205 38 205 27 203 Z" fill="url(#ewcR)" opacity=".9"/><ellipse cx="50" cy="10.5" rx="4.2" ry="2.6" fill="none" stroke="#b9c2cc" stroke-width="1"/><g class="ewc-hl" filter="url(#ewcH)"><path d="M14 21 C19 13 28 9 36 8 L35 12 C28 13 21 17 17 24 Z" fill="#dff4ff"/><path d="M86 21 C81 13 72 9 64 8 L65 12 C72 13 79 17 83 24 Z" fill="#dff4ff"/></g><path d="M14 21 C19 13 28 9 36 8 L35 11 C28 12.5 21 16.5 16.5 23 Z" fill="#ffffff"/><path d="M86 21 C81 13 72 9 64 8 L65 11 C72 12.5 79 16.5 83.5 23 Z" fill="#ffffff"/><g class="ewc-bl" filter="url(#ewcH)"><path d="M14 205 C26 212 40 215 50 215 C60 215 74 212 86 205" stroke="#ff1e1e" stroke-width="5.2" fill="none" stroke-linecap="round"/></g><path class="ewc-bl-core" d="M15 206 C27 212 40 214 50 214 C60 214 73 212 85 206" stroke="#ff4d4d" stroke-width="2.4" fill="none" stroke-linecap="round"/><g class="ewig"><path d="M24 30 Q50 42 76 30 M22 86 Q50 100 78 86 M24 146 Q50 160 76 146" fill="none" stroke="#14532d" stroke-width="1.6" stroke-linecap="round" opacity=".9"/><circle class="ewig-b b1" cx="30" cy="34" r="3.4" fill="#fde047"/><circle class="ewig-b b2" cx="50" cy="37" r="3.4" fill="#fb7185"/><circle class="ewig-b b3" cx="70" cy="34" r="3.4" fill="#38bdf8"/><circle class="ewig-b b4" cx="29" cy="91" r="3.6" fill="#4ade80"/><circle class="ewig-b b1" cx="50" cy="94" r="3.6" fill="#fde047"/><circle class="ewig-b b2" cx="71" cy="91" r="3.6" fill="#fb7185"/><circle class="ewig-b b3" cx="31" cy="151" r="3.4" fill="#38bdf8"/><circle class="ewig-b b4" cx="50" cy="154" r="3.4" fill="#fb923c"/><circle class="ewig-b b1" cx="69" cy="151" r="3.4" fill="#4ade80"/></g></svg></div>';
     d.style.display = 'none';
     var host = map && map.getContainer ? map.getContainer() : document.body;
     host.appendChild(d);
@@ -357,14 +384,16 @@
   function placeDot() {
     if (!map || !pos || !ui.dot) return;
     if (routeOn && !follow.started) { ui.dot.style.display = 'none'; return; }
+    var sn = (routeOn && follow.started) ? snapToRoute(pos) : null;
+    var dispLon = sn ? sn.lon : pos.lon, dispLat = sn ? sn.lat : pos.lat;
     var p;
-    try { p = map.project([pos.lon, pos.lat]); } catch (e) { return; }
+    try { p = map.project([dispLon, dispLat]); } catch (e) { return; }
     ui.dot.style.display = 'block';
     ui.dot.style.transform = 'translate(' + p.x + 'px,' + p.y + 'px)';
     var hdg = bestHeading();
     if (routeOn && follow.started && ui.car) {
-      // t828u: car appears after Go and follows calibrated compass/gyro (stationary) + GPS heading (moving)
-      var ch = (hdg != null && isFinite(hdg)) ? hdg : (nav ? segBrg(progI || 1) : 0);
+      // t1003u: snap heading to straight road tangent when on route (prevents sideways compass drift)
+      var ch = navHeading(sn, (hdg != null && isFinite(hdg)) ? hdg : (nav ? segBrg(progI || 1) : 0));
       var b0 = 0, z0 = 16.4;
       try { b0 = map.getBearing(); z0 = map.getZoom(); } catch (e) {}
       var want = ch - b0, cur = ui.car._rot == null ? want : ui.car._rot;
@@ -383,8 +412,11 @@
       return;
     }
     if (hdg == null || !isFinite(hdg)) {
-      ui.cone.style.display = 'none';
+      ui.cone.style.display = 'block';
+      ui.cone.classList.add('sweep');
+      ui.cone.style.transform = '';
     } else {
+      ui.cone.classList.remove('sweep');
       ui.cone.style.display = 'block';
       var brg = 0;
       try { brg = map.getBearing(); } catch (e) {}
@@ -2614,57 +2646,62 @@
     return routeOn && !preview && !!pos && aAuto && !manualA;
   }
   function followZoomFor(v) {
-    // t797u: navigator-tuned speed & turn-distance auto-zoom so both current position and upcoming turn stay clear
-    var pts = [[20, 17.65], [50, 16.85], [85, 16.0], [110, 15.1]], z;
+    // t1003u: responsive speed & turn-distance auto-zoom across walking, city, and highway speeds
+    var pts = [[5, 17.85], [20, 17.45], [40, 16.95], [60, 16.45], [90, 15.75], [120, 15.0]], z;
     if (v <= pts[0][0]) z = pts[0][1];
-    else if (v >= pts[3][0]) z = pts[3][1];
+    else if (v >= pts[pts.length - 1][0]) z = pts[pts.length - 1][1];
     else {
-      z = pts[3][1];
+      z = pts[pts.length - 1][1];
       for (var i = 1; i < pts.length; i++) {
         if (v <= pts[i][0]) { var a = pts[i - 1], b = pts[i]; z = a[1] + (b[1] - a[1]) * (v - a[0]) / (b[0] - a[0]); break; }
       }
     }
     var s = nextStep();
-    if (s && s.type !== 'depart') {
+    if (s && s.type !== 'depart' && s.type !== 'arrive') {
       var dTurn = s.along - progM;
-      if (dTurn <= 90 && dTurn > -15) z = Math.max(z, 18.0);
-      else if (dTurn <= 240 && dTurn > -20) z = Math.max(z, 17.6);
+      if (dTurn <= 85 && dTurn > -15) z = Math.max(z, 18.05);
+      else if (dTurn <= 220 && dTurn > -20) z = Math.max(z, 17.55);
     }
     return z;
   }
-  function followBearing() {
-    var h = bestHeading();
+  function followBearing(snapped) {
+    var raw = bestHeading();
+    var h = navHeading(snapped, raw);
     if ((h == null || !isFinite(h)) && nav) h = segBrg(progI || 1);
     if (h == null || !isFinite(h)) return null;
     if (follow.brg == null) { follow.brg = h; return h; }
     var d = ((h - follow.brg) % 360 + 540) % 360 - 180;
-    if (Math.abs(d) < 3) return follow.brg;          // ignore GPS jitter
-    follow.brg = follow.brg + d * 0.65;
+    if (Math.abs(d) < 1.5) return follow.brg;
+    follow.brg = follow.brg + d * 0.72;
     return follow.brg;
   }
   function followCamera(force) {
     if (!map) return;
-    var anchor = (followAllowed() && pos) ? pos : (originPt || (routeCoords && routeCoords[0] ? { lon: routeCoords[0][0], lat: routeCoords[0][1] } : null));
+    var sn = (followAllowed() && pos && follow.started) ? snapToRoute(pos) : null;
+    var anchor = sn ? { lon: sn.lon, lat: sn.lat } : ((followAllowed() && pos) ? pos : (originPt || (routeCoords && routeCoords[0] ? { lon: routeCoords[0][0], lat: routeCoords[0][1] } : null)));
     if (!anchor) return;
     if (follow.paused && !force) return;
     var now = Date.now();
-    if (!force && now - follow.lastAt < 650) return;
+    if (!force && now - follow.lastAt < 600) return;
     follow.lastAt = now;
     var target = followZoomFor(speedKmh || 0);
+    var curZ = null;
+    try { curZ = map.getZoom(); } catch (e) {}
     if (follow.zoom == null || force) follow.zoom = target;
-    else if (Math.abs(target - follow.zoom) > 0.22) follow.zoom = follow.zoom + (target - follow.zoom) * 0.55;
+    else if (Math.abs(target - follow.zoom) > 0.04) follow.zoom = follow.zoom + (target - follow.zoom) * 0.5;
+    else if (curZ != null && Math.abs(curZ - target) > 0.12) follow.zoom = target;
     var hgt = window.innerHeight || 800;
     var opt = {
       center: [anchor.lon, anchor.lat],
       zoom: follow.zoom,
       pitch: 54,                             // t797u: 3D navigator perspective looking ahead along the road
       offset: [0, Math.round(hgt * 0.21)],   // car framed in lower third (~71% screen height) for generous road-ahead view
-      duration: force ? 850 : 900,
+      duration: force ? 750 : 800,
       easing: function (x) { return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; },
       essential: true
     };
-    var b = followBearing();
-    if (b != null && (speedKmh > 2 || force)) opt.bearing = b;
+    var b = followBearing(sn);
+    if (b != null && (sn || speedKmh > 1.5 || force)) opt.bearing = b;
     follow.progAt = now;
     follow.animUntil = now + opt.duration + 150;
     try { map.easeTo(opt); } catch (e) {}
@@ -3465,11 +3502,15 @@
       'body:has(.sp-root) .ewnav-me,body:has(.sp-root) .ewnav-toast,body:has(.sp-root) .ewnav-panel,body:has(.sp-root) .ewnav-speedo,body:has(.sp-root) .ewnav-pincard,body:has(.sp-root) .ewnav-dot,body:has(.sp-root) .ewnav-pin,body:has(.qs-res) .ewnav-me{display:none!important;visibility:hidden!important}',
       '.ewnav-me.on{box-shadow:0 0 0 1.5px #38bdf8,0 0 14px 2px rgba(56,189,248,.45),inset 0 1px 0 rgba(160,200,255,.22)}',
       '.ewnav-dot{position:absolute;left:0;top:0;width:0;height:0;z-index:4;pointer-events:none}',
-      '.ewnav-core{position:absolute;left:-8px;top:-8px;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e0f2fe,#38bdf8 45%,#1d4ed8);border:2.5px solid #fff;box-shadow:0 0 0 1px rgba(15,40,80,.35),0 2px 8px rgba(0,0,0,.45)}',
-      '.ewnav-pulse{position:absolute;left:-8px;top:-8px;width:16px;height:16px;border-radius:50%;background:rgba(56,189,248,.45);animation:ewnavpulse 2.2s ease-out infinite}',
-      '@keyframes ewnavpulse{0%{transform:scale(1);opacity:.7}70%{transform:scale(2.6);opacity:0}100%{transform:scale(2.6);opacity:0}}',
-      '@media (prefers-reduced-motion:reduce){.ewnav-pulse{animation:none;opacity:.25;transform:scale(1.8)}}',
-      '.ewnav-cone{position:absolute;left:0;top:0;width:54px;height:62px;transform-origin:50% 100%;display:none;background:conic-gradient(from -28deg at 50% 100%, rgba(56,189,248,0) 0deg, rgba(125,211,252,.55) 18deg, rgba(56,189,248,.15) 40deg, rgba(56,189,248,0) 56deg);clip-path:polygon(50% 100%, 0 0, 100% 0);pointer-events:none}',
+      '.ewnav-core{position:absolute;left:-5.5px;top:-5.5px;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 36% 32%,#eafff3 0%,#34f57b 42%,#059669 100%);border:1.5px solid rgba(236,255,244,.94);box-shadow:0 0 8px rgba(34,255,112,.82),0 0 18px rgba(16,185,129,.42),0 1px 4px rgba(0,0,0,.45)}',
+      '.ewnav-ring{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;border:1px solid rgba(52,245,123,.36);background:radial-gradient(circle,rgba(16,185,129,.12) 0%,rgba(16,185,129,0) 72%);box-shadow:0 0 8px rgba(16,185,129,.16);pointer-events:none}',
+      '.ewnav-pulse{position:absolute;left:-5.5px;top:-5.5px;width:11px;height:11px;border-radius:50%;border:1.3px solid rgba(74,255,140,.85);background:rgba(34,197,94,.12);box-sizing:border-box;animation:ewnavpulse 2.4s ease-out infinite;pointer-events:none}',
+      '.ewnav-pulse2{animation-delay:1.2s}',
+      '@keyframes ewnavpulse{0%{transform:scale(1);opacity:.9}78%{transform:scale(3.6);opacity:0}100%{transform:scale(3.6);opacity:0}}',
+      '@keyframes ewnavsweep{0%{transform:translate(-50%,-100%) rotate(0deg)}100%{transform:translate(-50%,-100%) rotate(360deg)}}',
+      '@media (prefers-reduced-motion:reduce){.ewnav-pulse{animation:none;opacity:.28;transform:scale(2.1)}.ewnav-cone.sweep{animation:none!important}}',
+      '.ewnav-cone{position:absolute;left:0;top:0;width:44px;height:44px;transform-origin:50% 100%;display:none;border-radius:100% 100% 0 0;background:radial-gradient(circle at 50% 100%,rgba(52,245,123,.52) 0%,rgba(34,197,94,.24) 48%,rgba(16,185,129,0) 100%);-webkit-mask-image:conic-gradient(from -32deg at 50% 100%,transparent 0deg,#000 4deg,rgba(0,0,0,.85) 18deg,rgba(0,0,0,.22) 50deg,transparent 64deg);mask-image:conic-gradient(from -32deg at 50% 100%,transparent 0deg,#000 4deg,rgba(0,0,0,.85) 18deg,rgba(0,0,0,.22) 50deg,transparent 64deg);pointer-events:none;filter:drop-shadow(0 0 6px rgba(34,255,112,.45))}',
+      '.ewnav-cone.sweep{animation:ewnavsweep 4.2s linear infinite}',
       '.ewnav-toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:80;max-width:min(420px,calc(100vw - 32px));padding:12px 14px;border-radius:14px;background:rgba(8,14,32,.94);color:#e8eef9;border:1px solid rgba(140,175,230,.28);box-shadow:0 10px 28px rgba(0,0,0,.45);font:500 14px/1.4 system-ui,sans-serif;display:none}',
       '.ewnav-panel{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:calc(100vw - 24px);z-index:7;display:none;flex-direction:column;border-radius:20px;background:rgba(14,20,34,.36);-webkit-backdrop-filter:blur(12px) saturate(1.6);backdrop-filter:blur(12px) saturate(1.6);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 18px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.10);text-shadow:0 1px 2px rgba(0,0,0,.6);color:#f3f6fb;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;overflow:hidden;box-sizing:border-box}',
       '.ewnav-ab{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-rows:auto auto;column-gap:8px;row-gap:5px;align-items:center;padding:9px 10px 9px 14px;font-size:16px;font-weight:600;min-width:0}','.ewnav-ab>.ab:first-child{grid-column:1;grid-row:1}.ewnav-ab>.ab:nth-of-type(2){grid-column:1;grid-row:2}.ewnav-ab>.to,.ewnav-ab>.sp{display:none}.ewnav-ab>.ewnav-mute{grid-column:2;grid-row:1/span 2}.ewnav-ab>.ewnav-cancel{grid-column:3;grid-row:1/span 2}',
@@ -3509,7 +3550,7 @@
       '.ewnav-alert .ad{margin-left:6px;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}',
       '.ewnav-car{position:absolute;left:-13px;top:-45.2px;width:26px;height:75px;display:none;transform-origin:50% 60.2%;transition:transform .5s linear;will-change:transform}',
       '.ewnav-car svg{display:block}',
-      '.ewnav-dot.car .ewnav-core,.ewnav-dot.car .ewnav-pulse,.ewnav-dot.car .ewnav-cone{display:none!important}',
+      '.ewnav-dot.car .ewnav-core,.ewnav-dot.car .ewnav-pulse,.ewnav-dot.car .ewnav-ring,.ewnav-dot.car .ewnav-cone{display:none!important}',
       '.ewnav-dot.car .ewnav-car{display:block}',
       '.ewnav-mic{flex:none;position:relative;width:34px;height:34px;border-radius:17px;border:1px solid rgba(130,170,230,.28);background:rgba(255,255,255,.06);color:#a7f3d0;display:flex;align-items:center;justify-content:center;padding:0;margin-right:2px;cursor:pointer;touch-action:manipulation}',
       '.ewnav-mic.on{background:#e5484d;border-color:transparent;color:#fff}',
@@ -4296,7 +4337,7 @@
       if (pos) { ensureAcc(); if (routeOn) accVis(false); }
       if (routeOn) { ensureRouteLayer(); renderSigns(); }
     });
-    window.addEventListener('resize', layoutHud);
+    window.addEventListener('resize', function () { layoutHud(); if (routeOn && follow.started && !follow.paused) { follow.zoom = null; followCamera(true); } });
     var mo = new MutationObserver(function () { scan(); });
     mo.observe(document.body, { childList: true, subtree: true });
     window.addEventListener('ew-lang', relabel);
@@ -4325,7 +4366,7 @@
   window.__ewNav = {
     follow: function () { var c = null; try { c = map.project([pos.lon, pos.lat]); } catch (e) {} return { on: follow.on, paused: follow.paused, started: follow.started, zoom: map ? map.getZoom() : null, bearing: map ? map.getBearing() : null, carY: c ? c.y : null, h: window.innerHeight }; },
     routeCoords: function () { return routeCoords; },
-    arrowData: function () { var ns = nextStep(); var ch = (ui.car && ui.car._hdg != null && isFinite(ui.car._hdg)) ? ui.car._hdg : ((pos && pos.heading != null && isFinite(pos.heading)) ? pos.heading : (nav ? segBrg(progI || 1) : null)); return { routeOn: routeOn, preview: preview, navStarted: !!follow.started, carHeading: ch, pos: pos ? { lat: pos.lat, lon: pos.lon, heading: pos.heading, speed: pos.speed } : null, origin: originPt ? { lat: originPt.lat, lon: originPt.lon } : null, progM: progM, total: nav ? nav.total : 0, pointAt: nav ? pointAt : null, nextStep: ns ? { along: ns.along, type: ns.type, mod: ns.mod, loc: nav ? pointAt(ns.along) : null } : null }; },
+    arrowData: function () { var ns = nextStep(); var sn = (routeOn && follow.started && pos) ? snapToRoute(pos) : null; var ch = (ui.car && ui.car._hdg != null && isFinite(ui.car._hdg)) ? ui.car._hdg : navHeading(sn, (pos && pos.heading != null && isFinite(pos.heading)) ? pos.heading : (nav ? segBrg(progI || 1) : null)); var ap = sn ? { lat: sn.lat, lon: sn.lon, heading: ch, speed: pos ? pos.speed : null } : (pos ? { lat: pos.lat, lon: pos.lon, heading: pos.heading, speed: pos.speed } : null); return { routeOn: routeOn, preview: preview, navStarted: !!follow.started, carHeading: ch, pos: ap, origin: originPt ? { lat: originPt.lat, lon: originPt.lon } : null, progM: progM, total: nav ? nav.total : 0, pointAt: nav ? pointAt : null, nextStep: ns ? { along: ns.along, type: ns.type, mod: ns.mod, loc: nav ? pointAt(ns.along) : null } : null }; },
     preview: function () { return { preview: preview, aAuto: aAuto, aCenter: aCenter, manualA: manualA, origin: originPt, dest: dest, aName: aName, mapPick: mapPick, denied: denied, hasPos: !!pos }; },
     setA: setManualA,
     state: function () { return { routeOn: routeOn, progM: progM, limit: limitNow, speed: speedKmh, items: items.length, list: items.map(function (i) { return [i.kind, Math.round(i.along), i.v || 0]; }), remain: remainSec, total: nav ? nav.total : 0, voice: voiceOn }; },
