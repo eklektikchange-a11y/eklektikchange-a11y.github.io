@@ -375,14 +375,25 @@ var c=document.getElementById("pre-stars");if(c){var w=innerWidth,h=innerHeight,
 var A=window.__ASSETS={"splash-mp4": {"u": "a/splash.mp4"}, "zoom-b64": {"u": "a/zoom.m4a", "offs": [[0.3, 1.6], [2.2, 2.195]]}, "home-b64": {"u": "a/home.m4a?v=t429u", "u2": "a/home.mp3?v=t429u"}, "places-b64": {"u": "a/places.m4a", "offs": [[0.3, 0.598], [1.198, 0.604]]}, "water-b64": {"u": "a/water.m4a", "offs": [[0.05, 0.77], [0.92, 1.2], [2.22, 0.89], [3.21, 0.8863], [4.1964, 0.9225], [5.2189, 0.4296], [5.7484, 0.7498], [6.5983, 1.04], [7.7383, 0.8415], [8.6798, 0.99], [9.7698, 1.0216], [-1, 1, 1, 4, 1, 4]]}, "start-b64": {"u": "a/start.m4a?v=t429u", "u2": "a/start.mp3?v=t429u"}, "taps-b64": {"u": "a/taps.m4a?v=t429u", "u2": "a/taps.mp3?v=t429u", "offs": [[0.0, 0.3763], [0.4563, 0.516], [1.0523, 0.8153], [1.9477, 0.5559], [2.5836, 0.4811], [3.1447, 0.6208], [3.8454, 0.3065]]}, "satpwr-b64": {"u": "a/satpwr.m4a?v=t429u", "u2": "a/satpwr.mp3?v=t429u"}, "satpwr-off-b64": {"u": "a/satpwr_off.m4a?v=t429u", "u2": "a/satpwr_off.mp3?v=t429u"}, "visit-b64": {"u": "a/visit.m4a?v=t532u", "u2": "a/visit.mp3?v=t532u"}, "visit-off-b64": {"u": "a/visit_off.m4a?v=t532u", "u2": "a/visit_off.mp3?v=t532u"}, "search-b64": {"u": "a/search.m4a?v=t429u", "u2": "a/search.mp3?v=t429u"}, "mercury-b64": {"u": "a/mercury.m4a?v=t532u", "u2": "a/mercury.mp3?v=t532u"}, "earth-b64": {"u": "a/earth.m4a?v=t652u", "u2": "a/earth.mp3?v=t652u"}, "music-b64": {"u": "a/music.m4a?v=t785u"}};window.__T0=performance.now();
 function pf(id){var a=A[id];if(!a||a.p)return;a.p=fetch(a.u).then(function(r){if(!r.ok)throw new Error(r.status);return r.arrayBuffer()});a.p.catch(function(){a.p=null})}
 pf("start-b64");
-function after(){window.__APP_T=performance.now();setTimeout(function(){pf("zoom-b64");pf("places-b64");pf("home-b64");pf("water-b64");pf("taps-b64");pf("satpwr-b64");pf("visit-b64");pf("search-b64");pf("earth-b64")},150);
-var k=0,iv=setInterval(function(){var m=window.__map,r=false;try{r=m&&m.loaded()}catch(e){}if(!r&&++k<60)return;clearInterval(iv);late()},300)}
+function after(){window.__APP_T=performance.now();
+var k=0,iv=setInterval(function(){var m=window.__map,r=false;try{r=m&&m.loaded()}catch(e){}if(!r&&++k<50)return;clearInterval(iv);late()},250)}
 window.__GRBload=function(){grb()};function grb(){if(window.__GRB||window.__GRBp)return;window.__GRBp=1;fetch("a/gr.json").then(function(r){return r.json()}).then(function(m){return fetch("a/gr.bin").then(function(r){return r.arrayBuffer()}).then(function(b){window.__GRM=m;window.__GRB=b})}).catch(function(){window.__GRBp=0})}
-function late(){pf("music-b64");setTimeout(grb,1500);window.__loadTR();setTimeout(function(){
-fetch("a/cur-img.json").then(function(r){return r.text()}).then(function(t){var e=document.createElement("script");e.type="application/json";e.id="cur-img";e.text=t;document.body.appendChild(e);window.dispatchEvent(new Event("asset:cur-img"))}).catch(function(){})},400)}
+var __curImgLd=0;function loadCurImg(){if(__curImgLd)return;__curImgLd=1;fetch("a/cur-img.json").then(function(r){return r.text()}).then(function(t){var e=document.createElement("script");e.type="application/json";e.id="cur-img";e.text=t;document.body.appendChild(e);window.dispatchEvent(new Event("asset:cur-img"))}).catch(function(){__curImgLd=0})}
+var __lateMods=[["baikonur23.js","?v=t1005u"],["gas23.js","?v=t755u"],["iss23.js","?v=t977u"],["ports23.js","?v=t937u"],["places23.js","?v=t695u"]];
+function loadLateMods(){__lateMods.forEach(function(p){var s=document.createElement("script");s.src="a/"+p[0]+p[1];s.async=true;document.body.appendChild(s)})}
+function late(){
+var idle=window.requestIdleCallback||function(fn){setTimeout(fn,1200)};
+idle(loadLateMods);
+var lg0="ru";try{lg0=localStorage.getItem("ew_lang")||"ru"}catch(e){}
+if(lg0!=="ru")window.__loadTR();
+setTimeout(function(){pf("zoom-b64");pf("places-b64");pf("home-b64");pf("taps-b64");pf("satpwr-b64");pf("visit-b64");pf("search-b64")},3500);
+setTimeout(function(){pf("water-b64");pf("earth-b64");pf("music-b64");grb()},6000);
+var ciDone=function(){if(!__curImgLd)idle(loadCurImg)};
+window.addEventListener("pointerdown",ciDone,{once:true,passive:true});
+setTimeout(ciDone,9000)}
 var TRL=0;window.__loadTR=function(){if(TRL)return;TRL=1;var e=document.createElement("script");e.src="a/tr.js?v=t969u";e.async=true;document.body.appendChild(e)};
 var lg="ru";try{lg=localStorage.getItem("ew_lang")||"ru"}catch(e){}
-var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).concat(["ewpins.js","ewcompass.js","app.js","addr700.js","baikonur23.js","gas23.js","iss23.js","ports23.js","places23.js","nav23.js","nfs-arrow23.js"]);if(lg!="ru")TRL=1;L.forEach(function(f,i){var e=document.createElement("script");e.src="a/"+f+(f==="app.js"?"?v=t995u":f==="addr700.js"?"?v=t997u":(f==="ewpins.js"?"?v=t980u":(f==="tr.js"?"?v=t969u":(f==="ewcompass.js"?"?v=t648u":(f==="iss23.js"?"?v=t977u":(f==="baikonur23.js"?"?v=t558u":(f==="gas23.js"?"?v=t755u":(f==="places23.js"?"?v=t695u":(f==="ports23.js"?"?v=t937u":(f==="nav23.js"?"?v=t1003u":(f==="nfs-arrow23.js"?"?v=t904u":"")))))))))));e.async=false;if(i==L.length-1)e.onload=e.onerror=after;document.body.appendChild(e)});})();</script><script>window.__ewAstroTap=function(){
+var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).concat(["ewpins.js","ewcompass.js","app.js","addr700.js","nav23.js","nfs-arrow23.js"]);if(lg!="ru")TRL=1;L.forEach(function(f,i){var e=document.createElement("script");e.src="a/"+f+(f==="app.js"?"?v=t995u":f==="addr700.js"?"?v=t997u":(f==="ewpins.js"?"?v=t980u":(f==="tr.js"?"?v=t969u":(f==="ewcompass.js"?"?v=t648u":(f==="iss23.js"?"?v=t977u":(f==="baikonur23.js"?"?v=t558u":(f==="gas23.js"?"?v=t755u":(f==="places23.js"?"?v=t695u":(f==="ports23.js"?"?v=t937u":(f==="nav23.js"?"?v=t1005u":(f==="nfs-arrow23.js"?"?v=t904u":"")))))))))));e.async=false;if(i==L.length-1)e.onload=e.onerror=after;document.body.appendChild(e)});})();</script><script>window.__ewAstroTap=function(){
   try{if(window.J&&J.unlock)J.unlock()}catch(e){}
   var go=function(){window.__astro23&&window.__astro23.onHelmet()};
   if(window.__astro23){go();return}
@@ -394,7 +405,7 @@ var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).conca
   s.onerror=function(){window.__astroLd=null};
   document.head.appendChild(s);
 };
-window.__ewBuild='t1003u';if('serviceWorker' in navigator){
+window.__ewBuild='t1005u';if('serviceWorker' in navigator){
   /* t749u: a new version no longer reloads the page under the user's hands (looked like a crash/restart after every deploy).
      It is used from the next launch; a page left in the background 30+ min reloads on return (never during a route or in space mode). */
   var __ewReloading=false,__ewUpd=false,__ewHidAt=0,__ewChk=0;

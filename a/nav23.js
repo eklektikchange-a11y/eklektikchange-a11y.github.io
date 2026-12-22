@@ -2827,7 +2827,7 @@
     clearInterval(cdTimer);
     cdTimer = setInterval(function () { if (!routeOn || preview) return; if (follow.started) remainSec = Math.max(0, remainSec - 1); paintTime(); }, 1000);
     document.body.classList.add('ewnav-navon');
-    clearInterval(railTimer); railTimer = setInterval(railFit, 1000); setTimeout(railFit, 60);
+    clearInterval(railTimer); railTimer = setInterval(function () { if (!document.hidden) railFit(); }, 1500); setTimeout(railFit, 60);
     accVis(false);
     syncCarVsAPin();
     placeBPin();
@@ -3477,7 +3477,7 @@
     var s = document.createElement('style');
     s.id = 'ewnav-css';
     s.textContent = [
-      '.ewnav-me{position:fixed;z-index:6;width:var(--ew-rail-size,38px);height:var(--ew-rail-size,38px);border-radius:12px;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;background:rgba(8,12,20,.26)!important;-webkit-backdrop-filter:blur(14px) saturate(1.45)!important;backdrop-filter:blur(14px) saturate(1.45)!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:0 6px 18px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.10)!important;touch-action:manipulation}',
+      '.ewnav-me{position:fixed;z-index:6;width:var(--ew-rail-size,38px);height:var(--ew-rail-size,38px);border-radius:12px;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;background:rgba(8,12,20,.26)!important;-webkit-backdrop-filter:blur(4px)!important;backdrop-filter:blur(4px)!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:0 6px 18px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.10)!important;touch-action:manipulation}',
       /* t835u: when mounted inside .rail-stack right below .rail-hide, behave as a native rail button */
       '.rail-stack>.ewnav-me{position:static!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;z-index:auto!important}',
       '.ewnav-arow{cursor:pointer;border-radius:10px;touch-action:manipulation}',
@@ -3512,7 +3512,7 @@
       '.ewnav-cone{position:absolute;left:0;top:0;width:44px;height:44px;transform-origin:50% 100%;display:none;border-radius:100% 100% 0 0;background:radial-gradient(circle at 50% 100%,rgba(52,245,123,.52) 0%,rgba(34,197,94,.24) 48%,rgba(16,185,129,0) 100%);-webkit-mask-image:conic-gradient(from -32deg at 50% 100%,transparent 0deg,#000 4deg,rgba(0,0,0,.85) 18deg,rgba(0,0,0,.22) 50deg,transparent 64deg);mask-image:conic-gradient(from -32deg at 50% 100%,transparent 0deg,#000 4deg,rgba(0,0,0,.85) 18deg,rgba(0,0,0,.22) 50deg,transparent 64deg);pointer-events:none;filter:drop-shadow(0 0 6px rgba(34,255,112,.45))}',
       '.ewnav-cone.sweep{animation:ewnavsweep 4.2s linear infinite}',
       '.ewnav-toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:80;max-width:min(420px,calc(100vw - 32px));padding:12px 14px;border-radius:14px;background:rgba(8,14,32,.94);color:#e8eef9;border:1px solid rgba(140,175,230,.28);box-shadow:0 10px 28px rgba(0,0,0,.45);font:500 14px/1.4 system-ui,sans-serif;display:none}',
-      '.ewnav-panel{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:calc(100vw - 24px);z-index:7;display:none;flex-direction:column;border-radius:20px;background:rgba(14,20,34,.36);-webkit-backdrop-filter:blur(12px) saturate(1.6);backdrop-filter:blur(12px) saturate(1.6);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 18px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.10);text-shadow:0 1px 2px rgba(0,0,0,.6);color:#f3f6fb;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;overflow:hidden;box-sizing:border-box}',
+      '.ewnav-panel{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:calc(100vw - 24px);z-index:7;display:none;flex-direction:column;border-radius:20px;background:rgba(14,20,34,.36);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 18px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.10);text-shadow:0 1px 2px rgba(0,0,0,.6);color:#f3f6fb;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;overflow:hidden;box-sizing:border-box}',
       '.ewnav-ab{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-rows:auto auto;column-gap:8px;row-gap:5px;align-items:center;padding:9px 10px 9px 14px;font-size:16px;font-weight:600;min-width:0}','.ewnav-ab>.ab:first-child{grid-column:1;grid-row:1}.ewnav-ab>.ab:nth-of-type(2){grid-column:1;grid-row:2}.ewnav-ab>.to,.ewnav-ab>.sp{display:none}.ewnav-ab>.ewnav-mute{grid-column:2;grid-row:1/span 2}.ewnav-ab>.ewnav-cancel{grid-column:3;grid-row:1/span 2}',
       '.ewnav-ab .ab{display:flex;align-items:center;gap:7px;min-width:0;flex:1 1 0}',
       '.ewnav-ab b{overflow:hidden;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.2;font-weight:600;letter-spacing:-.1px}',
@@ -3526,7 +3526,7 @@
       '.ewnav-mi{flex:none;width:48px;height:48px;border-radius:13px;background:linear-gradient(180deg,#2f80ff,#1557d6);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 2px 6px rgba(0,0,0,.3)}',
       '.ewnav-md{flex:none;font:700 24px/1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.3px}',
       '.ewnav-mt{min-width:0;font-size:16px;line-height:1.25;color:#b9c7dc;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}',
-      '.ewnav-time,.ewnav-speedo{position:fixed;z-index:7;display:none;border-radius:18px;background:rgba(9,14,26,.82);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);border:1px solid rgba(150,180,230,.22);box-shadow:0 10px 28px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.06);color:#f4f7fc;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif;box-sizing:border-box}',
+      '.ewnav-time,.ewnav-speedo{position:fixed;z-index:7;display:none;border-radius:18px;background:rgba(9,14,26,.82);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);border:1px solid rgba(150,180,230,.22);box-shadow:0 10px 28px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.06);color:#f4f7fc;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif;box-sizing:border-box}',
       '.ewnav-time{left:12px;bottom:calc(4px + env(safe-area-inset-bottom,0px));flex-direction:column;align-items:center;padding:5px 18px 7px;min-width:118px}',
       '.ewnav-cd,.ewnav-sn{font-size:30px;font-weight:650;line-height:1.08;font-variant-numeric:tabular-nums;letter-spacing:-.6px}',
       '.ewnav-tm,.ewnav-su{font-size:11.5px;font-weight:500;color:#9fb0c9;font-variant-numeric:tabular-nums;letter-spacing:.1px}',
@@ -3543,7 +3543,7 @@
       '.ewnav-speedo.over .ewnav-su{color:#ffe3e3}',
       '@keyframes ewnavover{0%,100%{background:rgba(9,14,26,.82);border-color:rgba(150,180,230,.22);box-shadow:0 10px 28px rgba(0,0,0,.42)}50%{background:rgba(214,30,38,.95);border-color:rgba(255,150,150,.95);box-shadow:0 0 0 2px rgba(255,70,70,.55),0 0 28px 6px rgba(255,35,35,.6)}}',
       '@media (prefers-reduced-motion:reduce){.ewnav-speedo.over,.ewnav-speedo.over .ewnav-sn{animation:none}.ewnav-speedo.over{box-shadow:0 10px 26px rgba(0,0,0,.5),inset 0 0 0 5px rgba(240,40,46,.95)}.ewnav-speedo.over .ewnav-sn{color:#ff4d4f}}',
-      '.ewnav-alert{position:fixed;left:50%;transform:translateX(-50%);z-index:7;display:none;align-items:center;gap:10px;padding:7px 14px 7px 8px;border-radius:16px;background:rgba(9,14,26,.86);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);border:1px solid rgba(255,176,32,.5);box-shadow:0 10px 26px rgba(0,0,0,.42),0 0 16px rgba(255,150,0,.18);color:#f4f7fc;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;box-sizing:border-box;white-space:nowrap}',
+      '.ewnav-alert{position:fixed;left:50%;transform:translateX(-50%);z-index:7;display:none;align-items:center;gap:10px;padding:7px 14px 7px 8px;border-radius:16px;background:rgba(9,14,26,.86);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);border:1px solid rgba(255,176,32,.5);box-shadow:0 10px 26px rgba(0,0,0,.42),0 0 16px rgba(255,150,0,.18);color:#f4f7fc;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;box-sizing:border-box;white-space:nowrap}',
       '.ewnav-alert.danger{border-color:rgba(255,80,80,.7);box-shadow:0 10px 26px rgba(0,0,0,.42),0 0 18px rgba(255,50,50,.25)}',
       '.ewnav-alert img{flex:none;width:38px;height:38px}',
       '.ewnav-alert .at{font-size:14px;font-weight:650;overflow:hidden;text-overflow:ellipsis}.ewnav-alert .as{font-size:12px;font-weight:600;color:#ffb4a8;margin-top:1px}',
@@ -3567,7 +3567,7 @@
       '.ewnav-pint{font-size:16px;font-weight:700}',
       '.ewnav-pins{font-size:12px;color:#a3b3cf;margin-top:2px}',
       '.ewnav-x{margin-left:auto;width:34px;height:34px;border-radius:17px;border:1px solid rgba(140,175,230,.28);background:transparent;color:#a3b3cf;font-size:16px;cursor:pointer}',
-      '.ewnav-time{background:rgba(14,20,34,.36);-webkit-backdrop-filter:blur(12px) saturate(1.6);backdrop-filter:blur(12px) saturate(1.6);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 18px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.10);align-items:flex-start;padding:6px 14px 8px;min-width:0;text-shadow:0 1px 2px rgba(0,0,0,.6)}',
+      '.ewnav-time{background:rgba(14,20,34,.36);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 18px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.10);align-items:flex-start;padding:6px 14px 8px;min-width:0;text-shadow:0 1px 2px rgba(0,0,0,.6)}',
       '.ewnav-time .ewnav-cd{font-size:30px;color:#fff}',
       '.ewnav-time .ewnav-tm{display:flex;flex-direction:column;gap:1px;margin-top:1px;font-size:12.5px;line-height:1.3;color:#d9e2ee;font-weight:500;letter-spacing:0}',
       '.ewnav-tr{white-space:nowrap}.ewnav-tr b{color:#fff;font-weight:700;font-variant-numeric:tabular-nums}',
@@ -3608,13 +3608,13 @@
       '.ewnav-bpin{position:absolute;left:0;top:0;width:0;height:0;z-index:5;pointer-events:none;display:none}',
       'body:has(.sp-root) .ewnav-bpin{display:none!important}',
       /* t788u: unified more-translucent dark glass for top panel, bottom panel, speedometer, and toasts */
-      '.ewnav-panel{background:rgba(8,12,20,.22)!important;-webkit-backdrop-filter:blur(14px) saturate(1.45)!important;backdrop-filter:blur(14px) saturate(1.45)!important;border:1px solid rgba(255,255,255,.15)!important;box-shadow:0 6px 20px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.10)!important;text-shadow:0 1px 3px rgba(0,0,0,.78)}',
-      '.ewnav-time{background:rgba(8,12,20,.20)!important;-webkit-backdrop-filter:blur(14px) saturate(1.45)!important;backdrop-filter:blur(14px) saturate(1.45)!important;border:1px solid rgba(255,255,255,.15)!important;box-shadow:0 6px 20px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.10)!important;text-shadow:0 1px 3px rgba(0,0,0,.82),0 0 8px rgba(0,0,0,.35)}',
-      '.ewnav-speedo{background:rgba(8,12,20,.24)!important;-webkit-backdrop-filter:blur(14px) saturate(1.45)!important;backdrop-filter:blur(14px) saturate(1.45)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 8px 22px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.12)!important;text-shadow:0 1px 3px rgba(0,0,0,.78)}',
-      '.ewnav-toast{left:10px!important;right:10px!important;top:calc(46px + env(safe-area-inset-top,0px))!important;bottom:auto!important;transform:none!important;width:auto!important;max-width:none!important;padding:7px 14px!important;border-radius:13px!important;font-size:13px!important;line-height:1.25!important;text-align:center!important;background:rgba(8,12,20,.20)!important;-webkit-backdrop-filter:blur(14px) saturate(1.45)!important;backdrop-filter:blur(14px) saturate(1.45)!important;border:1px solid rgba(255,255,255,.15)!important;box-shadow:0 8px 24px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.10)!important;text-shadow:0 1px 2px rgba(0,0,0,.75)}',
+      '.ewnav-panel{background:rgba(8,12,20,.22)!important;-webkit-backdrop-filter:blur(4px)!important;backdrop-filter:blur(4px)!important;border:1px solid rgba(255,255,255,.15)!important;box-shadow:0 6px 20px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.10)!important;text-shadow:0 1px 3px rgba(0,0,0,.78)}',
+      '.ewnav-time{background:rgba(8,12,20,.20)!important;-webkit-backdrop-filter:blur(4px)!important;backdrop-filter:blur(4px)!important;border:1px solid rgba(255,255,255,.15)!important;box-shadow:0 6px 20px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.10)!important;text-shadow:0 1px 3px rgba(0,0,0,.82),0 0 8px rgba(0,0,0,.35)}',
+      '.ewnav-speedo{background:rgba(8,12,20,.24)!important;-webkit-backdrop-filter:blur(4px)!important;backdrop-filter:blur(4px)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 8px 22px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.12)!important;text-shadow:0 1px 3px rgba(0,0,0,.78)}',
+      '.ewnav-toast{left:10px!important;right:10px!important;top:calc(46px + env(safe-area-inset-top,0px))!important;bottom:auto!important;transform:none!important;width:auto!important;max-width:none!important;padding:7px 14px!important;border-radius:13px!important;font-size:13px!important;line-height:1.25!important;text-align:center!important;background:rgba(8,12,20,.20)!important;-webkit-backdrop-filter:blur(4px)!important;backdrop-filter:blur(4px)!important;border:1px solid rgba(255,255,255,.15)!important;box-shadow:0 8px 24px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.10)!important;text-shadow:0 1px 2px rgba(0,0,0,.75)}',
       'body.ewnav-navon .ewnav-toast{top:calc(172px + env(safe-area-inset-top,0px))!important;bottom:auto!important}',
-      '.ewnav-pincard{background:rgba(8,12,20,.42)!important;-webkit-backdrop-filter:blur(14px) saturate(1.45)!important;backdrop-filter:blur(14px) saturate(1.45)!important;border:1px solid rgba(255,255,255,.18)!important}',
-      '.ewnav-asheet,.ewnav-pickbar{background:rgba(8,12,20,.26)!important;-webkit-backdrop-filter:blur(14px) saturate(1.45)!important;backdrop-filter:blur(14px) saturate(1.45)!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:0 8px 24px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.10)!important;text-shadow:0 1px 2px rgba(0,0,0,.78)}',
+      '.ewnav-pincard{background:rgba(8,12,20,.42)!important;-webkit-backdrop-filter:blur(4px)!important;backdrop-filter:blur(4px)!important;border:1px solid rgba(255,255,255,.18)!important}',
+      '.ewnav-asheet,.ewnav-pickbar{background:rgba(8,12,20,.26)!important;-webkit-backdrop-filter:blur(4px)!important;backdrop-filter:blur(4px)!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:0 8px 24px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.10)!important;text-shadow:0 1px 2px rgba(0,0,0,.78)}',
       '.ewnav-asheet .ewnav-btn{background:rgba(255,255,255,.10)!important;-webkit-backdrop-filter:blur(10px) saturate(1.45)!important;backdrop-filter:blur(10px) saturate(1.45)!important;border:1px solid rgba(255,255,255,.22)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)!important;color:#e6fffa!important;text-shadow:0 1px 2px rgba(0,0,0,.72)}',
       '.ewnav-asheet .ewnav-btn:active{background:rgba(255,255,255,.22)!important}',
       '.ewnav-asheet .ewnav-ainp{background:rgba(8,12,20,.28)!important;border:1px solid rgba(255,255,255,.22)!important;color:#fff!important}',
@@ -3628,7 +3628,7 @@
       '.ewnav-pincard .ewnav-pint{font-size:15.5px!important;font-weight:650!important;line-height:1.2!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px rgba(0,0,0,.9)}',
       '.ewnav-pincard .ewnav-pins{font-size:12px!important;margin-top:1px!important;color:rgba(225,236,250,.88)!important}',
       '.ewnav-pincard .ewnav-pinbtns{flex-direction:row!important;gap:4px!important;align-items:center!important;margin-left:auto!important}',
-      '.ewnav-pincard .ewnav-btn{min-width:0!important;height:34px!important;padding:0 9px!important;border-radius:17px!important;font-size:13.5px!important;font-weight:650!important;background:rgba(255,255,255,.10)!important;-webkit-backdrop-filter:blur(8px) saturate(1.35)!important;backdrop-filter:blur(8px) saturate(1.35)!important;border:1px solid rgba(255,255,255,.24)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)!important;color:#e6fffa!important;text-shadow:0 1px 2px rgba(0,0,0,.8)}',
+      '.ewnav-pincard .ewnav-btn{min-width:0!important;height:34px!important;padding:0 9px!important;border-radius:17px!important;font-size:13.5px!important;font-weight:650!important;background:rgba(255,255,255,.10)!important;-webkit-backdrop-filter:blur(4px)!important;backdrop-filter:blur(4px)!important;border:1px solid rgba(255,255,255,.24)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)!important;color:#e6fffa!important;text-shadow:0 1px 2px rgba(0,0,0,.8)}',
       '.ewnav-pincard .ewnav-btn:active{background:rgba(255,255,255,.22)!important}',
       '.ewnav-pincard .ewnav-pinfrom{color:#dcfce7!important}',
       '.ewnav-pincard .ewnav-x{width:34px!important;height:34px!important;border-radius:17px!important;font-size:29px!important;font-weight:600!important;line-height:1!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:0!important;margin-left:0!important;flex:none!important;background:rgba(255,255,255,.09)!important;border:1px solid rgba(255,255,255,.20)!important;color:#f1f5fb!important}',
@@ -3757,15 +3757,15 @@
       '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-sum{font-size:17px!important;margin-top:5px!important;padding-top:5px!important}',
       '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-go{height:60px!important;min-width:130px!important;padding:0 20px!important;border-radius:18px!important;font-size:20px!important;font-weight:800!important;letter-spacing:.01em!important;align-self:flex-start!important;margin-left:8px!important}',
       /* t845u: lighter, more transparent glass across all nav banners and cards with crisp text shadow */
-      '.ewnav-panel,.ewnav-time,.ewnav-toast,.ewnav-pincard,.ewnav-speedo,.ewnav-asheet,.ewnav-pickbar{background:rgba(8,12,20,.10)!important;-webkit-backdrop-filter:blur(8px) saturate(1.35)!important;backdrop-filter:blur(8px) saturate(1.35)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 4px 18px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.14)!important;text-shadow:0 1px 3px rgba(0,0,0,.92),0 0 8px rgba(0,0,0,.48)}',
+      '.ewnav-panel,.ewnav-time,.ewnav-toast,.ewnav-pincard,.ewnav-speedo,.ewnav-asheet,.ewnav-pickbar{background:rgba(8,12,20,.10)!important;-webkit-backdrop-filter:blur(4px)!important;backdrop-filter:blur(4px)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 4px 18px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.14)!important;text-shadow:0 1px 3px rgba(0,0,0,.92),0 0 8px rgba(0,0,0,.48)}',
       /* t853u: no outer wrapper panel when Poikhaly button is visible — separate glass info card + standalone Poikhaly button */
       /* t869u: full-width bottom summary row below ETA card + Поїхали; driving mode stacks cleanly in 1 column */
       '.ewnav-time:not(:has(.ewnav-go[style*="flex"])){flex-direction:column!important;align-items:stretch!important}',
       '.ewnav-time:not(:has(.ewnav-go[style*="flex"])) .ewnav-tl{width:100%!important}',
       '.ewnav-time:has(.ewnav-go[style*="flex"]){display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;column-gap:8px!important;row-gap:6px!important;align-items:stretch!important;background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:none!important;box-shadow:none!important;padding:0!important}',
-      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-tl{grid-column:1!important;grid-row:1!important;padding:8px 11px 8px 12px!important;border-radius:16px!important;background:rgba(8,12,20,.10)!important;-webkit-backdrop-filter:blur(8px) saturate(1.35)!important;backdrop-filter:blur(8px) saturate(1.35)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 4px 18px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.14)!important}',
+      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-tl{grid-column:1!important;grid-row:1!important;padding:8px 11px 8px 12px!important;border-radius:16px!important;background:rgba(8,12,20,.10)!important;-webkit-backdrop-filter:blur(4px)!important;backdrop-filter:blur(4px)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 4px 18px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.14)!important}',
       '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-go{grid-column:2!important;grid-row:1!important;margin-left:0!important;height:auto!important;min-height:68px!important;align-self:stretch!important;border-radius:16px!important;font-size:24px!important;padding:0 18px!important}',
-      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-sum{grid-column:1 / -1!important;grid-row:2!important;width:100%!important;box-sizing:border-box!important;margin-top:0!important;padding:7px 12px!important;border-radius:14px!important;font-size:18px!important;background:rgba(8,12,20,.10)!important;-webkit-backdrop-filter:blur(8px) saturate(1.35)!important;backdrop-filter:blur(8px) saturate(1.35)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 4px 18px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.14)!important}',
+      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-sum{grid-column:1 / -1!important;grid-row:2!important;width:100%!important;box-sizing:border-box!important;margin-top:0!important;padding:7px 12px!important;border-radius:14px!important;font-size:18px!important;background:rgba(8,12,20,.10)!important;-webkit-backdrop-filter:blur(4px)!important;backdrop-filter:blur(4px)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 4px 18px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.14)!important}',
       /* t876u: tighten top & bottom safe-area gaps so top nav panel sits closer to status bar and bottom ETA card sits flush at map bottom */
       '.ewnav-panel{top:max(2px,calc(env(safe-area-inset-top,0px) - 12px))!important}',
       '.ewnav-time{bottom:max(10px,calc(env(safe-area-inset-bottom,0px) - 18px))!important}',
@@ -3789,7 +3789,7 @@
       '.ewnav-toast{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:none!important;box-shadow:none!important;pointer-events:none!important;color:#ffffff!important;font-weight:700!important;font-size:14px!important;padding:4px 10px!important;text-shadow:-1px -1px 0 rgba(0,0,0,.92),1px -1px 0 rgba(0,0,0,.92),-1px 1px 0 rgba(0,0,0,.92),1px 1px 0 rgba(0,0,0,.92),0 2px 8px rgba(0,0,0,.95),0 0 12px rgba(0,0,0,.85)!important}',
       /* t878u: compact landscape HUD — 2-row top panel (A -> B on row 1, maneuver on row 2) and single-row bottom bar */
       '.ewnav-panel{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:none!important;box-shadow:none!important;overflow:visible!important}',
-      '.ewnav-card{width:100%;box-sizing:border-box;border-radius:15px;background:rgba(8,12,20,.10);-webkit-backdrop-filter:blur(8px) saturate(1.35);backdrop-filter:blur(8px) saturate(1.35);border:1px solid rgba(255,255,255,.18);box-shadow:0 4px 18px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.14);overflow:hidden}',
+      '.ewnav-card{width:100%;box-sizing:border-box;border-radius:15px;background:rgba(8,12,20,.10);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.18);box-shadow:0 4px 18px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.14);overflow:hidden}',
       '.ewnav-lanes{border-top:none!important;background:transparent!important;padding:5px 12px 2px!important;filter:drop-shadow(0 1px 4px rgba(0,0,0,.88))}',
       '.ewnav-lane.on{background:transparent!important}',
       '.ewnav-ab.one-row{display:flex!important;flex-direction:row!important;align-items:center!important;gap:7px!important;padding:6px 6px 6px 11px!important}',
@@ -3809,6 +3809,9 @@
       '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-tl{padding:8px 8px 8px 7px!important}',
       /* t917u: frameless high-contrast speedometer (no blurred plate) + razor-sharp speed-limit badge */
       '.ewnav-speedo{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:none!important;box-shadow:none!important;text-shadow:none!important}',
+      /* t1005u: drop stacked per-button GPU backdrop-filter blurs over live WebGL canvas */
+      '.rail button,.rail-hide,.ewnav-me,.lang-btn16,.sats23-pwr,.rail-home,.rail-visit,.rail-search,.rail-list,.rail-music,.rail-zoom,.rail-ruler,.rail-info,.ewnav-asheet .ewnav-btn,.ewnav-pincard .ewnav-btn{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(12,18,30,.64)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 2px 6px rgba(0,0,0,.32)!important}',
+      '.ewnav-card,.ewnav-time,.ewnav-pincard,.ewnav-asheet,.ewnav-pickbar{-webkit-backdrop-filter:blur(4px)!important;backdrop-filter:blur(4px)!important}',
       '.ewnav-speedo.over{animation:none!important;box-shadow:none!important;background:transparent!important}',
       '.ewnav-speedo .ewnav-sn{color:#ffffff!important;font-weight:800!important;text-shadow:-1.5px -1.5px 0 rgba(0,0,0,.95),1.5px -1.5px 0 rgba(0,0,0,.95),-1.5px 1.5px 0 rgba(0,0,0,.95),1.5px 1.5px 0 rgba(0,0,0,.95),0 3px 10px rgba(0,0,0,.96),0 0 16px rgba(0,0,0,.85)!important}',
       '.ewnav-speedo.over .ewnav-sn{animation:ewnavdialn .9s ease-in-out infinite!important;text-shadow:-1.5px -1.5px 0 rgba(0,0,0,.95),1.5px -1.5px 0 rgba(0,0,0,.95),-1.5px 1.5px 0 rgba(0,0,0,.95),1.5px 1.5px 0 rgba(0,0,0,.95),0 0 18px rgba(255,40,40,.85),0 3px 10px rgba(0,0,0,.96)!important}',
@@ -3893,14 +3896,20 @@
   }
 
   /* t835u: «›» (.rail-hide) stays topmost in .rail-stack, with «Моє місце» (.ewnav-me) directly below it */
-  var _railObs = null;
+  var _railObs = null, _railTm = null, _placingMe = false;
+  function schedulePlaceMe() {
+    if (_railTm || _placingMe) return;
+    _railTm = setTimeout(function () { _railTm = null; placeMe(); }, 80);
+  }
   function placeMe() {
-    if (!ui.me) return;
+    if (!ui.me || _placingMe) return;
+    _placingMe = true;
+    try {
     var rail = document.querySelector('.rail');
     if (rail && !_railObs && typeof MutationObserver !== 'undefined') {
       try {
-        _railObs = new MutationObserver(function () { setTimeout(placeMe, 0); });
-        _railObs.observe(rail, { childList: true, subtree: true });
+        _railObs = new MutationObserver(schedulePlaceMe);
+        _railObs.observe(rail, { childList: true });
       } catch (e) {}
     }
     var hide = document.querySelector('.rail-hide');
@@ -3921,6 +3930,7 @@
     ui.me.classList.toggle('on', !!pos);
     ui.me.setAttribute('aria-label', t('me'));
     ui.me.title = t('me');
+    } finally { _placingMe = false; }
   }
 
   function relabel() {
@@ -4338,11 +4348,16 @@
       if (routeOn) { ensureRouteLayer(); renderSigns(); }
     });
     window.addEventListener('resize', function () { layoutHud(); if (routeOn && follow.started && !follow.paused) { follow.zoom = null; followCamera(true); } });
-    var mo = new MutationObserver(function () { scan(); });
+    var _scanTm = null;
+    function scheduleScan() {
+      if (_scanTm || document.hidden) return;
+      _scanTm = setTimeout(function () { _scanTm = null; scan(); }, 180);
+    }
+    var mo = new MutationObserver(scheduleScan);
     mo.observe(document.body, { childList: true, subtree: true });
     window.addEventListener('ew-lang', relabel);
-    window.addEventListener('resize', placeMe);
-    setInterval(function () { placeMe(); scan(); }, 1200);
+    window.addEventListener('resize', schedulePlaceMe);
+    setInterval(function () { if (!document.hidden) { placeMe(); scan(); } }, 2000);
     // t718u: no automatic request on load unless location is already granted, so iOS does not
     // get a request without a user tap (it can answer that with a silent denial). The dot
     // appears after «Моє місце» or a route request; if already granted, it appears by itself.

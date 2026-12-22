@@ -475,7 +475,7 @@
     ensureStyle();
     ensureGeo();
     scan();
-    var obs = new MutationObserver(function () { scan(); ensureGeo(); });
+    var _bkTm = null; var obs = new MutationObserver(function () { if (_bkTm || document.hidden) return; _bkTm = setTimeout(function () { _bkTm = null; scan(); ensureGeo(); }, 220); });
     if (document.body) obs.observe(document.body, { childList: true, subtree: true });
     root.addEventListener("ew-lang", function () {
       expanded = false;
