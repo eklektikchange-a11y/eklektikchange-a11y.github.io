@@ -1,12 +1,149 @@
 {
-  "updated_utc": "2026-12-22T07:08:24Z",
-  "updated_kyiv": "2026-12-22T09:08:24+02:00",
-  "active": [],
-  "active_count": 0,
+  "updated_utc": "2026-12-22T08:14:53Z",
+  "updated_kyiv": "2026-12-22T10:14:53+02:00",
+  "active": [
+    {
+      "name": "Eight",
+      "id": "08P",
+      "kind": "tropical cyclone",
+      "basin": "south_pacific",
+      "advisory_time": "2026-12-22T06:00:00Z",
+      "lat": -10.3,
+      "lon": -147.0,
+      "wind_kt": 35,
+      "gust_kt": 45,
+      "pressure_mb": 1000,
+      "movement_deg": 180,
+      "movement_kt": 4,
+      "final_warning": false,
+      "dissipating": true,
+      "forecast": [
+        {
+          "tau_h": 12,
+          "time": "2026-12-22T18:00:00Z",
+          "lat": -11.4,
+          "lon": -147.6,
+          "wind_kt": 50,
+          "gust_kt": 65
+        },
+        {
+          "tau_h": 24,
+          "time": "2026-12-23T06:00:00Z",
+          "lat": -12.6,
+          "lon": -148.4,
+          "wind_kt": 60,
+          "gust_kt": 75
+        },
+        {
+          "tau_h": 36,
+          "time": "2026-12-23T18:00:00Z",
+          "lat": -13.7,
+          "lon": -149.0,
+          "wind_kt": 65,
+          "gust_kt": 80
+        },
+        {
+          "tau_h": 48,
+          "time": "2026-12-24T06:00:00Z",
+          "lat": -14.7,
+          "lon": -149.3,
+          "wind_kt": 60,
+          "gust_kt": 75
+        },
+        {
+          "tau_h": 60,
+          "time": "2026-12-24T18:00:00Z",
+          "lat": -15.6,
+          "lon": -149.7,
+          "wind_kt": 50,
+          "gust_kt": 65
+        },
+        {
+          "tau_h": 72,
+          "time": "2026-12-25T06:00:00Z",
+          "lat": -16.3,
+          "lon": -150.1,
+          "wind_kt": 40,
+          "gust_kt": 50
+        },
+        {
+          "tau_h": 96,
+          "time": "2026-12-26T06:00:00Z",
+          "lat": -17.0,
+          "lon": -150.5,
+          "wind_kt": 25,
+          "gust_kt": 35
+        }
+      ],
+      "track": [
+        {
+          "time": "2026-12-20T06:00:00Z",
+          "lat": -9.0,
+          "lon": -148.8,
+          "wind_kt": 20
+        },
+        {
+          "time": "2026-12-20T12:00:00Z",
+          "lat": -8.9,
+          "lon": -148.4,
+          "wind_kt": 20
+        },
+        {
+          "time": "2026-12-20T18:00:00Z",
+          "lat": -8.8,
+          "lon": -148.0,
+          "wind_kt": 25
+        },
+        {
+          "time": "2026-12-21T00:00:00Z",
+          "lat": -9.0,
+          "lon": -147.7,
+          "wind_kt": 25
+        },
+        {
+          "time": "2026-12-21T06:00:00Z",
+          "lat": -9.3,
+          "lon": -147.6,
+          "wind_kt": 25
+        },
+        {
+          "time": "2026-12-21T12:00:00Z",
+          "lat": -9.5,
+          "lon": -147.5,
+          "wind_kt": 25
+        },
+        {
+          "time": "2026-12-21T18:00:00Z",
+          "lat": -9.7,
+          "lon": -147.2,
+          "wind_kt": 30
+        },
+        {
+          "time": "2026-12-22T00:00:00Z",
+          "lat": -9.9,
+          "lon": -147.0,
+          "wind_kt": 30
+        },
+        {
+          "time": "2026-12-22T06:00:00Z",
+          "lat": -10.3,
+          "lon": -147.0,
+          "wind_kt": 35
+        }
+      ],
+      "r34_nm": 55,
+      "r50_nm": 25,
+      "r64_nm": 20,
+      "source": "JTWC warning",
+      "source_url": "https://www.metoc.navy.mil/jtwc/products/sh0827web.txt",
+      "warning_nr": 1
+    }
+  ],
+  "active_count": 1,
   "outlook": {
-    "uk": "У зонах Національного центру ураганів і Об’єднаного центру попередження про тайфуни зараз немає активних тропічних циклонів.",
-    "ru": "В зонах Национального центра ураганов и Объединённого центра предупреждения о тайфунах сейчас нет активных тропических циклонов.",
-    "en": "There are no active tropical cyclones in National Hurricane Center or Joint Typhoon Warning Center basins right now."
+    "uk": "Див. список активних тропічних циклонів нижче.",
+    "ru": "См. список активных тропических циклонов ниже.",
+    "en": "See the list of active tropical cyclones below."
   },
   "basins": {
     "atlantic": {
@@ -23,11 +160,11 @@
     },
     "west_north_pacific": {
       "active": 0,
-      "note": "ABPW10 PGTW 220600 MSGID/GENADMIN/JOINT TYPHOON WRNCEN PEARL HARBOR HI// SUBJ/SIGNIFICANT TROPICAL WEATHER ADVISORY FOR THE WESTERN AND SOUTH PACIFIC OCEANS/220600Z-230600ZDEC2026// REF/A/MSG/JOINT TYPHOON WRNCEN PEARL HARBOR HI/210751ZDEC2026// AMPN/REF A IS A TROPICAL CYCLONE F"
+      "note": "ABPW10 PGTW 220800 MSGID/GENADMIN/JOINT TYPHOON WRNCEN PEARL HARBOR HI// SUBJ/SIGNIFICANT TROPICAL WEATHER ADVISORY FOR THE WESTERN AND SOUTH PACIFIC OCEANS REISSUED/220800Z-230600ZDEC2026// REF/A/MSG/JOINT TYPHOON WRNCEN PEARL HARBOR HI/220751ZDEC2026// AMPN/REF A IS A TROPICAL "
     },
     "south_pacific": {
-      "active": 0,
-      "note": "ABPW10 PGTW 220600 MSGID/GENADMIN/JOINT TYPHOON WRNCEN PEARL HARBOR HI// SUBJ/SIGNIFICANT TROPICAL WEATHER ADVISORY FOR THE WESTERN AND SOUTH PACIFIC OCEANS/220600Z-230600ZDEC2026// REF/A/MSG/JOINT TYPHOON WRNCEN PEARL HARBOR HI/210751ZDEC2026// AMPN/REF A IS A TROPICAL CYCLONE F"
+      "active": 1,
+      "note": "ABPW10 PGTW 220800 MSGID/GENADMIN/JOINT TYPHOON WRNCEN PEARL HARBOR HI// SUBJ/SIGNIFICANT TROPICAL WEATHER ADVISORY FOR THE WESTERN AND SOUTH PACIFIC OCEANS REISSUED/220800Z-230600ZDEC2026// REF/A/MSG/JOINT TYPHOON WRNCEN PEARL HARBOR HI/220751ZDEC2026// AMPN/REF A IS A TROPICAL "
     },
     "north_indian": {
       "active": 0,
