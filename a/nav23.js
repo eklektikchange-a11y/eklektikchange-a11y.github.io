@@ -17,7 +17,7 @@
       wait: 'Визначаємо місце…', routing: 'Будуємо маршрут…',
       fail: 'Не вдалося прокласти маршрут. Спробуйте ще раз.',
       off: 'З’їхали з маршруту — перебудовуємо…',
-      km: 'км', m: 'м', min: 'хв', h: 'год', kmh: 'км/год',
+      km: 'км', m: 'м', sec: 'сек', min: 'хв', h: 'год', kmh: 'км/год',
       pin: 'Точка на карті', drive: 'Авто'
     },
     ru: {
@@ -28,7 +28,7 @@
       wait: 'Определяем место…', routing: 'Строим маршрут…',
       fail: 'Не удалось проложить маршрут. Попробуйте ещё раз.',
       off: 'Съехали с маршрута — перестраиваем…',
-      km: 'км', m: 'м', min: 'мин', h: 'ч', kmh: 'км/ч',
+      km: 'км', m: 'м', sec: 'сек', min: 'мин', h: 'ч', kmh: 'км/ч',
       pin: 'Точка на карте', drive: 'Авто'
     },
     en: {
@@ -39,7 +39,7 @@
       wait: 'Finding your location…', routing: 'Building the route…',
       fail: 'Could not build the route. Try again.',
       off: 'Off route — recalculating…',
-      km: 'km', m: 'm', min: 'min', h: 'h', kmh: 'km/h',
+      km: 'km', m: 'm', sec: 's', min: 'min', h: 'h', kmh: 'km/h',
       pin: 'Point on the map', drive: 'Driving'
     }
   };
@@ -249,7 +249,9 @@
   }
   function fmtDur(sec) {
     if (sec == null || !isFinite(sec)) return '';
-    var m = Math.max(1, Math.round(sec / 60));
+    var sc = Math.max(0, Math.round(sec));
+    if (sc < 60) return sc + ' ' + t('sec');
+    var m = Math.round(sc / 60);
     if (m < 60) return m + ' ' + t('min');
     var h = Math.floor(m / 60), mm = m % 60;
     return h + ' ' + t('h') + (mm ? ' ' + mm + ' ' + t('min') : '');
@@ -1370,9 +1372,10 @@
     progM = 0; progI = 0; remainSec = r.duration; arrived = false; saidKind = {}; chat.lastAt = 0;
     offCount = 0; wrongCount = 0;
     items = []; prof = { lim: [], way: [] };
-    ovWin = { to: 0, busy: false, gen: ovWin.gen + 1 };
+    ovWin = { to: 0, busy: false, gen: ovWin.gen + 1, retryAt: 0 };
     buildItems(0, Math.min(nav.total, 12000)); // curves right away, OSM data follows
     injectUaCams();
+    injectUaLights();
     injectPhantomSpots();
     renderTraffic(); renderSigns();
     loadWindow(0);
@@ -1477,7 +1480,7 @@
   }
 
   /* ---------- Overpass: limits, signs, hazards ---------- */
-  var OVS = ['https://overpass.openstreetmap.fr/api/interpreter', 'https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
+  var OVS = ['https://overpass.openstreetmap.fr/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass-api.de/api/interpreter'];
   var ROADS = '^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|road|motorway_link|trunk_link|primary_link|secondary_link|tertiary_link)$';
   function ovOne(url, q, ms) {
     var ac = window.AbortController ? new AbortController() : null;
@@ -1575,6 +1578,7 @@
     else if (h === 'traffic_signals') k = 'lights';
     else if (tg.hazard) k = /curve|turn/.test(tg.hazard) ? 'hazard' : (tg.hazard === 'children' || tg.hazard === 'school_zone') ? 'school' : 'hazard';
     else if (tg.traffic_calming && /bump|hump|table|cushion|rumble_strip|yes|dip/.test(tg.traffic_calming)) k = 'bump';
+    else if (h === 'crossing' && /traffic_signals|signals/.test(tg.crossing || '')) k = 'lights';
     else if (h === 'crossing' && tg.crossing !== 'no') k = 'ped';
     if (!k && tg.traffic_sign) {
       var s = String(tg.traffic_sign);
@@ -1639,7 +1643,7 @@
     }).catch(function () {
       if (gen !== ovWin.gen || !nav) return;
       buildItems(from, to); // curves still work without OSM data
-      ovWin.to = to;
+      ovWin.retryAt = Date.now() + 8000;
     }).then(function () {
       if (gen !== ovWin.gen) return;
       ovWin.busy = false;
@@ -1759,6 +1763,48 @@
       renderSigns();
       paintSummary();
       if (routeOn) navTick();
+    }
+  }
+
+  /* t999u: instant embedded Ukraine traffic lights (15378 OSM intersections) projected onto entire route */
+  var uaLights = null, uaLightsBusy = false;
+  function loadUaLights(cb) {
+    if (uaLights) { if (cb) cb(); return; }
+    if (uaLightsBusy) return;
+    uaLightsBusy = true;
+    fetch('a/lights_ua.json?v=t999u').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      uaLightsBusy = false;
+      if (Array.isArray(d)) { uaLights = d; if (cb) cb(); else injectUaLights(); }
+    }).catch(function () { uaLightsBusy = false; });
+  }
+  function injectUaLights() {
+    if (!nav || !nav.coords || !nav.coords.length) return;
+    if (!uaLights) { loadUaLights(function () { injectUaLights(); }); return; }
+    var minLat = 90, maxLat = -90, minLon = 180, maxLon = -180;
+    for (var i = 0; i < nav.coords.length; i++) {
+      var lo = nav.coords[i][0], la = nav.coords[i][1];
+      if (la < minLat) minLat = la; if (la > maxLat) maxLat = la;
+      if (lo < minLon) minLon = lo; if (lo > maxLon) maxLon = lo;
+    }
+    minLat -= 0.0012; maxLat += 0.0012; minLon -= 0.0018; maxLon += 0.0018;
+    var added = false;
+    for (var j = 0; j < uaLights.length; j++) {
+      var c = uaLights[j], la2 = c[0], lo2 = c[1];
+      if (la2 < minLat || la2 > maxLat || lo2 < minLon || lo2 > maxLon) continue;
+      var pr = projRoute({ lat: la2, lon: lo2 });
+      if (pr.d > 22) continue;
+      var dup = false;
+      for (var k = 0; k < items.length; k++) {
+        if (items[k].kind === 'lights' && Math.abs(items[k].along - pr.along) < 30) { dup = true; break; }
+      }
+      if (dup) continue;
+      items.push({ id: 'ualt' + j, kind: 'lights', v: 0, along: pr.along, lat: la2, lon: lo2 });
+      added = true;
+    }
+    if (added) {
+      items.sort(function (x, y) { return x.along - y.along; });
+      renderSigns();
+      paintSummary();
     }
   }
 
@@ -2039,7 +2085,7 @@
     try { map.addImage(id, g.getImageData(0, 0, cv.width, cv.height), { pixelRatio: 3 }); } catch (e) {}
   }
 
-  var SRC_SG = 'ew-nav-signs', LYR_SG_HI = 'ew-nav-signs-hi', LYR_SG_LO = 'ew-nav-signs-lo', LYR_SG_CAM = 'ew-nav-cams';
+  var SRC_SG = 'ew-nav-signs', LYR_SG_HI = 'ew-nav-signs-hi', LYR_SG_LO = 'ew-nav-signs-lo', LYR_SG_LT = 'ew-nav-lights', LYR_SG_CAM = 'ew-nav-cams';
   var SRC_TR = 'ew-nav-traffic';
   /* t843u: show traffic lights on the primary route sign layer from zoom 11.5+ */
   var LOWK = { ped: 1, yield: 1, bump: 1, oneway: 1, noover: 1 };
@@ -2052,7 +2098,7 @@
       items.forEach(function (it) {
         if (it.kind === 'phantom') seenPh[it.id] = 1;
         var id = iconId(it); ensureIcon(id, it);
-        fs.push({ type: 'Feature', properties: { icon: id, lo: LOWK[it.kind] ? 1 : 0, cam: (it.kind === 'cam' || it.kind === 'phantom') ? 1 : 0, pri: 10 - (PRI[it.kind] || 1) }, geometry: { type: 'Point', coordinates: [it.lon, it.lat] } });
+        fs.push({ type: 'Feature', properties: { icon: id, lo: LOWK[it.kind] ? 1 : 0, lt: it.kind === 'lights' ? 1 : 0, cam: (it.kind === 'cam' || it.kind === 'phantom') ? 1 : 0, pri: 10 - (PRI[it.kind] || 1) }, geometry: { type: 'Point', coordinates: [it.lon, it.lat] } });
       });
       PHANTOM_SPOTS.forEach(function (sp) {
         if (seenPh[sp.id]) return;
@@ -2074,7 +2120,14 @@
         }
       };
       if (!map.getLayer(LYR_SG_LO)) map.addLayer(Object.assign({ id: LYR_SG_LO, minzoom: 14.6, filter: ['==', ['get', 'lo'], 1] }, base));
-      if (!map.getLayer(LYR_SG_HI)) map.addLayer(Object.assign({ id: LYR_SG_HI, minzoom: 11.5, filter: ['all', ['==', ['get', 'lo'], 0], ['!=', ['get', 'cam'], 1]] }, base));
+      if (!map.getLayer(LYR_SG_HI)) map.addLayer(Object.assign({ id: LYR_SG_HI, minzoom: 11.5, filter: ['all', ['==', ['get', 'lo'], 0], ['!=', ['get', 'cam'], 1], ['!=', ['get', 'lt'], 1]] }, base));
+      if (!map.getLayer(LYR_SG_LT)) map.addLayer({
+        id: LYR_SG_LT, type: 'symbol', source: SRC_SG, minzoom: 12.2, filter: ['==', ['get', 'lt'], 1],
+        layout: {
+          'icon-image': ['get', 'icon'], 'icon-anchor': 'bottom', 'icon-allow-overlap': true, 'icon-ignore-placement': true,
+          'icon-size': ['interpolate', ['linear'], ['zoom'], 12, 0.64, 15, 0.9, 17.5, 1.1]
+        }
+      });
       if (!map.getLayer(LYR_SG_CAM)) map.addLayer({
         id: LYR_SG_CAM, type: 'symbol', source: SRC_SG, minzoom: 8.5, filter: ['==', ['get', 'cam'], 1],
         layout: {
@@ -2127,6 +2180,7 @@
       ensureRouteFx();
       if (map.getLayer(LYR_SG_LO)) map.moveLayer(LYR_SG_LO);
       if (map.getLayer(LYR_SG_HI)) map.moveLayer(LYR_SG_HI);
+      if (map.getLayer(LYR_SG_LT)) map.moveLayer(LYR_SG_LT);
       if (map.getLayer(LYR_SG_CAM)) map.moveLayer(LYR_SG_CAM);
     } catch (e) {}
     paintSummary();
@@ -2546,7 +2600,7 @@
     else { var nw = nearWays(pos, 30, pos.heading); limitNow = nw.m ? wayLimit(nw.m.w, nw.m.fwd, nw.urban) : (nw.urban ? 50 : limitNow); }
     checkOffRoute(pr);
     paintSpeedo(); paintPanel(); paintTime(); checkAhead(); voiceManeuver(); chatTick();
-    if (!ovWin.busy && ovWin.to < nav.total && progM > ovWin.to - 4000) loadWindow(ovWin.to);
+    if (!ovWin.busy && ovWin.to < nav.total && (!ovWin.retryAt || Date.now() >= ovWin.retryAt) && (progM > ovWin.to - 4000 || ovWin.to === 0)) { ovWin.retryAt = 0; loadWindow(ovWin.to); }
   }
 
 
@@ -4240,7 +4294,7 @@
     m.on('resize', function () { onMapMove(); placeMe(); });
     m.on('styledata', function () {
       if (pos) { ensureAcc(); if (routeOn) accVis(false); }
-      if (routeOn) ensureRouteLayer();
+      if (routeOn) { ensureRouteLayer(); renderSigns(); }
     });
     window.addEventListener('resize', layoutHud);
     var mo = new MutationObserver(function () { scan(); });
