@@ -210,7 +210,7 @@
   }
 
   function fetchJson(url, signal, timeoutMs) {
-    var ms = timeoutMs || 4500;
+    var ms = timeoutMs || 7000;
     var timedOut = false;
     var ac = typeof AbortController !== "undefined" ? new AbortController() : null;
     if (ac && signal && signal.addEventListener) {
@@ -413,60 +413,79 @@
   function box() { return document.querySelector(".qs-box"); }
   function input() { return document.querySelector(".qs-box input.srch-in, .qs-box input"); }
 
+  var inRender = false;
+  function setAttr(el, k, v) {
+    if (!el) return;
+    if (el.getAttribute(k) !== v) el.setAttribute(k, v);
+  }
   function render() {
-    ensureCss();
-    var b = box();
-    if (!b) return;
-    var inp = input();
-    var q = inp ? String(inp.value || "").trim() : "";
-    var open = b.style.display !== "none";
-    var isCoordQ = open && !!parseCoords(q);
-    try { b.setAttribute("data-coord", isCoordQ ? "1" : "0"); } catch (e) {}
-    if (!open || q.length < 3) {
-      try { b.setAttribute("data-addr-top", "0"); } catch (e) {} if (panel && panel.parentNode) panel.parentNode.removeChild(panel);
-      panel = null;
-      return;
+    if (inRender) return;
+    inRender = true;
+    try {
+      ensureCss();
+      var b = box();
+      if (!b) return;
+      var inp = input();
+      var q = inp ? String(inp.value || "").trim() : "";
+      var open = b.style.display !== "none";
+      var isCoordQ = open && !!parseCoords(q);
+      setAttr(b, "data-coord", isCoordQ ? "1" : "0");
+      if (!open || q.length < 3) {
+        setAttr(b, "data-addr-top", "0");
+        if (panel && panel.parentNode) panel.parentNode.removeChild(panel);
+        panel = null;
+        return;
+      }
+      var isAddrQ = looksAddress(q);
+      var hasAddrItems = state.q === q && state.items.length > 0;
+      setAttr(b, "data-addr-top", (isAddrQ && hasAddrItems) ? "1" : "0");
+      var lg = lang();
+      var html = "";
+      if (state.busy && state.q === q) {
+        html = '<div class="ew-addr700-msg">' + T.busy[lg] + "</div>";
+      } else if (state.offline && state.q === q) {
+        html = '<div class="ew-addr700-h">' + T.group[lg] + '</div><div class="ew-addr700-msg">' + T.off[lg] + "</div>";
+      } else if (state.q === q && state.items.length) {
+        html = '<div class="ew-addr700-h">' + T.group[lg] + "</div>";
+        state.items.forEach(function (it, idx) {
+          html += '<button type="button" data-i="' + idx + '"><span class="ew-addr700-t"><span>' + esc(it.title) +
+            '</span><span class="ew-addr700-sub">' + esc(it.sub || "") + "</span></span></button>";
+        });
+      } else if (state.q === q && !state.busy && looksAddress(q) && !b.querySelector(".qs-res .qs-item") && !b.querySelector(".qs-res .qs-none")) {
+        html = '<div class="ew-addr700-h">' + T.group[lg] + '</div><div class="ew-addr700-msg">' +
+          (state.err ? T.off[lg] : T.none[lg]) + "</div>";
+      }
+      if (!html) {
+        if (panel && panel.parentNode) panel.parentNode.removeChild(panel);
+        return;
+      }
+      if (!panel) {
+        panel = document.createElement("div");
+        panel.className = "ew-addr700 notr";
+      }
+      setAttr(panel, "data-busy", state.busy && state.q === q ? "1" : "0");
+      var qr = b.querySelector(".qs-res");
+      if (isAddrQ || hasAddrItems) {
+        if (qr && panel.nextSibling !== qr) b.insertBefore(panel, qr);
+        else if (!qr && panel.parentNode !== b) b.appendChild(panel);
+      } else if (panel.parentNode !== b) {
+        b.appendChild(panel);
+      }
+      if (panel.getAttribute("data-html") !== html) {
+        panel.setAttribute("data-html", html);
+        panel.innerHTML = html;
+        Array.prototype.forEach.call(panel.querySelectorAll("button[data-i]"), function (btn) {
+          btn.addEventListener("click", function (ev) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            var it = state.items[+btn.getAttribute("data-i")];
+            if (it) select(it);
+          });
+        });
+      }
+    } finally {
+      inRender = false;
     }
-    if (!panel) {
-      panel = document.createElement("div");
-      panel.className = "ew-addr700 notr";
-    }
-    var isAddrQ = looksAddress(q);var hasAddrItems = state.q === q && state.items.length > 0;try { b.setAttribute("data-addr-top", (isAddrQ && hasAddrItems) ? "1" : "0"); } catch (e) {}var qr = b.querySelector(".qs-res");if (isAddrQ || hasAddrItems) { if (qr && panel.nextSibling !== qr) b.insertBefore(panel, qr); else if (!qr && panel.parentNode !== b) b.appendChild(panel); }else { if (panel.parentNode !== b) b.appendChild(panel); }
-    var lg = lang();
-    var html = "";
-    panel.setAttribute("data-busy", state.busy && state.q === q ? "1" : "0");
-    if (state.busy && state.q === q) {
-      html = '<div class="ew-addr700-msg">' + T.busy[lg] + "</div>";
-    } else if (state.offline && state.q === q) {
-      html = '<div class="ew-addr700-h">' + T.group[lg] + '</div><div class="ew-addr700-msg">' + T.off[lg] + "</div>";
-    } else if (state.q === q && state.items.length) {
-      html = '<div class="ew-addr700-h">' + T.group[lg] + "</div>";
-      state.items.forEach(function (it, idx) {
-        html += '<button type="button" data-i="' + idx + '"><span class="ew-addr700-t"><span>' + esc(it.title) +
-          '</span><span class="ew-addr700-sub">' + esc(it.sub || "") + "</span></span></button>";
-      });
-    } else if (state.q === q && !state.busy && looksAddress(q) && !b.querySelector(".qs-res .qs-item") && !b.querySelector(".qs-res .qs-none")) {
-      html = '<div class="ew-addr700-h">' + T.group[lg] + '</div><div class="ew-addr700-msg">' +
-        (state.err ? T.off[lg] : T.none[lg]) + "</div>";
-    }
-    if (!html) {
-      if (panel.parentNode) panel.parentNode.removeChild(panel);
-      return;
-    }
-    if (panel.getAttribute("data-html") !== html) {
-      panel.setAttribute("data-html", html);
-      panel.innerHTML = html;
-    } else if (panel.parentNode === b) {
-      return;
-    }
-    Array.prototype.forEach.call(panel.querySelectorAll("button[data-i]"), function (btn) {
-      btn.addEventListener("click", function (ev) {
-        ev.preventDefault();
-        ev.stopPropagation();
-        var it = state.items[+btn.getAttribute("data-i")];
-        if (it) select(it);
-      });
-    });
   }
 
   function esc(s) {
@@ -776,7 +795,23 @@
     if (box()) render();
   }
 
-  var mo = new MutationObserver(function () { scan(); });
+  var scanTimer = 0;
+  function scheduleScan() {
+    if (scanTimer || inRender) return;
+    scanTimer = setTimeout(function () {
+      scanTimer = 0;
+      scan();
+    }, 80);
+  }
+  var mo = new MutationObserver(function (recs) {
+    if (inRender) return;
+    for (var i = 0; i < recs.length; i++) {
+      var t = recs[i].target;
+      if (panel && (t === panel || (panel.contains && panel.contains(t)))) continue;
+      scheduleScan();
+      return;
+    }
+  });
   function start() {
     ensureCss();
     watchStyle();
