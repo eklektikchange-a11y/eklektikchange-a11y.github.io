@@ -1,52 +1,44 @@
 {
-  "updated_utc": "2026-12-24T15:43:16Z",
-  "updated_kyiv": "2026-12-24T17:43:16+02:00",
+  "updated_utc": "2026-12-24T21:15:54Z",
+  "updated_kyiv": "2026-12-24T23:15:54+02:00",
   "active": [
     {
       "name": "Zita",
       "id": "08P",
       "kind": "tropical cyclone",
       "basin": "south_pacific",
-      "advisory_time": "2026-12-24T06:00:00Z",
-      "lat": -14.6,
-      "lon": -149.0,
-      "wind_kt": 55,
-      "gust_kt": 70,
-      "pressure_mb": 990,
-      "movement_deg": 180,
-      "movement_kt": 5,
+      "advisory_time": "2026-12-24T18:00:00Z",
+      "lat": -14.9,
+      "lon": -148.9,
+      "wind_kt": 40,
+      "gust_kt": 50,
+      "pressure_mb": 999,
+      "movement_deg": 145,
+      "movement_kt": 4,
       "final_warning": false,
       "dissipating": true,
       "forecast": [
         {
           "tau_h": 12,
-          "time": "2026-12-24T18:00:00Z",
-          "lat": -15.4,
-          "lon": -148.9,
-          "wind_kt": 45,
-          "gust_kt": 55
+          "time": "2026-12-25T06:00:00Z",
+          "lat": -15.6,
+          "lon": -148.7,
+          "wind_kt": 35,
+          "gust_kt": 45
         },
         {
           "tau_h": 24,
-          "time": "2026-12-25T06:00:00Z",
-          "lat": -16.2,
-          "lon": -148.8,
-          "wind_kt": 40,
-          "gust_kt": 50
-        },
-        {
-          "tau_h": 36,
           "time": "2026-12-25T18:00:00Z",
-          "lat": -17.0,
+          "lat": -16.3,
           "lon": -148.6,
           "wind_kt": 35,
           "gust_kt": 45
         },
         {
-          "tau_h": 48,
+          "tau_h": 36,
           "time": "2026-12-26T06:00:00Z",
-          "lat": -18.2,
-          "lon": -148.1,
+          "lat": -17.2,
+          "lon": -148.4,
           "wind_kt": 30,
           "gust_kt": 40
         }
@@ -150,16 +142,27 @@
         },
         {
           "time": "2026-12-24T06:00:00Z",
-          "lat": -14.6,
+          "lat": -14.5,
           "lon": -149.0,
-          "wind_kt": 55
+          "wind_kt": 50
+        },
+        {
+          "time": "2026-12-24T12:00:00Z",
+          "lat": -14.6,
+          "lon": -149.1,
+          "wind_kt": 45
+        },
+        {
+          "time": "2026-12-24T18:00:00Z",
+          "lat": -14.9,
+          "lon": -148.9,
+          "wind_kt": 40
         }
       ],
-      "r34_nm": 70,
-      "r50_nm": 25,
+      "r34_nm": 60,
       "source": "JTWC warning",
       "source_url": "https://www.metoc.navy.mil/jtwc/products/sh0827web.txt",
-      "warning_nr": 5
+      "warning_nr": 6
     }
   ],
   "active_count": 1,
@@ -183,19 +186,19 @@
     },
     "west_north_pacific": {
       "active": 0,
-      "note": "ABPW10 PGTW 240600 MSGID/GENADMIN/JOINT TYPHOON WRNCEN PEARL HARBOR HI// SUBJ/SIGNIFICANT TROPICAL WEATHER ADVISORY FOR THE WESTERN AND SOUTH PACIFIC OCEANS/240600Z-250600ZDEC2026// REF/A/MSG/JOINT TYPHOON WRNCEN PEARL HARBOR HI/231951ZDEC2026// AMPN/REF A IS A TROPICAL CYCLONE W"
+      "note": "ABPW10 PGTW 241800 MSGID/GENADMIN/JOINT TYPHOON WRNCEN PEARL HARBOR HI// SUBJ/SIGNIFICANT TROPICAL WEATHER ADVISORY FOR THE WESTERN AND SOUTH PACIFIC OCEANS REISSUED/241800Z-250600ZDEC2026// REF/A/MSG/JOINT TYPHOON WRNCEN PEARL HARBOR HI/240751ZDEC2026// AMPN/REF A IS A TROPICAL "
     },
     "south_pacific": {
       "active": 1,
-      "note": "ABPW10 PGTW 240600 MSGID/GENADMIN/JOINT TYPHOON WRNCEN PEARL HARBOR HI// SUBJ/SIGNIFICANT TROPICAL WEATHER ADVISORY FOR THE WESTERN AND SOUTH PACIFIC OCEANS/240600Z-250600ZDEC2026// REF/A/MSG/JOINT TYPHOON WRNCEN PEARL HARBOR HI/231951ZDEC2026// AMPN/REF A IS A TROPICAL CYCLONE W"
+      "note": "ABPW10 PGTW 241800 MSGID/GENADMIN/JOINT TYPHOON WRNCEN PEARL HARBOR HI// SUBJ/SIGNIFICANT TROPICAL WEATHER ADVISORY FOR THE WESTERN AND SOUTH PACIFIC OCEANS REISSUED/241800Z-250600ZDEC2026// REF/A/MSG/JOINT TYPHOON WRNCEN PEARL HARBOR HI/240751ZDEC2026// AMPN/REF A IS A TROPICAL "
     },
     "north_indian": {
       "active": 0,
-      "note": "ABIO10 PGTW 231800 MSGID/GENADMIN/JOINT TYPHOON WRNCEN PEARL HARBOR HI// SUBJ/SIGNIFICANT TROPICAL WEATHER ADVISORY FOR THE INDIAN OCEAN/231800Z- 241800ZDEC2026// RMKS/ 1. NORTH INDIAN OCEAN AREA (MALAY PENINSULA WEST TO COAST OF AFRICA): A. TROPICAL CYCLONE SUMMARY: NONE. B. TRO"
+      "note": "ABIO10 PGTW 241800 MSGID/GENADMIN/JOINT TYPHOON WRNCEN PEARL HARBOR HI// SUBJ/SIGNIFICANT TROPICAL WEATHER ADVISORY FOR THE INDIAN OCEAN/241800Z- 251800ZDEC2026// RMKS/ 1. NORTH INDIAN OCEAN AREA (MALAY PENINSULA WEST TO COAST OF AFRICA): A. TROPICAL CYCLONE SUMMARY: NONE. B. TRO"
     },
     "south_indian": {
       "active": 0,
-      "note": "ABIO10 PGTW 231800 MSGID/GENADMIN/JOINT TYPHOON WRNCEN PEARL HARBOR HI// SUBJ/SIGNIFICANT TROPICAL WEATHER ADVISORY FOR THE INDIAN OCEAN/231800Z- 241800ZDEC2026// RMKS/ 1. NORTH INDIAN OCEAN AREA (MALAY PENINSULA WEST TO COAST OF AFRICA): A. TROPICAL CYCLONE SUMMARY: NONE. B. TRO"
+      "note": "ABIO10 PGTW 241800 MSGID/GENADMIN/JOINT TYPHOON WRNCEN PEARL HARBOR HI// SUBJ/SIGNIFICANT TROPICAL WEATHER ADVISORY FOR THE INDIAN OCEAN/241800Z- 251800ZDEC2026// RMKS/ 1. NORTH INDIAN OCEAN AREA (MALAY PENINSULA WEST TO COAST OF AFRICA): A. TROPICAL CYCLONE SUMMARY: NONE. B. TRO"
     }
   },
   "sources": [
