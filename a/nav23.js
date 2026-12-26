@@ -809,6 +809,17 @@
   var nav = null;            // {coords, cum, cd, spd, total, totalDur, steps}
   var progM = 0, progI = 0;
   var remainSec = 0, cdTimer = null;
+  var pace = { ratio: 1.0, lastAlong: 0, lastCd: 0, lastAt: 0 };
+  function lightsAhead(alongM) {
+    var cnt = 0;
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].kind === 'lights' && items[i].along > alongM + 15) cnt++;
+    }
+    return cnt;
+  }
+  function calcEtaSec(remOsrm, alongM) {
+    return Math.max(0, Math.round(remOsrm * pace.ratio + lightsAhead(alongM) * 15));
+  }
   var limitNow = 50;
   var feats = { ways: {}, nodes: {}, schools: [], places: [], grid: {} };
   var ovWin = { to: 0, busy: false, gen: 0 };
@@ -1613,13 +1624,14 @@
     });
     routeCoords = c; routeDist = r.distance; routeDur = r.duration;
     prefetchRouteTiles(c);
-    progM = 0; progI = 0; remainSec = r.duration; arrived = false; saidKind = {}; chat.lastAt = 0;
+    progM = 0; progI = 0; pace = { ratio: 1.0, lastAlong: 0, lastCd: 0, lastAt: 0 }; remainSec = r.duration; arrived = false; saidKind = {}; chat.lastAt = 0;
     offCount = 0; wrongCount = 0;
     items = []; prof = { lim: [], way: [] };
     ovWin = { to: 0, busy: false, gen: ovWin.gen + 1, retryAt: 0 };
     buildItems(0, Math.min(nav.total, 12000)); // curves right away, OSM data follows
     injectUaCams();
     injectUaLights();
+    remainSec = calcEtaSec(nav.totalDur, 0);
     injectPhantomSpots();
     renderTraffic(); renderSigns();
     loadWindow(0);
@@ -2616,7 +2628,7 @@
     var started = !!follow.started;
     var totalD = nav ? nav.total : routeDist;
     var left = started ? (nav ? Math.max(0, nav.total - progM) : routeDist) : totalD;
-    var durSec = started ? remainSec : (nav ? nav.totalDur : routeDur);
+    var durSec = started ? remainSec : (nav ? calcEtaSec(nav.totalDur, 0) : routeDur);
     var eta = new Date(Date.now() + durSec * 1000);
     var hh = eta.getHours(), mm = eta.getMinutes();
     var etaStr = (hh < 10 ? '0' : '') + hh + '<span class="ewnav-col">:</span>' + (mm < 10 ? '0' : '') + mm;
@@ -2843,8 +2855,23 @@
     if (pr.d > 45 && progI) pr = projRoute(pos);
     if (follow.started) {
       if (pr.d <= 45) { progM = pr.along; progI = pr.i; }
-      var rem = nav.totalDur - (nav.cd[pr.i - 1] + pr.u * (nav.cd[pr.i] - nav.cd[pr.i - 1]));
-      if (pr.d <= 45) remainSec = Math.max(0, rem);
+      var passedCd = nav.cd[pr.i - 1] + pr.u * (nav.cd[pr.i] - nav.cd[pr.i - 1]);
+      var rem = Math.max(0, nav.totalDur - passedCd);
+      if (pr.d <= 45) {
+        if (follow.started) {
+          var nowP = Date.now();
+          if (!pace.lastAt) { pace.lastAt = nowP; pace.lastAlong = pr.along; pace.lastCd = passedCd; }
+          else {
+            var dAl = pr.along - pace.lastAlong, dReal = (nowP - pace.lastAt) / 1000, dOsrm = passedCd - pace.lastCd;
+            if (dAl >= 120 && dReal >= 8 && dOsrm >= 4) {
+              var inst = Math.max(0.75, Math.min(2.2, dReal / dOsrm));
+              pace.ratio = pace.ratio * 0.78 + inst * 0.22;
+              pace.lastAt = nowP; pace.lastAlong = pr.along; pace.lastCd = passedCd;
+            }
+          }
+        }
+        remainSec = calcEtaSec(rem, pr.along);
+      }
     }
     if (pr.d <= 40) limitNow = limitAt(progM);
     else { var nw = nearWays(pos, 30, pos.heading); limitNow = nw.m ? wayLimit(nw.m.w, nw.m.fwd, nw.urban) : (nw.urban ? 50 : limitNow); }
@@ -3045,7 +3072,7 @@
     ui.speedo.style.display = preview ? 'none' : 'flex';
     paintPanel(); paintTime(); paintSpeedo(); paintSummary();
     clearInterval(cdTimer);
-    cdTimer = setInterval(function () { if (!routeOn || preview) return; if (follow.started) remainSec = Math.max(0, remainSec - 1); paintTime(); }, 1000);
+    cdTimer = setInterval(function () { if (!routeOn || preview) return; if (follow.started && (speedKmh >= 3 || (spoof.active && spoof.drSpd >= 0.8))) remainSec = Math.max(0, remainSec - 1); paintTime(); }, 1000);
     document.body.classList.add('ewnav-navon');
     clearInterval(railTimer); railTimer = setInterval(function () { if (!document.hidden) railFit(); }, 1500); setTimeout(railFit, 60);
     accVis(false);
@@ -3197,7 +3224,7 @@
   }
   function paintPreview() {
     if (!preview) return;
-    if (nav) remainSec = nav.totalDur;
+    if (nav) remainSec = calcEtaSec(nav.totalDur, 0);
     progM = 0; progI = 0;
     if (nav) limitNow = limitAt(0);
     paintPanel(); paintTime(); paintSummary();
