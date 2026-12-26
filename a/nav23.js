@@ -1132,10 +1132,10 @@
     if (EA.man[lang]) return Promise.resolve(EA.man[lang]);
     if (lang !== 'ru' && lang !== 'uk') return Promise.resolve(null); /* t765u: recorded clips only for RU/UK; EN uses speechSynthesis */
     if (EA.manP[lang]) return EA.manP[lang];
-    EA.manP[lang] = fetch('a/voice/' + lang + '/manifest.json?v=t1018u').then(function (r) {
+    EA.manP[lang] = fetch('a/voice/' + lang + '/manifest.json?v=t1021u').then(function (r) {
       if (!r.ok) throw new Error('manifest');
       return r.json();
-    }).then(function (j) { EA.man[lang] = (j && j.clips) || {}; EA.manV[lang] = (j && j.v) || ''; return EA.man[lang]; }, function () { EA.manP[lang] = null; return null; });
+    }).then(function (j) { EA.man[lang] = (j && j.clips) || {}; EA.manV[lang] = (j && j.v) || ''; if (j && j.streets) EA.streets = j.streets; return EA.man[lang]; }, function () { EA.manP[lang] = null; return null; });
     return EA.manP[lang];
   }
   function eaClipUrl(lang, m, key) {
@@ -1344,13 +1344,27 @@
   }
   function eaIdx(key) { return eveLast[key] || 0; }
   /* keys for a maneuver phrase; null if it cannot be fully covered by clips */
+  function matchStreetKey(name) {
+    if (!name || L() !== 'ru' || !EA.streets || !EA.streets.length) return null;
+    var lo = String(name).toLowerCase().replace(/ё/g, 'е');
+    for (var i = 0; i < EA.streets.length; i++) {
+      var toks = EA.streets[i][1];
+      for (var j = 0; j < toks.length; j++) {
+        if (lo.indexOf(toks[j]) >= 0) return EA.streets[i][0];
+      }
+    }
+    return null;
+  }
   function eaManeuverKeys(s, d) {
     var k = eveKey(s), v = eaIdx('m' + k), ex = '';
     if (k === 'round') { var e = +s.exit; if (!(e >= 1 && e <= 6)) return null; ex = '_e' + e; }
     var mk = k.replace(/ /g, '_');
     if (d == null) { var nv = v < 2 ? v : (v % 2); return ['now' + eaIdx('now') + '_' + mk + '_' + nv + ex]; }
     var dd = eaDist(d); if (dd == null) return null;
-    return ['pre' + eaIdx('pre') + '_d' + dd, 'm_' + mk + '_' + v + ex];
+    var arr = ['pre' + eaIdx('pre') + '_d' + dd, 'm_' + mk + '_' + v + ex];
+    var sk = matchStreetKey(s && s.name);
+    if (sk) arr.push(sk);
+    return arr;
   }
 
   /* t738u: future real Eve (xAI TTS) clips — window.__ewEveAudio = { '<phrase>': '<audio url>' }
