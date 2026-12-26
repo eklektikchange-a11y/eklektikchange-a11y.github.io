@@ -23,7 +23,7 @@ const SHELL = [
   './a/liberty.js',
   './a/limb.js',
   './a/tr.js?v=t969u',
-  './a/app.js?v=t1039u',
+  './a/app.js?v=t1040u',
   './a/perf23.js?v=t749u',
   './a/addr700.js?v=t997u',
   './a/poi23.js?v=t921u',
