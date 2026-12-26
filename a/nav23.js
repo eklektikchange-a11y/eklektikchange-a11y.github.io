@@ -516,17 +516,10 @@
       ui.car.classList.toggle('brake', braking);
       return;
     }
-    if (hdg == null || !isFinite(hdg)) {
-      ui.cone.style.display = 'block';
-      ui.cone.classList.add('sweep');
-      ui.cone.style.transform = '';
-    } else {
-      ui.cone.classList.remove('sweep');
-      ui.cone.style.display = 'block';
-      var brg = 0;
-      try { brg = map.getBearing(); } catch (e) {}
-      ui.cone.style.transform = 'translate(-50%, -100%) rotate(' + (hdg - brg) + 'deg)';
-    }
+    // t1033u: default green radar geolocation dot always sweeps 360° smoothly
+    ui.cone.style.display = 'block';
+    ui.cone.classList.add('sweep');
+    ui.cone.style.transform = '';
   }
 
   /* t1014u: GPS anti-spoofing (teleport/huge-accuracy filter + inertial dead reckoning) & route tile prefetch */
@@ -3909,10 +3902,10 @@
       '.ewnav-pulse{position:absolute;left:-5.5px;top:-5.5px;width:11px;height:11px;border-radius:50%;border:1.3px solid rgba(74,255,140,.85);background:rgba(34,197,94,.12);box-sizing:border-box;animation:ewnavpulse 2.4s ease-out infinite;pointer-events:none}',
       '.ewnav-pulse2{animation-delay:1.2s}',
       '@keyframes ewnavpulse{0%{transform:scale(1);opacity:.9}78%{transform:scale(3.6);opacity:0}100%{transform:scale(3.6);opacity:0}}',
-      '@keyframes ewnavsweep{0%{transform:translate(-50%,-100%) rotate(0deg)}100%{transform:translate(-50%,-100%) rotate(360deg)}}',
+      '@keyframes ewnavsweep{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}',
       '@media (prefers-reduced-motion:reduce){.ewnav-pulse{animation:none;opacity:.28;transform:scale(2.1)}.ewnav-cone.sweep{animation:none!important}}',
-      '.ewnav-cone{position:absolute;left:0;top:0;width:44px;height:44px;transform-origin:50% 100%;display:none;border-radius:100% 100% 0 0;background:radial-gradient(circle at 50% 100%,rgba(52,245,123,.52) 0%,rgba(34,197,94,.24) 48%,rgba(16,185,129,0) 100%);-webkit-mask-image:conic-gradient(from -32deg at 50% 100%,transparent 0deg,#000 4deg,rgba(0,0,0,.85) 18deg,rgba(0,0,0,.22) 50deg,transparent 64deg);mask-image:conic-gradient(from -32deg at 50% 100%,transparent 0deg,#000 4deg,rgba(0,0,0,.85) 18deg,rgba(0,0,0,.22) 50deg,transparent 64deg);pointer-events:none;filter:drop-shadow(0 0 6px rgba(34,255,112,.45))}',
-      '.ewnav-cone.sweep{animation:ewnavsweep 4.2s linear infinite}',
+      '.ewnav-cone{position:absolute;left:-24px;top:-24px;width:48px;height:48px;border-radius:50%;transform-origin:50% 50%;display:none;background:conic-gradient(from 0deg,rgba(52,245,123,0) 0deg,rgba(52,245,123,0) 275deg,rgba(34,197,94,.18) 318deg,rgba(52,245,123,.48) 348deg,rgba(167,255,204,.82) 358deg,rgba(52,245,123,0) 360deg);-webkit-mask-image:radial-gradient(circle,transparent 0%,transparent 16%,#000 22%,#000 68%,transparent 100%);mask-image:radial-gradient(circle,transparent 0%,transparent 16%,#000 22%,#000 68%,transparent 100%);pointer-events:none;will-change:transform}',
+      '.ewnav-cone.sweep{animation:ewnavsweep 3.2s linear infinite}',
       '.ewnav-toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:80;max-width:min(420px,calc(100vw - 32px));padding:12px 14px;border-radius:14px;background:rgba(8,14,32,.94);color:#e8eef9;border:1px solid rgba(140,175,230,.28);box-shadow:0 10px 28px rgba(0,0,0,.45);font:500 14px/1.4 system-ui,sans-serif;display:none}',
       '.ewnav-panel{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:calc(100vw - 24px);z-index:7;display:none;flex-direction:column;border-radius:20px;background:rgba(14,20,34,.36);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 18px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.10);text-shadow:0 1px 2px rgba(0,0,0,.6);color:#f3f6fb;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;overflow:hidden;box-sizing:border-box}',
       '.ewnav-ab{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;grid-template-rows:auto auto;column-gap:6px;row-gap:5px;align-items:center;padding:9px 10px 9px 14px;font-size:16px;font-weight:600;min-width:0}','.ewnav-ab>.ab:first-child{grid-column:1;grid-row:1}.ewnav-ab>.ab:nth-of-type(2){grid-column:1;grid-row:2}.ewnav-ab>.to,.ewnav-ab>.sp{display:none}.ewnav-ab>.ewnav-addstop{grid-column:2;grid-row:1/span 2;color:#86efac!important}.ewnav-ab>.ewnav-mute{grid-column:3;grid-row:1/span 2}.ewnav-ab>.ewnav-cancel{grid-column:4;grid-row:1/span 2}',
