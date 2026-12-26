@@ -1132,7 +1132,7 @@
     if (EA.man[lang]) return Promise.resolve(EA.man[lang]);
     if (lang !== 'ru' && lang !== 'uk') return Promise.resolve(null); /* t765u: recorded clips only for RU/UK; EN uses speechSynthesis */
     if (EA.manP[lang]) return EA.manP[lang];
-    EA.manP[lang] = fetch('a/voice/' + lang + '/manifest.json?v=t920u').then(function (r) {
+    EA.manP[lang] = fetch('a/voice/' + lang + '/manifest.json?v=t1018u').then(function (r) {
       if (!r.ok) throw new Error('manifest');
       return r.json();
     }).then(function (j) { EA.man[lang] = (j && j.clips) || {}; EA.manV[lang] = (j && j.v) || ''; return EA.man[lang]; }, function () { EA.manP[lang] = null; return null; });
