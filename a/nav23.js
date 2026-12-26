@@ -3376,19 +3376,10 @@
       });
     }
     if (manualA) { aAuto = false; aCenter = false; buildFrom(manualA, d, true); return; }
-    var z = 0;
-    try { z = map.getZoom(); } catch (e) {}
-    if (z < 9) {
-      // zoomed out (globe): the map centre may be far away or at sea -> ask for A
-      awaitA = dest;
-      if (ui.toast) ui.toast.style.display = 'none';
-      openASheet();
-      return;
-    }
-    var c = mapCenterA();
-    if (!c) { toast(t('fail')); return; }
-    aAuto = true; aCenter = true;
-    buildFrom(c, d, true);
+    // t1032u: when geolocation is off or unavailable, always prompt the user to choose starting point A
+    awaitA = dest;
+    if (ui.toast) ui.toast.style.display = 'none';
+    openASheet();
   }
   function goLiveFromFix() {
     if (!pos || !dest || routing) return;
@@ -3442,7 +3433,7 @@
       if (pendingRoute !== dd || pos) return;
       pendingRoute = null;
       startPreviewRoute(dd);
-    }, 7000);
+    }, 4000);
   }
 
   function cancelRoute() {
