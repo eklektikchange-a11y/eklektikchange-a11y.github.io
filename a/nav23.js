@@ -2004,7 +2004,7 @@
     if (uaCams) { if (cb) cb(); return; }
     if (uaCamsBusy) return;
     uaCamsBusy = true;
-    fetch('a/cams_ua.json?v=t915u').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    fetch('a/cams_ua.json?v=t1027u').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       uaCamsBusy = false;
       if (Array.isArray(d)) { uaCams = d; if (cb) cb(); else injectUaCams(); }
     }).catch(function () { uaCamsBusy = false; });
