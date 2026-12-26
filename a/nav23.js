@@ -210,6 +210,8 @@
 
   var SRC_ACC = 'ew-nav-acc', LYR_ACC = 'ew-nav-acc-fill', LYR_ACC_LINE = 'ew-nav-acc-line';
   var SRC_RT = 'ew-nav-route', LYR_RT_CASE = 'ew-nav-route-case', LYR_RT = 'ew-nav-route-line', LYR_RT_GLOW = 'ew-nav-route-glow', LYR_RT_PULSE = 'ew-nav-route-pulse';
+  var SRC_ALT = 'ew-nav-alt', LYR_ALT_CASE = 'ew-nav-alt-case', LYR_ALT = 'ew-nav-alt-line';
+  var altRoutes = [], altIdx = 0, _altBound = false;
 
   /* t718u: no location messages while the splash (.sp-root) is on screen. */
   function splashOn() {
@@ -364,9 +366,112 @@
         }, map.getLayer(LYR_RT) ? LYR_RT : undefined);
       }
     } catch (e) {}
+    renderAlts();
     renderTraffic();
     renderSigns();
   }
+  /* t1012u: 2-3 alternative routes on map + compact chooser chips before «Поехали» */
+  function renderAlts() {
+    if (!map) return;
+    var show = !!(routeOn && !follow.started && altRoutes.length > 1);
+    var feats = [];
+    if (show) {
+      for (var i = 0; i < altRoutes.length; i++) {
+        if (i === altIdx) continue;
+        var g = altRoutes[i] && altRoutes[i].geometry && altRoutes[i].geometry.coordinates;
+        if (g && g.length >= 2) {
+          feats.push({ type: 'Feature', properties: { idx: i }, geometry: { type: 'LineString', coordinates: g } });
+        }
+      }
+    }
+    var data = { type: 'FeatureCollection', features: feats };
+    try {
+      if (map.getSource(SRC_ALT)) map.getSource(SRC_ALT).setData(data);
+      else if (feats.length) map.addSource(SRC_ALT, { type: 'geojson', data: data });
+      var before = map.getLayer(LYR_RT_GLOW) ? LYR_RT_GLOW : (map.getLayer(LYR_RT_CASE) ? LYR_RT_CASE : (map.getLayer(LYR_RT) ? LYR_RT : undefined));
+      if (feats.length && !map.getLayer(LYR_ALT_CASE)) {
+        map.addLayer({
+          id: LYR_ALT_CASE, type: 'line', source: SRC_ALT,
+          layout: { 'line-cap': 'round', 'line-join': 'round' },
+          paint: { 'line-color': '#061224', 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 7, 15, 10, 18, 13], 'line-opacity': 0.58 }
+        }, before);
+      }
+      if (feats.length && !map.getLayer(LYR_ALT)) {
+        map.addLayer({
+          id: LYR_ALT, type: 'line', source: SRC_ALT,
+          layout: { 'line-cap': 'round', 'line-join': 'round' },
+          paint: { 'line-color': '#8cb4de', 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 4, 15, 6, 18, 8], 'line-opacity': 0.82 }
+        }, before);
+      }
+      if (!_altBound && map.getLayer(LYR_ALT)) {
+        _altBound = true;
+        var onAltTap = function (e) {
+          if (!routeOn || follow.started || altRoutes.length < 2) return;
+          var ft = e && e.features && e.features[0];
+          var idx = ft && ft.properties ? Number(ft.properties.idx) : -1;
+          if (idx >= 0 && idx < altRoutes.length) {
+            try { if (e.originalEvent) e.originalEvent.stopPropagation(); } catch (x) {}
+            selectAlt(idx);
+          }
+        };
+        map.on('click', LYR_ALT, onAltTap);
+        map.on('click', LYR_ALT_CASE, onAltTap);
+      }
+    } catch (e) {}
+  }
+  function paintAlts() {
+    if (!ui.alts) return;
+    if (!routeOn || follow.started || altRoutes.length < 2) {
+      ui.alts.style.display = 'none';
+      ui.alts.innerHTML = '';
+      return;
+    }
+    var minDur = Infinity, minDist = Infinity, fastI = 0, shortI = 0;
+    for (var i = 0; i < altRoutes.length; i++) {
+      if (altRoutes[i].duration < minDur) { minDur = altRoutes[i].duration; fastI = i; }
+      if (altRoutes[i].distance < minDist) { minDist = altRoutes[i].distance; shortI = i; }
+    }
+    var l = L();
+    var lblFast = l === 'uk' ? 'Швидший' : (l === 'en' ? 'Fastest' : 'Быстрый');
+    var lblShort = l === 'uk' ? 'Коротший' : (l === 'en' ? 'Shortest' : 'Короткий');
+    ui.alts.innerHTML = '';
+    for (var j = 0; j < altRoutes.length; j++) {
+      (function (k) {
+        var r = altRoutes[k];
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ewnav-alt' + (k === altIdx ? ' on' : '');
+        var tag = '';
+        if (shortI !== fastI) {
+          if (k === fastI) tag = '<span class="ewnav-atag">' + lblFast + '</span>';
+          else if (k === shortI) tag = '<span class="ewnav-atag">' + lblShort + '</span>';
+        }
+        btn.innerHTML = '<b>' + fmtDur(r.duration) + '</b><span>' + fmtDist(r.distance) + '</span>' + tag;
+        btn.addEventListener('click', function (ev) { ev.stopPropagation(); selectAlt(k); });
+        ui.alts.appendChild(btn);
+      })(j);
+    }
+    ui.alts.style.display = 'flex';
+  }
+  function selectAlt(i) {
+    if (!altRoutes || i < 0 || i >= altRoutes.length || i === altIdx) return;
+    altIdx = i;
+    setRoute(altRoutes[i]);
+    ensureRouteLayer();
+    paintAlts();
+    paintPanel();
+    paintTime();
+    paintSummary();
+    placeAPin();
+    try { if (window.__ewNfsArrow && window.__ewNfsArrow.refresh) window.__ewNfsArrow.refresh(); } catch (e) {}
+    setTimeout(railFit, 60);
+  }
+  function clearAlts() {
+    altRoutes = []; altIdx = 0;
+    renderAlts();
+    paintAlts();
+  }
+
 
   function ensureDot() {
     if (ui.dot) return;
@@ -570,6 +675,15 @@
     if (!map || !routeCoords || routeCoords.length < 2) return;
     var xs = routeCoords.map(function (c) { return c[0]; });
     var ys = routeCoords.map(function (c) { return c[1]; });
+    if (!follow.started && altRoutes.length > 1) {
+      altRoutes.forEach(function (ar) {
+        var cs = ar && ar.geometry && ar.geometry.coordinates;
+        if (!cs) return;
+        for (var ai = 0; ai < cs.length; ai += Math.max(1, Math.floor(cs.length / 80))) {
+          xs.push(cs[ai][0]); ys.push(cs[ai][1]);
+        }
+      });
+    }
     var b = [[Math.min.apply(null, xs), Math.min.apply(null, ys)], [Math.max.apply(null, xs), Math.max.apply(null, ys)]];
     var sheet = 180;
     try {
@@ -1508,6 +1622,11 @@
     var sc = list.map(function (r) { return { r: r, s: routeScore(r) }; }).sort(function (x, y) { return x.s - y.s; });
     var best = sc[0];
     for (var i = 1; i < sc.length; i++) if (sc[i].s - sc[0].s <= 20 && sc[i].r.distance < best.r.distance) best = sc[i];
+    var ordered = [best.r];
+    for (var j = 0; j < sc.length && ordered.length < 3; j++) {
+      if (sc[j].r !== best.r) ordered.push(sc[j].r);
+    }
+    best.r._alts = ordered;
     return best.r;
   }
 
@@ -2725,6 +2844,7 @@
     follow.on = true;
     follow.started = true;
     follow.paused = false;
+    clearAlts();
     clearTimeout(follow.idleTm); follow.idleTm = null;
     if (ui.me) ui.me.classList.remove('follow-paused');
     syncCarVsAPin();
@@ -2743,6 +2863,7 @@
       // Wait for user to tap «В путь» or actually start driving (>8 km/h)
       if ((speedKmh || 0) < 8) return;
       follow.started = true;
+      clearAlts();
       syncCarVsAPin();
       updateGoBtn();
       paintPanel();
@@ -2841,6 +2962,7 @@
     if (ui.speedo) { ui.speedo.style.display = 'none'; ui.speedo.classList.remove('over'); }
     if (ui.alert) ui.alert.style.display = 'none';
     if (ui.goBtn) ui.goBtn.style.display = 'none';
+    clearAlts();
     alertCur = null;
     clearInterval(cdTimer); cdTimer = null;
     if (bPinMk) bPinMk.style.display = 'none';
@@ -2937,8 +3059,11 @@
       routing = false;
       if (!dest) return;
       routeOn = true;
+      altRoutes = (!follow.started && r && r._alts && r._alts.length > 1) ? r._alts.slice(0, 3) : [];
+      altIdx = 0;
       setRoute(r);
       ensureRouteLayer();
+      paintAlts();
       showRouteUi();
       fitRoute();
       closePinCard();
@@ -3001,8 +3126,11 @@
       preview = false;
       originPt = { lat: pos.lat, lon: pos.lon };
       revGeo(originPt);
+      altRoutes = (!follow.started && r && r._alts && r._alts.length > 1) ? r._alts.slice(0, 3) : [];
+      altIdx = 0;
       setRoute(r);
       ensureRouteLayer();
+      paintAlts();
       showRouteUi();
       placeAPin();
       navTick();
@@ -3765,9 +3893,15 @@
       '.ewnav-time:not(:has(.ewnav-go[style*="flex"])) .ewnav-tl{width:100%!important;order:2!important}',
       '.ewnav-time:not(:has(.ewnav-go[style*="flex"])) .ewnav-sum{order:1!important;margin-top:0!important;padding-top:0!important;margin-bottom:4px!important;padding-bottom:5px!important;border-top:none!important;border-bottom:1px solid rgba(255,255,255,.14)!important}',
       '.ewnav-time:has(.ewnav-go[style*="flex"]){display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;column-gap:8px!important;row-gap:6px!important;align-items:stretch!important;background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:none!important;box-shadow:none!important;padding:0!important}',
-      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-tl{grid-column:1!important;grid-row:2!important;padding:8px 11px 8px 12px!important;border-radius:16px!important;background:rgba(8,12,20,.10)!important;-webkit-backdrop-filter:blur(4px)!important;backdrop-filter:blur(4px)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 4px 18px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.14)!important}',
-      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-go{grid-column:2!important;grid-row:2!important;margin-left:0!important;height:auto!important;min-height:68px!important;align-self:stretch!important;border-radius:16px!important;font-size:24px!important;padding:0 18px!important}',
-      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-sum{grid-column:1 / -1!important;grid-row:1!important;width:100%!important;box-sizing:border-box!important;margin-top:0!important;padding:7px 12px!important;border-radius:14px!important;font-size:18px!important;background:rgba(8,12,20,.10)!important;-webkit-backdrop-filter:blur(4px)!important;backdrop-filter:blur(4px)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 4px 18px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.14)!important}',
+      '.ewnav-alts{display:none;grid-column:1 / -1!important;grid-row:1!important;gap:6px;width:100%;box-sizing:border-box}',
+      '.ewnav-alt{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 8px;border-radius:13px;background:rgba(8,12,20,.26);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.18);color:#e2ebf6;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;text-shadow:0 1px 3px rgba(0,0,0,.92);box-shadow:0 4px 14px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.12);cursor:pointer;touch-action:manipulation;line-height:1.15}',
+      '.ewnav-alt b{font-size:15.5px;font-weight:750;color:#fff;white-space:nowrap}',
+      '.ewnav-alt span{font-size:12px;font-weight:600;color:#cbd5e1;white-space:nowrap}',
+      '.ewnav-alt .ewnav-atag{margin-top:1px;font-size:10px;font-weight:700;letter-spacing:.02em;color:#86efac;text-transform:uppercase}',
+      '.ewnav-alt.on{background:rgba(16,185,129,.26);border-color:rgba(52,211,153,.78);box-shadow:0 4px 16px rgba(16,185,129,.3),inset 0 1px 0 rgba(255,255,255,.22)}',
+      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-sum{grid-column:1 / -1!important;grid-row:2!important;width:100%!important;box-sizing:border-box!important;margin-top:0!important;padding:7px 12px!important;border-radius:14px!important;font-size:18px!important;background:rgba(8,12,20,.10)!important;-webkit-backdrop-filter:blur(4px)!important;backdrop-filter:blur(4px)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 4px 18px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.14)!important}',
+      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-tl{grid-column:1!important;grid-row:3!important;padding:8px 11px 8px 12px!important;border-radius:16px!important;background:rgba(8,12,20,.10)!important;-webkit-backdrop-filter:blur(4px)!important;backdrop-filter:blur(4px)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 4px 18px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.14)!important}',
+      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-go{grid-column:2!important;grid-row:3!important;margin-left:0!important;height:auto!important;min-height:68px!important;align-self:stretch!important;border-radius:16px!important;font-size:24px!important;padding:0 18px!important}',
       /* t876u: tighten top & bottom safe-area gaps so top nav panel sits closer to status bar and bottom ETA card sits flush at map bottom */
       '.ewnav-panel{top:max(2px,calc(env(safe-area-inset-top,0px) - 12px))!important}',
       '.ewnav-time{bottom:max(10px,calc(env(safe-area-inset-bottom,0px) - 18px))!important}',
@@ -3859,9 +3993,9 @@
 
     var tp = document.createElement('div');
     tp.className = 'ewnav-time notr';
-    tp.innerHTML = '<div class="ewnav-tl"><div class="ewnav-cd" style="display:none"></div><div class="ewnav-tm"></div></div><button type="button" class="ewnav-go" style="display:none"></button><div class="ewnav-sum"></div>';
+    tp.innerHTML = '<div class="ewnav-alts"></div><div class="ewnav-tl"><div class="ewnav-cd" style="display:none"></div><div class="ewnav-tm"></div></div><button type="button" class="ewnav-go" style="display:none"></button><div class="ewnav-sum"></div>';
     document.body.appendChild(tp);
-    ui.time = tp; ui.cd = tp.querySelector('.ewnav-cd'); ui.tm = tp.querySelector('.ewnav-tm'); ui.sum = tp.querySelector('.ewnav-sum'); ui.goBtn = tp.querySelector('.ewnav-go');
+    ui.time = tp; ui.alts = tp.querySelector('.ewnav-alts'); ui.cd = tp.querySelector('.ewnav-cd'); ui.tm = tp.querySelector('.ewnav-tm'); ui.sum = tp.querySelector('.ewnav-sum'); ui.goBtn = tp.querySelector('.ewnav-go');
     ui.goBtn.addEventListener('click', function (e) { e.stopPropagation(); beginDrive(); });
 
     var al = document.createElement('div');
