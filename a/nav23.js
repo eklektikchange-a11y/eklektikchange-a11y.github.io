@@ -2618,6 +2618,8 @@
       ui.man.style.display = 'flex';
     } else ui.man.style.display = 'none';
     paintLanes(s);
+    paintStops();
+    if (ui.addStop) { ui.addStop.setAttribute('aria-label', stopLabel('add')); ui.addStop.title = stopLabel('add'); }
     paintMute();
     layoutHud();
   }
@@ -2690,7 +2692,7 @@
   }
   function paintSummary() {
     if (!ui.sum) return;
-    if (!nav || !routeOn) { ui.sum.style.display = 'none'; return; }
+    if (!nav || !routeOn || follow.started) { ui.sum.style.display = 'none'; return; }
     var sk = slowKm(), cams = 0, ph = 0, hz = 0;
     items.forEach(function (it) { if (it.along < progM) return; if (it.kind === 'cam') cams++; else if (it.kind === 'phantom') ph++; else if (/works|hazard|accident|rail/.test(it.kind)) hz++; });
     var h = '';
@@ -2865,6 +2867,12 @@
 
   function navTick() {
     if (!nav || !pos || !routeOn || preview) return;
+    if (follow.started && viaStops.length && hav(pos, viaStops[0]) < 55) {
+      viaStops.shift();
+      placeViaPins();
+      paintStops();
+      toast(stopLabel('passed'));
+    }
     var pr = progI ? projRoute(pos, progI - 25, progI + 500) : projRoute(pos);
     if (pr.d > 45 && progI) pr = projRoute(pos);
     if (follow.started) {
@@ -2990,6 +2998,7 @@
     updateGoBtn();
     paintPanel();
     paintTime();
+    paintSummary();
     followCamera(true);
     try { if (window.__ewNfsArrow && window.__ewNfsArrow.refresh) window.__ewNfsArrow.refresh(); } catch (e) {}
     if (!preview) navTick();
@@ -3102,6 +3111,7 @@
     if (ui.alert) ui.alert.style.display = 'none';
     if (ui.goBtn) ui.goBtn.style.display = 'none';
     clearAlts();
+    clearStops();
     _pfGen++;
     setSpoof(false);
     alertCur = null;
@@ -3159,11 +3169,12 @@
   }
   function osrmTry(a, b, alts, bi) {
     var base = OSRM_BASES[bi || 0];
-    var url = base +
-      a.lon.toFixed(6) + ',' + a.lat.toFixed(6) + ';' +
-      b.lon.toFixed(6) + ',' + b.lat.toFixed(6) +
-      '?overview=full&geometries=geojson&steps=true&annotations=true' + (alts ? '&alternatives=3' : '') +
-      (a.heading != null && isFinite(a.heading) ? '&bearings=' + Math.round(a.heading) + ',60;' : '');
+    var pts = [a].concat(viaStops || []).concat([b]);
+    var multi = pts.length > 2;
+    var coordStr = pts.map(function (p) { return p.lon.toFixed(6) + ',' + p.lat.toFixed(6); }).join(';');
+    var url = base + coordStr +
+      '?overview=full&geometries=geojson&steps=true&annotations=true' + (alts && !multi ? '&alternatives=3' : '') +
+      (!multi && a.heading != null && isFinite(a.heading) ? '&bearings=' + Math.round(a.heading) + ',60;' : '');
     return fetchTimeout(url, bi ? 7000 : 6000).then(function (r) {
       if (!r.ok) throw new Error('osrm');
       return r.json();
@@ -3188,6 +3199,113 @@
   var aCenter = false;     // A is the map-centre fallback
   var gpsWaitTm = null;
   var originPt = null;     // A actually used for the drawn route
+  var viaStops = [];       // t1031u: intermediate stops [{lat, lon, name}]
+  var viaPins = [];
+  var aSheetMode = 'a';    // 'a' or 'stop'
+  function stopLabel(k) {
+    var l = L();
+    if (k === 'add') return l === 'uk' ? 'Додати зупинку' : (l === 'en' ? 'Add stop' : 'Добавить остановку');
+    if (k === 'short') return l === 'uk' ? '+ Зупинка' : (l === 'en' ? '+ Stop' : '+ Остановка');
+    if (k === 'passed') return l === 'uk' ? 'Зупинку пройдено' : (l === 'en' ? 'Stop reached' : 'Остановка пройдена');
+    if (k === 'max') return l === 'uk' ? 'Максимум 4 зупинки' : (l === 'en' ? 'Up to 4 stops' : 'Максимум 4 остановки');
+    return '';
+  }
+  function clearViaPins() {
+    for (var i = 0; i < viaPins.length; i++) {
+      try { if (viaPins[i].parentNode) viaPins[i].parentNode.removeChild(viaPins[i]); } catch (e) {}
+    }
+    viaPins = [];
+  }
+  function placeViaPins() {
+    if (!map) return;
+    if (!routeOn || !viaStops.length) { clearViaPins(); return; }
+    var host = map.getContainer ? map.getContainer() : document.body;
+    while (viaPins.length > viaStops.length) {
+      var rm = viaPins.pop();
+      try { if (rm.parentNode) rm.parentNode.removeChild(rm); } catch (e) {}
+    }
+    for (var i = 0; i < viaStops.length; i++) {
+      var el = viaPins[i];
+      if (!el) {
+        el = document.createElement('div');
+        el.className = 'ewnav-pin ewnav-viapin notr';
+        el.innerHTML = '<i></i>';
+        host.appendChild(el);
+        viaPins.push(el);
+      }
+      el.firstChild.textContent = String(i + 1);
+      try {
+        var p = map.project([viaStops[i].lon, viaStops[i].lat]);
+        el.style.display = 'block';
+        el.style.transform = 'translate(' + p.x + 'px,' + p.y + 'px)';
+      } catch (e) {}
+    }
+  }
+  function paintStops() {
+    if (!ui.stops) return;
+    if (!routeOn || !viaStops.length) {
+      ui.stops.style.display = 'none';
+      ui.stops.innerHTML = '';
+      return;
+    }
+    ui.stops.innerHTML = '';
+    for (var i = 0; i < viaStops.length; i++) {
+      (function (idx) {
+        var st = viaStops[idx];
+        var row = document.createElement('div');
+        row.className = 'ewnav-stoprow';
+        row.innerHTML = '<i>' + (idx + 1) + '</i><b></b><button type="button" class="ewnav-stopx" aria-label="×">×</button>';
+        row.querySelector('b').textContent = shortName(st.name) || (stopLabel('short').replace('+ ', '') + ' ' + (idx + 1));
+        row.querySelector('.ewnav-stopx').addEventListener('click', function (ev) { ev.stopPropagation(); removeStop(idx); });
+        ui.stops.appendChild(row);
+      })(i);
+    }
+    ui.stops.style.display = 'flex';
+  }
+  function rebuildWithStops() {
+    if (!routeOn || !dest) return;
+    var from = (follow.started && pos) ? { lat: pos.lat, lon: pos.lon, me: true } : (manualA ? manualA : (originPt ? { lat: originPt.lat, lon: originPt.lon, me: aAuto && !preview } : (pos ? { lat: pos.lat, lon: pos.lon, me: true } : mapCenterA())));
+    if (!from) return;
+    buildFrom(from, dest, preview && !follow.started);
+  }
+  function addStop(pt) {
+    if (!routeOn || !dest || !pt || pt.lat == null || pt.lon == null) return;
+    if (viaStops.length >= 4) { toast(stopLabel('max')); return; }
+    var st = { lat: +pt.lat, lon: +pt.lon, name: pt.name || '' };
+    viaStops.push(st);
+    if (!st.name || isGenericPinName(st.name)) {
+      revGeoAddr(st.lat, st.lon, function (addr) {
+        if (addr) { st.name = addr; paintStops(); layoutHud(); }
+      });
+    }
+    placeViaPins();
+    paintStops();
+    rebuildWithStops();
+  }
+  function removeStop(idx) {
+    if (idx < 0 || idx >= viaStops.length) return;
+    viaStops.splice(idx, 1);
+    placeViaPins();
+    paintStops();
+    rebuildWithStops();
+  }
+  function clearStops() {
+    viaStops = [];
+    clearViaPins();
+    paintStops();
+  }
+  function openStopSheet() {
+    if (!routeOn || !dest) return;
+    if (viaStops.length >= 4) { toast(stopLabel('max')); return; }
+    aSheetMode = 'stop';
+    if (!ui.aSheet) buildASheet();
+    relabelA();
+    ui.aSheet.style.display = 'block';
+    if (ui.aHint) ui.aHint.style.display = 'none';
+    ui.aInp.value = '';
+    ui.aRes.innerHTML = '';
+    setTimeout(function () { try { ui.aInp.focus({ preventScroll: true }); } catch (e) {} }, 60);
+  }
 
   function mapCenterA() {
     try {
@@ -3246,6 +3364,7 @@
   }
   var awaitA = null;   // destination waiting for the user to choose A (no GPS, map zoomed out)
   function startPreviewRoute(d) {
+    clearStops();
     dest = { lat: +d.lat, lon: +d.lon, name: d.name || '' };
     if (isGenericPinName(dest.name)) {
       var targetDest = dest;
@@ -3505,13 +3624,15 @@
     map.on('click', function (e) {
       if (!mapPick || !e || !e.lngLat) return;
       stopMapPick();
-      setManualA({ lat: e.lngLat.lat, lon: e.lngLat.lng, name: '' });
+      if (aSheetMode === 'stop') { aSheetMode = 'a'; addStop({ lat: e.lngLat.lat, lon: e.lngLat.lng, name: '' }); }
+      else setManualA({ lat: e.lngLat.lat, lon: e.lngLat.lng, name: '' });
     });
   }
 
   /* A chooser sheet */
   var aSearchTm = null, aSearchGen = 0;
   function openASheet() {
+    aSheetMode = 'a';
     if (!ui.aSheet) buildASheet();
     relabelA();
     ui.aSheet.style.display = 'block';
@@ -3526,12 +3647,14 @@
   }
   function relabelA() {
     if (!ui.aSheet) return;
-    ui.aTitle.textContent = t('setA');
+    ui.aTitle.textContent = aSheetMode === 'stop' ? stopLabel('add') : t('setA');
     ui.aInp.placeholder = t('aSearch');
     ui.aMe.textContent = t('aMe');
+    ui.aMe.style.display = aSheetMode === 'stop' ? 'none' : '';
     ui.aMap.textContent = t('aMap');
     ui.aCtr.textContent = t('aCenter');
     if (ui.pinFrom) ui.pinFrom.textContent = t('fromHere');
+    if (ui.pinStop) ui.pinStop.textContent = stopLabel('short');
     if (mapPick) showPickBar();
   }
   function buildASheet() {
@@ -3558,7 +3681,9 @@
     ui.aMap.addEventListener('click', startMapPick);
     ui.aCtr.addEventListener('click', function () {
       var c = mapCenterA(); if (!c) return;
-      setManualA({ lat: c.lat, lon: c.lon, name: '' });
+      closeASheet();
+      if (aSheetMode === 'stop') { aSheetMode = 'a'; addStop({ lat: c.lat, lon: c.lon, name: '' }); }
+      else setManualA({ lat: c.lat, lon: c.lon, name: '' });
     });
     ui.aInp.addEventListener('input', function () {
       clearTimeout(aSearchTm);
@@ -3621,7 +3746,7 @@
       var n1 = document.createElement('span'); n1.className = 'n'; n1.textContent = o.name;
       b.appendChild(n1);
       if (o.sub) { var n2 = document.createElement('span'); n2.className = 's'; n2.textContent = o.sub; b.appendChild(n2); }
-      b.addEventListener('click', function () { setManualA({ lat: o.lat, lon: o.lon, name: o.name }); });
+      b.addEventListener('click', function () { closeASheet(); if (aSheetMode === 'stop') { aSheetMode = 'a'; addStop({ lat: o.lat, lon: o.lon, name: o.name }); } else setManualA({ lat: o.lat, lon: o.lon, name: o.name }); });
       ui.aRes.appendChild(b);
     });
   }
@@ -3734,6 +3859,7 @@
     pinMk._ll = lngLat;
     placePin();
     var card = ui.pinCard;
+    if (ui.pinStop) { ui.pinStop.textContent = stopLabel('short'); ui.pinStop.style.display = (routeOn && viaStops.length < 4) ? 'inline-flex' : 'none'; }
     card.style.display = 'block';
     railFit();
     setTimeout(railFit, 50);
@@ -3798,7 +3924,13 @@
       '.ewnav-cone.sweep{animation:ewnavsweep 4.2s linear infinite}',
       '.ewnav-toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:80;max-width:min(420px,calc(100vw - 32px));padding:12px 14px;border-radius:14px;background:rgba(8,14,32,.94);color:#e8eef9;border:1px solid rgba(140,175,230,.28);box-shadow:0 10px 28px rgba(0,0,0,.45);font:500 14px/1.4 system-ui,sans-serif;display:none}',
       '.ewnav-panel{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:calc(100vw - 24px);z-index:7;display:none;flex-direction:column;border-radius:20px;background:rgba(14,20,34,.36);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 18px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.10);text-shadow:0 1px 2px rgba(0,0,0,.6);color:#f3f6fb;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;overflow:hidden;box-sizing:border-box}',
-      '.ewnav-ab{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-rows:auto auto;column-gap:8px;row-gap:5px;align-items:center;padding:9px 10px 9px 14px;font-size:16px;font-weight:600;min-width:0}','.ewnav-ab>.ab:first-child{grid-column:1;grid-row:1}.ewnav-ab>.ab:nth-of-type(2){grid-column:1;grid-row:2}.ewnav-ab>.to,.ewnav-ab>.sp{display:none}.ewnav-ab>.ewnav-mute{grid-column:2;grid-row:1/span 2}.ewnav-ab>.ewnav-cancel{grid-column:3;grid-row:1/span 2}',
+      '.ewnav-ab{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;grid-template-rows:auto auto;column-gap:6px;row-gap:5px;align-items:center;padding:9px 10px 9px 14px;font-size:16px;font-weight:600;min-width:0}','.ewnav-ab>.ab:first-child{grid-column:1;grid-row:1}.ewnav-ab>.ab:nth-of-type(2){grid-column:1;grid-row:2}.ewnav-ab>.to,.ewnav-ab>.sp{display:none}.ewnav-ab>.ewnav-addstop{grid-column:2;grid-row:1/span 2;color:#86efac!important}.ewnav-ab>.ewnav-mute{grid-column:3;grid-row:1/span 2}.ewnav-ab>.ewnav-cancel{grid-column:4;grid-row:1/span 2}',
+      '.ewnav-stops{display:none;flex-direction:column;gap:4px;padding:6px 10px 8px 14px;border-top:1px solid rgba(255,255,255,.12)}',
+      '.ewnav-stoprow{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:#fef3c7;min-width:0}',
+      '.ewnav-stoprow i{flex:none;width:19px;height:19px;border-radius:50%;background:#f59e0b;color:#111827;font:800 11.5px/19px system-ui,sans-serif;text-align:center;font-style:normal;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.85)}',
+      '.ewnav-stoprow b{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:#f8fafc}',
+      '.ewnav-stopx{flex:none;width:24px;height:24px;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#f8fafc;font:700 16px/1 system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;touch-action:manipulation}',
+      '.ewnav-viapin i{display:flex;align-items:center;justify-content:center;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:#f59e0b;color:#111827;font:800 13px/1 system-ui,sans-serif;font-style:normal;border:2px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.55)}',
       '.ewnav-ab .ab{display:flex;align-items:center;gap:7px;min-width:0;flex:1 1 0}',
       '.ewnav-ab b{overflow:hidden;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.2;font-weight:600;letter-spacing:-.1px}',
       '.ewnav-ab i{flex:none;width:21px;height:21px;border-radius:50%;font:700 12px/21px -apple-system,system-ui,sans-serif;text-align:center;font-style:normal;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.85)}',
@@ -4129,8 +4261,8 @@
     panel.innerHTML = '<div class="ewnav-card"><div class="ewnav-ab"><span class="ab"><i class="ia">A</i><b class="an"></b></span>' +
       '<svg class="to" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 12h15M14 6.5l5.5 5.5-5.5 5.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
       '<span class="ab"><i class="ib">B</i><b class="bn"></b></span><span class="sp"></span>' +
-      '<button type="button" class="ewnav-ib ewnav-mute"></button><button type="button" class="ewnav-ib ewnav-cancel" aria-label="✕"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>' +
-      '</div><div class="ewnav-man"><div class="ewnav-mi"></div><div class="ewnav-md"></div><div class="ewnav-mt"></div></div><div class="ewnav-lanes" style="display:none"></div>';
+      '<button type="button" class="ewnav-ib ewnav-addstop" aria-label="+"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><button type="button" class="ewnav-ib ewnav-mute"></button><button type="button" class="ewnav-ib ewnav-cancel" aria-label="✕"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>' +
+      '<div class="ewnav-stops"></div></div><div class="ewnav-man"><div class="ewnav-mi"></div><div class="ewnav-md"></div><div class="ewnav-mt"></div></div><div class="ewnav-lanes" style="display:none"></div>';
     document.body.appendChild(panel);
     ui.panel = panel;
     ui.an = panel.querySelector('.an'); ui.bn = panel.querySelector('.bn');
@@ -4145,6 +4277,9 @@
       aRow.tabIndex = 0;
       aRow.addEventListener('click', function (e) { e.stopPropagation(); if (routeOn) openASheet(); });
     }
+    ui.addStop = panel.querySelector('.ewnav-addstop');
+    ui.addStop.addEventListener('click', function (e) { e.stopPropagation(); openStopSheet(); });
+    ui.stops = panel.querySelector('.ewnav-stops');
     ui.mute = panel.querySelector('.ewnav-mute');
     ui.mute.addEventListener('click', toggleVoice);
 
@@ -4170,12 +4305,18 @@
 
     var pc = document.createElement('div');
     pc.className = 'ewnav-pincard notr';
-    pc.innerHTML = '<div class="ewnav-pinrow"><div class="ewnav-pininfo"><div class="ewnav-pint"></div><div class="ewnav-pins"></div></div><div class="ewnav-pinbtns"><button type="button" class="ewnav-btn ewnav-pinfrom"></button><button type="button" class="ewnav-btn ewnav-pinroute"></button></div><button type="button" class="ewnav-x" aria-label="✕"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="display:block"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></div>';
+    pc.innerHTML = '<div class="ewnav-pinrow"><div class="ewnav-pininfo"><div class="ewnav-pint"></div><div class="ewnav-pins"></div></div><div class="ewnav-pinbtns"><button type="button" class="ewnav-btn ewnav-pinstop" style="display:none"></button><button type="button" class="ewnav-btn ewnav-pinfrom"></button><button type="button" class="ewnav-btn ewnav-pinroute"></button></div><button type="button" class="ewnav-x" aria-label="✕"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="display:block"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></div>';
     document.body.appendChild(pc);
     ui.pinCard = pc;
     ui.pinTitle = pc.querySelector('.ewnav-pint');
     ui.pinSub = pc.querySelector('.ewnav-pins');
     ui.pinRoute = pc.querySelector('.ewnav-pinroute');
+    ui.pinStop = pc.querySelector('.ewnav-pinstop');
+    ui.pinStop.addEventListener('click', function () {
+      var dd = pc._dest; if (!dd) return;
+      closePinCard();
+      addStop({ lat: dd.lat, lon: dd.lon, name: dd.name || '' });
+    });
     ui.pinFrom = pc.querySelector('.ewnav-pinfrom');
     ui.pinFrom.addEventListener('click', function () {
       var dd = pc._dest; if (!dd) return;
@@ -4624,7 +4765,7 @@
     placePin();
     placeAPin();
     placeBPin();
-  }
+   placeViaPins(); }
 
   function boot() {
     var m = window.__map;
@@ -4673,7 +4814,7 @@
   }
 
   window.__ewNav = {
-    spoofState: function () { return { active: spoof.active, hits: spoof.hits }; }, follow: function () { var c = null; try { c = map.project([pos.lon, pos.lat]); } catch (e) {} return { on: follow.on, paused: follow.paused, started: follow.started, zoom: map ? map.getZoom() : null, bearing: map ? map.getBearing() : null, carY: c ? c.y : null, h: window.innerHeight }; },
+    spoofState: function () { return { active: spoof.active, hits: spoof.hits }; }, addStop: addStop, removeStop: removeStop, stops: function () { return viaStops.slice(); }, follow: function () { var c = null; try { c = map.project([pos.lon, pos.lat]); } catch (e) {} return { on: follow.on, paused: follow.paused, started: follow.started, zoom: map ? map.getZoom() : null, bearing: map ? map.getBearing() : null, carY: c ? c.y : null, h: window.innerHeight }; },
     routeCoords: function () { return routeCoords; },
     arrowData: function () { var ns = nextStep(); var sn = (routeOn && follow.started && pos) ? snapToRoute(pos) : null; var ch = (ui.car && ui.car._hdg != null && isFinite(ui.car._hdg)) ? ui.car._hdg : navHeading(sn, (pos && pos.heading != null && isFinite(pos.heading)) ? pos.heading : (nav ? segBrg(progI || 1) : null)); var ap = sn ? { lat: sn.lat, lon: sn.lon, heading: ch, speed: pos ? pos.speed : null } : (pos ? { lat: pos.lat, lon: pos.lon, heading: pos.heading, speed: pos.speed } : null); return { routeOn: routeOn, preview: preview, navStarted: !!follow.started, carHeading: ch, pos: ap, origin: originPt ? { lat: originPt.lat, lon: originPt.lon } : null, progM: progM, total: nav ? nav.total : 0, pointAt: nav ? pointAt : null, nextStep: ns ? { along: ns.along, type: ns.type, mod: ns.mod, loc: nav ? pointAt(ns.along) : null } : null }; },
     preview: function () { return { preview: preview, aAuto: aAuto, aCenter: aCenter, manualA: manualA, origin: originPt, dest: dest, aName: aName, mapPick: mapPick, denied: denied, hasPos: !!pos }; },
