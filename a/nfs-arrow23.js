@@ -208,6 +208,13 @@
     }
 
     var leftX = Math.round((vw - CW) / 2);
+    var al = document.querySelector('.ewnav-alert');
+    if (al && al.style.display !== 'none') {
+      var alr = al.getBoundingClientRect();
+      if (alr.width > 0 && alr.height > 0 && alr.right > leftX + 18 && alr.top < topY + CH - 12) {
+        topY = Math.max(topY, Math.round(alr.bottom + 4));
+      }
+    }
     var maxRight = vw - 8;
     var speedo = document.querySelector('.ewnav-speedo');
     if (speedo && speedo.style.display !== 'none') {

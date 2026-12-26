@@ -2521,14 +2521,15 @@
     ui.speedo.style.left = (right - sw - 2) + 'px';
     ui.speedo.style.top = (pb + 12) + 'px';
     var sr = ui.speedo.getBoundingClientRect();
-    var top = (sr.height ? sr.bottom : pb) + 8, maxW = w;
+    var top = Math.round(pb + 6), maxW = w;
     try {
       var rail = document.querySelector('.rail'), rr = rail && rail.getBoundingClientRect();
       var me = ui.me && ui.me.getBoundingClientRect();
       var colL = vw;
+      if (sr && sr.width && sr.height && sr.left > vw / 2) colL = Math.min(colL, sr.left);
       if (rr && rr.width && rr.left > vw / 2) colL = Math.min(colL, rr.left);
       if (me && me.width && me.left > vw / 2) colL = Math.min(colL, me.left);
-      if (colL < vw) maxW = Math.max(180, colL - 8 - left);
+      if (colL < vw) maxW = Math.max(180, Math.floor(colL - 8 - left));
     } catch (e) {}
     ui.alert.style.transform = 'none';
     ui.alert.style.left = left + 'px';
@@ -2538,7 +2539,7 @@
   var alertCur = null;
   function showAlert(it, d) {
     if (!ui.alert) return;
-    if (!it) { if (alertCur) { ui.alert.style.display = 'none'; alertCur = null; } return; }
+    if (!it) { if (alertCur) { ui.alert.style.display = 'none'; alertCur = null; try { if (window.__ewNfsArrow && window.__ewNfsArrow.refresh) window.__ewNfsArrow.refresh(); } catch (e) {} } return; }
     var key = it.id + '|' + Math.round(d / 10);
     var tt = it.kind === 'curve' ? t(it.dir === 'l' ? 'k_curveL' : 'k_curveR') : it.kind === 'limit' ? fmt(t('limAhead'), { n: it.v }) : (it.text || t('k_' + it.kind));
     var sub = '', tgt = target(it);
@@ -2551,7 +2552,7 @@
     ui.aT.textContent = tt;
     ui.aS.textContent = sub; ui.aS.style.display = sub ? 'block' : 'none';
     ui.aD.textContent = fmtDist(Math.max(0, Math.round(d / 10) * 10));
-    ui.alert.style.display = 'flex';
+    ui.alert.style.display = 'flex'; try { if (window.__ewNfsArrow && window.__ewNfsArrow.refresh) window.__ewNfsArrow.refresh(); } catch (e) {}
     alertCur = key;
     layoutHud();
   }
@@ -3543,8 +3544,8 @@
       '.ewnav-speedo.over .ewnav-su{color:#ffe3e3}',
       '@keyframes ewnavover{0%,100%{background:rgba(9,14,26,.82);border-color:rgba(150,180,230,.22);box-shadow:0 10px 28px rgba(0,0,0,.42)}50%{background:rgba(214,30,38,.95);border-color:rgba(255,150,150,.95);box-shadow:0 0 0 2px rgba(255,70,70,.55),0 0 28px 6px rgba(255,35,35,.6)}}',
       '@media (prefers-reduced-motion:reduce){.ewnav-speedo.over,.ewnav-speedo.over .ewnav-sn{animation:none}.ewnav-speedo.over{box-shadow:0 10px 26px rgba(0,0,0,.5),inset 0 0 0 5px rgba(240,40,46,.95)}.ewnav-speedo.over .ewnav-sn{color:#ff4d4f}}',
-      '.ewnav-alert{position:fixed;left:50%;transform:translateX(-50%);z-index:7;display:none;align-items:center;gap:10px;padding:7px 14px 7px 8px;border-radius:16px;background:rgba(9,14,26,.86);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);border:1px solid rgba(255,176,32,.5);box-shadow:0 10px 26px rgba(0,0,0,.42),0 0 16px rgba(255,150,0,.18);color:#f4f7fc;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;box-sizing:border-box;white-space:nowrap}',
-      '.ewnav-alert.danger{border-color:rgba(255,80,80,.7);box-shadow:0 10px 26px rgba(0,0,0,.42),0 0 18px rgba(255,50,50,.25)}',
+      '.ewnav-alert{position:fixed;left:50%;transform:translateX(-50%);z-index:7;display:none;align-items:center;gap:10px;padding:6px 12px 6px 8px;border-radius:15px;background:rgba(8,12,20,.24);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);border:1px solid rgba(255,190,70,.42);box-shadow:0 6px 18px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.14);color:#f8fbff;text-shadow:0 1px 3px rgba(0,0,0,.92),0 0 8px rgba(0,0,0,.52);font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;box-sizing:border-box;white-space:nowrap}',
+      '.ewnav-alert.danger{border-color:rgba(255,95,95,.55);box-shadow:0 6px 18px rgba(0,0,0,.22),0 0 14px rgba(255,50,50,.18),inset 0 1px 0 rgba(255,255,255,.14)}',
       '.ewnav-alert img{flex:none;width:38px;height:38px}',
       '.ewnav-alert .at{font-size:14px;font-weight:650;overflow:hidden;text-overflow:ellipsis}.ewnav-alert .as{font-size:12px;font-weight:600;color:#ffb4a8;margin-top:1px}',
       '.ewnav-alert .ad{margin-left:6px;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}',
@@ -3761,11 +3762,12 @@
       /* t853u: no outer wrapper panel when Poikhaly button is visible — separate glass info card + standalone Poikhaly button */
       /* t869u: full-width bottom summary row below ETA card + Поїхали; driving mode stacks cleanly in 1 column */
       '.ewnav-time:not(:has(.ewnav-go[style*="flex"])){flex-direction:column!important;align-items:stretch!important}',
-      '.ewnav-time:not(:has(.ewnav-go[style*="flex"])) .ewnav-tl{width:100%!important}',
+      '.ewnav-time:not(:has(.ewnav-go[style*="flex"])) .ewnav-tl{width:100%!important;order:2!important}',
+      '.ewnav-time:not(:has(.ewnav-go[style*="flex"])) .ewnav-sum{order:1!important;margin-top:0!important;padding-top:0!important;margin-bottom:4px!important;padding-bottom:5px!important;border-top:none!important;border-bottom:1px solid rgba(255,255,255,.14)!important}',
       '.ewnav-time:has(.ewnav-go[style*="flex"]){display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;column-gap:8px!important;row-gap:6px!important;align-items:stretch!important;background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:none!important;box-shadow:none!important;padding:0!important}',
-      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-tl{grid-column:1!important;grid-row:1!important;padding:8px 11px 8px 12px!important;border-radius:16px!important;background:rgba(8,12,20,.10)!important;-webkit-backdrop-filter:blur(4px)!important;backdrop-filter:blur(4px)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 4px 18px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.14)!important}',
-      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-go{grid-column:2!important;grid-row:1!important;margin-left:0!important;height:auto!important;min-height:68px!important;align-self:stretch!important;border-radius:16px!important;font-size:24px!important;padding:0 18px!important}',
-      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-sum{grid-column:1 / -1!important;grid-row:2!important;width:100%!important;box-sizing:border-box!important;margin-top:0!important;padding:7px 12px!important;border-radius:14px!important;font-size:18px!important;background:rgba(8,12,20,.10)!important;-webkit-backdrop-filter:blur(4px)!important;backdrop-filter:blur(4px)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 4px 18px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.14)!important}',
+      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-tl{grid-column:1!important;grid-row:2!important;padding:8px 11px 8px 12px!important;border-radius:16px!important;background:rgba(8,12,20,.10)!important;-webkit-backdrop-filter:blur(4px)!important;backdrop-filter:blur(4px)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 4px 18px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.14)!important}',
+      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-go{grid-column:2!important;grid-row:2!important;margin-left:0!important;height:auto!important;min-height:68px!important;align-self:stretch!important;border-radius:16px!important;font-size:24px!important;padding:0 18px!important}',
+      '.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-sum{grid-column:1 / -1!important;grid-row:1!important;width:100%!important;box-sizing:border-box!important;margin-top:0!important;padding:7px 12px!important;border-radius:14px!important;font-size:18px!important;background:rgba(8,12,20,.10)!important;-webkit-backdrop-filter:blur(4px)!important;backdrop-filter:blur(4px)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 4px 18px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.14)!important}',
       /* t876u: tighten top & bottom safe-area gaps so top nav panel sits closer to status bar and bottom ETA card sits flush at map bottom */
       '.ewnav-panel{top:max(2px,calc(env(safe-area-inset-top,0px) - 12px))!important}',
       '.ewnav-time{bottom:max(10px,calc(env(safe-area-inset-bottom,0px) - 18px))!important}',
