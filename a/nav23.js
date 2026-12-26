@@ -601,6 +601,86 @@
     }, 1200);
   }
 
+  /* t1039u: constant-velocity 2D Kalman filter. Only GPS fixes accepted by anti-spoofing enter here. */
+  var gpsKalman = null, gpsRaw = null;
+  function filterGps(f, forceReset) {
+    if (!isFinite(f.lat) || !isFinite(f.lon)) return f;
+    var acc = f.acc != null && isFinite(f.acc) && f.acc > 0 ? Math.max(3, f.acc) : 15;
+    var R = acc * acc;
+    var K = gpsKalman;
+    function init() {
+      var vx = 0, vy = 0;
+      if (f.speed != null && f.speed >= 2.5 / 3.6 && f.heading != null) {
+        vx = f.speed * Math.sin(f.heading * Math.PI / 180);
+        vy = f.speed * Math.cos(f.heading * Math.PI / 180);
+      }
+      gpsKalman = {
+        lat0: f.lat, lon0: f.lon, t: f.t, acc: acc,
+        kx: 111320 * Math.max(0.01, Math.cos(f.lat * Math.PI / 180)),
+        ax: [
+          { p: 0, v: vx, a: R, b: 0, c: 25 },
+          { p: 0, v: vy, a: R, b: 0, c: 25 }
+        ],
+        out: { lat: f.lat, lon: f.lon }, lastRaw: { lat: f.lat, lon: f.lon }
+      };
+      return { lat: f.lat, lon: f.lon };
+    }
+    if (!K || forceReset) return init();
+    var elapsed = (f.t - K.t) / 1000;
+    if (elapsed > 30 || elapsed < 0) return init();
+    var dlon = f.lon - K.lon0;
+    if (dlon > 180) dlon -= 360; else if (dlon < -180) dlon += 360;
+    var z = [dlon * K.kx, (f.lat - K.lat0) * 110540];
+    var dt = Math.max(0.05, elapsed);
+    var ix = z[0] - (K.ax[0].p + K.ax[0].v * dt);
+    var iy = z[1] - (K.ax[1].p + K.ax[1].v * dt);
+    var innovation = Math.sqrt(ix * ix + iy * iy);
+    if (innovation > Math.max(120, acc * 4) || (K.acc > 65 && acc < K.acc * 0.35)) return init();
+
+    var moved = hav(K.out, f);
+    var step = hav(K.lastRaw, f);
+    var speed = f.speed != null ? f.speed : step / dt;
+    K.lastRaw = { lat: f.lat, lon: f.lon };
+    K.t = f.t; K.acc = acc;
+
+    if (speed * 3.6 < 2.5 && moved < 4) {
+      for (var j = 0; j < 2; j++) {
+        var held = K.ax[j];
+        held.v = 0;
+        held.a = Math.min(held.a + 0.5 * dt, Math.max(R, held.a));
+        held.b = 0;
+        held.c = Math.min(25, held.c + dt);
+      }
+      // Keep the internal estimate at the displayed anchor.
+      var odlon = K.out.lon - K.lon0;
+      if (odlon > 180) odlon -= 360; else if (odlon < -180) odlon += 360;
+      K.ax[0].p = odlon * K.kx;
+      K.ax[1].p = (K.out.lat - K.lat0) * 110540;
+      return { lat: K.out.lat, lon: K.out.lon };
+    }
+
+    var q = 4; // acceleration variance, (m/s²)²
+    for (var i = 0; i < 2; i++) {
+      var x = K.ax[i];
+      x.p += x.v * dt;
+      var a = x.a + 2 * dt * x.b + dt * dt * x.c + q * Math.pow(dt, 4) / 4;
+      var b = x.b + dt * x.c + q * Math.pow(dt, 3) / 2;
+      var c = x.c + q * dt * dt;
+      var S = a + R;
+      var k0 = a / S, k1 = b / S;
+      var err = z[i] - x.p;
+      x.p += k0 * err;
+      x.v += k1 * err;
+      x.a = (1 - k0) * a;
+      x.b = (1 - k0) * b;
+      x.c = c - k1 * b;
+    }
+    var lon = K.lon0 + K.ax[0].p / K.kx;
+    if (lon > 180) lon -= 360; else if (lon < -180) lon += 360;
+    K.out = { lat: K.lat0 + K.ax[1].p / 110540, lon: lon };
+    return { lat: K.out.lat, lon: K.out.lon };
+  }
+
   function onFix(c) {
     var now = Date.now();
     var next = {
@@ -612,7 +692,7 @@
       t: now
     };
     if (pos && pos.t && !pos.dr) {
-      var jumpM = hav(pos, next);
+      var jumpM = hav(gpsRaw || pos, next);
       var dtS = Math.max(0.25, (now - pos.t) / 1000);
       var impKmh = (jumpM / dtS) * 3.6;
       var hugeAcc = (next.acc != null && next.acc > 140 && (pos.acc == null || pos.acc < 65));
@@ -627,6 +707,7 @@
       }
     }
     spoof.cand = null; spoof.hits = 0;
+    var resetGpsFilter = !pos || !!pos.dr || spoof.active;
     if (spoof.active) setSpoof(false);
     if (next.heading == null && prevPos) {
       var moved = hav(prevPos, next);
@@ -649,6 +730,10 @@
       var err = angDelta(next.heading, normDeg(sensor.smoothHdg + sensor.bias));
       sensor.bias = ((sensor.bias + err * 0.08) % 360 + 540) % 360 - 180;
     }
+    gpsRaw = { lat: next.lat, lon: next.lon, acc: next.acc, t: next.t };
+    var filteredGps = filterGps(next, resetGpsFilter);
+    next.lat = filteredGps.lat;
+    next.lon = filteredGps.lon;
     prevPos = next;
     pos = next;
     denied = false;
@@ -1633,6 +1718,7 @@
     prefetchRouteTiles(c);
     progM = 0; progI = 0; pace = { ratio: 1.0, lastAlong: 0, lastCd: 0, lastAt: 0 }; remainSec = r.duration; arrived = false; saidKind = {}; chat.lastAt = 0;
     offCount = 0; wrongCount = 0;
+    fastOffCount = 0; fastOffImmediate = false; fastOffFix = null;
     items = []; prof = { lim: [], way: [] };
     ovWin = { to: 0, busy: false, gen: ovWin.gen + 1, retryAt: 0 };
     buildItems(0, Math.min(nav.total, 12000)); // curves right away, OSM data follows
@@ -1871,7 +1957,107 @@
     for (var a = from; a <= to + 1; a += 110) { var p = pointAt(Math.min(a, nav.total)); pts.push(p.lat.toFixed(5) + ',' + p.lon.toFixed(5)); }
     return pts.join(',');
   }
+  /* t1039u: bundled Odesa road speeds and hazards; Overpass remains the fallback. */
+  var odesa = { ready: false, p: null, data: null, failedAt: 0 };
+  function loadOdesa() {
+    if (odesa.ready) return Promise.resolve(true);
+    if (odesa.p) return odesa.p;
+    odesa.p = fetch('a/odesa_roads.json?v=t1039u').then(function (r) {
+      if (!r.ok) throw new Error('odesa roads ' + r.status);
+      return r.json();
+    }).then(function (d) {
+      if (!d || d.v !== 1 || !Array.isArray(d.roads) || !d.roads.length || !Array.isArray(d.nodes)) throw new Error('odesa roads invalid');
+      var lat0 = d.bbox[0], lon0 = d.bbox[1], sc = d.scale;
+      d.roads.forEach(function (r) {
+        var x = 0, y = 0, pts = [];
+        for (var i = 0; i < r[3].length; i += 2) {
+          x += r[3][i]; y += r[3][i + 1];
+          pts.push([lon0 + x / sc, lat0 + y / sc]);
+        }
+        if (pts.length < 2 || feats.ways[r[0]]) return;
+        var w = { id: r[0], cls: d.classes[r[1]], ms: r[4] || 0, msf: r[5] || 0, msb: r[6] || 0,
+          ow: !!(r[2] & 1), ovt: !!(r[2] & 2), pts: pts };
+        feats.ways[w.id] = w;
+        for (var j = 1; j < pts.length; j++) {
+          var ks = {}, a = pts[j - 1], b = pts[j];
+          var n = Math.max(1, Math.ceil(Math.max(Math.abs(b[0] - a[0]) / 0.003, Math.abs(b[1] - a[1]) / 0.002)) * 2);
+          for (var z = 0; z <= n; z++) ks[gkey(a[0] + (b[0] - a[0]) * z / n, a[1] + (b[1] - a[1]) * z / n)] = 1;
+          for (var kk in ks) (feats.grid[kk] = feats.grid[kk] || []).push([w, j]);
+        }
+      });
+      d.nodes = d.nodes.map(function (n) {
+        var id = (n[5] ? 'w' : 'n') + n[0];
+        return { id: id, k: d.kinds[n[1]], lat: lat0 + n[3] / sc, lon: lon0 + n[2] / sc, v: n[4] || 0, local: true };
+      });
+      d.schools = d.schools.map(function (n) { return { lat: lat0 + n[1] / sc, lon: lon0 + n[0] / sc }; });
+      d.places.forEach(function (n) { feats.places.push({ lat: lat0 + n[1] / sc, lon: lon0 + n[0] / sc, r: n[2] }); });
+      odesa.data = d; odesa.ready = true; odesa.failedAt = 0;
+      return true;
+    }).catch(function () { odesa.p = null; odesa.failedAt = Date.now(); return false; });
+    return odesa.p;
+  }
+  function inOdesa(p) {
+    return !!p && p.lat >= 46.25 && p.lat <= 46.72 && p.lon >= 30.45 && p.lon <= 30.98;
+  }
+  function odesaCoverage(from, to) {
+    var inside = 0, outside = 0;
+    function check(p) { if (inOdesa(p)) inside++; else outside++; }
+    for (var a = from; a < to; a += 100) check(pointAt(a));
+    check(pointAt(to));
+    for (var i = 0; i < nav.coords.length; i++) {
+      if (nav.cum[i] >= from && nav.cum[i] <= to) check({ lon: nav.coords[i][0], lat: nav.coords[i][1] });
+    }
+    return { any: inside > 0, all: inside > 0 && outside === 0 };
+  }
+  function applyOdesa(from, to) {
+    var d = odesa.data;
+    if (!d || !nav) return;
+    var minLat = 90, maxLat = -90, minLon = 180, maxLon = -180;
+    function add(lat, lon) {
+      if (lat < minLat) minLat = lat; if (lat > maxLat) maxLat = lat;
+      if (lon < minLon) minLon = lon; if (lon > maxLon) maxLon = lon;
+    }
+    var p0 = pointAt(from), p1 = pointAt(to);
+    add(p0.lat, p0.lon); add(p1.lat, p1.lon);
+    for (var i = 0; i < nav.coords.length; i++) if (nav.cum[i] >= from && nav.cum[i] <= to) add(nav.coords[i][1], nav.coords[i][0]);
+    function near(n, m) { return n.lat >= minLat - m && n.lat <= maxLat + m && n.lon >= minLon - m * 1.5 && n.lon <= maxLon + m * 1.5; }
+    d.nodes.forEach(function (n) { if (near(n, 0.001)) feats.nodes[n.id] = n; });
+    if (!d.schoolsAdded) {
+      d.schoolsAdded = true;
+      d.schools.forEach(function (n) { feats.schools.push(n); });
+    }
+  }
   function loadWindow(from) {
+    if (!nav || ovWin.busy) return;
+    var to = Math.min(nav.total, from + 12000), gen = ovWin.gen;
+    var cov = odesaCoverage(from, to);
+    if (!cov.any) { loadWindowRemote(from); return; }
+    if (odesa.ready) {
+      applyOdesa(from, to);
+      buildProfile(from, to);
+      buildItems(from, to);
+      if (cov.all) {
+        ovWin.to = to;
+        setTimeout(function () {
+          if (gen !== ovWin.gen || !nav) return;
+          renderTraffic(); renderSigns();
+          if (routeOn) navTick();
+        }, 0);
+        return;
+      }
+      loadWindowRemote(from);
+      return;
+    }
+    if (odesa.failedAt && Date.now() - odesa.failedAt < 60000) { loadWindowRemote(from); return; }
+    ovWin.busy = true;
+    loadOdesa().then(function (ok) {
+      if (gen !== ovWin.gen || !nav) return;
+      ovWin.busy = false;
+      if (ok) loadWindow(from); else loadWindowRemote(from);
+    });
+  }
+
+  function loadWindowRemote(from) {
     if (!nav || ovWin.busy) return;
     var to = Math.min(nav.total, from + 12000), gen = ovWin.gen, P = windowPts(from, to);
     ovWin.busy = true;
@@ -1930,10 +2116,23 @@
 
   function buildItems(from, to) {
     var add = [], i0 = Math.max(1, idxAt(from) - 3), i1 = Math.min(nav.coords.length - 1, idxAt(to) + 3);
+    var localBox = null;
+    if (odesa.ready) {
+      localBox = [90, -90, 180, -180];
+      for (var lb = Math.max(0, i0 - 1); lb <= i1; lb++) {
+        var lc = nav.coords[lb];
+        if (lc[1] < localBox[0]) localBox[0] = lc[1];
+        if (lc[1] > localBox[1]) localBox[1] = lc[1];
+        if (lc[0] < localBox[2]) localBox[2] = lc[0];
+        if (lc[0] > localBox[3]) localBox[3] = lc[0];
+      }
+    }
     var have = {}; items.forEach(function (it) { have[it.id] = 1; });
     for (var id in feats.nodes) {
       if (have[id]) continue;
-      var n = feats.nodes[id], pr = projRoute(n, i0, i1);
+      var n = feats.nodes[id];
+      if (n.local && localBox && (n.lat < localBox[0] - 0.001 || n.lat > localBox[1] + 0.001 || n.lon < localBox[2] - 0.0015 || n.lon > localBox[3] + 0.0015)) continue;
+      var pr = projRoute(n, i0, i1);
       if (pr.d > (NODE_D[n.k] || 15) || pr.along < from - 30 || pr.along > to + 30) continue;
       var k = n.k;
       if (k === 'ped') {
@@ -1992,6 +2191,18 @@
 
 
   /* t915u: instant embedded Ukraine speed cameras (2150+ OSM/KASKAD cameras) projected onto entire route */
+  /* t1039u: pick up weekly camera and traffic-light updates while retaining offline data. */
+  var uaRefreshed = {};
+  function refreshUaData(file, min, current, apply) {
+    if (uaRefreshed[file]) return;
+    uaRefreshed[file] = true;
+    fetch(file, { headers: { 'X-EW-Refresh': '1' }, cache: 'no-cache' }).then(function (r) {
+      return r.ok ? r.json() : null;
+    }).then(function (d) {
+      if (!Array.isArray(d) || d.length < min) return;
+      if (JSON.stringify(d) !== JSON.stringify(current())) apply(d);
+    }).catch(function () {});
+  }
   var uaCams = null, uaCamsBusy = false;
   function loadUaCams(cb) {
     if (uaCams) { if (cb) cb(); return; }
@@ -1999,7 +2210,7 @@
     uaCamsBusy = true;
     fetch('a/cams_ua.json?v=t1027u').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       uaCamsBusy = false;
-      if (Array.isArray(d)) { uaCams = d; if (cb) cb(); else injectUaCams(); }
+      if (Array.isArray(d)) { uaCams = d; if (cb) cb(); else injectUaCams(); refreshUaData('a/cams_ua.json?v=t1027u', 1500, function () { return uaCams; }, function (fresh) { uaCams = fresh; injectUaCams(); }); }
     }).catch(function () { uaCamsBusy = false; });
   }
   function injectUaCams() {
@@ -2042,7 +2253,7 @@
     uaLightsBusy = true;
     fetch('a/lights_ua.json?v=t999u').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       uaLightsBusy = false;
-      if (Array.isArray(d)) { uaLights = d; if (cb) cb(); else injectUaLights(); }
+      if (Array.isArray(d)) { uaLights = d; if (cb) cb(); else injectUaLights(); refreshUaData('a/lights_ua.json?v=t999u', 10000, function () { return uaLights; }, function (fresh) { uaLights = fresh; injectUaLights(); }); }
     }).catch(function () { uaLightsBusy = false; });
   }
   function injectUaLights() {
@@ -3453,6 +3664,7 @@
 
   /* t733u: one off-route rule — >45 m from the line for 3 fixes in a row, or heading clearly
      against the route for 3 fixes while moving; at most one reroute per 10 s. */
+  var fastOffCount = 0, fastOffFix = null, fastOffNav = null, fastOffImmediate = false;
   function checkOffRoute(pr) {
     if (!routeOn || !pos || !dest || routing || !nav) return;
     if (!pr) pr = projRoute(pos);
@@ -3460,12 +3672,30 @@
     var wrong = pos.heading != null && speedKmh > 12 && pr.d < 45 && angDiff(pos.heading, segBrg(pr.i)) > 150;
     wrongCount = wrong ? wrongCount + 1 : 0;
     var now = Date.now();
-    if ((offCount >= 3 || wrongCount >= 3) && now - rerouteAt > 10000) {
+    if (fastOffNav !== nav) { fastOffNav = nav; fastOffCount = 0; fastOffFix = null; }
+    if (fastOffFix !== pos) {
+      fastOffFix = pos;
+      var fastPoint = gpsRaw && !pos.dr ? gpsRaw : pos;
+      var fp = fastPoint === pos ? pr : projRoute(fastPoint);
+      var fast = false;
+      if (!pos.dr && !spoof.active && pos.heading != null && speedKmh >= 15 && fp.d > 22) {
+        var divergence = angDiff(pos.heading, segBrg(fp.i));
+        fast = divergence > 45;
+        fastOffCount = fast ? fastOffCount + 1 : 0;
+        fastOffImmediate = fp.d > 35 && divergence > 50;
+      } else {
+        fastOffCount = 0;
+        fastOffImmediate = false;
+      }
+    }
+    var fastReroute = (fastOffCount >= 2 || fastOffImmediate) && now - rerouteAt > 6000;
+    if (fastReroute || ((offCount >= 3 || wrongCount >= 3) && now - rerouteAt > 10000)) {
       if (isOffline || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
         if (now - offToastAt > 45000) { offToastAt = now; toast(t('offNoNet')); }
         return;
       }
       rerouteAt = now;
+      fastOffCount = 0; fastOffImmediate = false;
       routing = true;
       toast(t('off'));
       osrm({ lat: pos.lat, lon: pos.lon, heading: pos.heading }, dest, true).then(function (r) {
@@ -4117,8 +4347,9 @@
       '.ewnav-ab{padding:5px 6px 7px 11px!important;column-gap:6px!important;row-gap:0!important;font-size:18.5px!important;align-items:center!important}',
       '.ewnav-ab>.ab{gap:8px!important;width:100%!important}',
       '.ewnav-ab>.ab:first-child{grid-column:1!important;grid-row:1!important;padding-top:2px!important;padding-bottom:6px!important;border-bottom:none!important;border-radius:0!important}',
-      '.ewnav-ab>.ewnav-mute{grid-column:2!important;grid-row:1!important;align-self:start!important;justify-self:end!important;margin:0!important}',
-      '.ewnav-ab>.ewnav-cancel{grid-column:3!important;grid-row:1!important;align-self:start!important;justify-self:end!important;margin:0!important}',
+      '.ewnav-ab>.ewnav-addstop{grid-column:2!important;grid-row:1!important;align-self:start!important;justify-self:end!important;margin:0!important;width:34px!important;height:34px!important;color:#86efac!important}',
+      '.ewnav-ab>.ewnav-mute{grid-column:3!important;grid-row:1!important;align-self:start!important;justify-self:end!important;margin:0!important}',
+      '.ewnav-ab>.ewnav-cancel{grid-column:4!important;grid-row:1!important;align-self:start!important;justify-self:end!important;margin:0!important}',
       '.ewnav-ab>.ab:nth-of-type(2){grid-column:1 / -1!important;grid-row:2!important;padding-top:6px!important;border-top:1px solid rgba(255,255,255,.13)!important}',
       '.ewnav-ab b{font-size:18.5px;font-weight:650!important;line-height:1.2!important}',
       '.ewnav-ab i{width:31px!important;height:31px!important;font-size:17px!important;line-height:31px!important}',
@@ -4208,8 +4439,8 @@
       '.ewnav-ab.one-row>.sp{display:block!important;flex:1 1 auto!important}',
       '.ewnav-ab.one-row i{width:27px!important;height:27px!important;font-size:15px!important;line-height:27px!important}',
       '.ewnav-ab.one-row b{font-size:18px!important;line-height:1.2!important;white-space:nowrap!important;overflow:hidden!important;display:block!important;-webkit-line-clamp:1!important}',
-      '.ewnav-ab.one-row>.ewnav-mute,.ewnav-ab.one-row>.ewnav-cancel{align-self:center!important;flex:0 0 auto!important}',
-      '@media (orientation:landscape) and (max-height:560px){.ewnav-panel{top:4px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;align-items:center!important;width:fit-content!important;max-width:calc(100vw - 128px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px))!important}.ewnav-card{width:fit-content!important;max-width:100%!important;border-radius:14px!important}.ewnav-ab{display:flex!important;flex-direction:row!important;align-items:center!important;gap:8px!important;padding:4px 6px 4px 10px!important}.ewnav-ab>.ab{width:auto!important;flex:0 1 auto!important;min-width:0!important;padding:0!important;border:none!important;gap:6px!important}.ewnav-ab>.ab:first-child,.ewnav-ab>.ab:nth-of-type(2){grid-column:auto!important;grid-row:auto!important;padding:0!important;border:none!important}.ewnav-ab>.to{display:block!important;flex:0 0 auto!important;width:14px!important;height:14px!important;opacity:.65!important}.ewnav-ab>.sp{display:block!important;flex:1 1 auto!important}.ewnav-ab i{width:24px!important;height:24px!important;font-size:13.5px!important;line-height:24px!important}.ewnav-ab b{font-size:15.5px!important;line-height:1.15!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;display:block!important;-webkit-line-clamp:1!important}.ewnav-panel .ewnav-mute,.ewnav-panel .ewnav-cancel{width:28px!important;height:28px!important;flex:0 0 auto!important;margin:0!important}.ewnav-panel .ewnav-mute svg,.ewnav-panel .ewnav-cancel svg{width:17px!important;height:17px!important}.ewnav-man{padding:4px 10px 5px!important;gap:10px!important}.ewnav-mi{width:30px!important;height:30px!important;border-radius:9px!important}.ewnav-md{font-size:20px!important}.ewnav-panel .ewnav-mt{font-size:16px!important;line-height:1.15!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;-webkit-line-clamp:1!important}.ewnav-time{left:50%!important;right:auto!important;transform:translateX(-50%)!important;bottom:4px!important;border-radius:14px!important}.ewnav-time:not(:has(.ewnav-go[style*="flex"])){left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:fit-content!important;max-width:calc(100vw - 128px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px))!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;padding:6px 12px!important}.ewnav-time:not(:has(.ewnav-go[style*="flex"])) .ewnav-tl{width:auto!important;flex:0 1 auto!important;min-width:0!important}.ewnav-time:not(:has(.ewnav-go[style*="flex"])) .ewnav-tm{justify-content:flex-start!important}.ewnav-time:not(:has(.ewnav-go[style*="flex"])) .ewnav-tr{justify-content:flex-start!important;width:auto!important;gap:8px!important}.ewnav-time:not(:has(.ewnav-go[style*="flex"])) .ewnav-sum{margin-top:0!important;padding:0 0 0 12px!important;border-top:none!important;border-left:1px solid rgba(255,255,255,.18)!important;flex:0 0 auto!important;font-size:16px!important}.ewnav-time:has(.ewnav-go[style*="flex"]){left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:fit-content!important;max-width:calc(100vw - 128px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px))!important;display:flex!important;flex-direction:row!important;align-items:stretch!important;gap:8px!important}.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-tl{flex:0 1 auto!important;min-width:0!important;height:44px!important;min-height:44px!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;padding:0 12px!important;margin:0!important;border-radius:14px!important}.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-tm{flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important}.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-tr{justify-content:flex-start!important;width:auto!important;flex:0 1 auto!important}.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-sum{width:auto!important;flex:0 0 auto!important;height:44px!important;min-height:44px!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;padding:0 12px!important;margin:0!important;font-size:15px!important;border-radius:14px!important;order:2!important}.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-go{order:3!important;align-self:stretch!important;min-height:44px!important;height:44px!important;box-sizing:border-box!important;padding:0 18px!important;margin:0!important;font-size:19px!important;border-radius:14px!important}}'
+      '.ewnav-ab.one-row>.ewnav-addstop,.ewnav-ab.one-row>.ewnav-mute,.ewnav-ab.one-row>.ewnav-cancel{align-self:center!important;flex:0 0 auto!important}',
+      '@media (orientation:landscape) and (max-height:560px){.ewnav-panel{top:4px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;align-items:center!important;width:fit-content!important;max-width:calc(100vw - 128px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px))!important}.ewnav-card{width:fit-content!important;max-width:100%!important;border-radius:14px!important}.ewnav-ab{display:flex!important;flex-direction:row!important;align-items:center!important;gap:8px!important;padding:4px 6px 4px 10px!important}.ewnav-ab>.ab{width:auto!important;flex:0 1 auto!important;min-width:0!important;padding:0!important;border:none!important;gap:6px!important}.ewnav-ab>.ab:first-child,.ewnav-ab>.ab:nth-of-type(2){grid-column:auto!important;grid-row:auto!important;padding:0!important;border:none!important}.ewnav-ab>.to{display:block!important;flex:0 0 auto!important;width:14px!important;height:14px!important;opacity:.65!important}.ewnav-ab>.sp{display:block!important;flex:1 1 auto!important}.ewnav-ab i{width:24px!important;height:24px!important;font-size:13.5px!important;line-height:24px!important}.ewnav-ab b{font-size:15.5px!important;line-height:1.15!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;display:block!important;-webkit-line-clamp:1!important}.ewnav-panel .ewnav-addstop,.ewnav-panel .ewnav-mute,.ewnav-panel .ewnav-cancel{width:28px!important;height:28px!important;flex:0 0 auto!important;margin:0!important}.ewnav-panel .ewnav-mute svg,.ewnav-panel .ewnav-cancel svg{width:17px!important;height:17px!important}.ewnav-man{padding:4px 10px 5px!important;gap:10px!important}.ewnav-mi{width:30px!important;height:30px!important;border-radius:9px!important}.ewnav-md{font-size:20px!important}.ewnav-panel .ewnav-mt{font-size:16px!important;line-height:1.15!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;-webkit-line-clamp:1!important}.ewnav-time{left:50%!important;right:auto!important;transform:translateX(-50%)!important;bottom:4px!important;border-radius:14px!important}.ewnav-time:not(:has(.ewnav-go[style*="flex"])){left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:fit-content!important;max-width:calc(100vw - 128px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px))!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;padding:6px 12px!important}.ewnav-time:not(:has(.ewnav-go[style*="flex"])) .ewnav-tl{width:auto!important;flex:0 1 auto!important;min-width:0!important}.ewnav-time:not(:has(.ewnav-go[style*="flex"])) .ewnav-tm{justify-content:flex-start!important}.ewnav-time:not(:has(.ewnav-go[style*="flex"])) .ewnav-tr{justify-content:flex-start!important;width:auto!important;gap:8px!important}.ewnav-time:not(:has(.ewnav-go[style*="flex"])) .ewnav-sum{margin-top:0!important;padding:0 0 0 12px!important;border-top:none!important;border-left:1px solid rgba(255,255,255,.18)!important;flex:0 0 auto!important;font-size:16px!important}.ewnav-time:has(.ewnav-go[style*="flex"]){left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:fit-content!important;max-width:calc(100vw - 128px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px))!important;display:flex!important;flex-direction:row!important;align-items:stretch!important;gap:8px!important}.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-tl{flex:0 1 auto!important;min-width:0!important;height:44px!important;min-height:44px!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;padding:0 12px!important;margin:0!important;border-radius:14px!important}.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-tm{flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important}.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-tr{justify-content:flex-start!important;width:auto!important;flex:0 1 auto!important}.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-sum{width:auto!important;flex:0 0 auto!important;height:44px!important;min-height:44px!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;padding:0 12px!important;margin:0!important;font-size:15px!important;border-radius:14px!important;order:2!important}.ewnav-time:has(.ewnav-go[style*="flex"]) .ewnav-go{order:3!important;align-self:stretch!important;min-height:44px!important;height:44px!important;box-sizing:border-box!important;padding:0 18px!important;margin:0!important;font-size:19px!important;border-radius:14px!important}}'
 ,
       /* t884u: center 'Маршрут' button text vertically and tighten left padding in preview & driving ETA cards */
       '.ewnav-q{display:inline-flex!important;align-items:center!important;justify-content:center!important;line-height:1!important;text-align:center!important;padding:0 12px!important;vertical-align:middle!important}',
@@ -4794,10 +5025,15 @@
     });
     scan();
     setTimeout(restoreOfflineRoute, 900);
+    setTimeout(function () {
+      if (!pos || inOdesa(pos)) loadOdesa();
+    }, 1500);
     return true;
   }
 
   window.__ewNav = {
+    gpsState: function () { return { pos: pos ? Object.assign({}, pos) : null, raw: gpsRaw ? Object.assign({}, gpsRaw) : null, velocity: gpsKalman ? { east: gpsKalman.ax[0].v, north: gpsKalman.ax[1].v } : null, rerouteAt: rerouteAt, routing: routing, offCount: offCount, fastOffCount: fastOffCount }; },
+    roadState: function (lat, lon) { var p = lat != null ? { lat: lat, lon: lon } : pos; var n = p ? nearWays(p, 30, p.heading) : null; return { ready: odesa.ready, roads: odesa.data ? odesa.data.roads.length : 0, bumps: odesa.data ? odesa.data.nodes.filter(function (x) { return x.k === 'bump'; }).length : 0, limit: n && n.m ? wayLimit(n.m.w, n.m.fwd, n.urban) : null, distance: n && n.m ? n.m.d : null }; },
     spoofState: function () { return { active: spoof.active, hits: spoof.hits }; }, addStop: addStop, removeStop: removeStop, stops: function () { return viaStops.slice(); }, follow: function () { var c = null; try { c = map.project([pos.lon, pos.lat]); } catch (e) {} return { on: follow.on, paused: follow.paused, started: follow.started, zoom: map ? map.getZoom() : null, bearing: map ? map.getBearing() : null, carY: c ? c.y : null, h: window.innerHeight }; },
     routeCoords: function () { return routeCoords; },
     arrowData: function () { var ns = nextStep(); var sn = (routeOn && follow.started && pos) ? snapToRoute(pos) : null; var ch = (ui.car && ui.car._hdg != null && isFinite(ui.car._hdg)) ? ui.car._hdg : navHeading(sn, (pos && pos.heading != null && isFinite(pos.heading)) ? pos.heading : (nav ? segBrg(progI || 1) : null)); var ap = sn ? { lat: sn.lat, lon: sn.lon, heading: ch, speed: pos ? pos.speed : null } : (pos ? { lat: pos.lat, lon: pos.lon, heading: pos.heading, speed: pos.speed } : null); return { routeOn: routeOn, preview: preview, navStarted: !!follow.started, carHeading: ch, pos: ap, origin: originPt ? { lat: originPt.lat, lon: originPt.lon } : null, progM: progM, total: nav ? nav.total : 0, pointAt: nav ? pointAt : null, nextStep: ns ? { along: ns.along, type: ns.type, mod: ns.mod, loc: nav ? pointAt(ns.along) : null } : null }; },

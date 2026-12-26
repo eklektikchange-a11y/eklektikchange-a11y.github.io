@@ -1,0 +1,53 @@
+# Weekly refresh of official MVS / OSM speed cameras and OSM traffic lights.
+# Normal commit + push only (no force). The app revalidates these files in the background.
+name: update-nav-data
+on:
+  schedule:
+    - cron: "0 3 * * 1"    # Monday 03:00 UTC
+  workflow_dispatch:
+concurrency:
+  group: update-nav-data
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch cameras and traffic lights
+        id: fetch
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          python3 scripts/update_nav_data.py
+      - name: Commit and push (no force)
+        run: |
+          set -e
+          git config user.name "eklektikchange-a11y"
+          git config user.email "eklektikchange-a11y@users.noreply.github.com"
+          git add a/cams_ua.json a/lights_ua.json
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git commit -m "Update Ukraine speed cameras and traffic lights"
+          i=1
+          while [ $i -le 6 ]; do
+            git fetch origin main
+            if git pull --rebase origin main && git push origin HEAD:main; then echo "pushed"; exit 0; fi
+            echo "push/rebase failed, retry $i"
+            git rebase --abort || true
+            sleep $((i * 15))
+            i=$((i + 1))
+          done
+          echo "gave up after retries" >&2
+          exit 1
+      - name: Report fetch failure
+        if: steps.fetch.outcome == 'failure'
+        run: exit 1

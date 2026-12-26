@@ -1,4 +1,4 @@
-/* Eklektik World service worker. Live tiles and APIs are never cached.
+/* Eklektik World service worker. Map tiles use a separate bounded cache; live APIs are never cached.
  * t749u: two caches —
  *   CACHE (app shell, one per version; bump the name + the ?v= tags below on every deploy) and
  *   RT    (runtime cache, kept across versions so photos/audio/voice clips are not re-downloaded after every deploy).
@@ -6,7 +6,7 @@
  * Unversioned files cached before the current version was activated are revalidated (cheap 304) on first use,
  * so in-place replaced files still show up right after a deploy. Range requests (video/audio streaming) go to the network.
  * Nothing is precached beyond the shell (a/voice/** clips are cached lazily on first use only). */
-const CACHE = 'eklektik-world-v23-t1033u';
+const CACHE = 'eklektik-world-v23-t1039u';
 const RT = 'eklektik-world-rt';
 const TILES = 'eklektik-world-tiles-v1';
 const META = './__ew_meta';
@@ -23,7 +23,7 @@ const SHELL = [
   './a/liberty.js',
   './a/limb.js',
   './a/tr.js?v=t969u',
-  './a/app.js?v=t1006u',
+  './a/app.js?v=t1039u',
   './a/perf23.js?v=t749u',
   './a/addr700.js?v=t997u',
   './a/poi23.js?v=t921u',
@@ -36,7 +36,8 @@ const SHELL = [
   './a/iss23.js?v=t977u',
   './a/ports23.js?v=t937u',
   './a/places23.js?v=t695u',
-  './a/nav23.js?v=t1033u',
+  './a/nav23.js?v=t1039u',
+  './a/odesa_roads.json?v=t1039u',
   './a/lights_ua.json?v=t999u',
   './a/cams_ua.json?v=t1027u',
   './a/nfs-arrow23.js?v=t1009u',
@@ -135,6 +136,13 @@ self.addEventListener('activate', function (event) {
         else if (/\/a\/voice\/ru\//.test(u.pathname) ? u.search.indexOf('v=t784u') < 0 : (/\/a\/voice\//.test(u.pathname) && u.search.indexOf('v=t764u') < 0)) await rt.delete(reqs[i]); /* t774u: RU = Tatyana Voloshina expanded (v=t774u); UK stays Torri Miles v=t764u; EN none */
       }
     } catch (e) {}
+    try {
+      await tileSerial(async function () {
+        const tc = await caches.open(TILE_CACHE);
+        const tm = await tileMeta(tc);
+        if (await trimTilesCache(tc, tm, TILE_LIMIT)) await saveTileMeta(tc, tm);
+      });
+    } catch (e) {}
     await rt.put(META, new Response(JSON.stringify({ act: now, v: CACHE }), { headers: { 'content-type': 'application/json' } }));
     metaP = Promise.resolve({ act: now });
     await self.clients.claim();
@@ -211,42 +219,139 @@ function isCacheableMapAsset(url) {
   return false;
 }
 
-let tileTrimBusy = false;
-async function trimTilesCache() {
-  if (tileTrimBusy) return;
-  tileTrimBusy = true;
-  try {
-    const c = await caches.open(TILES);
-    const ks = await c.keys();
-    if (ks.length > 900) {
-      const drop = ks.length - 750;
-      for (let i = 0; i < drop; i++) await c.delete(ks[i]);
+/* t1039u: persistent LRU cache, shared by satellite imagery and offline route prefetch. */
+const TILE_CACHE = TILES;
+const TILE_LIMIT = 400;
+const TILE_TTL = 7 * 24 * 60 * 60 * 1000;
+const TILE_META = new URL('./__ew_tile_meta', self.location.href).href;
+let tileQueue = Promise.resolve();
+let tileMetaP = null;
+const tileInflight = new Map();
+
+function tileSerial(fn) {
+  const job = tileQueue.then(fn, fn);
+  tileQueue = job.catch(function () {});
+  return job;
+}
+function tileMeta(c) {
+  if (!tileMetaP) tileMetaP = c.match(TILE_META).then(function (r) { return r ? r.json() : {}; }).catch(function () { return {}; });
+  return tileMetaP;
+}
+async function saveTileMeta(c, meta) {
+  await c.put(TILE_META, new Response(JSON.stringify(meta), { headers: { 'content-type': 'application/json' } }));
+}
+async function trimTilesCache(c, meta, limit) {
+  const ks = (await c.keys()).filter(function (r) { return r.url !== TILE_META; });
+  let changed = false;
+  for (let i = 0; i < ks.length - limit; i++) {
+    await c.delete(ks[i]);
+    if (meta[ks[i].url] !== undefined) { delete meta[ks[i].url]; changed = true; }
+  }
+  return changed;
+}
+function tileUsable(res, req) {
+  return !!res && !(res.type === 'opaque' && req.mode === 'cors');
+}
+async function storeTile(req, res, time, touch) {
+  return tileSerial(async function () {
+    const c = await caches.open(TILE_CACHE);
+    const meta = await tileMeta(c);
+    const old = await c.match(req.url);
+    if (touch && !old) return; // evicted while the touch was queued
+    if (touch) {
+      const currentTime = old.type === 'opaque' ? +(meta[req.url] || 0) : +(old.headers.get('x-ew-tile') || 0);
+      if (currentTime > time) { res = old; time = currentTime; }
     }
-  } catch (e) {}
-  tileTrimBusy = false;
+    if (!touch && old && old.type !== 'opaque' && res.type === 'opaque') {
+      // Preserve a CORS-readable tile for WebGL when an image prefetch returns opaque data.
+      const t = +(old.headers.get('x-ew-tile') || 0);
+      if (Date.now() - t < TILE_TTL) return;
+    }
+    let stored = res;
+    let metaChanged = false;
+    if (res.type === 'opaque') {
+      if (meta[req.url] !== time) { meta[req.url] = time; metaChanged = true; }
+    } else {
+      const h = new Headers(res.headers);
+      h.set('x-ew-tile', String(time));
+      stored = new Response(await res.arrayBuffer(), { status: res.status, statusText: res.statusText, headers: h });
+      if (meta[req.url] !== undefined) { delete meta[req.url]; metaChanged = true; }
+    }
+    await c.delete(req.url);
+    try {
+      await c.put(req.url, stored.clone());
+    } catch (e) {
+      await trimTilesCache(c, meta, Math.floor(TILE_LIMIT * 0.75));
+      try { await c.put(req.url, stored); } catch (e2) {}
+      metaChanged = true;
+    }
+    if (await trimTilesCache(c, meta, TILE_LIMIT)) metaChanged = true;
+    if (metaChanged) await saveTileMeta(c, meta);
+  });
+}
+function keepTileTask(event, promise) {
+  const safe = promise.catch(function () {});
+  try { if (event) event.waitUntil(safe); } catch (e) {}
+  return safe;
+}
+function downloadTile(req, event) {
+  const key = req.mode + ' ' + req.url;
+  if (tileInflight.has(key)) return tileInflight.get(key).then(function (r) { return r.clone(); });
+  const job = (async function () {
+    const res = await fetch(req);
+    if (res && (res.ok || res.type === 'opaque')) {
+      const copy = res.clone();
+      // Storage failures must never prevent the network response from reaching the map.
+      keepTileTask(event, storeTile(req, copy, Date.now(), false));
+    }
+    return res;
+  })();
+  tileInflight.set(key, job);
+  job.then(function () { tileInflight.delete(key); }, function () { tileInflight.delete(key); });
+  return job.then(function (r) { return r.clone(); });
 }
 
-async function tileFetch(req, url) {
+async function tileFetch(req, url, event) {
   const isTileJson = url.hostname.toLowerCase() === 'tiles.openfreemap.org' && url.pathname === '/planet';
-  const c = await caches.open(TILES);
+  let c = null, hit = null;
+  try {
+    c = await caches.open(TILE_CACHE);
+    hit = await c.match(req.url);
+  } catch (e) {}
   if (isTileJson) {
     try {
       const res = await fetch(req);
-      if (res && (res.ok || res.type === 'opaque')) c.put(req, res.clone()).catch(function () {});
+      if (res && (res.ok || res.type === 'opaque')) {
+        keepTileTask(event, storeTile(req, res.clone(), Date.now(), false));
+      }
       return res;
     } catch (e) {
-      const hit = await c.match(req);
       if (hit) return hit;
       throw e;
     }
   }
-  const hit = await c.match(req);
-  if (hit) return hit;
-  const res = await fetch(req);
-  if (res && (res.ok || res.type === 'opaque')) {
-    c.put(req, res.clone()).then(function () { if (Math.random() < 0.04) trimTilesCache(); }).catch(function () {});
+  if (tileUsable(hit, req)) {
+    let time = 0;
+    try {
+      time = hit.type === 'opaque' ? +((await tileMeta(c))[req.url] || 0) : +(hit.headers.get('x-ew-tile') || 0);
+    } catch (e) {}
+    const now = Date.now();
+    if (!time) time = now; // tiles saved by earlier versions
+    const touch = hit.clone();
+    keepTileTask(event, storeTile(req, touch, time, true));
+    if (now - time >= TILE_TTL) {
+      keepTileTask(event, downloadTile(req));
+    }
+    return hit;
   }
-  return res;
+  try {
+    const res = await downloadTile(req, event);
+    if (res && !res.ok && res.type !== 'opaque' && hit && tileUsable(hit, req)) return hit;
+    return res;
+  } catch (e) {
+    if (hit && tileUsable(hit, req)) return hit;
+    throw e;
+  }
 }
 
 self.addEventListener('fetch', function (event) {
@@ -256,11 +361,35 @@ self.addEventListener('fetch', function (event) {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) {
     if (isCacheableMapAsset(url)) {
-      event.respondWith(tileFetch(req, url));
+      event.respondWith(tileFetch(req, url, event));
     }
     return;
   }
   if (isLiveData(url)) return;
+  /* t1039u: weekly navigation data can change without changing the app version. */
+  if (req.headers.get('x-ew-refresh') === '1' && /\/a\/(cams_ua|lights_ua)\.json$/.test(url.pathname)) {
+    event.respondWith((async function () {
+      try {
+        const res = await fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' });
+        if (res && res.ok && res.type === 'basic') {
+          try {
+            const data = await res.clone().json();
+            const min = url.pathname.endsWith('/cams_ua.json') ? 1500 : 10000;
+            if (Array.isArray(data) && data.length >= min) {
+              const c = await caches.open(CACHE);
+              await c.put(req.url, res.clone());
+              const rt = await caches.open(RT);
+              if (await rt.match(req.url)) await rt.put(req.url, res.clone());
+            }
+          } catch (e) {}
+          return res;
+        }
+      } catch (e) {}
+      const hit = await caches.match(req.url);
+      return hit || new Response('', { status: 503 });
+    })());
+    return;
+  }
   const dest = req.destination;
   const isDoc = dest === 'document' || url.pathname.endsWith('/') || url.pathname.endsWith('.html') || url.pathname.endsWith('sw.js');
   if (isDoc) {
