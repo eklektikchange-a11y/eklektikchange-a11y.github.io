@@ -338,6 +338,40 @@
     c.restore();
   }
 
+  // t1198u: hat opacity — 0 until the droplet has been visible for ~400 ms, then smooth fade-in.
+  var dropSeenAt = 0;
+  function dropletOnScreen(root) {
+    try {
+      var pb = root && root.querySelector('.sp-pbox');
+      if (!pb) return false;
+      var cs = getComputedStyle(pb);
+      if (cs.visibility === 'hidden' || cs.display === 'none' || parseFloat(cs.opacity) === 0) return false;
+      // Visible only if something actually paints the droplet: GL canvas, poster image or fallback video.
+      var painted = false;
+      var gl = root.querySelector('canvas.sp-gl');
+      if (gl && parseFloat(getComputedStyle(gl).opacity) > 0.2) painted = true;
+      var img = pb.querySelector('img');
+      if (!painted && img && img.complete && img.naturalWidth > 0 && parseFloat(getComputedStyle(img).opacity) > 0.2) painted = true;
+      var vid = pb.querySelector('video');
+      if (!painted && vid && vid.readyState >= 2 && parseFloat(getComputedStyle(vid).opacity) > 0.2) painted = true;
+      if (!painted && root.id === 'pre-splash' && img && img.complete && img.naturalWidth > 0) painted = true;
+      if (!painted) return false;
+      var rc = pb.getBoundingClientRect();
+      return rc.width > 10 && rc.height > 10;
+    } catch (e) { return false; }
+  }
+  function hatFadeAlpha(root) {
+    var now = performance.now();
+    if (!dropSeenAt) {
+      if (!dropletOnScreen(root)) return 0;
+      dropSeenAt = now;
+    }
+    var t = (now - dropSeenAt - 400) / 450;
+    if (t <= 0) return 0;
+    if (t >= 1) return 1;
+    return t * t * (3 - 2 * t);
+  }
+
   function frame(now) {
     rafId = requestAnimationFrame(frame);
     var dt = lastT ? Math.min(0.05, (now - lastT) * 0.001) : 0.016;
@@ -434,11 +468,18 @@
     // 2. Velvet Santa hat with lively tail & pom-pom wind flutter + subtle fur cuff play
     var drop = getDropCircle(root);
     if (drop) {
-      drawSantaHat(ctx, drop, simT);
+      // t1198u: the droplet appears first; the Santa hat fades in only after the droplet is on screen.
+      var hatA = hatFadeAlpha(root);
+      if (hatA > 0) {
+        ctx.save();
+        ctx.globalAlpha = hatA;
+        drawSantaHat(ctx, drop, simT);
+        ctx.restore();
+      }
     }
 
     // 3. Festive fairy-light garland loading bar
-    drawGarland(ctx, root, simT);
+    drawGarland(ctx, root, simT * 0.55); // t1198u: ~45% slower, calmer garland
   }
 
   window.addEventListener('resize', resize, { passive: true });
