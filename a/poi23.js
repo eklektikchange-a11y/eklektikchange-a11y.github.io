@@ -34,7 +34,6 @@
     { id: "parking", c: "#2b5fd9", g: "#8fb2ff", n: ["Автостоянки", "Автостоянки", "Car parks"], u: "pk" },
     { id: "carwash", c: "#0891b2", g: "#7ee3f7", n: ["Автомойки", "Автомийки", "Car washes"], u: "cw" },
     { id: "carrepair", c: "#5b6b82", g: "#b8c4d6", n: ["СТО", "СТО", "Car repair (STO)"], u: "sr" },
-    { id: "cemetery", c: "#7d8ba3", g: "#c3cede", n: ["Кладбища Одессы", "Кладовища Одеси", "Odesa cemeteries"], u: "cm", poly: 1 },
     { id: "wwtp", c: "#0ea5c6", g: "#67e0f5", n: ["Очистные сооружения", "Очисні споруди", "Sewage treatment plants"], u: "ww", poly: 1 }
   ];
   var CM = {}; CATS.forEach(function (c) { CM[c.id] = c; });
