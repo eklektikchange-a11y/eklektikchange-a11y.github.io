@@ -135,15 +135,15 @@
             'icon-image': ['get', 'ic'], 'icon-allow-overlap': true, 'icon-ignore-placement': true,
             'icon-anchor': 'bottom',
             'icon-size': ['interpolate', ['linear'], ['zoom'], 12, 0.62, 15, 0.9, 17, 1.05],
-            'text-field': ['get', 'n'], 'text-font': ['Noto Sans Regular'],
+            'text-pitch-alignment': 'viewport', 'text-rotation-alignment': 'viewport', 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'],
             'text-size': 12, 'text-anchor': 'top', 'text-offset': [0, 0.15],
             'text-max-width': 10, 'text-optional': true, 'text-padding': 2,
             'text-allow-overlap': false
           },
           paint: {
-            'text-color': '#eef3ff',
-            'text-halo-color': 'rgba(6,12,24,0.92)',
-            'text-halo-width': 1.5, 'text-halo-blur': 0.3
+            'text-color': '#ffffff',
+            'text-halo-color': 'rgba(0,0,0,0.92)',
+            'text-halo-width': 1.7, 'text-halo-blur': 0
           }
         });
       } else {

@@ -58,17 +58,17 @@
       map.addSource(S_PTS, { type: 'geojson', data: ptsFC() });
       map.addSource(S_ZL, { type: 'geojson', data: zlFC() });
     }
-    var font = ['Noto Sans Regular'];
+    var font = ['Noto Sans Bold'];
     if (!map.getLayer('ew-cata-fill')) map.addLayer({ id: 'ew-cata-fill', type: 'fill', source: S_ZONE, paint: { 'fill-color': AMB, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 8, 0.05, 13, 0.1] } });
     if (!map.getLayer('ew-cata-glow')) map.addLayer({ id: 'ew-cata-glow', type: 'line', source: S_ZONE, layout: { 'line-join': 'round' }, paint: { 'line-color': AMB, 'line-width': 9, 'line-blur': 7, 'line-opacity': 0.22 } });
     if (!map.getLayer('ew-cata-line')) map.addLayer({ id: 'ew-cata-line', type: 'line', source: S_ZONE, layout: { 'line-join': 'round' }, paint: { 'line-color': AMB2, 'line-width': 1.3, 'line-opacity': 0.85, 'line-dasharray': [3, 2.2] } });
-    if (!map.getLayer('ew-cata-zl')) map.addLayer({ id: 'ew-cata-zl', type: 'symbol', source: S_ZL, minzoom: 8.5, maxzoom: 14.5, layout: { 'text-field': ['get', 'n'], 'text-font': font, 'text-size': 12.5, 'text-letter-spacing': 0.04, 'text-max-width': 11, 'text-allow-overlap': false }, paint: { 'text-color': '#ffe3b8', 'text-halo-color': 'rgba(6,12,26,0.92)', 'text-halo-width': 1.6, 'text-halo-blur': 0.5 } });
+    if (!map.getLayer('ew-cata-zl')) map.addLayer({ id: 'ew-cata-zl', type: 'symbol', source: S_ZL, minzoom: 8.5, maxzoom: 14.5, layout: { 'text-pitch-alignment': 'viewport', 'text-rotation-alignment': 'viewport', 'text-field': ['get', 'n'], 'text-font': font, 'text-size': 12.5, 'text-letter-spacing': 0.04, 'text-max-width': 11, 'text-allow-overlap': false }, paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(0,0,0,0.92)', 'text-halo-width': 1.7, 'text-halo-blur': 0 } });
     if (!map.getLayer('ew-cata-halo')) map.addLayer({ id: 'ew-cata-halo', type: 'circle', source: S_PTS, filter: ['==', ['get', 'k'], 'open'], paint: { 'circle-radius': 18, 'circle-color': 'rgba(255,180,84,0.0)', 'circle-stroke-color': AMB, 'circle-stroke-width': 1.6, 'circle-stroke-opacity': 0.5, 'circle-pitch-alignment': 'map' } });
     var lay = function (id, k, extra) {
       return { id: id, type: 'symbol', source: S_PTS, filter: ['==', ['get', 'k'], k], layout: {
         'icon-image': ['get', 'ic'], 'icon-allow-overlap': true, 'icon-size': ['interpolate', ['linear'], ['zoom'], 8, k === 'open' ? 0.62 : 0.5, 12, k === 'open' ? 0.8 : 0.66, 16, k === 'open' ? 0.95 : 0.8],
-        'text-field': ['get', 'n'], 'text-font': font, 'text-size': 11.5, 'text-anchor': 'top', 'text-offset': [0, 1.25], 'text-max-width': 9, 'text-optional': true, 'text-padding': 3 },
-        paint: Object.assign({ 'text-color': '#dbe8ff', 'text-halo-color': 'rgba(6,14,30,0.9)', 'text-halo-width': 1.4, 'text-halo-blur': 0.4 }, extra) };
+        'text-pitch-alignment': 'viewport', 'text-rotation-alignment': 'viewport', 'text-field': ['get', 'n'], 'text-font': font, 'text-size': 11.5, 'text-anchor': 'top', 'text-offset': [0, 1.25], 'text-max-width': 9, 'text-optional': true, 'text-padding': 3 },
+        paint: Object.assign({ 'text-color': '#ffffff', 'text-halo-color': 'rgba(0,0,0,0.92)', 'text-halo-width': 1.7, 'text-halo-blur': 0 }, extra) };
     };
     if (!map.getLayer('ew-cata-sym2')) map.addLayer(lay('ew-cata-sym2', 'osm', { 'text-opacity': ['interpolate', ['linear'], ['zoom'], 12, 0, 12.8, 1] }));
     if (!map.getLayer('ew-cata-sym')) map.addLayer(lay('ew-cata-sym', 'open', {}));

@@ -298,11 +298,11 @@ window.__ewAnchorMaker = function (opt) {
           layout: {
             'icon-image': 'ew-port', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-anchor': 'bottom',
             'icon-size': ['interpolate', ['linear'], ['zoom'], 5, ['case', ['==', ['get', 'on'], 1], 0.64, 0.54], 8, ['case', ['==', ['get', 'on'], 1], 0.82, 0.70], 12, ['case', ['==', ['get', 'on'], 1], 1.01, 0.88], 15, ['case', ['==', ['get', 'on'], 1], 1.15, 0.99]],
-            'text-field': ['get', 'n'], 'text-font': ['Noto Sans Regular'], 'text-size': 11.5, 'text-anchor': 'bottom', 'text-offset': ['interpolate', ['linear'], ['zoom'], 5, tOff(-1.6, -1.88), 8, tOff(-2.0, -2.34), 12, tOff(-2.5, -2.85), 15, tOff(-2.8, -3.22)],
+            'text-pitch-alignment': 'viewport', 'text-rotation-alignment': 'viewport', 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'], 'text-size': 11.5, 'text-anchor': 'bottom', 'text-offset': ['interpolate', ['linear'], ['zoom'], 5, tOff(-1.6, -1.88), 8, tOff(-2.0, -2.34), 12, tOff(-2.5, -2.85), 15, tOff(-2.8, -3.22)],
             'text-max-width': 10, 'text-optional': true, 'text-padding': 2, 'text-allow-overlap': false
           },
           paint: {
-            'text-color': '#eef6ff', 'text-halo-color': 'rgba(6,12,24,0.92)', 'text-halo-width': 1.5, 'text-halo-blur': 0.3,
+            'text-color': '#ffffff', 'text-halo-color': 'rgba(0,0,0,0.92)', 'text-halo-width': 1.7, 'text-halo-blur': 0,
             'icon-opacity': ['interpolate', ['linear'], ['zoom'], 5, 0, 5.6, 1],
             'text-opacity': ['interpolate', ['linear'], ['zoom'], 5.4, 0, 6.2, 1]
           }

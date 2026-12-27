@@ -170,11 +170,11 @@
           layout: {
             'icon-image': ['get', 'ic'], 'icon-allow-overlap': true, 'icon-ignore-placement': false,
             'icon-size': ['interpolate', ['linear'], ['zoom'], 3.6, 0.6, 6, 0.85, 9, 1.05],
-            'text-field': ['get', 'n'], 'text-font': ['Noto Sans Regular'], 'text-size': 11.5,
+            'text-pitch-alignment': 'viewport', 'text-rotation-alignment': 'viewport', 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'], 'text-size': 11.5,
             'text-anchor': 'top', 'text-offset': ['interpolate', ['linear'], ['zoom'], 3.6, ['literal', [0, 0.95]], 6, ['literal', [0, 1.3]], 9, ['literal', [0, 1.6]]], 'text-max-width': 9, 'text-optional': true, 'text-padding': 3
           },
           paint: {
-            'text-color': '#dbe8ff', 'text-halo-color': 'rgba(6,14,30,0.9)', 'text-halo-width': 1.4, 'text-halo-blur': 0.4,
+            'text-color': '#ffffff', 'text-halo-color': 'rgba(0,0,0,0.92)', 'text-halo-width': 1.7, 'text-halo-blur': 0,
             'icon-opacity': ['interpolate', ['linear'], ['zoom'], 3.6, 0, 4.3, 1]
           }
         });
