@@ -2,7 +2,7 @@
    Data a/data/catacombs.json (fetched on first show). Geometry = schematic zone band + real entrance points (see "i"). */
 (function () {
   'use strict';
-  var VER = 't690y', URL_DATA = 'a/data/catacombs.json?v=' + VER;
+  var VER = 't1175u', URL_DATA = 'a/data/catacombs.json?v=' + VER;
   var S_ZONE = 'ew-cata-zone', S_PTS = 'ew-cata-pts', S_ZL = 'ew-cata-zl';
   var AMB = '#ffb454', AMB2 = '#ffd9a0', SLATE = '#9fb0cc';
   var map = null, data = null, loading = false, on = false, raf = 0, lang = '', want = null, chip = null, viewer = null, t0 = performance.now();
@@ -169,7 +169,7 @@
       function html() {
         var l = L(); u = UI[l];
         var rows = (f.rows || []).map(function (r) { return '<div style="display:flex;gap:14px;padding:9px 0;border-bottom:1px solid rgba(140,175,230,0.16);font-size:14px;line-height:1.4"><div style="flex:0 0 38%;color:#a3b3cf">' + esc(tx(r.k)) + '</div><div style="flex:1 1 0;min-width:0;text-align:right;overflow-wrap:anywhere;color:#e8eef9">' + esc(tx(r.v)) + '</div></div>'; }).join('');
-        var srcs = (f.src || []).map(function (s) { return '<div style="margin-top:7px">' + esc(tx(s)) + '</div>'; }).join('');
+        var srcs = (f.k === 'osm' ? [] : (f.src || [])).map(function (s) { return '<div style="margin-top:7px">' + esc(tx(s)) + '</div>'; }).join('');
         var ph = f.ph ? '<div style="margin-top:7px">' + esc(u.photo + ': ' + f.ph.a + ', ' + f.ph.l + ', Wikimedia Commons — ' + f.ph.file) + '</div>' : '';
         var geom = f.k === 'zone' && data.geom ? '<div style="margin-top:10px;color:#e8eef9;font-weight:600">' + esc(u.geom) + '</div><div style="margin-top:4px">' + esc(data.geom[l] || data.geom.ru) + '</div>' : '';
         var panel = showI ? '<div class="ew-cata-src" style="padding:12px 14px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(140,175,230,0.16);font-size:13px;line-height:1.5;color:#a3b3cf"><div style="color:#e8eef9;font-weight:700;font-size:14px">' + esc(u.src) + '</div>' + srcs + ph + geom + '</div>' : '';
@@ -177,7 +177,7 @@
         el.innerHTML =
           '<div class="pv-head" style="flex:0 0 auto;position:sticky;top:0;z-index:2;background:#050a18;padding:calc(10px + env(safe-area-inset-top,0px)) calc(14px + env(safe-area-inset-right,0px)) 10px calc(14px + env(safe-area-inset-left,0px));box-shadow:0 8px 18px rgba(0,0,0,0.55);border-bottom:1px solid rgba(140,175,230,0.16)"><div style="max-width:720px;margin:0 auto;display:flex;align-items:center;gap:10px">' +
           '<button class="pv-back" aria-label="' + esc(u.back) + '" style="flex:0 0 auto;display:flex;align-items:center;gap:6px;height:40px;padding:0 14px 0 10px;border-radius:20px;cursor:pointer;color:#e8eef9;font-family:inherit;font-size:15px;font-weight:600;touch-action:manipulation;background:rgba(12,22,44,0.74);border:1px solid rgba(130,170,230,0.2)"><span style="font-size:18px;line-height:1">←</span>' + esc(u.back) + '</button>' +
-          '<button class="pv-i notr" aria-label="i" aria-pressed="' + showI + '" style="flex:0 0 auto;margin-left:auto;width:40px;height:40px;padding:0;border-radius:20px;cursor:pointer;color:' + (showI ? '#ffd9a0' : '#e8eef9') + ';font-family:Georgia,serif;font-style:italic;font-size:19px;font-weight:700;touch-action:manipulation;background:rgba(12,22,44,0.74);border:1px solid ' + (showI ? 'rgba(255,180,84,0.6)' : 'rgba(130,170,230,0.2)') + '">i</button></div></div>' +
+          (f.k === 'osm' ? '' : '<button class="pv-i notr" aria-label="i" aria-pressed="' + showI + '" style="flex:0 0 auto;margin-left:auto;width:40px;height:40px;padding:0;border-radius:20px;cursor:pointer;color:' + (showI ? '#ffd9a0' : '#e8eef9') + ';font-family:Georgia,serif;font-style:italic;font-size:19px;font-weight:700;touch-action:manipulation;background:rgba(12,22,44,0.74);border:1px solid ' + (showI ? 'rgba(255,180,84,0.6)' : 'rgba(130,170,230,0.2)') + '">i</button>') + '</div></div>' +
           '<div class="ew-cata-sc" style="flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:16px calc(16px + env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px))"><div style="max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:12px;width:100%;box-sizing:border-box">' +
           img +
           '<div style="color:#ffb454;font-size:14px;font-weight:600;line-height:1.4;margin-top:2px">' + esc(tx(f.kick)) + '</div>' +
@@ -186,7 +186,7 @@
           (rows ? '<div class="ew-cata-rows" style="display:flex;flex-direction:column;margin-top:4px;border-top:1px solid rgba(140,175,230,0.16)">' + rows + '</div>' : '') +
           panel + '</div></div>';
         el.querySelector('.pv-back').onclick = closeViewer;
-        el.querySelector('.pv-i').onclick = function () { showI = !showI; var sc = el.querySelector('.ew-cata-sc').scrollTop; html(); el.querySelector('.ew-cata-sc').scrollTop = sc; if (showI) { var p = el.querySelector('.ew-cata-src'); if (p && p.scrollIntoView) p.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } };
+        var ib=el.querySelector('.pv-i'); if(ib) ib.onclick = function () { showI = !showI; var sc = el.querySelector('.ew-cata-sc').scrollTop; html(); el.querySelector('.ew-cata-sc').scrollTop = sc; if (showI) { var p = el.querySelector('.ew-cata-src'); if (p && p.scrollIntoView) p.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } };
       }
       html();
       el.addEventListener('click', function (e) { e.stopPropagation(); });
