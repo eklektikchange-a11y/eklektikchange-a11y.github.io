@@ -223,7 +223,7 @@
     }
     window.__ewO4([{
       kicker: d[f.sea] + ' · ' + d[f.cc], title: tx(f.n), sub: tx(f.pur), src: f.photo || '', contain: false, nt: true,
-      rows: rows, gsrc: { h: d.h, asof: d.asof + ': ' + f.asof, lines: lines, photo: ph }
+      rows: rows, gasCard: true, gsrc: { h: d.h, asof: d.asof + ': ' + f.asof, lines: lines, photo: ph }
     }], 0);
   }
   window.__hitGas = function (pt) {
