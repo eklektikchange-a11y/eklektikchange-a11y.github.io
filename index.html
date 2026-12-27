@@ -346,7 +346,15 @@ div:has(>.rt-ico)>div:last-child{flex:0 1 auto;min-width:0}
 @media (prefers-reduced-motion:reduce){.trip-led-spin{animation:none}}
 .vis-tr .vis-ico{width:1em;height:1em;display:block;flex-shrink:0;fill:currentColor}
 </style>
-<style id="ew-crisp-map-markers">.maplibregl-map .gm-label,.maplibregl-map .gm-badge,.maplibregl-map .gm-home .gm-badge,.maplibregl-map .gm-badge-txt{color:#fff;font-weight:700;text-shadow:-1px -1px 0 rgba(0,0,0,.92),1px -1px 0 rgba(0,0,0,.92),-1px 1px 0 rgba(0,0,0,.92),1px 1px 0 rgba(0,0,0,.92),0 -1.5px 0 rgba(0,0,0,.92),0 1.5px 0 rgba(0,0,0,.92),-1.5px 0 0 rgba(0,0,0,.92),1.5px 0 0 rgba(0,0,0,.92);}.maplibregl-map .gm-sel .gm-label{color:#ffe3a3}.maplibregl-map .gm-home .gm-badge-txt{animation:none;-webkit-animation:none;opacity:1}</style></head>
+<style id="ew-crisp-map-markers">.maplibregl-map .gm-label,.maplibregl-map .gm-badge,.maplibregl-map .gm-home .gm-badge,.maplibregl-map .gm-badge-txt{color:#fff;font-weight:700;text-shadow:-1px -1px 0 rgba(0,0,0,.92),1px -1px 0 rgba(0,0,0,.92),-1px 1px 0 rgba(0,0,0,.92),1px 1px 0 rgba(0,0,0,.92),0 -1.5px 0 rgba(0,0,0,.92),0 1.5px 0 rgba(0,0,0,.92),-1.5px 0 0 rgba(0,0,0,.92),1.5px 0 0 rgba(0,0,0,.92);}.maplibregl-map .gm-sel .gm-label{color:#ffe3a3}.maplibregl-map .gm-home .gm-badge-txt{animation:none;-webkit-animation:none;opacity:1}</style><style id="ew-seas-t1118u">
+.ew-sea-metric{padding:10px 11px;border-radius:12px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);min-width:0}
+.ew-hist-toggle{transition:background-color .15s ease}
+.ew-hist-toggle:active{background:rgba(255,255,255,.07)}
+.ew-hist-toggle:focus-visible{outline:2px solid rgba(143,220,255,.75);outline-offset:2px}
+@media(hover:hover){.ew-hist-toggle:hover{background:rgba(255,255,255,.045)}}
+.sheet23:has(.ew-sea-card),div:has(>.sh-head):has(.ew-sea-card){background:rgba(8,14,32,.95)!important;color:#f1f5f9}
+</style>
+</head>
 <body>
 <div id="pre-splash" class="sp-root" style="position:fixed;inset:0;z-index:99;background:#07080c;overflow:hidden">
 <canvas id="pre-stars" style="position:absolute;inset:0;width:100%;height:100%"></canvas>
@@ -396,7 +404,7 @@ window.addEventListener("pointerdown",ciDone,{once:true,passive:true});
 setTimeout(ciDone,9000)}
 var TRL=0;window.__loadTR=function(){if(TRL)return;TRL=1;var e=document.createElement("script");e.src="a/tr.js?v=t969u";e.async=true;document.body.appendChild(e)};
 var lg="ru";try{lg=localStorage.getItem("ew_lang")||"ru"}catch(e){}
-var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).concat(["ewpins.js","ewcompass.js","app.js","quick1042.js","addr700.js","nav23.js","nfs-arrow23.js"]);if(lg!="ru")TRL=1;L.forEach(function(f,i){var e=document.createElement("script");e.src="a/"+f+(f==="app.js"?"?v=t1117u":f==="addr700.js"?"?v=t1042u":f==="quick1042.js"?"?v=t1042u":(f==="ewpins.js"?"?v=t980u":(f==="tr.js"?"?v=t969u":(f==="ewcompass.js"?"?v=t1080u":(f==="iss23.js"?"?v=t977u":(f==="baikonur23.js"?"?v=t558u":(f==="gas23.js"?"?v=t1073ub":(f==="places23.js"?"?v=t1073ub":(f==="ports23.js"?"?v=t1073ub":(f==="nav23.js"?"?v=t1080u":(f==="nfs-arrow23.js"?"?v=t1009u":"")))))))))));e.async=false;if(i==L.length-1)e.onload=e.onerror=after;document.body.appendChild(e)});})();</script><script>window.__ewAstroTap=function(){
+var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).concat(["ewpins.js","ewcompass.js","app.js","quick1042.js","addr700.js","nav23.js","nfs-arrow23.js"]);if(lg!="ru")TRL=1;L.forEach(function(f,i){var e=document.createElement("script");e.src="a/"+f+(f==="app.js"?"?v=t1118u":f==="addr700.js"?"?v=t1042u":f==="quick1042.js"?"?v=t1042u":(f==="ewpins.js"?"?v=t980u":(f==="tr.js"?"?v=t969u":(f==="ewcompass.js"?"?v=t1080u":(f==="iss23.js"?"?v=t977u":(f==="baikonur23.js"?"?v=t558u":(f==="gas23.js"?"?v=t1073ub":(f==="places23.js"?"?v=t1073ub":(f==="ports23.js"?"?v=t1073ub":(f==="nav23.js"?"?v=t1080u":(f==="nfs-arrow23.js"?"?v=t1009u":"")))))))))));e.async=false;if(i==L.length-1)e.onload=e.onerror=after;document.body.appendChild(e)});})();</script><script>window.__ewAstroTap=function(){
   try{if(window.J&&J.unlock)J.unlock()}catch(e){}
   var go=function(){window.__astro23&&window.__astro23.onHelmet()};
   if(window.__astro23){go();return}
@@ -408,7 +416,7 @@ var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).conca
   s.onerror=function(){window.__astroLd=null};
   document.head.appendChild(s);
 };
-window.__ewBuild='t1117u';if('serviceWorker' in navigator){
+window.__ewBuild='t1118u';if('serviceWorker' in navigator){
   /* t749u: a new version no longer reloads the page under the user's hands (looked like a crash/restart after every deploy).
      It is used from the next launch; a page left in the background 30+ min reloads on return (never during a route or in space mode). */
   var __ewReloading=false,__ewUpd=false,__ewHidAt=0,__ewChk=0;
@@ -427,5 +435,5 @@ window.__ewBuild='t1117u';if('serviceWorker' in navigator){
   });
 }
 </script>
-<script defer src="a/ny23.js?v=t1113u"></script></body>
+<script defer src="a/ny23.js?v=t1118u"></script></body>
 </html>

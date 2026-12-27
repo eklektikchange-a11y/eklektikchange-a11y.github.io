@@ -19,7 +19,7 @@
   var hatReady = false;
   hatImg.decoding = 'async';
   hatImg.onload = function () { hatReady = true; };
-  hatImg.src = 'a/ny_hat.webp?v=t789u';
+  hatImg.src = 'a/ny_hat.webp?v=t1118u';
 
   var flakes = [];
 
