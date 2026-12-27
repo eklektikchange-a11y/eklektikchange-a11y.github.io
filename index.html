@@ -382,7 +382,7 @@ var k=0,iv=setInterval(function(){var m=window.__map,r=false;try{r=m&&m.loaded()
 setTimeout(goLate,4500)}
 window.__GRBload=function(){grb()};function grb(){if(window.__GRB||window.__GRBp)return;window.__GRBp=1;fetch("a/gr.json").then(function(r){return r.json()}).then(function(m){return fetch("a/gr.bin").then(function(r){return r.arrayBuffer()}).then(function(b){window.__GRM=m;window.__GRB=b})}).catch(function(){window.__GRBp=0})}
 var __curImgLd=0;function loadCurImg(){if(__curImgLd)return;__curImgLd=1;fetch("a/cur-img.json").then(function(r){return r.text()}).then(function(t){var e=document.createElement("script");e.type="application/json";e.id="cur-img";e.text=t;document.body.appendChild(e);window.dispatchEvent(new Event("asset:cur-img"))}).catch(function(){__curImgLd=0})}
-var __lateMods=[["baikonur23.js","?v=t1005u"],["gas23.js","?v=t1073u"],["iss23.js","?v=t977u"],["ports23.js","?v=t1073u"],["places23.js","?v=t1073u"]];
+var __lateMods=[["baikonur23.js","?v=t1005u"],["gas23.js","?v=t1073ub"],["iss23.js","?v=t977u"],["ports23.js","?v=t1073ub"],["places23.js","?v=t1073ub"]];
 function loadLateMods(){__lateMods.forEach(function(p){var s=document.createElement("script");s.src="a/"+p[0]+p[1];s.async=true;document.body.appendChild(s)})}
 function late(){
 var idle=window.requestIdleCallback||function(fn){setTimeout(fn,1200)};
@@ -396,7 +396,7 @@ window.addEventListener("pointerdown",ciDone,{once:true,passive:true});
 setTimeout(ciDone,9000)}
 var TRL=0;window.__loadTR=function(){if(TRL)return;TRL=1;var e=document.createElement("script");e.src="a/tr.js?v=t969u";e.async=true;document.body.appendChild(e)};
 var lg="ru";try{lg=localStorage.getItem("ew_lang")||"ru"}catch(e){}
-var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).concat(["ewpins.js","ewcompass.js","app.js","quick1042.js","addr700.js","nav23.js","nfs-arrow23.js"]);if(lg!="ru")TRL=1;L.forEach(function(f,i){var e=document.createElement("script");e.src="a/"+f+(f==="app.js"?"?v=t1073u":f==="addr700.js"?"?v=t1042u":f==="quick1042.js"?"?v=t1042u":(f==="ewpins.js"?"?v=t980u":(f==="tr.js"?"?v=t969u":(f==="ewcompass.js"?"?v=t648u":(f==="iss23.js"?"?v=t977u":(f==="baikonur23.js"?"?v=t558u":(f==="gas23.js"?"?v=t1073u":(f==="places23.js"?"?v=t1073u":(f==="ports23.js"?"?v=t1073u":(f==="nav23.js"?"?v=t1064u":(f==="nfs-arrow23.js"?"?v=t1009u":"")))))))))));e.async=false;if(i==L.length-1)e.onload=e.onerror=after;document.body.appendChild(e)});})();</script><script>window.__ewAstroTap=function(){
+var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).concat(["ewpins.js","ewcompass.js","app.js","quick1042.js","addr700.js","nav23.js","nfs-arrow23.js"]);if(lg!="ru")TRL=1;L.forEach(function(f,i){var e=document.createElement("script");e.src="a/"+f+(f==="app.js"?"?v=t1073ub":f==="addr700.js"?"?v=t1042u":f==="quick1042.js"?"?v=t1042u":(f==="ewpins.js"?"?v=t980u":(f==="tr.js"?"?v=t969u":(f==="ewcompass.js"?"?v=t648u":(f==="iss23.js"?"?v=t977u":(f==="baikonur23.js"?"?v=t558u":(f==="gas23.js"?"?v=t1073ub":(f==="places23.js"?"?v=t1073ub":(f==="ports23.js"?"?v=t1073ub":(f==="nav23.js"?"?v=t1064u":(f==="nfs-arrow23.js"?"?v=t1009u":"")))))))))));e.async=false;if(i==L.length-1)e.onload=e.onerror=after;document.body.appendChild(e)});})();</script><script>window.__ewAstroTap=function(){
   try{if(window.J&&J.unlock)J.unlock()}catch(e){}
   var go=function(){window.__astro23&&window.__astro23.onHelmet()};
   if(window.__astro23){go();return}
@@ -408,7 +408,7 @@ var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).conca
   s.onerror=function(){window.__astroLd=null};
   document.head.appendChild(s);
 };
-window.__ewBuild='t1073u';if('serviceWorker' in navigator){
+window.__ewBuild='t1073ub';if('serviceWorker' in navigator){
   /* t749u: a new version no longer reloads the page under the user's hands (looked like a crash/restart after every deploy).
      It is used from the next launch; a page left in the background 30+ min reloads on return (never during a route or in space mode). */
   var __ewReloading=false,__ewUpd=false,__ewHidAt=0,__ewChk=0;
