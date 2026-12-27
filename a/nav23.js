@@ -1219,7 +1219,7 @@
     if (EA.man[lang]) return Promise.resolve(EA.man[lang]);
     if (lang !== 'ru' && lang !== 'uk') return Promise.resolve(null); /* t765u: recorded clips only for RU/UK; EN uses speechSynthesis */
     if (EA.manP[lang]) return EA.manP[lang];
-    EA.manP[lang] = fetch('a/voice/' + lang + '/manifest.json?v=' + (lang === 'ru' ? 't1040u' : 't1021u')).then(function (r) {
+    EA.manP[lang] = fetch('a/voice/' + lang + '/manifest.json?v=' + (lang === 'ru' ? 't1042u' : 't1021u')).then(function (r) {
       if (!r.ok) throw new Error('manifest');
       return r.json();
     }).then(function (j) { EA.man[lang] = (j && j.clips) || {}; EA.manV[lang] = (j && j.v) || ''; if (j && j.streets) EA.streets = j.streets; return EA.man[lang]; }, function () { EA.manP[lang] = null; return null; });
@@ -1397,7 +1397,6 @@
     return true;
   }
   function chatTick() {
-    if (L() === 'ru') return; /* t1038u: no idle commentary in formal Russian mode */
     var now = Date.now();
     if (!chat.nextGap) chat.nextGap = chatGap();
     if (!chat.lastAt) chat.lastAt = now; /* first quip ~45–75 s into the drive */
@@ -3188,6 +3187,7 @@
     try { map.easeTo(opt); } catch (e) {}
   }
   function updateGoBtn() {
+    paintDetour();
     if (!ui.goBtn) return;
     var show = !!(routeOn && !follow.started);
     ui.goBtn.style.display = show ? 'flex' : 'none';
@@ -3236,6 +3236,7 @@
     followCamera(false);
   }
   function followStop() {
+    if (ui.detour) ui.detour.style.display = 'none';
     follow.on = false; follow.paused = false; follow.started = false; follow.zoom = null; follow.brg = null;
     clearTimeout(follow.idleTm); follow.idleTm = null;
     if (ui.me) ui.me.classList.remove('follow-paused');
@@ -3319,6 +3320,7 @@
     rtFxKick();
   }
   function hideRouteUi() {
+    if (ui.detour) ui.detour.style.display = 'none';
     if (ui.panel) ui.panel.style.display = 'none';
     if (ui.time) ui.time.style.display = 'none';
     if (ui.speedo) { ui.speedo.style.display = 'none'; ui.speedo.classList.remove('over'); }
@@ -3536,6 +3538,7 @@
     }
   }
   function buildFrom(from, d, isPreview) {
+    if (detourBusy) detourSuperseded = true;
     routing = true;
     toast(t('routing'));
     preview = !!isPreview;
@@ -3550,6 +3553,7 @@
       altRoutes = (!follow.started && r && r._alts && r._alts.length > 1) ? r._alts.slice(0, 3) : [];
       altIdx = 0;
       setRoute(r);
+      if (window.__ewQuick) window.__ewQuick.record(dest);
       ensureRouteLayer();
       paintAlts();
       showRouteUi();
@@ -3585,6 +3589,7 @@
       revGeoAddr(targetDest.lat, targetDest.lon, function (addr) {
         if (dest === targetDest && addr) {
           dest.name = addr;
+          if (window.__ewQuick) window.__ewQuick.renameRecent(dest, addr);
           if (routeOn) paintPanel();
         }
       });
@@ -3719,6 +3724,154 @@
     }
   }
 
+
+  /* ---------- t1042u: manual detour during active navigation ---------- */
+  var detourBusy = false, detourSuperseded = false;
+  function detourText(k) {
+    var d = {
+      button: { ru: 'Объезд', uk: 'Об’їзд', en: 'Detour' },
+      busy: { ru: 'Ищем объезд…', uk: 'Шукаємо об’їзд…', en: 'Finding detour…' },
+      ok: { ru: 'Объезд построен', uk: 'Об’їзд побудовано', en: 'Detour built' },
+      none: { ru: 'Других объездов рядом нет', uk: 'Інших об’їздів поруч немає', en: 'No other detours nearby' }
+    };
+    return d[k][L()] || d[k].ru;
+  }
+  function paintDetour() {
+    if (!ui.time) return;
+    if (!ui.detour) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ewnav-detour notr';
+      b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21v-5c0-3 3-4 6-4h3c3 0 4-2 4-4V4M15 8l4-4 3 4" transform="translate(-1 0)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span>';
+      b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); requestDetour(); });
+      ui.time.appendChild(b);
+      ui.detour = b;
+    }
+    var show = !!(routeOn && follow.started === true && nav);
+    var display = show ? 'flex' : 'none';
+    var changed = ui.detour.style.display !== display;
+    if (changed) ui.detour.style.display = display;
+    var label = detourText('button');
+    if (ui.detour.lastChild.textContent !== label) ui.detour.lastChild.textContent = label;
+    if (ui.detour.getAttribute('aria-label') !== label) ui.detour.setAttribute('aria-label', label);
+    ui.detour.disabled = detourBusy;
+    if (changed) setTimeout(function () { fitTm(); railFit(); }, 0);
+  }
+
+  function detourFetch(points, alternatives) {
+    var coord = points.map(function (p) { return (+p.lon).toFixed(6) + ',' + (+p.lat).toFixed(6); }).join(';');
+    function attempt(base) {
+      return fetchTimeout(base + coord + '?overview=full&geometries=geojson&steps=true&annotations=true&alternatives=' + (alternatives ? 'true' : 'false'), 7000)
+        .then(function (r) { if (!r.ok) throw new Error('osrm'); return r.json(); })
+        .then(function (j) {
+          if (!j || j.code !== 'Ok' || !j.routes || !j.routes.length) throw new Error('noroute');
+          return j.routes.filter(function (r) { return r && r.geometry && r.geometry.coordinates && r.geometry.coordinates.length > 1; });
+        });
+    }
+    return attempt(OSRM_BASES[0]).catch(function () { return attempt(OSRM_BASES[1]); });
+  }
+
+  function requestDetour() {
+    if (!routeOn || !follow.started || !nav || !dest || routing || detourBusy) return Promise.resolve(false);
+    var original = nav, targetDest = dest;
+    var stops = viaStops.slice();
+    var start = pos && !preview ? { lat: pos.lat, lon: pos.lon } : pointAt(progM);
+    if (pos && preview && hav(pos, pointAt(progM)) < 100) start = { lat: pos.lat, lon: pos.lon };
+    var pr = projRoute(start);
+    var along = pr.d < 100 ? pr.along : progM;
+    var remaining = original.total - along;
+    if (remaining < 120) { toast(detourText('none')); return Promise.resolve(false); }
+
+    var scale = remaining < 650 ? Math.max(0.2, (remaining - 30) / 650) : 1;
+    var from = along + 250 * scale, to = along + 650 * scale;
+    var blocked = [];
+    for (var m = from; m <= to + 0.1; m += Math.max(10, (to - from) / 16)) blocked.push(pointAt(m));
+    var mid = along + 450 * scale;
+    var center = pointAt(mid);
+    var before = pointAt(Math.max(along, mid - 40)), after = pointAt(Math.min(original.total, mid + 40));
+    var brg = bearing(before, after) * Math.PI / 180;
+
+    // Keep intermediate stops in their original order.
+    var insertAt = 0, searchFrom = 1;
+    stops.forEach(function (st, i) {
+      var sp = projRoute(st, searchFrom);
+      searchFrom = sp.i;
+      if (sp.along < mid) insertAt = i + 1;
+    });
+
+    function avoids(r) {
+      var c = r.geometry.coordinates, hits = 0;
+      blocked.forEach(function (p) { if (distToRoute(p, c) < 35) hits++; });
+      return hits <= Math.max(1, Math.floor(blocked.length * 0.2));
+    }
+    function validRoutes(list) {
+      return (list || []).filter(avoids).sort(function (a, b) {
+        return (a.duration - b.duration) || (a.distance - b.distance);
+      });
+    }
+    function current() {
+      return !detourSuperseded && routeOn && follow.started && dest === targetDest && nav === original;
+    }
+    detourBusy = true; detourSuperseded = false; routing = true;
+    paintDetour();
+    toast(detourText('busy'));
+
+    return detourFetch([start].concat(stops, [targetDest]), true)
+      .catch(function () { return []; })
+      .then(function (list) {
+        if (!current()) return null;
+        var good = validRoutes(list);
+        if (good.length) return good[0];
+        var k = kxy(center.lat);
+        var jobs = [-1, 1].map(function (side) {
+          var offset = 400 * side;
+          // Perpendicular to the direction of travel.
+          var wp = {
+            lat: center.lat + (offset * Math.sin(brg)) / k[1],
+            lon: center.lon + (-offset * Math.cos(brg)) / k[0]
+          };
+          var chain = stops.slice();
+          chain.splice(insertAt, 0, wp);
+          return detourFetch([start].concat(chain, [targetDest]), false).catch(function () { return []; });
+        });
+        return Promise.all(jobs).then(function (parts) {
+          var all = validRoutes(parts[0].concat(parts[1]));
+          return all.length ? all[0] : null;
+        });
+      })
+      .then(function (chosen) {
+        detourBusy = false;
+        if (!current()) {
+          if (!detourSuperseded) routing = false;
+          paintDetour();
+          return false;
+        }
+        routing = false;
+        if (!chosen) { paintDetour(); toast(detourText('none')); return false; }
+        // If a stop was passed while calculating, preserve the current remaining stops.
+        var unchanged = stops.length === viaStops.length && stops.every(function (st, i) { return st === viaStops[i]; });
+        if (!unchanged) { paintDetour(); toast(detourText('none')); return false; }
+        altRoutes = []; altIdx = 0;
+        originPt = { lat: start.lat, lon: start.lon };
+        setRoute(chosen);
+        rerouteAt = Date.now();
+        ensureRouteLayer();
+        paintAlts();
+        paintPanel(); paintTime(); paintSummary();
+        paintDetour();
+        if (!preview) navTick();
+        try { if (window.__ewNfsArrow && window.__ewNfsArrow.refresh) window.__ewNfsArrow.refresh(); } catch (e) {}
+        toast(detourText('ok'));
+        return true;
+      })
+      .catch(function () {
+        detourBusy = false;
+        if (!detourSuperseded) routing = false;
+        paintDetour();
+        if (routeOn) toast(detourText('none'));
+        return false;
+      });
+  }
 
   /* ================= t753u: choosing point A by hand ================= */
   var mapPick = false, pickMk = null;
@@ -3911,17 +4064,22 @@
     });
     ui.aInp.addEventListener('input', function () {
       clearTimeout(aSearchTm);
+      ++aSearchGen;
       var q = ui.aInp.value.trim();
+      if (window.__ewQuick) window.__ewQuick.refresh();
       if (q.length < 2) { ui.aRes.innerHTML = ''; return; }
+      var local = localMatches(q);
+      if (local.length) renderARes(local); else ui.aRes.innerHTML = '';
       aSearchTm = setTimeout(function () { aSearch(q); }, 450);
     });
     ['pointerdown', 'touchstart', 'click'].forEach(function (ev) { el.addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: true }); });
   }
   function aSearch(q) {
     var gen = ++aSearchGen;
-    ui.aRes.innerHTML = '<div class="ewnav-anone">' + t('aSearching') + '</div>';
     var local = localMatches(q);
-    fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&addressdetails=0&q=' + encodeURIComponent(q) + '&accept-language=' + L())
+    if (!local.length) ui.aRes.innerHTML = '<div class="ewnav-anone">' + t('aSearching') + '</div>';
+    var rq = window.__ewQuick ? window.__ewQuick.remoteQuery(q) : '';
+    fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&addressdetails=1&q=' + encodeURIComponent(rq || q) + '&accept-language=' + L())
       .then(function (r) { return r.ok ? r.json() : []; })
       .catch(function () { return []; })
       .then(function (j) {
@@ -3932,7 +4090,17 @@
           var parts = String(x.display_name || x.name || '').split(',').map(function (v) { return v.trim(); });
           var nm = x.name || parts[0] || '';
           var sub = parts.filter(function (v) { return v && v !== nm; }).slice(0, 3).join(', ');
-          var dup = out.some(function (o) { return hav(o, { lat: +x.lat, lon: +x.lon }) < 1500; });
+          var ad = x.address || {};
+          var hn = ad.house_number || '';
+          if (hn && (ad.road || ad.pedestrian)) nm = (ad.road || ad.pedestrian) + ', ' + hn;
+          var remote = { lat: +x.lat, lon: +x.lon, name: ad.road || ad.pedestrian || nm };
+          var dup = out.some(function (o) {
+            if (o.localOdesa) {
+              if (hn) return hav(o, remote) < 15;
+              return window.__ewQuick.sameStreet(o, remote) || (hav(o, remote) < 150 && !o.localOdesa);
+            }
+            return hav(o, remote) < 1500;
+          });
           if (!dup) out.push({ lat: +x.lat, lon: +x.lon, name: nm, sub: sub });
         });
         renderARes(out.slice(0, 8));
@@ -3940,12 +4108,13 @@
     if (local.length) renderARes(local);
   }
   function localMatches(q) {
-    var out = [], list = null;
+    var out = window.__ewQuick ? window.__ewQuick.search(q, 5) : [], list = null;
     try { list = window.__citiesAll ? window.__citiesAll() : null; } catch (e) {}
     if (!list) return out;
     loadTr();
     var nq = norm(q);
-    for (var i = 0; i < list.length && out.length < 4; i++) {
+    var cityLimit = out.length + 4;
+    for (var i = 0; i < list.length && out.length < cityLimit; i++) {
       var ru = list[i].name, names = [ru];
       var tr = trDict && trDict[ru];
       if (Array.isArray(tr)) names = names.concat(tr);
@@ -4867,6 +5036,14 @@
       b.textContent = t('route');
       function go(e) {
         e.preventDefault(); e.stopPropagation();
+        if (row.getAttribute('data-local') === '1') {
+          var la = +row.getAttribute('data-lat'), lo = +row.getAttribute('data-lon');
+          if (isFinite(la) && isFinite(lo)) {
+            closeSearchBox();
+            startRoute({ lat: la, lon: lo, name: title.slice(0, 80) });
+            return;
+          }
+        }
         var q = title + (sub ? ', ' + sub.replace(/\s*·\s*/g, ', ') : '');
         toast(t('routing'));
         fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=ua&q=' + encodeURIComponent(q))
@@ -4896,49 +5073,136 @@
   }
   function startMic(btn, inp) {
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) { toast(t('micNo')); return; }
-    if (rec) { try { rec.stop(); } catch (e) {} return; }
-    var got = false;
+    if (!SR) { btn.hidden = true; toast(t('micNo')); return; }
+    if (rec) {
+      var same = rec._input === inp;
+      try { if (same) rec.stop(); else rec.abort(); } catch (e) {}
+      if (same) return;
+      if (rec && rec._button) { rec._button.classList.remove('on'); rec._button.setAttribute('aria-pressed', 'false'); }
+      rec = null;
+    }
+    var got = false, current;
     try {
-      rec = new SR();
-      rec.lang = LC(); rec.interimResults = true; rec.maxAlternatives = 1; rec.continuous = false;
+      current = new SR();
+      rec = current;
+      current._input = inp; current._button = btn;
+      current.lang = LC(); current.interimResults = true; current.maxAlternatives = 1; current.continuous = false;
     } catch (e) { rec = null; toast(t('micNo')); return; }
-    btn.classList.add('on');
-    rec.onresult = function (e) {
+    btn.classList.add('on'); btn.setAttribute('aria-pressed', 'true');
+    function reset() {
+      btn.classList.remove('on'); btn.setAttribute('aria-pressed', 'false');
+      if (rec === current) rec = null;
+    }
+    current.onresult = function (e) {
+      if (rec !== current) return;
       var s = '';
       for (var i = 0; i < e.results.length; i++) s += e.results[i][0].transcript;
       s = s.trim().replace(/[.!?]+$/, '');
       if (s) { got = true; setInput(inp, s); }
     };
-    rec.onerror = function (e) {
+    current.onerror = function (e) {
+      if (rec !== current) return;
       var er = e && e.error;
       if (er === 'not-allowed' || er === 'service-not-allowed') toast(t('micDenied'));
       else if (er === 'no-speech') toast(t('micNone'));
       else if (er !== 'aborted') toast(t('micFail'));
+      reset();
     };
-    rec.onend = function () { btn.classList.remove('on'); rec = null; if (got) { try { inp.focus(); } catch (x) {} } };
-    try { rec.start(); } catch (e) { btn.classList.remove('on'); rec = null; toast(t('micFail')); }
+    current.onend = function () {
+      var active = rec === current;
+      reset();
+      if (active && got && document.contains(inp)) {
+        inp.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    };
+    try { current.start(); } catch (e) { reset(); toast(t('micFail')); }
   }
-  function injectMic() {
-    var box = document.querySelector('.qs-box');
-    if (!box) return;
-    var inp = box.querySelector('input.srch-in') || box.querySelector('input');
-    if (!inp || box.querySelector('.ewnav-mic')) return;
-    var row = box.firstElementChild;
-    if (!row) return;
+  function makeMic(inp) {
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'ewnav-mic notr';
     b.setAttribute('aria-label', t('mic')); b.title = t('mic');
+    b.setAttribute('aria-pressed', 'false');
     b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
     b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); startMic(b, inp); });
     b.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+    return b;
+  }
+  function addInlineMic(wrap, inp) {
+    if (!(window.SpeechRecognition || window.webkitSpeechRecognition)) return;
+    if (wrap.querySelector('.ewnav-mic')) return;
+    var b = makeMic(inp);
+    b.classList.add('ewq-amic');
+    wrap.appendChild(b);
+  }
+  function injectMic() {
+    var supported = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+    document.querySelectorAll('.ewnav-mic').forEach(function (b) { if (b.hidden !== !supported) b.hidden = !supported; });
+    if (ui.aInp && supported) {
+      var wrap = ui.aInp.parentNode;
+      if (!wrap.classList.contains('ewq-awrap')) {
+        var w = document.createElement('div');
+        w.className = 'ewq-awrap';
+        wrap.insertBefore(w, ui.aInp);
+        w.appendChild(ui.aInp);
+        wrap = w;
+      }
+      addInlineMic(wrap, ui.aInp);
+    }
+    var box = document.querySelector('.qs-box');
+    if (!box || !supported) return;
+    var inp = box.querySelector('input.srch-in') || box.querySelector('input');
+    if (!inp || box.querySelector('.ewnav-mic')) return;
+    var row = box.firstElementChild;
+    if (!row) return;
+    var b = makeMic(inp);
     var last = row.lastElementChild;
     if (last && last.tagName === 'BUTTON') row.insertBefore(b, last); else row.appendChild(b);
   }
 
+  function attachQuick() {
+    if (!window.__ewQuick) return;
+    window.__ewQuick.attach({
+      toast: toast,
+      center: mapCenterA,
+      position: function () { return pos && !denied ? pos : null; },
+      sheet: function () { return ui.aSheet ? { el: ui.aSheet, input: ui.aInp, res: ui.aRes, mode: aSheetMode } : null; },
+      pin: function () { return ui.pinCard || null; },
+      closePin: closePinCard,
+      addMic: addInlineMic,
+      stopMic: function (inp) {
+        if (rec && rec._input === inp) {
+          var r = rec; rec = null;
+          try { r.abort(); } catch (e) {}
+          if (r._button) { r._button.classList.remove('on'); r._button.setAttribute('aria-pressed', 'false'); }
+        }
+      },
+      choose: function (p, mode) {
+        if (mode === 'main') {
+          closeSearchBox();
+          startRoute(p);
+        } else {
+          closeASheet();
+          ++aSearchGen;
+          if (mode === 'stop') { aSheetMode = 'a'; addStop(p); }
+          else setManualA(p);
+        }
+      }
+    });
+    window.addEventListener('ew-streets-ready', function () {
+      if (!ui.aSheet || ui.aSheet.style.display === 'none') return;
+      var q = ui.aInp.value.trim();
+      if (q.length >= 2) {
+        var local = localMatches(q);
+        if (local.length) renderARes(local);
+      }
+    });
+  }
+
   function scan() {
     injectMic();
+    if (window.__ewQuick) window.__ewQuick.refresh();
+    paintDetour();
     injectPoi();
     injectViewer();
     injectSheet();
@@ -4997,6 +5261,7 @@
     if (!m || !m.getContainer) return false;
     map = m;
     buildUi();
+    attachQuick();
     ensureDot();
     bindLongPress();
     bindMapPick();

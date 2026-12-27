@@ -314,6 +314,21 @@
     });
   }
 
+  function localStreets(q) {
+    return window.__ewQuick && !parseCoords(q) ? window.__ewQuick.search(q, 5) : [];
+  }
+  function combined(local, remote) {
+    var out = local.slice();
+    (remote || []).forEach(function (it) {
+      var duplicate = local.some(function (l) {
+        if (it.hn) return false;
+        return window.__ewQuick.sameStreet(l, it);
+      });
+      if (!duplicate) out.push(it);
+    });
+    return out.slice(0, 10);
+  }
+
   function search(q) {
     var seq = ++state.seq;
     if (abort) try { abort.abort(); } catch (e) {}
@@ -350,15 +365,23 @@
     state.busy = true;
     state.err = "";
     state.offline = false;
+    state.remote = [];
+    state.items = localStreets(q);
     if (typeof navigator !== "undefined" && navigator.onLine === false) {
       state.busy = false;
       state.offline = true;
-      state.items = [];
+      render();
+      return;
+    }
+    if (q.length < 3) {
+      state.busy = false;
       render();
       return;
     }
     render();
     var variants = [q];
+    var canonicalQuery = window.__ewQuick ? window.__ewQuick.remoteQuery(q) : "";
+    if (canonicalQuery && norm(canonicalQuery) !== norm(q)) variants.push(canonicalQuery);
     if (looksRu(q)) {
       var uk = ruToUk(q);
       if (norm(uk) !== norm(q)) variants.push(uk);
@@ -371,7 +394,8 @@
     Promise.all(jobs).then(function (parts) {
       if (seq !== state.seq) return;
       var items = rank(merge(parts), q);
-      state.items = items;
+      state.remote = items;
+      state.items = combined(localStreets(q), items);
       state.busy = false;
       state.offline = false;
       state.err = "";
@@ -380,7 +404,7 @@
       if (seq !== state.seq) return;
       if (signal && signal.aborted) return;
       state.busy = false;
-      state.items = [];
+      state.items = localStreets(q);
       state.offline = typeof navigator !== "undefined" && navigator.onLine === false;
       state.err = state.offline ? "" : "err";
       render();
@@ -430,7 +454,7 @@
       var open = b.style.display !== "none";
       var isCoordQ = open && !!parseCoords(q);
       setAttr(b, "data-coord", isCoordQ ? "1" : "0");
-      if (!open || q.length < 3) {
+      if (!open || q.length < 2) {
         setAttr(b, "data-addr-top", "0");
         if (panel && panel.parentNode) panel.parentNode.removeChild(panel);
         panel = null;
@@ -441,16 +465,17 @@
       setAttr(b, "data-addr-top", (isAddrQ && hasAddrItems) ? "1" : "0");
       var lg = lang();
       var html = "";
-      if (state.busy && state.q === q) {
+      if (state.q === q && state.items.length) {
+        html = '<div class="ew-addr700-h">' + T.group[lg] + "</div>";
+        state.items.forEach(function (it, idx) {
+          var localAttrs = it.localOdesa ? ' data-local="1" data-lat="' + it.lat + '" data-lon="' + it.lon + '"' : "";
+          html += '<button type="button" data-i="' + idx + '"' + localAttrs + '><span class="ew-addr700-t"><span>' + esc(it.title) +
+            '</span><span class="ew-addr700-sub">' + esc(it.sub || "") + "</span></span></button>";
+        });
+      } else if (state.busy && state.q === q) {
         html = '<div class="ew-addr700-msg">' + T.busy[lg] + "</div>";
       } else if (state.offline && state.q === q) {
         html = '<div class="ew-addr700-h">' + T.group[lg] + '</div><div class="ew-addr700-msg">' + T.off[lg] + "</div>";
-      } else if (state.q === q && state.items.length) {
-        html = '<div class="ew-addr700-h">' + T.group[lg] + "</div>";
-        state.items.forEach(function (it, idx) {
-          html += '<button type="button" data-i="' + idx + '"><span class="ew-addr700-t"><span>' + esc(it.title) +
-            '</span><span class="ew-addr700-sub">' + esc(it.sub || "") + "</span></span></button>";
-        });
       } else if (state.q === q && !state.busy && looksAddress(q) && !b.querySelector(".qs-res .qs-item") && !b.querySelector(".qs-res .qs-none")) {
         html = '<div class="ew-addr700-h">' + T.group[lg] + '</div><div class="ew-addr700-msg">' +
           (state.err ? T.off[lg] : T.none[lg]) + "</div>";
@@ -759,8 +784,12 @@
     clearTimeout(timer);
     if (q.length < 3) {
       state.seq++;
-      state.items = [];
+      if (abort) try { abort.abort(); } catch (e) {}
+      state.remote = [];
+      state.items = q.length === 2 ? localStreets(q) : [];
       state.busy = false;
+      state.err = "";
+      state.offline = false;
       state.q = q;
       render();
       return;
@@ -769,8 +798,14 @@
       search(q);
       return;
     }
+    state.seq++;
+    if (abort) try { abort.abort(); } catch (e) {}
     state.busy = true;
+    state.err = "";
+    state.offline = false;
     state.q = q;
+    state.remote = [];
+    state.items = localStreets(q);
     render();
     timer = setTimeout(function () { search(q); }, DEBOUNCE);
   }
@@ -794,6 +829,14 @@
     if (inp) bindInput(inp);
     if (box()) render();
   }
+
+  window.addEventListener("ew-streets-ready", function () {
+    var inp = input(), q = inp ? String(inp.value || "").trim() : "";
+    if (q.length >= 2 && state.q === q && !parseCoords(q)) {
+      state.items = combined(localStreets(q), state.remote || []);
+      render();
+    }
+  });
 
   var scanTimer = 0;
   function scheduleScan() {
