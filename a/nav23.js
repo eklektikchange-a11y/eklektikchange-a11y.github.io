@@ -48,17 +48,17 @@
   var T2 = {
     uk: { vOn: 'Голосові підказки увімкнено', vMute: 'Вимкнути голос', vUnmute: 'Увімкнути голос', built: 'Маршрут побудовано', arrived: 'Ви прибули', rerouted: 'Маршрут перебудовано',
       overV: 'Перевищення швидкості. Обмеження {n}', slowDown: 'Знизьте швидкість', slowTo: 'Знизьте швидкість до {n}', limAhead: 'Попереду обмеження {n}', limN: 'Обмеження {n}', slow: 'повільно',
-      k_cam: 'Камера контролю швидкості', k_phantom: 'Можливий фантомний автомобіль', phantomSub: 'Підвищте увагу, не розганяйтеся', offBadge: 'Офлайн · маршрут збережено', offNoNet: 'Немає зв’язку — веду за збереженим маршрутом', k_rail: 'Залізничний переїзд', k_works: 'Дорожні роботи', k_hazard: 'Небезпека на дорозі', k_accident: 'ДТП попереду', k_school: 'Обережно, діти', k_bump: 'Штучна нерівність',
+      k_cam: 'Камера контролю швидкості', k_phantom: 'Фантомний патруль', phantomSub: 'Підвищте увагу, не розганяйтеся', offBadge: 'Офлайн · маршрут збережено', offNoNet: 'Немає зв’язку — веду за збереженим маршрутом', k_rail: 'Залізничний переїзд', k_works: 'Дорожні роботи', k_hazard: 'Небезпека на дорозі', k_accident: 'ДТП попереду', k_school: 'Обережно, діти', k_bump: 'Штучна нерівність',
       k_curveL: 'Небезпечний поворот ліворуч', k_curveR: 'Небезпечний поворот праворуч', k_stop: 'Знак STOP — зупиніться', k_lights: 'Світлофор', k_limit: 'Обмеження швидкості',
       mic: 'Голосовий ввід', micNo: 'Голосовий ввід недоступний у цьому браузері.', micDenied: 'Немає доступу до мікрофона. Дозвольте його в налаштуваннях.', micNone: 'Не почули — спробуйте ще раз.', micFail: 'Не вдалося розпізнати мовлення.' },
     ru: { vOn: 'Голосовые подсказки включены', vMute: 'Выключить голос', vUnmute: 'Включить голос', built: 'Маршрут построен', arrived: 'Вы прибыли', rerouted: 'Маршрут перестроен',
       overV: 'Превышение скорости. Ограничение {n}', slowDown: 'Снизьте скорость', slowTo: 'Снизьте скорость до {n}', limAhead: 'Впереди ограничение {n}', limN: 'Ограничение {n}', slow: 'медленно',
-      k_cam: 'Камера контроля скорости', k_phantom: 'Возможен фантомный автомобиль', phantomSub: 'Повысьте внимание, не разгоняйтесь', offBadge: 'Офлайн · маршрут сохранён', offNoNet: 'Нет связи — продолжаю по сохранённому маршруту', k_rail: 'Железнодорожный переезд', k_works: 'Дорожные работы', k_hazard: 'Опасность на дороге', k_accident: 'ДТП впереди', k_school: 'Осторожно, дети', k_bump: 'Искусственная неровность',
+      k_cam: 'Камера контроля скорости', k_phantom: 'Фантомный патруль', phantomSub: 'Повысьте внимание, не разгоняйтесь', offBadge: 'Офлайн · маршрут сохранён', offNoNet: 'Нет связи — продолжаю по сохранённому маршруту', k_rail: 'Железнодорожный переезд', k_works: 'Дорожные работы', k_hazard: 'Опасность на дороге', k_accident: 'ДТП впереди', k_school: 'Осторожно, дети', k_bump: 'Искусственная неровность',
       k_curveL: 'Опасный поворот налево', k_curveR: 'Опасный поворот направо', k_stop: 'Знак STOP — остановитесь', k_lights: 'Светофор', k_limit: 'Ограничение скорости',
       mic: 'Голосовой ввод', micNo: 'Голосовой ввод недоступен в этом браузере.', micDenied: 'Нет доступа к микрофону. Разрешите его в настройках.', micNone: 'Не расслышали — попробуйте ещё раз.', micFail: 'Не удалось распознать речь.' },
     en: { vOn: 'Voice guidance on', vMute: 'Mute voice', vUnmute: 'Unmute voice', built: 'Route ready', arrived: 'You have arrived', rerouted: 'Route recalculated',
       overV: 'You are speeding. Limit {n}', slowDown: 'Slow down', slowTo: 'Slow down to {n}', limAhead: 'Speed limit {n} ahead', limN: 'Limit {n}', slow: 'slow',
-      k_cam: 'Speed camera', k_phantom: 'Possible phantom patrol car', phantomSub: 'Stay alert, keep speed down', offBadge: 'Offline · route cached', offNoNet: 'No connection — keeping saved route', k_rail: 'Railway crossing', k_works: 'Roadworks', k_hazard: 'Road hazard', k_accident: 'Accident ahead', k_school: 'Caution, children', k_bump: 'Speed bump',
+      k_cam: 'Speed camera', k_phantom: 'Phantom patrol', phantomSub: 'Stay alert, keep speed down', offBadge: 'Offline · route cached', offNoNet: 'No connection — keeping saved route', k_rail: 'Railway crossing', k_works: 'Roadworks', k_hazard: 'Road hazard', k_accident: 'Accident ahead', k_school: 'Caution, children', k_bump: 'Speed bump',
       k_curveL: 'Sharp bend to the left', k_curveR: 'Sharp bend to the right', k_stop: 'STOP sign — stop', k_lights: 'Traffic lights', k_limit: 'Speed limit',
       mic: 'Voice input', micNo: 'Voice input is not available in this browser.', micDenied: 'No microphone access. Allow it in settings.', micNone: 'Didn’t catch that — try again.', micFail: 'Could not recognise speech.' }
   };
@@ -304,10 +304,10 @@
   var _snapCache = { t: -1, p: null };
   function snapToRoute(p) {
     if (!p || !routeOn || !follow.started || !nav || !nav.coords || nav.coords.length < 2) return null;
-    if (_snapCache.t === p.t && _snapCache.gen === ovWin.gen && _snapCache.p) return _snapCache.p;
+    if (_snapCache.t === p.t && _snapCache.gen === ovWin.gen && _snapCache.nav === nav && _snapCache.p) return _snapCache.p;
     var pr = progI ? projRoute(p, Math.max(1, progI - 25), Math.min(nav.coords.length - 1, progI + 500)) : projRoute(p);
     if (pr.d > 45 && progI) pr = projRoute(p);
-    if (pr.d > 35) { _snapCache = { t: p.t, gen: ovWin.gen, p: null }; return null; }
+    if (pr.d > 35) { _snapCache = { t: p.t, nav: nav, gen: ovWin.gen, p: null }; return null; }
     var c = nav.coords, i = Math.max(1, Math.min(c.length - 1, pr.i)), u = pr.u;
     var slon = c[i - 1][0] + (c[i][0] - c[i - 1][0]) * u;
     var slat = c[i - 1][1] + (c[i][1] - c[i - 1][1]) * u;
@@ -316,7 +316,7 @@
     var pAhd = pointAt(Math.min(nav.total, pr.along + 18));
     var brg = hav(pNow, pAhd) >= 3 ? bearing(pNow, pAhd) : segBrg(i);
     var res = { lon: slon, lat: slat, d: pr.d, along: pr.along, i: i, u: u, brg: brg };
-    _snapCache = { t: p.t, gen: ovWin.gen, p: res };
+    _snapCache = { t: p.t, nav: nav, gen: ovWin.gen, p: res };
     return res;
   }
   function navHeading(snapped, fallback) {
@@ -486,11 +486,211 @@
     ui.car = d.querySelector('.ewnav-car');
   }
 
+  /* t1064u: continuous display-only motion between GPS fixes; GPS and routing state stay unchanged. */
+  var glide = {
+    raf: 0, last: 0, init: false, nav: null, fix: null,
+    animAlong: 0, animLat: 0, animLon: 0, targetAlong: 0,
+    snapped: false, fixAt: 0, speedMs: 0,
+    errLat: 0, errLon: 0, hdg: null, frames: 0,
+    camReady: false, camBearing: null, brake: false, brakeFix: null
+  };
+  function glideActive() {
+    return !!(routeOn && follow.started && pos && map && ui.dot);
+  }
+  function pauseGlide() {
+    if (glide.raf) cancelAnimationFrame(glide.raf);
+    glide.raf = 0;
+    glide.last = 0;
+  }
+  function stopGlide() {
+    pauseGlide();
+    glide.init = false;
+    glide.nav = null; glide.fix = null;
+    glide.camReady = false; glide.camBearing = null;
+    glide.hdg = null; glide.brakeFix = null;
+    if (ui.car) ui.car.classList.remove('glide');
+  }
+  function glideShift(p, h, m) {
+    var k = kxy(p.lat), r = (h || 0) * Math.PI / 180;
+    return { lat: p.lat + Math.cos(r) * m / k[1], lon: p.lon + Math.sin(r) * m / k[0] };
+  }
+  function glideTangent(a) {
+    a = Math.max(0, Math.min(nav.total, a));
+    var i = idxAt(a), c = nav.coords;
+    while (i < c.length - 1 && nav.cum[i] <= a + 0.001) i++;
+    while (i > 1 && nav.cum[i] - nav.cum[i - 1] < 0.001) i--;
+    var A = { lon: c[i - 1][0], lat: c[i - 1][1] };
+    var B = { lon: c[i][0], lat: c[i][1] };
+    return { i: i, h: bearing(A, B), len: nav.cum[i] - nav.cum[i - 1] };
+  }
+  function syncGlide() {
+    var g = glide;
+    if (!glideActive()) {
+      if (g.init || g.raf) stopGlide();
+      return false;
+    }
+    var sn = snapToRoute(pos);
+    var snapped = !!sn;
+    if (!g.init) {
+      g.init = true;
+      g.nav = nav; g.fix = null;
+      g.snapped = snapped;
+      g.animAlong = sn ? sn.along : 0;
+      g.targetAlong = g.animAlong;
+      g.animLat = sn ? sn.lat : pos.lat;
+      g.animLon = sn ? sn.lon : pos.lon;
+      g.errLat = 0; g.errLon = 0;
+      g.hdg = sn ? glideTangent(sn.along).h : bestHeading();
+      g.frames = 0;
+    }
+    if (g.fix !== pos || g.nav !== nav || g.snapped !== snapped) {
+      var changedRoute = g.nav !== nav;
+      var wasSnapped = g.snapped;
+      g.nav = nav;
+      g.fix = pos;
+      g.snapped = snapped;
+      var stale = pos.t ? Math.max(0, (Date.now() - pos.t) / 1000) : 0;
+      g.fixAt = performance.now() - stale * 1000;
+      var v = pos.speed != null && isFinite(pos.speed) ? Math.max(0, pos.speed) : Math.max(0, (speedKmh || 0) / 3.6);
+      g.speedMs = v * 3.6 >= 2.5 ? v : 0;
+      if (sn) {
+        g.targetAlong = sn.along;
+        if (changedRoute || !wasSnapped) {
+          var old = { lat: g.animLat, lon: g.animLon };
+          var pr = projRoute(old);
+          var along = sn.along;
+          if (pr.d < 60 && Math.abs(pr.along - sn.along) < 100) along = pr.along;
+          g.animAlong = along;
+          var bp = pointAt(along);
+          g.errLat = old.lat - bp.lat;
+          g.errLon = old.lon - bp.lon;
+        }
+      } else {
+        g.errLat = 0; g.errLon = 0;
+      }
+    }
+    if (ui.car) ui.car.classList.add('glide');
+    if (!document.hidden && !g.raf) {
+      g.last = 0;
+      g.raf = requestAnimationFrame(glideFrame);
+    }
+    return true;
+  }
+  function glideCamera(dt) {
+    var g = glide;
+    if (!g.camReady || !follow.on || follow.paused || !followAllowed()) return;
+    // Let initial framing, resume, resize and any other MapLibre easing finish untouched.
+    if (map.isEasing && map.isEasing()) return;
+    try {
+      var k = 1 - Math.exp(-dt * 4);
+      var b = map.getBearing(), z = map.getZoom(), pitch = map.getPitch();
+      var tb = g.camBearing != null ? g.camBearing : b;
+      if (g.snapped && g.speedMs > 0 && g.hdg != null && isFinite(g.hdg)) tb = g.hdg;
+      var tz = follow.zoom != null ? follow.zoom : z;
+      var db = angDelta(tb, b);
+      var nb = Math.abs(db) < 0.01 ? b : b + db * k;
+      var nz = Math.abs(tz - z) < 0.0005 ? z : z + (tz - z) * k;
+      var np = Math.abs(54 - pitch) < 0.01 ? pitch : pitch + (54 - pitch) * k;
+      var hgt = window.innerHeight || 800;
+      var offset = [0, Math.round(hgt * 0.21)];
+      var cur = map.project([g.animLon, g.animLat]);
+      var cp = map.transform && map.transform.centerPoint;
+      var pad = map.getPadding ? map.getPadding() : { top: 0, bottom: 0, left: 0, right: 0 };
+      var canvas = map.getCanvas();
+      var cx = cp ? cp.x : (pad.left + canvas.clientWidth - pad.right) / 2;
+      var cy = cp ? cp.y : (pad.top + canvas.clientHeight - pad.bottom) / 2;
+      if (Math.abs(cur.x - cx - offset[0]) < 0.01 && Math.abs(cur.y - cy - offset[1]) < 0.01 &&
+          nb === b && nz === z && np === pitch) return;
+      // jumpTo ignores screen offsets; a zero-duration ease preserves the lower-third framing.
+      map.easeTo({
+        center: [g.animLon, g.animLat], bearing: nb, zoom: nz, pitch: np,
+        offset: offset, duration: 0, animate: false, essential: true
+      });
+    } catch (e) {}
+  }
+  function glideFrame(ts) {
+    var g = glide;
+    g.raf = 0;
+    if (!glideActive()) { stopGlide(); return; }
+    if (document.hidden) { g.last = 0; return; }
+    var previousFrame = g.last;
+    syncGlide();
+    var now = performance.now();
+    var dt = previousFrame ? Math.max(0, Math.min(0.1, (ts - previousFrame) / 1000)) : 1 / 60;
+    g.last = ts;
+    var alpha = 1 - Math.exp(-dt * 6);
+    var age = Math.max(0, (now - g.fixAt) / 1000);
+    var v = g.speedMs;
+    var activeDt = Math.max(0, Math.min(dt, 1.3 - Math.max(0, age - dt)));
+    if (g.snapped && nav) {
+      var predicted = Math.min(nav.total, g.targetAlong + v * Math.min(age, 1.3));
+      var cap = Math.min(nav.total, g.targetAlong + v * 1.3);
+      var prev = g.animAlong;
+      var next = prev + v * activeDt;
+      next += (predicted - next) * alpha;
+      // Correct GPS noise by slowing down, never by snapping backwards.
+      next = Math.min(next, Math.max(prev, cap), nav.total);
+      g.animAlong = Math.max(prev, next);
+      var bp = pointAt(g.animAlong);
+      g.errLat *= 1 - alpha;
+      g.errLon *= 1 - alpha;
+      if (Math.abs(g.errLat) + Math.abs(g.errLon) < 1e-9) { g.errLat = 0; g.errLon = 0; }
+      g.animLat = bp.lat + g.errLat;
+      g.animLon = bp.lon + g.errLon;
+    } else {
+      var target = { lat: pos.lat, lon: pos.lon };
+      var h = pos.heading != null && isFinite(pos.heading) ? pos.heading : g.hdg;
+      if (v > 0 && h != null && isFinite(h)) target = glideShift(target, h, v * Math.min(age, 1.3));
+      var moved = { lat: g.animLat, lon: g.animLon };
+      if (v > 0 && h != null && isFinite(h)) moved = glideShift(moved, h, v * activeDt);
+      g.animLat = moved.lat + (target.lat - moved.lat) * alpha;
+      var dl = target.lon - moved.lon;
+      if (dl > 180) dl -= 360; else if (dl < -180) dl += 360;
+      g.animLon = moved.lon + dl * alpha;
+    }
+    var th = g.snapped && nav ? glideTangent(g.animAlong).h : bestHeading();
+    if (th != null && isFinite(th)) {
+      if (g.hdg == null || !isFinite(g.hdg)) g.hdg = th;
+      else if (g.snapped || v > 0) {
+        var dh = angDelta(th, g.hdg);
+        g.hdg = normDeg(g.hdg + dh * (1 - Math.exp(-dt * 12)));
+        if (Math.abs(angDelta(th, g.hdg)) < 0.05) g.hdg = normDeg(th);
+      }
+    }
+    g.frames++;
+    glideCamera(dt);
+    placeDot();
+    if (glideActive() && !document.hidden && !g.raf) g.raf = requestAnimationFrame(glideFrame);
+  }
+  function glideScreenAngle() {
+    var g = glide;
+    var p1 = { lat: g.animLat, lon: g.animLon };
+    var h = g.hdg != null && isFinite(g.hdg) ? g.hdg : 0;
+    var p2 = glideShift(p1, h, 12);
+    if (g.snapped && nav) {
+      var tan = glideTangent(g.animAlong);
+      if (tan.len > 0.001 && Math.abs(angDelta(h, tan.h)) < 0.1) {
+        var c = nav.coords, i = tan.i, f = 12 / tan.len;
+        p2 = { lon: p1.lon + (c[i][0] - c[i - 1][0]) * f, lat: p1.lat + (c[i][1] - c[i - 1][1]) * f };
+      }
+    }
+    var q1 = map.project([p1.lon, p1.lat]), q2 = map.project([p2.lon, p2.lat]);
+    var dx = q2.x - q1.x, dy = q2.y - q1.y;
+    if (Math.abs(dx) + Math.abs(dy) < 1e-8) return h - map.getBearing();
+    return Math.atan2(dx, -dy) * 180 / Math.PI;
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) pauseGlide();
+    else if (glideActive()) placeDot();
+  });
+
   function placeDot() {
+    var gliding = syncGlide();
     if (!map || !pos || !ui.dot) return;
     if (routeOn && !follow.started) { ui.dot.style.display = 'none'; return; }
     var sn = (routeOn && follow.started) ? snapToRoute(pos) : null;
     var dispLon = sn ? sn.lon : pos.lon, dispLat = sn ? sn.lat : pos.lat;
+    if (gliding) { dispLon = glide.animLon; dispLat = glide.animLat; }
     var p;
     try { p = map.project([dispLon, dispLat]); } catch (e) { return; }
     ui.dot.style.display = 'block';
@@ -502,6 +702,11 @@
       var b0 = 0, z0 = 16.4;
       try { b0 = map.getBearing(); z0 = map.getZoom(); } catch (e) {}
       var want = ch - b0, cur = ui.car._rot == null ? want : ui.car._rot;
+      if (gliding) {
+        want = glideScreenAngle();
+        if (glide.hdg != null && isFinite(glide.hdg)) ch = glide.hdg;
+        if (ui.car._rot == null) cur = want;
+      }
       var dlt = ((want - cur) % 360 + 540) % 360 - 180;
       ui.car._rot = cur + dlt;
       ui.car._hdg = ch;
@@ -511,7 +716,16 @@
       var hr = (new Date()).getHours();
       var dark = (hr >= 17 || hr < 7);
       ui.car.classList.toggle('night', dark);
-      var braking = (speedKmh < 2.2) || (ui.car._prevSpd != null && speedKmh < ui.car._prevSpd - 2.2);
+      var braking;
+      if (gliding) {
+        if (glide.brakeFix !== pos) {
+          glide.brake = (speedKmh < 2.2) || (ui.car._prevSpd != null && speedKmh < ui.car._prevSpd - 2.2);
+          glide.brakeFix = pos;
+        }
+        braking = glide.brake;
+      } else {
+        braking = (speedKmh < 2.2) || (ui.car._prevSpd != null && speedKmh < ui.car._prevSpd - 2.2);
+      }
       ui.car._prevSpd = speedKmh;
       ui.car.classList.toggle('brake', braking);
       return;
@@ -659,7 +873,8 @@
       return { lat: K.out.lat, lon: K.out.lon };
     }
 
-    var q = 4; // acceleration variance, (m/s²)²
+    var movingGps = speed * 3.6 >= 3;
+    var q = movingGps ? 36 : 4; // acceleration variance, (m/s²)²; respond faster while moving
     for (var i = 0; i < 2; i++) {
       var x = K.ax[i];
       x.p += x.v * dt;
@@ -674,6 +889,19 @@
       x.a = (1 - k0) * a;
       x.b = (1 - k0) * b;
       x.c = c - k1 * b;
+    }
+    // Fuse the velocity reported with a moving GPS fix to reduce lag after starting or turning.
+    if (movingGps && f.speed != null && f.heading != null && isFinite(f.heading)) {
+      var mv = [f.speed * Math.sin(f.heading * Math.PI / 180), f.speed * Math.cos(f.heading * Math.PI / 180)];
+      for (var vi = 0; vi < 2; vi++) {
+        var axv = K.ax[vi], Rv = 2.25, Sv = axv.c + Rv;
+        var kv = axv.c / Sv, ev = mv[vi] - axv.v;
+        var pb = axv.b, pc = axv.c;
+        // Update velocity only; the position estimate remains determined by GPS coordinates.
+        axv.v += kv * ev;
+        axv.b = pb * (1 - kv);
+        axv.c = Math.max(0.01, pc - kv * pc);
+      }
     }
     var lon = K.lon0 + K.ax[0].p / K.kx;
     if (lon > 180) lon -= 360; else if (lon < -180) lon += 360;
@@ -2989,6 +3217,32 @@
       if (me && me.width && me.left > vw / 2) colL = Math.min(colL, me.left);
       if (colL < vw) maxW = Math.max(180, Math.floor(colL - 8 - left));
     } catch (e) {}
+    if (ui.alert.classList.contains('phantom')) {
+      try {
+        // The frameless speedometer has unused space around its visible digits.
+        var phLeft = vw;
+        [ui.speedo, document.querySelector('.rail'), ui.me].forEach(function (el, idx) {
+          if (!el) return;
+          var rect = el.getBoundingClientRect();
+          if (!rect.width || !rect.height || rect.left <= vw / 2) return;
+          if (idx === 0) {
+            [ui.lim, ui.sn, ui.su].forEach(function (child) {
+              if (!child) return;
+              var cr = child.getBoundingClientRect();
+              if (!cr.width || !cr.height) return;
+              if (child !== ui.lim && child.textContent) {
+                var range = document.createRange();
+                range.selectNodeContents(child);
+                var tr = range.getBoundingClientRect();
+                if (tr.width) cr = tr;
+              }
+              phLeft = Math.min(phLeft, cr.left);
+            });
+          } else phLeft = Math.min(phLeft, rect.left);
+        });
+        if (phLeft < vw) maxW = Math.max(maxW, Math.floor(phLeft - 12 - left));
+      } catch (e) {}
+    }
     ui.alert.style.transform = 'none';
     ui.alert.style.left = left + 'px';
     ui.alert.style.top = top + 'px';
@@ -3004,7 +3258,7 @@
     if (it.kind === 'cam' && (it.v || limitAt(it.along))) sub = fmt(t('limN'), { n: it.v || limitAt(it.along) });
     if (it.kind === 'phantom') sub = t('phantomSub');
     if (tgt && speedKmh > tgt + 3) sub = fmt(t('slowTo'), { n: tgt });
-    ui.alert.className = 'ewnav-alert notr ' + (/phantom|accident|rail|works|hazard|school|curve/.test(it.kind) ? 'danger' : 'warn');
+    ui.alert.className = 'ewnav-alert notr ' + (/phantom|accident|rail|works|hazard|school|curve/.test(it.kind) ? 'danger' : 'warn') + (it.kind === 'phantom' ? ' phantom' : '');
     var src = iconURL(it.kind, it.v, it.dir);
     if (ui.aImg.getAttribute('src') !== src) ui.aImg.setAttribute('src', src);
     ui.aT.textContent = tt;
@@ -3161,6 +3415,7 @@
     var anchor = sn ? { lon: sn.lon, lat: sn.lat } : ((followAllowed() && pos) ? pos : (originPt || (routeCoords && routeCoords[0] ? { lon: routeCoords[0][0], lat: routeCoords[0][1] } : null)));
     if (!anchor) return;
     if (follow.paused && !force) return;
+    if (glideActive() && syncGlide()) anchor = { lon: glide.animLon, lat: glide.animLat };
     var now = Date.now();
     if (!force && now - follow.lastAt < 600) return;
     follow.lastAt = now;
@@ -3183,6 +3438,11 @@
     var b = followBearing(sn);
     if (b != null && (sn || speedKmh > 1.5 || force)) opt.bearing = b;
     follow.progAt = now;
+    if (glide.init && glideActive()) {
+      glide.camReady = true;
+      if (opt.bearing != null) glide.camBearing = opt.bearing;
+      if (!force) return; // the animation loop moves the camera every frame
+    }
     follow.animUntil = now + opt.duration + 150;
     try { map.easeTo(opt); } catch (e) {}
   }
@@ -3236,6 +3496,7 @@
     followCamera(false);
   }
   function followStop() {
+    stopGlide();
     if (ui.detour) ui.detour.style.display = 'none';
     follow.on = false; follow.paused = false; follow.started = false; follow.zoom = null; follow.brg = null;
     clearTimeout(follow.idleTm); follow.idleTm = null;
@@ -4359,6 +4620,7 @@
       'body.ewnav-navon .ewnav-gpswarn{top:calc(158px + env(safe-area-inset-top,0px));bottom:auto}',
       '.ewnav-alert img{flex:none;width:38px;height:38px}',
       '.ewnav-alert .at{font-size:14px;font-weight:650;overflow:hidden;text-overflow:ellipsis}.ewnav-alert .as{font-size:12px;font-weight:600;color:#ffb4a8;margin-top:1px}',
+      '.ewnav-alert.phantom{width:max-content;max-width:calc(100vw - 16px);gap:8px}.ewnav-alert.phantom>div:not(.ad){flex:1 1 auto;min-width:0}.ewnav-alert.phantom .at{white-space:nowrap;overflow:visible;text-overflow:clip;line-height:1.2}.ewnav-alert.phantom .as{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:normal;line-height:1.2}.ewnav-alert.phantom .ad{flex:none;margin-left:0}',
       '.ewnav-alert .ad{margin-left:6px;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}',
       '.ewnav-car{position:absolute;left:-13px;top:-45.2px;width:26px;height:75px;display:none;transform-origin:50% 60.2%;transition:transform .5s linear;will-change:transform}',
       '.ewnav-car svg{display:block}',
@@ -4512,6 +4774,7 @@
       '@keyframes ewhgbot{0%{transform:scale(.18);opacity:.55}76%{transform:scale(1);opacity:1}79%,100%{transform:scale(.18);opacity:.55}}',
       '@keyframes ewhgstr{0%,74%{opacity:.95}77%,100%{opacity:0}}',
       '.ewnav-car{transition:transform .28s linear!important}',
+      '.ewnav-car.glide{transition:none!important}',
       '.ewnav-car .ewc-beam{opacity:.68;transition:opacity .4s ease}',
       '.ewnav-car .ewc-hl{opacity:.82;transition:opacity .4s ease}',
       '.ewnav-car .ewc-bhalo{opacity:.38;transition:opacity .25s ease}',
@@ -5308,6 +5571,7 @@
   }
 
   window.__ewNav = {
+    glideState: function () { return { active: !!glide.raf, init: glide.init, frames: glide.frames, animAlong: glide.animAlong, targetAlong: glide.targetAlong, lat: glide.animLat, lon: glide.animLon, snapped: glide.snapped, speedMs: glide.speedMs, heading: glide.hdg }; },
     gpsState: function () { return { pos: pos ? Object.assign({}, pos) : null, raw: gpsRaw ? Object.assign({}, gpsRaw) : null, velocity: gpsKalman ? { east: gpsKalman.ax[0].v, north: gpsKalman.ax[1].v } : null, rerouteAt: rerouteAt, routing: routing, offCount: offCount, fastOffCount: fastOffCount }; },
     roadState: function (lat, lon) { var p = lat != null ? { lat: lat, lon: lon } : pos; var n = p ? nearWays(p, 30, p.heading) : null; return { ready: odesa.ready, roads: odesa.data ? odesa.data.roads.length : 0, bumps: odesa.data ? odesa.data.nodes.filter(function (x) { return x.k === 'bump'; }).length : 0, limit: n && n.m ? wayLimit(n.m.w, n.m.fwd, n.urban) : null, distance: n && n.m ? n.m.d : null }; },
     spoofState: function () { return { active: spoof.active, hits: spoof.hits }; }, addStop: addStop, removeStop: removeStop, stops: function () { return viaStops.slice(); }, follow: function () { var c = null; try { c = map.project([pos.lon, pos.lat]); } catch (e) {} return { on: follow.on, paused: follow.paused, started: follow.started, zoom: map ? map.getZoom() : null, bearing: map ? map.getBearing() : null, carY: c ? c.y : null, h: window.innerHeight }; },
