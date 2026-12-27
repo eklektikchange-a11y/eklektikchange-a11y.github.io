@@ -441,7 +441,7 @@ var __ewSeas={data:null,p:null,tap:0};
 var __ewSeaIndex=[["black", "Чёрное море", "Чорне море", "Black Sea"], ["azov", "Азовское море", "Азовське море", "Sea of Azov"], ["mediterranean", "Средиземное море", "Середземне море", "Mediterranean Sea"], ["marmara", "Мраморное море", "Мармурове море", "Sea of Marmara"], ["aegean", "Эгейское море", "Егейське море", "Aegean Sea"], ["adriatic", "Адриатическое море", "Адріатичне море", "Adriatic Sea"], ["ionian", "Ионическое море", "Іонічне море", "Ionian Sea"], ["tyrrhenian", "Тирренское море", "Тірренське море", "Tyrrhenian Sea"], ["baltic", "Балтийское море", "Балтійське море", "Baltic Sea"], ["north", "Северное море", "Північне море", "North Sea"], ["norwegian", "Норвежское море", "Норвезьке море", "Norwegian Sea"], ["barents", "Баренцево море", "Баренцове море", "Barents Sea"], ["white", "Белое море", "Біле море", "White Sea"], ["red", "Красное море", "Червоне море", "Red Sea"], ["caspian", "Каспийское море", "Каспійське море", "Caspian Sea"], ["arabian", "Аравийское море", "Аравійське море", "Arabian Sea"], ["caribbean", "Карибское море", "Карибське море", "Caribbean Sea"], ["sargasso", "Саргассово море", "Саргасове море", "Sargasso Sea"], ["south-china", "Южно-Китайское море", "Південнокитайське море", "South China Sea"], ["east-china", "Восточно-Китайское море", "Східнокитайське море", "East China Sea"], ["yellow", "Жёлтое море", "Жовте море", "Yellow Sea"], ["japan", "Японское море", "Японське море", "Sea of Japan"], ["okhotsk", "Охотское море", "Охотське море", "Sea of Okhotsk"], ["bering", "Берингово море", "Берингове море", "Bering Sea"], ["coral", "Коралловое море", "Коралове море", "Coral Sea"], ["tasman", "Тасманово море", "Тасманове море", "Tasman Sea"], ["philippine", "Филиппинское море", "Філіппінське море", "Philippine Sea"], ["andaman", "Андаманское море", "Андаманське море", "Andaman Sea"], ["persian", "Персидский залив", "Перська затока", "Persian Gulf"], ["mexico", "Мексиканский залив", "Мексиканська затока", "Gulf of Mexico"], ["ligurian", "Лигурийское море", "Лігурійське море", "Ligurian Sea"], ["bengal", "Бенгальский залив", "Бенгальська затока", "Bay of Bengal"]];
 function __ewSeaLoad(){
  if(__ewSeas.data)return Promise.resolve(__ewSeas.data);
- if(!__ewSeas.p)__ewSeas.p=fetch("a/seas-data.json?v=t1118u").then(function(r){if(!r.ok)throw Error("seas "+r.status);return r.json();}).then(function(d){__ewSeas.data=d;return d;}).catch(function(e){__ewSeas.p=null;throw e;});
+ if(!__ewSeas.p)__ewSeas.p=fetch("a/seas-data.json?v=t1130u").then(function(r){if(!r.ok)throw Error("seas "+r.status);return r.json();}).then(function(d){__ewSeas.data=d;return d;}).catch(function(e){__ewSeas.p=null;throw e;});
  return __ewSeas.p;
 }
 function __ewSeaSearch(L){
@@ -535,7 +535,12 @@ function __EwSeaCard({id:id}){
   js("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8},children:[
    metric(T("Площадь","Площа","Area"),num(s.area,0)+T(" км²"," км²"," km²"),null,"area"),
    metric(T("Солёность","Солоність","Salinity"),s.salinity.replace(/\./g,L===2?".":",")+" ‰",T("Характерные значения; зависят от района","Характерні значення; залежать від району","Typical values; varies by area"),"salinity"),
-   metric(T("Средняя глубина","Середня глибина","Average depth"),num(s.avgDepth)+meters,s.avgDerived?T("Расчётное значение","Розрахункове значення","Estimated value"):null,"avg"),
+       s.minDepth?j("div",{className:"ew-sea-metric","data-sea-depth":"min",style:{gridColumn:"1 / -1"},children:[
+     j("div",{style:{fontSize:11.5,color:f1,lineHeight:1.3},children:T("Минимальная глубина","Мінімальна глибина","Min depth")}),
+     j("div",{style:{fontSize:17,fontWeight:700,color:E1,marginTop:3},children:s.minDepth.value[L]}),
+     j("div",{style:{fontSize:10.5,color:O,marginTop:2,lineHeight:1.3},children:s.minDepth.note[L]})
+    ]},"min"):null,
+metric(T("Средняя глубина","Середня глибина","Average depth"),num(s.avgDepth)+meters,s.avgDerived?T("Расчётное значение","Розрахункове значення","Estimated value"):null,"avg"),
    metric(T("Максимальная глубина","Максимальна глибина","Maximum depth"),num(s.maxDepth)+meters,s.deepest?s.deepest[L]:null,"max")
   ]}),
   j("div",{style:{marginTop:10},children:j(__EwHistRow,{c:"sea-"+id,metric:"seaLevel",label:levelLabel,sea:s,children:j(a1,{k:levelLabel,v:levelValue,nt:true,trend:trend})},"sea-level-"+id)}),
@@ -1561,10 +1566,10 @@ function F6(e){let a=(e||"").toLowerCase();try{a=a.normalize("NFD").replace(/[\u
   return(0,Q.jsxs)("div",{className:"src-photos notr",style:box,children:[(0,Q.jsx)("div",{style:{fontSize:16,fontWeight:700,color:E1,marginBottom:8},children:T("Фото","Фото","Photos")}),(0,Q.jsx)("div",{style:{fontSize:14,lineHeight:1.55},children:blurb}),st.s===0?(0,Q.jsx)("div",{style:{fontSize:13,marginTop:12,opacity:.8},children:T("Загрузка списка…","Завантаження списку…","Loading the list…")}):st.s===2?(0,Q.jsx)("div",{style:{fontSize:13,marginTop:12},children:T("Список фото сейчас недоступен — проверьте связь.","Список фото зараз недоступний — перевірте зв’язок.","The photo list is unavailable right now — check your connection.")}):(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)("input",{className:"src-ph-q",type:"search",value:st.q,placeholder:T("Поиск по файлу, автору или лицензии","Пошук за файлом, автором або ліцензією","Search by file, author or license"),"aria-label":T("Поиск по фото","Пошук за фото","Search photos"),onChange:e=>set(s=>({...s,q:e.target.value,more:{}})),style:inpStyle}),(0,Q.jsx)("div",{style:{fontSize:12,marginTop:8,opacity:.85},children:(q?T("Найдено: ","Знайдено: ","Found: "):T("Всего: ","Усього: ","Total: "))+rows.length}),q?(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)("ul",{style:{listStyle:"none",margin:"12px 0 0",padding:0},children:rows.slice(0,moreOf("q",40)).map((it,i)=>row(it,(it.f||"")+i))}),rows.length>moreOf("q",40)?(0,Q.jsx)("button",{type:"button",onClick:()=>set(s=>({...s,more:{...s.more,q:moreOf("q",40)+40}})),style:btn,children:T("Показать ещё","Показати ще","Show more")}):null]}):(0,Q.jsx)("div",{style:{marginTop:10},children:groups.map(G=>{let on=!!st.open[G.id],n=moreOf(G.id,24),lab=(CAT[G.id]||T("Другие","Інші","Other"))+" · "+G.g.length;return(0,Q.jsxs)("div",{style:{borderTop:"1px solid "+h1,padding:"4px 0"},children:[(0,Q.jsxs)("button",{type:"button","aria-expanded":on?"true":"false",onClick:()=>set(s=>({...s,open:{...s.open,[G.id]:!s.open[G.id]}})),style:{display:"flex",width:"100%",alignItems:"center",justifyContent:"space-between",gap:10,padding:"9px 0",border:"none",background:"transparent",color:E1,fontFamily:"inherit",fontSize:14,fontWeight:600,cursor:"pointer",textAlign:"left",touchAction:"manipulation"},children:[(0,Q.jsx)("span",{children:lab}),(0,Q.jsx)("span",{style:{color:O,fontWeight:500},children:on?"▴":"▾"})]}),on?(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)("ul",{style:{listStyle:"none",margin:0,padding:0},children:G.g.slice(0,n).map((it,i)=>row(it,(it.f||"")+i))}),G.g.length>n?(0,Q.jsx)("button",{type:"button",onClick:()=>set(s=>({...s,more:{...s.more,[G.id]:n+24}})),style:btn,children:T("Показать ещё","Показати ще","Show more")}):null]}):null]},G.id)})})]})]})}function __OhRow({kind:e}){n4();let L=o1==="en"||o1==="uk"?o1:"ru",[n,s]=(0,y.useState)(null),r=(0,y.useRef)(null),lab=e==="ukr"?["Спутников над страной сейчас","Супутників над країною зараз","Satellites over the country now"]:["Спутников над городом сейчас","Супутників над містом зараз","Satellites over the city now"],t=L==="uk"?lab[1]:L==="en"?lab[2]:lab[0];(0,y.useEffect)(()=>{let unsub,apply=v=>{if(!v||!v.ready)return;let x=e==="ukr"?v.ukr:v.ods;if(x==null)return;s(x)};let boot=()=>{let api=window.__sats23;if(!api||!api.watchOverhead)return!1;unsub=api.watchOverhead(apply);apply(api.overhead());return!0};if(!boot()){if(window.__satsEnsure)window.__satsEnsure(()=>boot());else if(window.__loadSats)window.__loadSats()}return()=>{unsub&&unsub()}},[e]);(0,y.useEffect)(()=>{if(n==null||!r.current)return;let api=window.__sats23;api&&api.paintOdo&&api.paintOdo(r.current,n)},[n]);return n==null?null:(0,Q.jsxs)("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,padding:"9px 0",borderTop:"1px solid "+h1},children:[(0,Q.jsx)("div",{className:"st-k",style:{color:f1,fontSize:13,paddingTop:1},children:t}),(0,Q.jsx)("div",{ref:r,className:"sats23-odo oh-mini","aria-hidden":"true"})]})}
 function __srcExtras(L){let i=L==="uk"?1:L==="en"?2:0,out=[],tm=window.__wxAt?fs(new Date(window.__wxAt),!1):"";out.push(tm?["Погода: Open-Meteo, обновлено "+tm,"Погода: Open-Meteo, оновлено "+tm,"Weather: Open-Meteo, updated "+tm][i]:["Погода: Open-Meteo","Погода: Open-Meteo","Weather: Open-Meteo"][i]);out.push(["Союзы и организации: членство на ноябрь 2026 г.","Союзи й організації: членство на листопад 2026 р.","Alliances and organizations: membership as of November 2026"][i]);out.push(["Законы меняются; данные на ноябрь 2026 г.","Закони змінюються; дані на листопад 2026 р.","Laws change; figures as of November 2026"][i]);out.push(["Испания: внеочередные парламентские выборы назначены на 29 ноября 2026 г.","Іспанія: позачергові парламентські вибори призначено на 29 листопада 2026 р.","Spain: a snap parliamentary election is scheduled for 29 November 2026"][i]);out.push(["Трансляция: NASA","Трансляція: NASA","Broadcast: NASA"][i]);out.push(["Экипаж МКС: состав текущей экспедиции — NASA и Роскосмос; оперативные данные — People in Space API (C. Quaid), сверка с таблицей текущего экипажа МКС в Википедии; фото — официальные портреты агентств (Wikimedia Commons). Дни на орбите считаются с момента старта текущей миссии (поле launched того же API); прибытие на МКС — день стыковки по сообщениям NASA (для текущих экипажей совпадает с календарным днём старта). Предыдущий лётный стаж — days_in_space того же API. Возраст считается по проверенной дате рождения (официальные биографии ЦПК / Роскосмоса и CSA; Wikidata — для астронавтов NASA, в чьих официальных справках указано только место рождения) и не показывается без такой даты. Назначение и задачи станции — NASA (Why Do Research on the ISS; партнёры программы). Стыкованные корабли — таблица visiting vehicles английской Википедии на 1 декабря 2026 г., сверка 5 декабря 2026 г. Список обновляется при открытии карточки МКС; если сети нет — снимок на 30 ноября 2026 г.","Екіпаж МКС: склад поточної експедиції — NASA і Роскосмос; оперативні дані — People in Space API (C. Quaid), звірка з таблицею поточного екіпажу МКС у Вікіпедії; фото — офіційні портрети агентств (Wikimedia Commons). Дні на орбіті рахуються від старту поточної місії (поле launched того самого API); прибуття на МКС — день стикування за повідомленнями NASA (для поточних екіпажів збігається з календарним днем старту). Попередній льотний стаж — days_in_space того самого API. Вік рахується за перевіреною датою народження (офіційні біографії ЦПК / Роскосмосу та CSA; Wikidata — для астронавтів NASA, в офіційних довідках яких зазначено лише місце народження) і не показується без такої дати. Призначення і завдання станції — NASA (Why Do Research on the ISS; партнери програми). Пристиковані кораблі — таблиця visiting vehicles англійської Вікіпедії на 1 грудня 2026 р., звірка 5 грудня 2026 р. Список оновлюється при відкритті картки МКС; якщо мережі немає — знімок на 30 листопада 2026 р.","ISS crew: current expedition roster from NASA and Roscosmos; live data from the People in Space API (C. Quaid), checked against Wikipedia’s current ISS crew table; photos are official agency portraits (Wikimedia Commons). Days in orbit are counted from the current mission’s launch (the API launched field); arrival at the ISS is the docking calendar day from NASA (for the current crews, the same calendar day as launch). Prior flight time is the API days_in_space figure. Age is computed from a verified birth date (official GCTC / Roscosmos and CSA biographies; Wikidata for NASA astronauts whose official bios give only a place of birth) and is hidden without one. Station purpose and goals: NASA (Why Do Research on the ISS; program partners). Docked spacecraft: the English Wikipedia visiting-vehicles table as of 1 December 2026, checked on 5 December 2026. The list refreshes when the ISS card is opened; if the network is unavailable, a 30 November 2026 snapshot is shown."][i]);out.push(["Спутники над страной / городом: тот же набор, что в счётчике «Все» (каталог CelesTrak GP, модель SGP4). Над страной — подспутниковая точка внутри контура Украины; над городом — спутники выше 10° над горизонтом Одессы.","Супутники над країною / містом: той самий набір, що в лічильнику «Усі» (каталог CelesTrak GP, модель SGP4). Над країною — субсупутникова точка всередині контуру України; над містом — супутники вище 10° над горизонтом Одеси.","Satellites over the country / city: the same set as in the All counter (CelesTrak GP catalog, SGP4). Over the country — the sub-satellite point lies inside Ukraine’s outline; over the city — satellites more than 10° above the horizon from Odesa."][i]);out.push(["Земля: возраст USGS 4,54±0,05 млрд лет; население — прогноз ООН WPP 2024 (средний, 1 июля 2026); продолжительность жизни — ООН; мобильная связь — ITU, 2025; автомобили — оценка по данным МЭА, конец 2024; рекорды Вальдивия / Литуйя / Тамбора; крупные бедствия; тропические циклоны — NHC и JTWC, почасовое обновление; дивовижні місця — фото и описания, кредиты в «i».","Земля: вік USGS 4,54±0,05 млрд років; населення — прогноз ООН WPP 2024 (середній, 1 липня 2026); тривалість життя — ООН; мобільний зв’язок — ITU, 2025; автомобілі — оцінка за даними МЕА, кінець 2024; рекорди Вальдівія / Літуйя / Тамбора; великі лиха; тропічні циклони — NHC і JTWC, погодинне оновлення; дивовижні місця — фото й описи, кредити в «i».","Earth: age USGS 4.54±0.05 billion years; population UN WPP 2024 medium variant, 1 July 2026; life expectancy UN; mobile subscriptions ITU 2025; passenger cars IEA-derived estimate, end-2024; records Valdivia / Lituya / Tambora; major disasters; tropical cyclones NHC and JTWC, hourly update; remarkable places — photos and descriptions, credits in Info."][i]);{let _tr=window.__ewTrf,_sh=_tr&&_tr.ships&&_tr.ships.n>0,_sat=((window.__satsCount|0)>0||window.__ewSatsNow&&window.__ewSatsNow.n>0),_satD=__ewSatsDay((window.__ewSatsNow&&window.__ewSatsNow.at)||window.__satsTime||"",L);out.push(["Земля, счётчики: самолёты в небе — Flightradar24 (общедоступная карта, только находящиеся в воздухе), обновление каждые 30 мин; при недоступности — OpenSky Network."+(_sh?" Суда в море — AIS-приёмники aisstream.io, уникальные суда за окно наблюдения, обновление каждые 30 мин.":"")+(_sat?" Спутников на орбите — каталог CelesTrak GP (группа active, https://celestrak.org): объекты на орбите с актуальными TLE"+(_satD?", снимок на "+_satD:"")+".":""),"Земля, лічильники: літаки в небі — Flightradar24 (загальнодоступна мапа, лише ті, що в повітрі), оновлення кожні 30 хв; якщо недоступно — OpenSky Network."+(_sh?" Судна в морі — AIS-приймачі aisstream.io, унікальні судна за вікно спостереження, оновлення кожні 30 хв.":"")+(_sat?" Супутників на орбіті — каталог CelesTrak GP (група active, https://celestrak.org): об’єкти на орбіті з актуальними TLE"+(_satD?", знімок на "+_satD:"")+".":""),"Earth counters: aircraft in the sky — Flightradar24 public map, airborne only, refreshed every 30 min; fallback OpenSky Network."+(_sh?" Ships at sea — aisstream.io AIS receivers, unique vessels within the listening window, refreshed every 30 min.":"")+(_sat?" Satellites in orbit — CelesTrak GP catalog (GROUP=active, https://celestrak.org): on-orbit objects with current TLEs"+(_satD?", snapshot "+_satD:"")+".":"")][i])}out.push(["Страны: позиция, войны и визы для граждан Украины — по состоянию на 29 ноября 2026 г.","Країни: позиція, війни й візи для громадян України — станом на 29 листопада 2026 р.","Countries: stance, conflicts and visas for Ukrainian citizens as of 29 November 2026"][i]);return out}
 function __selA3(sel){if(!sel||!sel.kind)return null;if(sel.kind==="country")return sel.id;if(sel.kind==="city"){let c=null;try{if(typeof q2!=="undefined")c=q2.find(function(x){return x.id===sel.id})}catch(e){}return c&&c.cc||null}if(sel.kind==="wcity"){let n=K1&&K1[sel.id];return n&&n.cc||null}return null}function __indSrcLines(a3,L){if(!a3)return[];let i=L==="uk"?1:L==="en"?2:0,word=["источник","джерело","source"][i],labs={pop:["Население","Населення","Population"],men:["Мужчины","Чоловіки","Men"],women:["Женщины","Жінки","Women"],life:["Продолжительность жизни","Тривалість життя","Life expectancy"],lifeM:["Продолжительность жизни — мужчины","Тривалість життя — чоловіки","Life expectancy — men"],lifeF:["Продолжительность жизни — женщины","Тривалість життя — жінки","Life expectancy — women"],gdpT:["ВВП (номинальный)","ВВП (номінальний)","GDP (nominal)"],gdp:["ВВП на душу","ВВП на душу","GDP per capita"],tour:["Посещаемость (туризм)","Відвідуваність (туризм)","Tourist arrivals"],cars:["Автомобили","Автомобілі","Motor vehicles"],mob:["Мобильные телефоны","Мобільні телефони","Mobile phones"],pc:["Компьютеры","Комп’ютери","Computers"],crime:["Уровень преступности","Рівень злочинності","Crime level"]},wb=["Всемирный банк","Всесвітній банк","World Bank"][i],wpp=["Всемирный банк (оценка ООН World Population Prospects)","Всесвітній банк (оцінка ООН World Population Prospects)","World Bank (UN World Population Prospects estimate)"][i],ituM=["МСЭ / Всемирный банк (IT.CEL.SETS)","МСЕ / Всесвітній банк (IT.CEL.SETS)","ITU / World Bank (IT.CEL.SETS)"][i],ituC=["МСЭ (ITU): люди или домохозяйства с компьютером","МСЕ (ITU): люди або домогосподарства з комп’ютером","ITU: people or households with a computer"][i],carD=["Wikipedia «List of countries by motor vehicles per capita» (OICA, Eurostat, национальная статистика)","Wikipedia «List of countries by motor vehicles per capita» (OICA, Eurostat, національна статистика)","Wikipedia “List of countries by motor vehicles per capita” (OICA, Eurostat, national statistics)"][i],ctry={a3:a3},out=[];function line(key,year,src,loc){if(year==null&&!src)return;let s=src?(loc?src:__tr1(src)):"";let t=labs[key][i]+" — ";if(year!=null&&year!=="")t+=year;if(s){if(year!=null&&year!=="")t+=", ";t+=word+": "+s}out.push(t)}let n=Js(ctry,"pop");line("pop",n[0],n[1]||wb,!n[1]);n=Js(ctry,"gdp");let g=R9[a3];if(g){line("men",g[2],g[3]||wpp,!g[3]);line("women",g[2],g[3]||wpp,!g[3])}n=Js(ctry,"life");line("life",n[0],n[1]||wb,!n[1]);let lf=__LF[a3];if(lf){line("lifeM",lf[1],n[1]||wb,!n[1]);line("lifeF",lf[3],n[1]||wb,!n[1])}let E=g4[a3]||{};if(E.gdpT)line("gdpT",E.gdpT[1],(Js(ctry,"gdp")[1])||wb,!Js(ctry,"gdp")[1]);line("gdp",Js(ctry,"gdp")[0],Js(ctry,"gdp")[1]||wb,!Js(ctry,"gdp")[1]);let __tour=__ewHist.data&&__ewHist.data.tour&&__ewHist.data.tour[a3];if(__tour)line("tour",__tour[1],__ewHist.data.s[__tour[2]].n[i],!0);let d=s6[a3];if(d)line("cars",d[2],d[3]||carD,!d[3]);let m=G4[a3];if(m)line("mob",m[1]!=null?m[1]:m[3],ituM,!0);let p=__PC[a3];if(p){let y=p[0]!=null&&p[1]>=2010?p[1]:p[3];line("pc",y,ituC,!0)}let cr=__ewCrimeRec(a3),pack=window.__ewCache&&window.__ewCache.crime;if(cr&&cr.y!=null){let src=pack&&pack.source_short&&(pack.source_short[L]||pack.source_short.ru)||"";line("crime",cr.y,src,!0);let note=pack&&pack.thresholds&&pack.thresholds.note&&(pack.thresholds.note[L]||pack.thresholds.note.ru);if(note)out.push(note)}if(a3==="UKR")out.push.apply(out,__ewUkrWaterSrc(L));return out}
-var __ewCardSources=[{"id":"countries","title":["Страны и графики","Країни та графіки","Countries and charts"],"rows":[[["История, административное деление и города","Історія, адміністративний поділ і міста","History, administrative divisions and cities"],[["Wikipedia","https://en.wikipedia.org/"],["Wikidata","https://www.wikidata.org/"],["CIA World Factbook","https://www.cia.gov/the-world-factbook/"]]],[["Население, продолжительность жизни и статистика","Населення, тривалість життя та статистика","Population, life expectancy and statistics"],[["World Bank","https://data.worldbank.org/"]]],[["Туризм","Туризм","Tourism"],[["UN Tourism / Our World in Data","https://ourworldindata.org/grapher/international-tourist-trips"],["World Bank","https://data.worldbank.org/indicator/ST.INT.ARVL"]]],[["Автомобили","Автомобілі","Vehicles"],[["Eurostat","https://ec.europa.eu/eurostat/web/transport/database"],["OECD / ITF","https://data-explorer.oecd.org/"],["US FHWA","https://data.transportation.gov/Roadways-and-Bridges/Motor-Vehicle-Registrations-1900-2025-MV-1-/4dra-vxq7"],["World Bank / IRF","https://data.worldbank.org/indicator/IS.VEH.PCAR.P3"]]],[["Использование компьютеров","Використання комп’ютерів","Computer use"],[["ITU","https://www.itu.int/en/ITU-D/Statistics/Pages/stat/default.aspx"]]],[["Языковые фразы","Мовні фрази","Language phrases"],[["Omniglot","https://omniglot.com/"],["Wiktionary","https://www.wiktionary.org/"]]],[["Фотографии стран, флаги, гербы и достопримечательности","Фотографії країн, прапори, герби та пам’ятки","Country photos, flags, coats of arms and landmarks"],[["Wikimedia Commons","https://commons.wikimedia.org/"],["Flickr","https://www.flickr.com/"]]]],"note":["Некоторые показатели автомобилей рассчитаны с использованием данных Всемирного банка о населении. Авторы и лицензии фотографий стран перечислены ниже в разделе «Фото».","Деякі показники автомобілів розраховано з використанням даних Світового банку про населення. Автори й ліцензії фотографій країн наведені нижче в розділі «Фото».","Some vehicle figures are calculated using World Bank population data. Authors and licenses for country photos are listed in the Photos section below."]},{"id":"seas","title":["Моря и заливы","Моря та затоки","Seas and gulfs"],"rows":[[["Общие сведения","Загальні відомості","General information"],[["Wikipedia","https://en.wikipedia.org/"],["Britannica — Arabian Sea","https://www.britannica.com/place/Arabian-Sea"]]],[["Уровень моря","Рівень моря","Sea level"],[["NOAA STAR","https://www.star.nesdis.noaa.gov/socd/lsa/SeaLevelRise/"],["Copernicus Marine","https://data.marine.copernicus.eu/product/SEALEVEL_GLO_PHY_L4_MY_008_047/description"],["NASA Global Water Monitor — Caspian Sea","https://earth.gsfc.nasa.gov/gwm/lake/270"]]],[["Загрязнение","Забруднення","Pollution"],[["Halpern et al. (2013) · Knowledge Network for Biocomplexity","https://doi.org/10.5063/F1DR2SDD"]]],[["Морские границы","Морські кордони","Maritime boundaries"],[["Marine Regions — Flanders Marine Institute (VLIZ)","https://www.marineregions.org/"]]],[["Границы морей и глубины","Межі морів і глибини","Sea outlines and depths"],[["Natural Earth","https://www.naturalearthdata.com/"],["Copernicus Marine","https://data.marine.copernicus.eu/product/GLOBAL_MULTIYEAR_PHY_001_030/description"]]],[["Солёность отдельных морей","Солоність окремих морів","Salinity of selected seas"],[["Tyrrhenian Sea — MDPI (2021)",""],["Persian Gulf — Frontiers (2020)",""],["Wikipedia (UK) — Gulf of Mexico","https://uk.wikipedia.org/wiki/Мексиканська_затока"],["Wikipedia (UK) — Bay of Bengal","https://uk.wikipedia.org/wiki/Бенгальська_затока"]]]],"note":["Значения площади, глубин и солёности зависят от принятых границ и источника.","Значення площі, глибин і солоності залежать від прийнятих меж і джерела.","Area, depth and salinity values depend on the boundaries and source used."]},{"id":"lighthouses","title":["Маяки и границы населённых пунктов","Маяки та межі населених пунктів","Lighthouses and settlement boundaries"],"rows":[[["Маяки","Маяки","Lighthouses"],[["Lighthouse Directory","https://www.ibiblio.org/lighthouse/"],["OpenStreetMap","https://www.openstreetmap.org/copyright"],["Wikipedia","https://uk.wikipedia.org/"],["Wikidata","https://www.wikidata.org/"]]],[["Границы населённых пунктов","Межі населених пунктів","Settlement boundaries"],[["OpenStreetMap (ODbL)","https://www.openstreetmap.org/copyright"],["OpenMapTiles","https://openmaptiles.org/"],["OpenFreeMap","https://openfreemap.org/"]]]]}];
+var __ewCardSources=[{"id":"countries","title":["Страны и графики","Країни та графіки","Countries and charts"],"rows":[[["История, административное деление и города","Історія, адміністративний поділ і міста","History, administrative divisions and cities"],[["Wikipedia","https://en.wikipedia.org/"],["Wikidata","https://www.wikidata.org/"],["CIA World Factbook","https://www.cia.gov/the-world-factbook/"]]],[["Население, продолжительность жизни и статистика","Населення, тривалість життя та статистика","Population, life expectancy and statistics"],[["World Bank","https://data.worldbank.org/"]]],[["Туризм","Туризм","Tourism"],[["UN Tourism / Our World in Data","https://ourworldindata.org/grapher/international-tourist-trips"],["World Bank","https://data.worldbank.org/indicator/ST.INT.ARVL"]]],[["Автомобили","Автомобілі","Vehicles"],[["Eurostat","https://ec.europa.eu/eurostat/web/transport/database"],["OECD / ITF","https://data-explorer.oecd.org/"],["US FHWA","https://data.transportation.gov/Roadways-and-Bridges/Motor-Vehicle-Registrations-1900-2025-MV-1-/4dra-vxq7"],["World Bank / IRF","https://data.worldbank.org/indicator/IS.VEH.PCAR.P3"]]],[["Использование компьютеров","Використання комп’ютерів","Computer use"],[["ITU","https://www.itu.int/en/ITU-D/Statistics/Pages/stat/default.aspx"]]],[["Языковые фразы","Мовні фрази","Language phrases"],[["Omniglot","https://omniglot.com/"],["Wiktionary","https://www.wiktionary.org/"]]],[["Фотографии стран, флаги, гербы и достопримечательности","Фотографії країн, прапори, герби та пам’ятки","Country photos, flags, coats of arms and landmarks"],[["Wikimedia Commons","https://commons.wikimedia.org/"],["Flickr","https://www.flickr.com/"]]]],"note":["Некоторые показатели автомобилей рассчитаны с использованием данных Всемирного банка о населении. Авторы и лицензии фотографий стран перечислены ниже в разделе «Фото».","Деякі показники автомобілів розраховано з використанням даних Світового банку про населення. Автори й ліцензії фотографій країн наведені нижче в розділі «Фото».","Some vehicle figures are calculated using World Bank population data. Authors and licenses for country photos are listed in the Photos section below."]},{"id":"seas","title":["Моря и заливы","Моря та затоки","Seas and gulfs"],"rows":[[["Общие сведения","Загальні відомості","General information"],[["Wikipedia","https://en.wikipedia.org/"],["Britannica — Arabian Sea","https://www.britannica.com/place/Arabian-Sea"]]],[["Уровень моря","Рівень моря","Sea level"],[["NOAA STAR","https://www.star.nesdis.noaa.gov/socd/lsa/SeaLevelRise/"],["Copernicus Marine","https://data.marine.copernicus.eu/product/SEALEVEL_GLO_PHY_L4_MY_008_047/description"],["NASA Global Water Monitor — Caspian Sea","https://earth.gsfc.nasa.gov/gwm/lake/270"]]],[["Загрязнение","Забруднення","Pollution"],[["Halpern et al. (2013) · Knowledge Network for Biocomplexity","https://doi.org/10.5063/F1DR2SDD"]]],[["Морские границы","Морські кордони","Maritime boundaries"],[["Marine Regions — Flanders Marine Institute (VLIZ)","https://www.marineregions.org/"],["OpenStreetMap","https://www.openstreetmap.org/copyright"]]],[["Границы морей и глубины","Межі морів і глибини","Sea outlines and depths"],[["Natural Earth","https://www.naturalearthdata.com/"],["Copernicus Marine","https://data.marine.copernicus.eu/product/GLOBAL_MULTIYEAR_PHY_001_030/description"]]],[["Солёность отдельных морей","Солоність окремих морів","Salinity of selected seas"],[["Tyrrhenian Sea — MDPI (2021)",""],["Persian Gulf — Frontiers (2020)",""],["Wikipedia (UK) — Gulf of Mexico","https://uk.wikipedia.org/wiki/Мексиканська_затока"],["Wikipedia (UK) — Bay of Bengal","https://uk.wikipedia.org/wiki/Бенгальська_затока"]]]],"note":["Значения площади, глубин и солёности зависят от принятых границ и источника.","Значення площі, глибин і солоності залежать від прийнятих меж і джерела.","Area, depth and salinity values depend on the boundaries and source used."]},{"id":"lighthouses","title":["Маяки и границы населённых пунктов","Маяки та межі населених пунктів","Lighthouses and settlement boundaries"],"rows":[[["Маяки","Маяки","Lighthouses"],[["Lighthouse Directory","https://www.ibiblio.org/lighthouse/"],["OpenStreetMap","https://www.openstreetmap.org/copyright"],["Wikipedia","https://uk.wikipedia.org/"],["Wikidata","https://www.wikidata.org/"]]],[["Границы населённых пунктов","Межі населених пунктів","Settlement boundaries"],[["OpenStreetMap (ODbL)","https://www.openstreetmap.org/copyright"],["OpenMapTiles","https://openmaptiles.org/"],["OpenFreeMap","https://openfreemap.org/"]]]]}];
 function __EwCardCredits({lg:lg}){
  let L=lg==="en"?2:lg==="uk"?1:0,T=function(a,b,c){return [a,b,c][L];};
- let d=__ewUseJson("a/card-credits.json?v=t1127u","card-credits");
+ let d=__ewUseJson("a/card-credits.json?v=t1130u","card-credits");
  let j=Q.jsx,js=Q.jsxs;
  let link=function(name,url){return url?j("a",{href:url,target:"_blank",rel:"noopener noreferrer",style:{color:"#9fd8ff",textDecoration:"underline"},children:name}):j("span",{children:name});};
  let join=function(items){let out=[];items.forEach(function(x,i){if(i)out.push(" · ");out.push(j("span",{children:x},i));});return out;};
@@ -1601,7 +1606,7 @@ function __EwCardCredits({lg:lg}){
  ]});
 }
 
-function __SrcView({text:e,onClose:a,a3:X,raion:RW,ods:OW,oblast:OB}){n4();let L=o1==="en"||o1==="uk"?o1:"ru",t={ru:"Источники",uk:"Джерела",en:"Sources"}[L],p=L!=="ru"&&window.__TR&&window.__TR[e],b=p?p[L==="en"?0:1]:e,c=zQ[L]||zQ.ru;(0,y.useEffect)(()=>{let k=u=>{u.key==="Escape"&&a()};return window.addEventListener("keydown",k),()=>window.removeEventListener("keydown",k)},[a]);return(0,pi.createPortal)((0,Q.jsxs)("div",{className:"src-view",onClick:u=>u.stopPropagation(),style:{position:"fixed",left:0,right:0,top:0,bottom:0,height:"100%",zIndex:70,background:"#050a18",color:E1,fontFamily:Di,WebkitTextSizeAdjust:"100%",display:"flex",flexDirection:"column",boxSizing:"border-box"},children:[(0,Q.jsx)("div",{className:"src-head",style:{flex:"0 0 auto",position:"sticky",top:0,background:"#050a18",padding:"calc(10px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) 10px calc(14px + env(safe-area-inset-left, 0px))",boxShadow:"0 8px 18px rgba(0,0,0,0.55)",borderBottom:"1px solid "+h1,zIndex:2},children:(0,Q.jsxs)("div",{style:{maxWidth:720,margin:"0 auto",display:"flex",alignItems:"center",gap:10},children:[(0,Q.jsxs)("button",{className:"src-back",onClick:a,"aria-label":"Назад",style:{flex:"0 0 auto",display:"flex",alignItems:"center",gap:6,height:40,padding:"0 14px 0 10px",borderRadius:20,cursor:"pointer",color:E1,fontFamily:"inherit",fontSize:15,fontWeight:600,touchAction:"manipulation",...D3},children:[(0,Q.jsx)("span",{style:{fontSize:18,lineHeight:1},children:"←"}),"Назад"]}),(0,Q.jsx)("div",{className:"notr",style:{flex:"1 1 auto",minWidth:0,textAlign:"right",fontSize:17,fontWeight:700},children:t})]})}),(0,Q.jsxs)("div",{className:"src-body",style:{flex:"1 1 auto",minHeight:0,overflowY:"auto",WebkitOverflowScrolling:"touch",overscrollBehavior:"contain",padding:"16px calc(16px + env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px))"},children:[(0,Q.jsx)(__EwCardCredits,{lg:L}),(0,Q.jsx)("div",{className:"notr",style:{maxWidth:720,margin:"0 auto",color:O,fontSize:14,lineHeight:1.55},children:b}),c?(0,Q.jsx)("div",{className:"notr",style:{maxWidth:720,margin:"18px auto 0",color:O,fontSize:14,lineHeight:1.55},children:c}):null,__srcExtras(L).map((t,i)=>(0,Q.jsx)("div",{className:"notr",style:{maxWidth:720,margin:"18px auto 0",color:O,fontSize:14,lineHeight:1.55},children:t},"sx"+i)),(X?function(){let H=["Показатели страны","Показники країни","Country indicators"][L==="uk"?1:L==="en"?2:0],ls=__indSrcLines(X,L);return ls.length?(0,Q.jsxs)("div",{className:"notr",style:{maxWidth:720,margin:"18px auto 0"},children:[(0,Q.jsx)("div",{style:{fontSize:16,fontWeight:700,color:E1,marginBottom:8},children:H}),ls.map(function(t,i){return(0,Q.jsx)("div",{style:{color:O,fontSize:14,lineHeight:1.55,marginTop:i?8:0},children:t},"iy"+i)})]}):null}():null),(function(){let S=window.__ewCycSrc;if(!S||!S.lines||!S.lines.length)return null;return(0,Q.jsxs)("div",{className:"notr",style:{maxWidth:720,margin:"18px auto 0"},children:[(0,Q.jsx)("div",{style:{fontSize:16,fontWeight:700,color:E1,marginBottom:8},children:S.title||{uk:"Тропічні циклони",ru:"Тропические циклоны",en:"Tropical cyclones"}[L]}),S.lines.map(function(t,i){return(0,Q.jsx)("div",{style:{color:O,fontSize:14,lineHeight:1.55,marginTop:i?8:0,overflowWrap:"anywhere"},children:typeof t==="string"&&/^https?:\/\//.test(t)?(0,Q.jsx)("a",{href:t,target:"_blank",rel:"noopener",style:{color:"#9fd8ff"},children:t}):t},"cy"+i)})]})}()),(function(){let p=X&&N6(X);if(!p||!p.link)return null;let i=L==="uk"?1:L==="en"?2:0;return(0,Q.jsxs)("div",{className:"notr",style:{maxWidth:720,margin:"18px auto 0",color:O,fontSize:14,lineHeight:1.55},children:[(["Действующие серии на ноябрь 2026 г. ","Серії в обігу на листопад 2026 р. ","Series in circulation as of November 2026. "])[i],(0,Q.jsx)("a",{href:p.link,target:"_blank",rel:"noopener",style:{color:"#9fd8ff"},children:(["Официальная страница ↗","Офіційна сторінка ↗","Official page ↗"])[i]})]})}()),(function(){if(!OB)return null;let H={uk:"Одеська область",ru:"Одесская область",en:"Odesa Oblast"}[L],ls=__ewOdOblSrcLines(L);return(0,Q.jsxs)("div",{className:"notr",style:{maxWidth:720,margin:"18px auto 0"},children:[(0,Q.jsx)("div",{style:{fontSize:16,fontWeight:700,color:E1,marginBottom:8},children:H}),ls.map(function(t,i){return(0,Q.jsx)("div",{style:{color:O,fontSize:14,lineHeight:1.55,marginTop:i?8:0},children:t},"odobl"+i)})]})}()),(function(){if(!RW||!__EW_OD_RAIONS[RW])return null;let H=[{uk:"Райони Одеської області",ru:"Районы Одесской области",en:"Raions of Odesa Oblast"}[L]];let ls=__ewOdSrcLines(L);return(0,Q.jsxs)("div",{className:"notr",style:{maxWidth:720,margin:"18px auto 0"},children:[(0,Q.jsx)("div",{style:{fontSize:16,fontWeight:700,color:E1,marginBottom:8},children:H}),ls.map(function(t,i){return(0,Q.jsx)("div",{style:{color:O,fontSize:14,lineHeight:1.55,marginTop:i?8:0},children:t},"odr"+i)})]})}()),(function(){if(!OW)return null;let H={uk:"Одеса: про місто",ru:"Одесса: о городе",en:"Odesa: about the city"}[L],ls=__ewOdsSrcLines(L);return(0,Q.jsxs)("div",{className:"notr",style:{maxWidth:720,margin:"18px auto 0"},children:[(0,Q.jsx)("div",{style:{fontSize:16,fontWeight:700,color:E1,marginBottom:8},children:H}),ls.map(function(t,i){return(0,Q.jsx)("div",{style:{color:O,fontSize:14,lineHeight:1.55,marginTop:i?8:0},children:t},"ods"+i)})]})}()),(function(){if(!OW&&!(RW&&__EW_OD_RAIONS[RW]))return null;let H={uk:"Одеська область: мережі та сервіси",ru:"Одесская область: сети и сервисы",en:"Odesa Oblast: networks & services"}[L],ls=__ewPoiSrcLines(L);return(0,Q.jsxs)("div",{className:"notr",style:{maxWidth:720,margin:"18px auto 0"},children:[(0,Q.jsx)("div",{style:{fontSize:16,fontWeight:700,color:E1,marginBottom:8},children:H}),ls.map(function(t,i){return(0,Q.jsx)("div",{style:{color:O,fontSize:14,lineHeight:1.55,marginTop:i?8:0},children:t},"poi"+i)})]})}()),(function(){if(!OW)return null;let ls=__EW_CAT_SRC.map(function(o){return o[L]});return(0,Q.jsxs)("div",{className:"notr",style:{maxWidth:720,margin:"18px auto 0"},children:[(0,Q.jsx)("div",{style:{fontSize:16,fontWeight:700,color:E1,marginBottom:8},children:__EW_CAT.srcH[L]}),ls.map(function(t,i){return(0,Q.jsx)("div",{style:{color:O,fontSize:14,lineHeight:1.55,marginTop:i?8:0},children:t},"cat"+i)})]})}()),(0,Q.jsx)(__PhCred,{lg:L})]})]}),document.body)}function Ui(){let e=id();Di=e.font.family;let[a,n]=(0,y.useState)("pop"),[i,t]=(0,y.useState)("sat"),[o,r]=(0,y.useState)({kind:"city",id:"ods"}),[l,s]=(0,y.useState)(""),[A,p]=(0,y.useState)(null),d=(0,y.useRef)(null),[h]=(0,y.useState)(!0),[g,E]=(0,y.useState)(!0),M=(0,y.useRef)(!0);M.current=g;let[G,c]=(0,y.useState)(null),[m,R]=(0,y.useState)(null),S=(0,y.useRef)(0);eA=u=>{S.current=l1.current?l1.current.scrollTop:0,R(u)};let[F,b]=(0,y.useState)(null);let[__cycOn,__setCycOn]=(0,y.useState)(!1);window.__ewOpenCyc=()=>__setCycOn(!0);let[__srcOn,__setSrcOn]=(0,y.useState)(!1),__srcRef=(0,y.useRef)(()=>{});__srcRef.current=()=>__setSrcOn(!0);iA=u=>b(u);let v=(0,y.useRef)(0),k=u=>{v.current=l1.current?l1.current.scrollTop:0,window.__galY=v.current,c(u)},f=(0,y.useRef)(!1),e1=(0,y.useRef)(0),[y1,b2]=(0,y.useState)(J.muted),[L2,i4]=(0,y.useState)(o1),[x2,C1]=(0,y.useState)(!1),[M1,V1]=(0,y.useState)(()=>{try{return localStorage.getItem("ew_rail")==="0"}catch(u){return!1}}),n2=u=>{if(J.hasZoom()&&J.zoom(-1),C1(!1),u===L2)return;p9(u),i4(u);let B=U1.current;B&&vs(B,u)},F2=u=>{J.hasZoom()&&J.zoom(u?-1:1),C1(!1),V1(u);try{localStorage.setItem("ew_rail",u?"0":"1")}catch(B){}};window.__railOff=M1;let[visitxOn,setVisitxOn]=(0,y.useState)(()=>{try{return localStorage.getItem("ew_visit")!=="0"}catch(u){return!0}}),visitxRef=(0,y.useRef)(visitxOn);visitxRef.current=visitxOn;let setVisitx=u=>{if(u===visitxOn)return;J.hasVisit&&J.hasVisit()?J.visit(u):J.hasZoom()&&J.zoom(u?1:-1),setVisitxOn(u);try{localStorage.setItem("ew_visit",u?"1":"0")}catch(B){}};window.__visitOn=visitxOn;window.__setVisit=setVisitx;let cityOutlineFilt=()=>{let v=visitxRef.current,o=P2.current,T=o&&o.kind==="city"?O3[o.id]:null,U=T?T.id:"",hide=["!=",["get","id"],U];return v?hide:["all",["==",["get","home"],1],hide]};let applyVisitVis=u=>{let v=u===void 0?visitxRef.current:u,wr=L1.current;wr&&wr.classList.toggle("visit-off",!v);let m=U1.current;if(!m)return;try{m.getLayer&&m.getLayer("uav-dot")&&m.setLayoutProperty("uav-dot","visibility","none")}catch(er){}try{window.__ewPins&&window.__ewPins.setVisit(v)}catch(er){}try{if(m.getLayer&&m.getLayer("uav-sel")){let show=v||!!(P2.current&&P2.current.kind==="visited");m.setLayoutProperty("uav-sel","visibility",show?"visible":"none")}}catch(er){}let filt=cityOutlineFilt();for(let id of["city-fill","city-line"])try{m.getLayer&&m.getLayer(id)&&(m.setLayoutProperty(id,"visibility","visible"),m.setFilter(id,filt))}catch(er){}let vis=v?"visible":"none";for(let id of["ua-front-occ","ua-front-gray","ua-front-case","ua-front-line","ua-front-hit","ua-border","ua-oblast","od-oblast-border","ua-raion-case","ua-raion","ua-raion-hit"])try{m.getLayer&&m.getLayer(id)&&m.setLayoutProperty(id,"visibility",vis)}catch(er){}};window.__applyVisitVis=applyVisitVis;let A3=()=>window.innerWidth>window.innerHeight&&window.innerHeight<=520,[H1,y3]=(0,y.useState)(A3),[i1,C3]=(0,y.useState)(()=>window.innerWidth<760||A3()),H3=(0,y.useRef)(H1);H3.current=H1;function __shMin(){return 120}function __shMax(){let e=document.querySelector(".sheet23");if(e){let h=e.offsetHeight;if(h>150)return Math.round(h)}let a=window.visualViewport,n=a&&a.height||window.innerHeight;return Math.max(200,Math.round(n-72))}function __shPeek(){let a=window.visualViewport,n=a&&a.height||window.innerHeight;return Math.round(Math.min(__shMax(),Math.max(120,.34*n)))}let[W1,R1]=(0,y.useState)(!1),[Z2,W]=(0,y.useState)(0),[sH,sHs]=(0,y.useState)(()=>__shPeek()),SH=(0,y.useRef)({live:0,drag:0,raf:0});SH.current.drag||(SH.current.live=sH);let _=sH>=__shMax()-8,Y1=u=>{let a=u?__shMax():__shPeek();SH.current.live=a,sHs(a),W(0)},X2=(0,y.useRef)(null),[h2,P1]=(0,y.useState)("ok"),[z1,F1]=(0,y.useState)(""),[j2,Q1]=(0,y.useState)(!1),[x,G1]=(0,y.useState)(0),T1=(0,y.useRef)(null),[A1,$]=(0,y.useState)(!1),[Z,b1]=(0,y.useState)(""),[J1,Z1]=(0,y.useState)({q:"",r:[],busy:!1,err:!1}),T2=(0,y.useRef)(null),K2=u=>{let B=u.trim();if(T2.current)try{T2.current.abort()}catch(K){}if(B.length<2)return Z1({q:B,r:[],busy:!1,err:!1}),Promise.resolve([]);let T=typeof AbortController!="undefined"?new AbortController:null;T2.current=T;let K=ewSug(B,o1);if(typeof navigator!="undefined"&&navigator.onLine===!1)return Z1({q:B,r:K,busy:!1,err:!K.length}),Promise.resolve(K);let _wt=null,_wp=new Promise(u=>{_wt=window.setTimeout(()=>{try{T&&T.abort()}catch(I){}u(K)},5500)});return Z1({q:B,r:K,busy:!0,err:!1}),Promise.race([zl(B,o1,T?T.signal:void 0),_wp]).then(U=>(_wt&&window.clearTimeout(_wt),T2.current===T&&Z1({q:B,r:U,busy:!1,err:!1}),U)).catch(()=>(_wt&&window.clearTimeout(_wt),T2.current===T&&Z1({q:B,r:K,busy:!1,err:!0}),K))};(0,y.useEffect)(()=>{if(!A1)return;let u=window.setTimeout(()=>{K2(Z)},400);return()=>window.clearTimeout(u)},[Z,A1]);let[O2,E2]=(0,y.useState)(0),u3=(0,y.useRef)(null),F3=(0,y.useRef)(null);(0,y.useEffect)(()=>{let u=window.visualViewport,B=()=>{let T=u?u.height:window.innerHeight;E2(K=>Math.abs(K-T)<8?K:T)};return B(),u&&(u.addEventListener("resize",B),u.addEventListener("scroll",B)),window.addEventListener("resize",B),()=>{u&&(u.removeEventListener("resize",B),u.removeEventListener("scroll",B)),window.removeEventListener("resize",B)}},[]);let T3=(0,y.useRef)(!1),f2=()=>{let u=u3.current;u&&(u.style.display="block");let B=F3.current;if(B)try{B.focus({preventScroll:!0})}catch(T){B.focus()}!T3.current&&(J.hasSearchTap&&J.hasSearchTap()?J.searchTap():J.hasZoom()&&J.zoom(1)),T3.current=!0,$(!0)},N2=u=>{u&&T3.current&&(J.hasSearchTap&&J.hasSearchTap()?J.searchTap(.5):J.hasZoom()&&J.zoom(-1)),T3.current=!1,$(!1),b1("");let qX=u3.current;qX&&(qX.style.display="none");let B=F3.current;B&&B.blur()},t4=(0,y.useRef)(null),L1=(0,y.useRef)(null),U2=(0,y.useRef)(null),l1=(0,y.useRef)(null),U1=(0,y.useRef)(null),u1=(0,y.useRef)(!1),o4=(0,y.useRef)(!0),$2=(0,y.useRef)(0),X1=(0,y.useRef)(0),V2=(0,y.useRef)(0),u2=(0,y.useRef)({}),m2=(0,y.useRef)(i1);m2.current=i1;let H2=(0,y.useRef)(W1);H2.current=W1,(0,y.useEffect)(()=>{o4.current=h},[h]),(0,y.useEffect)(()=>{l1.current&&(l1.current.scrollTop=0),P2.current=o},[o]),(0,y.useEffect)(()=>{let u=0,B=()=>{let T=A3();y3(T),C3(window.innerWidth<760||T),window.clearTimeout(u);let K=()=>{let U=U1.current;if(U)try{U.resize()}catch(V){}};window.requestAnimationFrame(K),u=window.setTimeout(()=>{K(),window.setTimeout(K,350)},120)};return window.addEventListener("resize",B),window.addEventListener("orientationchange",B),()=>{window.removeEventListener("resize",B),window.removeEventListener("orientationchange",B)}},[]);let P3=()=>{let u=L1.current?L1.current.clientHeight:600;if(!m2.current)return{top:20,bottom:20,left:20,right:20};if(H3.current){let B=L1.current?L1.current.clientWidth:800;return{top:16,right:64,bottom:16,left:H2.current?Math.round(Math.min(420,B*.4))+16:16}}return{top:20,left:20,right:20,bottom:H2.current?Math.round(u*.34)+12:20}},Q0=()=>({center:[16,40],zoom:m2.current?1.05:1.6}),c5=()=>({center:[31.2,47.2],zoom:m2.current?1.2:1.95}),Q8=u=>{let B=U1.current;if(!B)return;let T=c5();try{if(B.stop(),u==="settle"){let K=!1;try{K=window.matchMedia("(prefers-reduced-motion: reduce)").matches}catch(U){K=!1}if(!K){B.jumpTo({center:T.center,zoom:Math.max(Jn,T.zoom-.9),bearing:0,pitch:0}),B.easeTo({center:T.center,zoom:T.zoom,bearing:0,pitch:0,duration:2500,essential:!0,easing:U=>U<.5?4*U*U*U:1-Math.pow(-2*U+2,3)/2}),$2.current=performance.now()-6e3;return}}B.jumpTo({center:T.center,zoom:T.zoom,bearing:0,pitch:0})}catch(K){}$2.current=performance.now()-6e3};window.__startView=c5,window.__GEO=$5;let R2=(u,B,T)=>{__ewFocus.clear();let K=U1.current;if(!K)return;if(d.current&&d.current.active()){d.current.exitToMap(()=>R2(u,B,T));return}$2.current=performance.now();let U=Q0();K.flyTo({center:U.center,zoom:U.zoom,padding:P3(),duration:1800,essential:!0})};window.__ewSearch=e=>t8(e),window.__choose=u=>c3(u,!0),window.__selNow=()=>P2.current,window.__ewBuild="t1128u",window.__ewO4=O4,window.__ewLang=()=>__ewOdL(),window.__sheetFull=()=>{Y1(!0)},window.__sheetPeek=()=>{Y1(!1)},window.__sheetH=()=>({h:SH.current.live||sH,max:__shMax(),min:__shMin(),open:!!W1,full:!!_}),window.__sheetOpenNow=()=>H2.current,window.__openBodyCard=()=>{H2.current=!0,R1(!0),Y1(!1),W(0);try{let _s=window.__selNow&&window.__selNow();_s&&_s.kind==="body"&&_s.id==="earth"&&(J.earth?J.earth():window.__SND&&window.__SND.earth&&window.__SND.earth())}catch(_e){}},window.__closeBodyCard=()=>{H2.current=!1,R1(!1),Y1(!1),W(0);try{J.stopEarth&&J.stopEarth(!0)}catch(_e){}},window.__deselect=()=>W3.current();let b6=()=>{__ewFocus.clear();try{__ewOrbCancel(U1.current)}catch(_e){}J.hasHome()&&J.home(),H2.current=!1,R1(!1),Y1(!1),W(0),c3({kind:"city",id:"ods"},!0,!0),__ewOrbArm(U1.current,P3())},f4=(u=!0)=>{__ewFocus.clear();u&&J.hasZoom()&&J.zoom(-1),H2.current=!1,R1(!1),Y1(!1),W(0);try{J.stopEarth&&J.stopEarth(!0)}catch(_e){}Q1(!1),F1(""),T1.current&&T1.current.blur(),P2.current&&P2.current.kind==="body"&&window.__ms23||r({kind:"city",id:"ods"})},J9=(0,y.useRef)(f4);J9.current=f4;(0,y.useEffect)(()=>{let el=l1.current;if(!el||!i1||H1)return;let d=X2,html=document.documentElement,pb=html.style.overscrollBehavior,bb=document.body.style.overscrollBehavior;html.style.overscrollBehavior="none",document.body.style.overscrollBehavior="none";let paint=(open,h,drag)=>{el.style.transition=drag?"none":"transform .38s cubic-bezier(.22,.8,.26,1)",el.style.transform=open?"translateY(calc(100% - "+h+"px))":"translateY(calc(100% + 24px))"},down=u=>{if(!u.touches||u.touches.length!==1)return;let t=u.target;if(t&&t.closest&&t.closest(".sh-close"))return;let y=u.touches[0].clientY,head=!!(t&&t.closest&&t.closest(".sh-head"));d.current={y0:y,t0:performance.now(),ly:y,lt:performance.now(),vy:0,on:!0,act:!!head,head:head,st:el.scrollTop,h0:SH.current.live||sH,moved:0},head&&u.cancelable&&u.preventDefault()},move=u=>{let B=d.current;if(!B||!B.on||!u.touches||!u.touches.length)return;let y=u.touches[0].clientY,T=y-B.y0,now=performance.now(),dt=now-B.lt;dt>0&&(B.vy=(y-B.ly)/dt,B.ly=y,B.lt=now);if(!B.act){if(B.st>0||el.scrollTop>0||T<0){B.on=!1;return}if(T>8)B.act=!0;else return}B.moved=T,u.cancelable&&u.preventDefault();let h=B.h0-T,max=__shMax();h>max&&(h=max+(h-max)*.15),h<0&&(h=0),SH.current.live=h,SH.current.drag=1,SH.current.raf||(SH.current.raf=requestAnimationFrame(()=>{SH.current.raf=0,paint(!0,SH.current.live,1)}))},up=()=>{let B=d.current;if(d.current=null,!B||!B.act){SH.current.drag=0;return}SH.current.raf&&(cancelAnimationFrame(SH.current.raf),SH.current.raf=0);let h=SH.current.live,max=__shMax(),min=__shMin(),vy=B.vy||0;if(vy>.85||h<96){SH.current.drag=0,SH.current.live=__shPeek(),sHs(SH.current.live),paint(!1,SH.current.live,0),J9.current();return}h=Math.max(min,Math.min(max,h)),SH.current.drag=0,SH.current.live=h,sHs(h),paint(!0,h,0)},catchM=u=>{d.current&&d.current.act&&u.cancelable&&u.preventDefault()};let closeLock=0,isX=t=>t&&t.closest&&t.closest(".sh-close"),closeOn=u=>{if(!isX(u.target))return;u.stopPropagation();u.cancelable&&u.preventDefault();let n=performance.now();if(n-closeLock<400)return;closeLock=n;J9.current()},blockX=u=>{if(!isX(u.target))return;u.stopPropagation()};el.addEventListener("touchstart",blockX,{passive:!1,capture:!0}),el.addEventListener("pointerdown",blockX,{passive:!1,capture:!0}),el.addEventListener("touchstart",down,{passive:!1}),el.addEventListener("touchmove",move,{passive:!1}),el.addEventListener("touchend",closeOn,{passive:!1,capture:!0}),el.addEventListener("touchend",up,{passive:!1}),el.addEventListener("pointerup",closeOn,{passive:!1,capture:!0}),el.addEventListener("click",closeOn,{capture:!0}),el.addEventListener("touchcancel",up,{passive:!1}),document.addEventListener("touchmove",catchM,{passive:!1,capture:!0});let onR=()=>{if(SH.current.drag||!W1)return;let max=__shMax(),h=Math.max(__shMin(),Math.min(max,SH.current.live||sH));h!==(SH.current.live||sH)&&(SH.current.live=h,sHs(h))};return window.visualViewport&&window.visualViewport.addEventListener("resize",onR),window.addEventListener("resize",onR),()=>{el.removeEventListener("touchstart",blockX,!0),el.removeEventListener("pointerdown",blockX,!0),el.removeEventListener("touchstart",down),el.removeEventListener("touchmove",move),el.removeEventListener("touchend",closeOn,!0),el.removeEventListener("touchend",up),el.removeEventListener("pointerup",closeOn,!0),el.removeEventListener("click",closeOn,!0),el.removeEventListener("touchcancel",up),document.removeEventListener("touchmove",catchM,!0),window.visualViewport&&window.visualViewport.removeEventListener("resize",onR),window.removeEventListener("resize",onR),html.style.overscrollBehavior=pb,document.body.style.overscrollBehavior=bb}},[i1,H1,W1]);let s8=()=>{__ewFocus.clear();let u=P2.current,B=!!(u&&u.id)||H2.current;window.__deselN=(window.__deselN||0)+(B?1:0),B&&(J.hasZoom()&&J.zoom(-1),H2.current&&f4(!1),r({kind:"country",id:""}),p(null))},W3=(0,y.useRef)(s8);W3.current=s8;let c3=(u,B,T,K)=>{var V;Q1(!1);
+function __SrcView({text:e,onClose:a,a3:X,raion:RW,ods:OW,oblast:OB}){n4();let L=o1==="en"||o1==="uk"?o1:"ru",t={ru:"Источники",uk:"Джерела",en:"Sources"}[L],p=L!=="ru"&&window.__TR&&window.__TR[e],b=p?p[L==="en"?0:1]:e,c=zQ[L]||zQ.ru;(0,y.useEffect)(()=>{let k=u=>{u.key==="Escape"&&a()};return window.addEventListener("keydown",k),()=>window.removeEventListener("keydown",k)},[a]);return(0,pi.createPortal)((0,Q.jsxs)("div",{className:"src-view",onClick:u=>u.stopPropagation(),style:{position:"fixed",left:0,right:0,top:0,bottom:0,height:"100%",zIndex:70,background:"#050a18",color:E1,fontFamily:Di,WebkitTextSizeAdjust:"100%",display:"flex",flexDirection:"column",boxSizing:"border-box"},children:[(0,Q.jsx)("div",{className:"src-head",style:{flex:"0 0 auto",position:"sticky",top:0,background:"#050a18",padding:"calc(10px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) 10px calc(14px + env(safe-area-inset-left, 0px))",boxShadow:"0 8px 18px rgba(0,0,0,0.55)",borderBottom:"1px solid "+h1,zIndex:2},children:(0,Q.jsxs)("div",{style:{maxWidth:720,margin:"0 auto",display:"flex",alignItems:"center",gap:10},children:[(0,Q.jsxs)("button",{className:"src-back",onClick:a,"aria-label":"Назад",style:{flex:"0 0 auto",display:"flex",alignItems:"center",gap:6,height:40,padding:"0 14px 0 10px",borderRadius:20,cursor:"pointer",color:E1,fontFamily:"inherit",fontSize:15,fontWeight:600,touchAction:"manipulation",...D3},children:[(0,Q.jsx)("span",{style:{fontSize:18,lineHeight:1},children:"←"}),"Назад"]}),(0,Q.jsx)("div",{className:"notr",style:{flex:"1 1 auto",minWidth:0,textAlign:"right",fontSize:17,fontWeight:700},children:t})]})}),(0,Q.jsxs)("div",{className:"src-body",style:{flex:"1 1 auto",minHeight:0,overflowY:"auto",WebkitOverflowScrolling:"touch",overscrollBehavior:"contain",padding:"16px calc(16px + env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px))"},children:[(0,Q.jsx)(__EwCardCredits,{lg:L}),(0,Q.jsx)("div",{className:"notr",style:{maxWidth:720,margin:"0 auto",color:O,fontSize:14,lineHeight:1.55},children:b}),c?(0,Q.jsx)("div",{className:"notr",style:{maxWidth:720,margin:"18px auto 0",color:O,fontSize:14,lineHeight:1.55},children:c}):null,__srcExtras(L).map((t,i)=>(0,Q.jsx)("div",{className:"notr",style:{maxWidth:720,margin:"18px auto 0",color:O,fontSize:14,lineHeight:1.55},children:t},"sx"+i)),(X?function(){let H=["Показатели страны","Показники країни","Country indicators"][L==="uk"?1:L==="en"?2:0],ls=__indSrcLines(X,L);return ls.length?(0,Q.jsxs)("div",{className:"notr",style:{maxWidth:720,margin:"18px auto 0"},children:[(0,Q.jsx)("div",{style:{fontSize:16,fontWeight:700,color:E1,marginBottom:8},children:H}),ls.map(function(t,i){return(0,Q.jsx)("div",{style:{color:O,fontSize:14,lineHeight:1.55,marginTop:i?8:0},children:t},"iy"+i)})]}):null}():null),(function(){let S=window.__ewCycSrc;if(!S||!S.lines||!S.lines.length)return null;return(0,Q.jsxs)("div",{className:"notr",style:{maxWidth:720,margin:"18px auto 0"},children:[(0,Q.jsx)("div",{style:{fontSize:16,fontWeight:700,color:E1,marginBottom:8},children:S.title||{uk:"Тропічні циклони",ru:"Тропические циклоны",en:"Tropical cyclones"}[L]}),S.lines.map(function(t,i){return(0,Q.jsx)("div",{style:{color:O,fontSize:14,lineHeight:1.55,marginTop:i?8:0,overflowWrap:"anywhere"},children:typeof t==="string"&&/^https?:\/\//.test(t)?(0,Q.jsx)("a",{href:t,target:"_blank",rel:"noopener",style:{color:"#9fd8ff"},children:t}):t},"cy"+i)})]})}()),(function(){let p=X&&N6(X);if(!p||!p.link)return null;let i=L==="uk"?1:L==="en"?2:0;return(0,Q.jsxs)("div",{className:"notr",style:{maxWidth:720,margin:"18px auto 0",color:O,fontSize:14,lineHeight:1.55},children:[(["Действующие серии на ноябрь 2026 г. ","Серії в обігу на листопад 2026 р. ","Series in circulation as of November 2026. "])[i],(0,Q.jsx)("a",{href:p.link,target:"_blank",rel:"noopener",style:{color:"#9fd8ff"},children:(["Официальная страница ↗","Офіційна сторінка ↗","Official page ↗"])[i]})]})}()),(function(){if(!OB)return null;let H={uk:"Одеська область",ru:"Одесская область",en:"Odesa Oblast"}[L],ls=__ewOdOblSrcLines(L);return(0,Q.jsxs)("div",{className:"notr",style:{maxWidth:720,margin:"18px auto 0"},children:[(0,Q.jsx)("div",{style:{fontSize:16,fontWeight:700,color:E1,marginBottom:8},children:H}),ls.map(function(t,i){return(0,Q.jsx)("div",{style:{color:O,fontSize:14,lineHeight:1.55,marginTop:i?8:0},children:t},"odobl"+i)})]})}()),(function(){if(!RW||!__EW_OD_RAIONS[RW])return null;let H=[{uk:"Райони Одеської області",ru:"Районы Одесской области",en:"Raions of Odesa Oblast"}[L]];let ls=__ewOdSrcLines(L);return(0,Q.jsxs)("div",{className:"notr",style:{maxWidth:720,margin:"18px auto 0"},children:[(0,Q.jsx)("div",{style:{fontSize:16,fontWeight:700,color:E1,marginBottom:8},children:H}),ls.map(function(t,i){return(0,Q.jsx)("div",{style:{color:O,fontSize:14,lineHeight:1.55,marginTop:i?8:0},children:t},"odr"+i)})]})}()),(function(){if(!OW)return null;let H={uk:"Одеса: про місто",ru:"Одесса: о городе",en:"Odesa: about the city"}[L],ls=__ewOdsSrcLines(L);return(0,Q.jsxs)("div",{className:"notr",style:{maxWidth:720,margin:"18px auto 0"},children:[(0,Q.jsx)("div",{style:{fontSize:16,fontWeight:700,color:E1,marginBottom:8},children:H}),ls.map(function(t,i){return(0,Q.jsx)("div",{style:{color:O,fontSize:14,lineHeight:1.55,marginTop:i?8:0},children:t},"ods"+i)})]})}()),(function(){if(!OW&&!(RW&&__EW_OD_RAIONS[RW]))return null;let H={uk:"Одеська область: мережі та сервіси",ru:"Одесская область: сети и сервисы",en:"Odesa Oblast: networks & services"}[L],ls=__ewPoiSrcLines(L);return(0,Q.jsxs)("div",{className:"notr",style:{maxWidth:720,margin:"18px auto 0"},children:[(0,Q.jsx)("div",{style:{fontSize:16,fontWeight:700,color:E1,marginBottom:8},children:H}),ls.map(function(t,i){return(0,Q.jsx)("div",{style:{color:O,fontSize:14,lineHeight:1.55,marginTop:i?8:0},children:t},"poi"+i)})]})}()),(function(){if(!OW)return null;let ls=__EW_CAT_SRC.map(function(o){return o[L]});return(0,Q.jsxs)("div",{className:"notr",style:{maxWidth:720,margin:"18px auto 0"},children:[(0,Q.jsx)("div",{style:{fontSize:16,fontWeight:700,color:E1,marginBottom:8},children:__EW_CAT.srcH[L]}),ls.map(function(t,i){return(0,Q.jsx)("div",{style:{color:O,fontSize:14,lineHeight:1.55,marginTop:i?8:0},children:t},"cat"+i)})]})}()),(0,Q.jsx)(__PhCred,{lg:L})]})]}),document.body)}function Ui(){let e=id();Di=e.font.family;let[a,n]=(0,y.useState)("pop"),[i,t]=(0,y.useState)("sat"),[o,r]=(0,y.useState)({kind:"city",id:"ods"}),[l,s]=(0,y.useState)(""),[A,p]=(0,y.useState)(null),d=(0,y.useRef)(null),[h]=(0,y.useState)(!0),[g,E]=(0,y.useState)(!0),M=(0,y.useRef)(!0);M.current=g;let[G,c]=(0,y.useState)(null),[m,R]=(0,y.useState)(null),S=(0,y.useRef)(0);eA=u=>{S.current=l1.current?l1.current.scrollTop:0,R(u)};let[F,b]=(0,y.useState)(null);let[__cycOn,__setCycOn]=(0,y.useState)(!1);window.__ewOpenCyc=()=>__setCycOn(!0);let[__srcOn,__setSrcOn]=(0,y.useState)(!1),__srcRef=(0,y.useRef)(()=>{});__srcRef.current=()=>__setSrcOn(!0);iA=u=>b(u);let v=(0,y.useRef)(0),k=u=>{v.current=l1.current?l1.current.scrollTop:0,window.__galY=v.current,c(u)},f=(0,y.useRef)(!1),e1=(0,y.useRef)(0),[y1,b2]=(0,y.useState)(J.muted),[L2,i4]=(0,y.useState)(o1),[x2,C1]=(0,y.useState)(!1),[M1,V1]=(0,y.useState)(()=>{try{return localStorage.getItem("ew_rail")==="0"}catch(u){return!1}}),n2=u=>{if(J.hasZoom()&&J.zoom(-1),C1(!1),u===L2)return;p9(u),i4(u);let B=U1.current;B&&vs(B,u)},F2=u=>{J.hasZoom()&&J.zoom(u?-1:1),C1(!1),V1(u);try{localStorage.setItem("ew_rail",u?"0":"1")}catch(B){}};window.__railOff=M1;let[visitxOn,setVisitxOn]=(0,y.useState)(()=>{try{return localStorage.getItem("ew_visit")!=="0"}catch(u){return!0}}),visitxRef=(0,y.useRef)(visitxOn);visitxRef.current=visitxOn;let setVisitx=u=>{if(u===visitxOn)return;J.hasVisit&&J.hasVisit()?J.visit(u):J.hasZoom()&&J.zoom(u?1:-1),setVisitxOn(u);try{localStorage.setItem("ew_visit",u?"1":"0")}catch(B){}};window.__visitOn=visitxOn;window.__setVisit=setVisitx;let cityOutlineFilt=()=>{let v=visitxRef.current,o=P2.current,T=o&&o.kind==="city"?O3[o.id]:null,U=T?T.id:"",hide=["!=",["get","id"],U];return v?hide:["all",["==",["get","home"],1],hide]};let applyVisitVis=u=>{let v=u===void 0?visitxRef.current:u,wr=L1.current;wr&&wr.classList.toggle("visit-off",!v);let m=U1.current;if(!m)return;try{m.getLayer&&m.getLayer("uav-dot")&&m.setLayoutProperty("uav-dot","visibility","none")}catch(er){}try{window.__ewPins&&window.__ewPins.setVisit(v)}catch(er){}try{if(m.getLayer&&m.getLayer("uav-sel")){let show=v||!!(P2.current&&P2.current.kind==="visited");m.setLayoutProperty("uav-sel","visibility",show?"visible":"none")}}catch(er){}let filt=cityOutlineFilt();for(let id of["city-fill","city-line"])try{m.getLayer&&m.getLayer(id)&&(m.setLayoutProperty(id,"visibility","visible"),m.setFilter(id,filt))}catch(er){}let vis=v?"visible":"none";for(let id of["ua-front-occ","ua-front-gray","ua-front-case","ua-front-line","ua-front-hit","ua-border","ua-oblast","od-oblast-border","ua-raion-case","ua-raion","ua-raion-hit"])try{m.getLayer&&m.getLayer(id)&&m.setLayoutProperty(id,"visibility",vis)}catch(er){}};window.__applyVisitVis=applyVisitVis;let A3=()=>window.innerWidth>window.innerHeight&&window.innerHeight<=520,[H1,y3]=(0,y.useState)(A3),[i1,C3]=(0,y.useState)(()=>window.innerWidth<760||A3()),H3=(0,y.useRef)(H1);H3.current=H1;function __shMin(){return 120}function __shMax(){let e=document.querySelector(".sheet23");if(e){let h=e.offsetHeight;if(h>150)return Math.round(h)}let a=window.visualViewport,n=a&&a.height||window.innerHeight;return Math.max(200,Math.round(n-72))}function __shPeek(){let a=window.visualViewport,n=a&&a.height||window.innerHeight;return Math.round(Math.min(__shMax(),Math.max(120,.34*n)))}let[W1,R1]=(0,y.useState)(!1),[Z2,W]=(0,y.useState)(0),[sH,sHs]=(0,y.useState)(()=>__shPeek()),SH=(0,y.useRef)({live:0,drag:0,raf:0});SH.current.drag||(SH.current.live=sH);let _=sH>=__shMax()-8,Y1=u=>{let a=u?__shMax():__shPeek();SH.current.live=a,sHs(a),W(0)},X2=(0,y.useRef)(null),[h2,P1]=(0,y.useState)("ok"),[z1,F1]=(0,y.useState)(""),[j2,Q1]=(0,y.useState)(!1),[x,G1]=(0,y.useState)(0),T1=(0,y.useRef)(null),[A1,$]=(0,y.useState)(!1),[Z,b1]=(0,y.useState)(""),[J1,Z1]=(0,y.useState)({q:"",r:[],busy:!1,err:!1}),T2=(0,y.useRef)(null),K2=u=>{let B=u.trim();if(T2.current)try{T2.current.abort()}catch(K){}if(B.length<2)return Z1({q:B,r:[],busy:!1,err:!1}),Promise.resolve([]);let T=typeof AbortController!="undefined"?new AbortController:null;T2.current=T;let K=ewSug(B,o1);if(typeof navigator!="undefined"&&navigator.onLine===!1)return Z1({q:B,r:K,busy:!1,err:!K.length}),Promise.resolve(K);let _wt=null,_wp=new Promise(u=>{_wt=window.setTimeout(()=>{try{T&&T.abort()}catch(I){}u(K)},5500)});return Z1({q:B,r:K,busy:!0,err:!1}),Promise.race([zl(B,o1,T?T.signal:void 0),_wp]).then(U=>(_wt&&window.clearTimeout(_wt),T2.current===T&&Z1({q:B,r:U,busy:!1,err:!1}),U)).catch(()=>(_wt&&window.clearTimeout(_wt),T2.current===T&&Z1({q:B,r:K,busy:!1,err:!0}),K))};(0,y.useEffect)(()=>{if(!A1)return;let u=window.setTimeout(()=>{K2(Z)},400);return()=>window.clearTimeout(u)},[Z,A1]);let[O2,E2]=(0,y.useState)(0),u3=(0,y.useRef)(null),F3=(0,y.useRef)(null);(0,y.useEffect)(()=>{let u=window.visualViewport,B=()=>{let T=u?u.height:window.innerHeight;E2(K=>Math.abs(K-T)<8?K:T)};return B(),u&&(u.addEventListener("resize",B),u.addEventListener("scroll",B)),window.addEventListener("resize",B),()=>{u&&(u.removeEventListener("resize",B),u.removeEventListener("scroll",B)),window.removeEventListener("resize",B)}},[]);let T3=(0,y.useRef)(!1),f2=()=>{let u=u3.current;u&&(u.style.display="block");let B=F3.current;if(B)try{B.focus({preventScroll:!0})}catch(T){B.focus()}!T3.current&&(J.hasSearchTap&&J.hasSearchTap()?J.searchTap():J.hasZoom()&&J.zoom(1)),T3.current=!0,$(!0)},N2=u=>{u&&T3.current&&(J.hasSearchTap&&J.hasSearchTap()?J.searchTap(.5):J.hasZoom()&&J.zoom(-1)),T3.current=!1,$(!1),b1("");let qX=u3.current;qX&&(qX.style.display="none");let B=F3.current;B&&B.blur()},t4=(0,y.useRef)(null),L1=(0,y.useRef)(null),U2=(0,y.useRef)(null),l1=(0,y.useRef)(null),U1=(0,y.useRef)(null),u1=(0,y.useRef)(!1),o4=(0,y.useRef)(!0),$2=(0,y.useRef)(0),X1=(0,y.useRef)(0),V2=(0,y.useRef)(0),u2=(0,y.useRef)({}),m2=(0,y.useRef)(i1);m2.current=i1;let H2=(0,y.useRef)(W1);H2.current=W1,(0,y.useEffect)(()=>{o4.current=h},[h]),(0,y.useEffect)(()=>{l1.current&&(l1.current.scrollTop=0),P2.current=o},[o]),(0,y.useEffect)(()=>{let u=0,B=()=>{let T=A3();y3(T),C3(window.innerWidth<760||T),window.clearTimeout(u);let K=()=>{let U=U1.current;if(U)try{U.resize()}catch(V){}};window.requestAnimationFrame(K),u=window.setTimeout(()=>{K(),window.setTimeout(K,350)},120)};return window.addEventListener("resize",B),window.addEventListener("orientationchange",B),()=>{window.removeEventListener("resize",B),window.removeEventListener("orientationchange",B)}},[]);let P3=()=>{let u=L1.current?L1.current.clientHeight:600;if(!m2.current)return{top:20,bottom:20,left:20,right:20};if(H3.current){let B=L1.current?L1.current.clientWidth:800;return{top:16,right:64,bottom:16,left:H2.current?Math.round(Math.min(420,B*.4))+16:16}}return{top:20,left:20,right:20,bottom:H2.current?Math.round(u*.34)+12:20}},Q0=()=>({center:[16,40],zoom:m2.current?1.05:1.6}),c5=()=>({center:[31.2,47.2],zoom:m2.current?1.2:1.95}),Q8=u=>{let B=U1.current;if(!B)return;let T=c5();try{if(B.stop(),u==="settle"){let K=!1;try{K=window.matchMedia("(prefers-reduced-motion: reduce)").matches}catch(U){K=!1}if(!K){B.jumpTo({center:T.center,zoom:Math.max(Jn,T.zoom-.9),bearing:0,pitch:0}),B.easeTo({center:T.center,zoom:T.zoom,bearing:0,pitch:0,duration:2500,essential:!0,easing:U=>U<.5?4*U*U*U:1-Math.pow(-2*U+2,3)/2}),$2.current=performance.now()-6e3;return}}B.jumpTo({center:T.center,zoom:T.zoom,bearing:0,pitch:0})}catch(K){}$2.current=performance.now()-6e3};window.__startView=c5,window.__GEO=$5;let R2=(u,B,T)=>{__ewFocus.clear();let K=U1.current;if(!K)return;if(d.current&&d.current.active()){d.current.exitToMap(()=>R2(u,B,T));return}$2.current=performance.now();let U=Q0();K.flyTo({center:U.center,zoom:U.zoom,padding:P3(),duration:1800,essential:!0})};window.__ewSearch=e=>t8(e),window.__choose=u=>c3(u,!0),window.__selNow=()=>P2.current,window.__ewBuild="t1130u",window.__ewO4=O4,window.__ewLang=()=>__ewOdL(),window.__sheetFull=()=>{Y1(!0)},window.__sheetPeek=()=>{Y1(!1)},window.__sheetH=()=>({h:SH.current.live||sH,max:__shMax(),min:__shMin(),open:!!W1,full:!!_}),window.__sheetOpenNow=()=>H2.current,window.__openBodyCard=()=>{H2.current=!0,R1(!0),Y1(!1),W(0);try{let _s=window.__selNow&&window.__selNow();_s&&_s.kind==="body"&&_s.id==="earth"&&(J.earth?J.earth():window.__SND&&window.__SND.earth&&window.__SND.earth())}catch(_e){}},window.__closeBodyCard=()=>{H2.current=!1,R1(!1),Y1(!1),W(0);try{J.stopEarth&&J.stopEarth(!0)}catch(_e){}},window.__deselect=()=>W3.current();let b6=()=>{__ewFocus.clear();try{__ewOrbCancel(U1.current)}catch(_e){}J.hasHome()&&J.home(),H2.current=!1,R1(!1),Y1(!1),W(0),c3({kind:"city",id:"ods"},!0,!0),__ewOrbArm(U1.current,P3())},f4=(u=!0)=>{__ewFocus.clear();u&&J.hasZoom()&&J.zoom(-1),H2.current=!1,R1(!1),Y1(!1),W(0);try{J.stopEarth&&J.stopEarth(!0)}catch(_e){}Q1(!1),F1(""),T1.current&&T1.current.blur(),P2.current&&P2.current.kind==="body"&&window.__ms23||r({kind:"city",id:"ods"})},J9=(0,y.useRef)(f4);J9.current=f4;(0,y.useEffect)(()=>{let el=l1.current;if(!el||!i1||H1)return;let d=X2,html=document.documentElement,pb=html.style.overscrollBehavior,bb=document.body.style.overscrollBehavior;html.style.overscrollBehavior="none",document.body.style.overscrollBehavior="none";let paint=(open,h,drag)=>{el.style.transition=drag?"none":"transform .38s cubic-bezier(.22,.8,.26,1)",el.style.transform=open?"translateY(calc(100% - "+h+"px))":"translateY(calc(100% + 24px))"},down=u=>{if(!u.touches||u.touches.length!==1)return;let t=u.target;if(t&&t.closest&&t.closest(".sh-close"))return;let y=u.touches[0].clientY,head=!!(t&&t.closest&&t.closest(".sh-head"));d.current={y0:y,t0:performance.now(),ly:y,lt:performance.now(),vy:0,on:!0,act:!!head,head:head,st:el.scrollTop,h0:SH.current.live||sH,moved:0},head&&u.cancelable&&u.preventDefault()},move=u=>{let B=d.current;if(!B||!B.on||!u.touches||!u.touches.length)return;let y=u.touches[0].clientY,T=y-B.y0,now=performance.now(),dt=now-B.lt;dt>0&&(B.vy=(y-B.ly)/dt,B.ly=y,B.lt=now);if(!B.act){if(B.st>0||el.scrollTop>0||T<0){B.on=!1;return}if(T>8)B.act=!0;else return}B.moved=T,u.cancelable&&u.preventDefault();let h=B.h0-T,max=__shMax();h>max&&(h=max+(h-max)*.15),h<0&&(h=0),SH.current.live=h,SH.current.drag=1,SH.current.raf||(SH.current.raf=requestAnimationFrame(()=>{SH.current.raf=0,paint(!0,SH.current.live,1)}))},up=()=>{let B=d.current;if(d.current=null,!B||!B.act){SH.current.drag=0;return}SH.current.raf&&(cancelAnimationFrame(SH.current.raf),SH.current.raf=0);let h=SH.current.live,max=__shMax(),min=__shMin(),vy=B.vy||0;if(vy>.85||h<96){SH.current.drag=0,SH.current.live=__shPeek(),sHs(SH.current.live),paint(!1,SH.current.live,0),J9.current();return}h=Math.max(min,Math.min(max,h)),SH.current.drag=0,SH.current.live=h,sHs(h),paint(!0,h,0)},catchM=u=>{d.current&&d.current.act&&u.cancelable&&u.preventDefault()};let closeLock=0,isX=t=>t&&t.closest&&t.closest(".sh-close"),closeOn=u=>{if(!isX(u.target))return;u.stopPropagation();u.cancelable&&u.preventDefault();let n=performance.now();if(n-closeLock<400)return;closeLock=n;J9.current()},blockX=u=>{if(!isX(u.target))return;u.stopPropagation()};el.addEventListener("touchstart",blockX,{passive:!1,capture:!0}),el.addEventListener("pointerdown",blockX,{passive:!1,capture:!0}),el.addEventListener("touchstart",down,{passive:!1}),el.addEventListener("touchmove",move,{passive:!1}),el.addEventListener("touchend",closeOn,{passive:!1,capture:!0}),el.addEventListener("touchend",up,{passive:!1}),el.addEventListener("pointerup",closeOn,{passive:!1,capture:!0}),el.addEventListener("click",closeOn,{capture:!0}),el.addEventListener("touchcancel",up,{passive:!1}),document.addEventListener("touchmove",catchM,{passive:!1,capture:!0});let onR=()=>{if(SH.current.drag||!W1)return;let max=__shMax(),h=Math.max(__shMin(),Math.min(max,SH.current.live||sH));h!==(SH.current.live||sH)&&(SH.current.live=h,sHs(h))};return window.visualViewport&&window.visualViewport.addEventListener("resize",onR),window.addEventListener("resize",onR),()=>{el.removeEventListener("touchstart",blockX,!0),el.removeEventListener("pointerdown",blockX,!0),el.removeEventListener("touchstart",down),el.removeEventListener("touchmove",move),el.removeEventListener("touchend",closeOn,!0),el.removeEventListener("touchend",up),el.removeEventListener("pointerup",closeOn,!0),el.removeEventListener("click",closeOn,!0),el.removeEventListener("touchcancel",up),document.removeEventListener("touchmove",catchM,!0),window.visualViewport&&window.visualViewport.removeEventListener("resize",onR),window.removeEventListener("resize",onR),html.style.overscrollBehavior=pb,document.body.style.overscrollBehavior=bb}},[i1,H1,W1]);let s8=()=>{__ewFocus.clear();let u=P2.current,B=!!(u&&u.id)||H2.current;window.__deselN=(window.__deselN||0)+(B?1:0),B&&(J.hasZoom()&&J.zoom(-1),H2.current&&f4(!1),r({kind:"country",id:""}),p(null))},W3=(0,y.useRef)(s8);W3.current=s8;let c3=(u,B,T,K)=>{var V;Q1(!1);
 if(u&&u.kind==="mountain"&&!__ewMnt.data){let before=P2.current,token=++__ewMnt.tap;__ewMntLoad().then(function(){if(token===__ewMnt.tap&&P2.current===before)s0.current(u,B,T,K);}).catch(function(){});return;}
 if(u&&u.kind==="sea"&&!__ewSeas.data){let before=P2.current,token=++__ewSeas.tap;__ewSeaLoad().then(function(){if(token===__ewSeas.tap&&P2.current===before)s0.current(u,B,T,K);}).catch(function(){});return;}if(u&&(u.kind==="rover"||u.kind==="sat"||u.kind==="body"))__ewFocus.clear();if(u.kind==="rover"){try{let w=window;const go=()=>{if(w.__rovers23&&w.__rovers23.open){w.__rovers23.open(u.id);return!0}return!1};if(!go()){w.__loadRovers&&w.__loadRovers();let n=0;const t=setInterval(()=>{go()||++n>80?clearInterval(t):0},50)}}catch(e){}return}if(u.kind==="sat"){try{let w=window;w.__satsPending=+u.id;const go=()=>{if(w.__sats23&&w.__sats23.select){w.__sats23.select(w.__satsPending||+u.id);return!0}return!1};if(!go()){w.__loadSats&&w.__loadSats();w.__satsEnsure&&w.__satsEnsure();let n=0;const t=setInterval(()=>{go()||++n>80?clearInterval(t):0},50)}}catch(e){}return}if(u.kind!=="body"&&d.current&&d.current.active()){d.current.exitToMap(()=>s0.current(u,B,T,K));return}if(!B&&K==="list")J.hasZoom()&&J.zoom(-1);else if(!B&&u.kind==="city"&&J.hasPlaces()){let P=Ps(u.id);P>=0&&J.place(P,K==="search"?.5:1)}r(u),!T&&m2.current&&(H2.current=!0,R1(!0),Y1(!1),W(0),l1.current&&(l1.current.scrollTop=0));let U=U1.current;
 if(U){
@@ -2081,7 +2086,7 @@ function lang(){
  return l==='uk'||l==='en'?l:'ru';
 }
 function loc(v,l){return v&&typeof v==='object'?(v[l]||v.uk||v.ru||v.en||''):String(v??'');}
-function url(p){return new URL(p+'?v=t1125u',document.baseURI).href;}
+function url(p){return new URL(p+'?v=t1130u',document.baseURI).href;}
 function el(tag,cls,text){
  const n=document.createElement(tag);
  if(cls)n.className=cls;
@@ -2112,9 +2117,185 @@ function css(){
  if(document.getElementById('ew-lh-card-style'))return;
  const s=el('style');s.id='ew-lh-card-style';
  s.textContent="\n#ew-lighthouse-card{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,560px);max-height:62vh;max-height:62dvh;box-sizing:border-box;z-index:1200;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;background:rgba(8,14,32,.94);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);color:#f8fafc;border:1px solid rgba(255,255,255,.13);border-bottom:0;border-radius:22px 22px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.38);padding:0 0 calc(18px + env(safe-area-inset-bottom,0px));font:14px/1.45 system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;animation:ewLhIn .28s ease-out}\n@keyframes ewLhIn{from{transform:translate(-50%,100%)}to{transform:translate(-50%,0)}}\n#ew-lighthouse-card *{box-sizing:border-box}\n#ew-lighthouse-card .ewlh-top{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px 10px 18px;background:rgba(8,14,32,.97);border-bottom:1px solid rgba(255,255,255,.08);touch-action:none}\n#ew-lighthouse-card .ewlh-kind{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:#ffe89e;font-weight:600}\n#ew-lighthouse-card h2{margin:2px 0 0;font-size:20px;line-height:1.2;font-weight:650;color:#fff}\n#ew-lighthouse-card .ewlh-close{flex:0 0 34px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.09);color:#fff;font-size:23px;line-height:1;cursor:pointer;padding:0}\n#ew-lighthouse-card figure{margin:0;position:relative;background:#060b18}\n#ew-lighthouse-card .ewlh-photo{display:block;width:100%;height:min(36vh,290px);object-fit:contain;background:radial-gradient(circle at center,#17243b,#070c19)}\n#ew-lighthouse-card figcaption{padding:5px 18px 0;color:rgba(226,232,240,.62);font-size:10.5px;line-height:1.4}\n#ew-lighthouse-card a{color:#b9d4f5;text-decoration:none}\n#ew-lighthouse-card a:hover{text-decoration:underline}\n#ew-lighthouse-card .ewlh-body{padding:12px 18px 0}\n#ew-lighthouse-card dl{margin:0}\n#ew-lighthouse-card .ewlh-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)}\n#ew-lighthouse-card dt{color:rgba(226,232,240,.7)}\n#ew-lighthouse-card dd{margin:0;color:#fff;font-weight:500;text-align:right;overflow-wrap:anywhere}\n#ew-lighthouse-card .ewlh-desc{margin:14px 0 0;color:#e2e8f0;font-size:14px;line-height:1.6}\n#ew-lighthouse-card .ewlh-sources{margin-top:12px;color:rgba(226,232,240,.6);font-size:11px;display:flex;flex-wrap:wrap;gap:4px 10px}\n#ew-lighthouse-card .ewlh-retry{margin-top:10px;padding:8px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff}\n@media(orientation:landscape) and (max-height:550px){\n#ew-lighthouse-card{left:auto;right:max(8px,env(safe-area-inset-right,0px));bottom:8px;transform:none;width:min(46vw,420px);max-height:calc(100dvh - 16px);border-radius:18px;border-bottom:1px solid rgba(255,255,255,.13);animation:none}\n#ew-lighthouse-card .ewlh-photo{height:150px}\n}\n@media(prefers-reduced-motion:reduce){#ew-lighthouse-card{animation:none}}\n";
+ s.textContent+="\n#ew-lighthouse-card{max-height:78vh;max-height:78dvh}\n#ew-lighthouse-card figure{margin:0;position:relative;background:#060b18}\n#ew-lighthouse-card .ewlh-stage{position:relative;display:flex;align-items:center;justify-content:center;width:100%;background:#060b18;touch-action:pan-y;overflow:hidden}\n#ew-lighthouse-card .ewlh-photo{display:block;width:100%;height:auto;max-height:min(62vh,560px);max-height:min(62dvh,560px);object-fit:contain;object-position:center;background:#060b18;cursor:zoom-in;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}\n#ew-lighthouse-card .ewlh-photo:focus-visible{outline:2px solid #ffe89e;outline-offset:-3px}\n#ew-lighthouse-card .ewlh-expand{position:absolute;right:10px;top:10px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(5,10,22,.65);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}\n#ew-lighthouse-card .ewlh-switchbar{display:flex;justify-content:center;padding:10px 12px;background:#060b18}\n.ewlh-switch{display:inline-flex;align-items:center;gap:3px;padding:3px;border-radius:999px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.13);max-width:100%;box-sizing:border-box}\n.ewlh-switch .ewlh-pill{appearance:none;border:0;border-radius:999px;background:transparent;color:rgba(255,255,255,.75);font:500 12px/1.2 system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;padding:8px 12px;cursor:pointer;white-space:nowrap;transition:background .18s,color .18s}\n.ewlh-switch .ewlh-pill.active{background:rgba(255,255,255,.92);color:#101827}\n.ewlh-arrow{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(5,10,22,.62);color:#fff;font:28px/1 system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:0 0 3px;cursor:pointer;z-index:2}\n.ewlh-prev{left:10px}.ewlh-next{right:10px}\n#ew-lighthouse-lightbox{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.94);display:grid;grid-template-rows:auto minmax(0,1fr) auto;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);color:#fff;font:14px/1.4 system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;overscroll-behavior:contain;touch-action:none;animation:ewlbIn .18s ease-out}\n#ew-lighthouse-lightbox *{box-sizing:border-box}\n#ew-lighthouse-lightbox .ewlb-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px 8px 18px;min-height:60px}\n#ew-lighthouse-lightbox .ewlb-title{font-size:16px;font-weight:600}\n#ew-lighthouse-lightbox .ewlb-close{flex:0 0 42px;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.12);color:#fff;font-size:28px;line-height:1;padding:0;cursor:pointer}\n#ew-lighthouse-lightbox .ewlb-stage{position:relative;display:flex;align-items:center;justify-content:center;min-height:0;width:100%;touch-action:none}\n#ew-lighthouse-lightbox .ewlb-photo{display:block;width:100vw;height:100%;max-width:100vw;max-height:88vh;object-fit:contain;object-position:center;user-select:none;-webkit-user-select:none}\n#ew-lighthouse-lightbox .ewlb-bottom{display:flex;justify-content:center;align-items:center;min-height:64px;padding:10px 12px 16px}\n#ew-lighthouse-lightbox .ewlb-note{color:rgba(255,255,255,.8);font-size:13px}\n#ew-lighthouse-lightbox .ewlh-arrow{width:44px;height:44px}\n.ewlh-fade{animation:ewlbIn .22s ease-out}\n@keyframes ewlbIn{from{opacity:.15}to{opacity:1}}\n@media(max-width:350px){.ewlh-switch .ewlh-pill{padding:8px 8px;font-size:11px}}\n@media(orientation:landscape) and (max-height:550px){\n#ew-lighthouse-card{max-height:calc(100dvh - 16px)}\n#ew-lighthouse-card .ewlh-photo{height:auto;max-height:70dvh}\n}\n@media(prefers-reduced-motion:reduce){#ew-lighthouse-lightbox,.ewlh-fade{animation:none}}\n";
  document.head.appendChild(s);
 }
+let lbKeys=null;
+let lightbox=null,gallery=null;
+const PL={
+ ru:{historical:'Историческое',modern:'Современное',open:'Открыть фото на весь экран',prev:'Предыдущее фото',next:'Следующее фото',photos:'Фотографии маяка'},
+ uk:{historical:'Історичне',modern:'Сучасне',open:'Відкрити фото на весь екран',prev:'Попереднє фото',next:'Наступне фото',photos:'Фотографії маяка'},
+ en:{historical:'Historical',modern:'Modern',open:'Open photo fullscreen',prev:'Previous photo',next:'Next photo',photos:'Lighthouse photos'}
+};
+function photoLabel(p,l){
+ const era=p.era==='historical'?'historical':'modern';
+ const y=loc(p.year,l);
+ return PL[l][era]+(y?' ('+y+')':'');
+}
+function closeLightbox(){
+ if(!lightbox)return;
+ const lb=lightbox;lightbox=null;
+ lb.remove();
+ try{if(lb._return&&lb._return.isConnected)lb._return.focus({preventScroll:true});}catch(e){}
+}
+function swipe(node,change){
+ let start=null,suppress=false;
+ node.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  start={x:e.clientX,y:e.clientY,id:e.pointerId};suppress=false;
+ });
+ node.addEventListener('pointerup',e=>{
+  if(!start||start.id!==e.pointerId)return;
+  const dx=e.clientX-start.x,dy=e.clientY-start.y;start=null;
+  if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.25){
+   suppress=true;change(dx<0?1:-1);
+   setTimeout(()=>{suppress=false;},400);
+  }
+ });
+ node.addEventListener('pointercancel',()=>{start=null;});
+ node.addEventListener('click',e=>{
+  if(suppress){e.preventDefault();e.stopImmediatePropagation();suppress=false;}
+ },true);
+}
+function buildGallery(r,name,l,t){
+ const photos=r.photo&&r.historicalPhoto?[r.historicalPhoto,r.photo]:[r.photo];
+ const pair=photos.length>1;
+ let index=pair?1:0;
+ if(gallery&&gallery.id===r.id)index=Math.min(gallery.index,photos.length-1);
+ const stateG={id:r.id,index};gallery=stateG;
+ const fig=el('figure','ewlh-gallery');
+ const stage=el('div','ewlh-stage');
+ const im=el('img','ewlh-photo');
+ im.decoding='async';im.draggable=false;im.tabIndex=0;
+ im.setAttribute('role','button');
+ stage.appendChild(im);fig.appendChild(stage);
+ const expand=el('button','ewlh-expand');
+ expand.type='button';expand.setAttribute('aria-label',PL[l].open);
+ expand.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg>';
+ stage.appendChild(expand);
+
+ function makeSwitch(){
+  const sw=el('div','ewlh-switch');sw.setAttribute('role','group');sw.setAttribute('aria-label',PL[l].photos);
+  photos.forEach((p,i)=>{
+   const b=el('button','ewlh-pill',photoLabel(p,l));b.type='button';b.dataset.index=String(i);
+   b.addEventListener('click',e=>{e.stopPropagation();set(i);});
+   sw.appendChild(b);
+  });
+  return sw;
+ }
+ function arrows(parent){
+  for(const dir of [-1,1]){
+   const b=el('button','ewlh-arrow '+(dir<0?'ewlh-prev':'ewlh-next'),dir<0?'‹':'›');
+   b.type='button';b.setAttribute('aria-label',dir<0?PL[l].prev:PL[l].next);
+   b.addEventListener('click',e=>{e.stopPropagation();set(stateG.index+dir);});
+   parent.appendChild(b);
+  }
+ }
+ let cardSwitch=null,fullImage=null,fullSwitch=null;
+ function paint(img,p){
+  const src=url(p.photo);
+  if(img.getAttribute('src')!==src){
+   img.src=src;
+   img.classList.remove('ewlh-fade');
+   void img.offsetWidth;
+   img.classList.add('ewlh-fade');
+  }
+  img.width=p.width;img.height=p.height;
+  img.alt=name+(pair||p.era==='historical'?' — '+photoLabel(p,l):'');
+  img.dataset.era=p.era||'modern';
+ }
+ function sync(){
+  const p=photos[stateG.index];
+  paint(im,p);
+  if(fullImage)paint(fullImage,p);
+  for(const sw of [cardSwitch,fullSwitch]){
+   if(sw)[...sw.children].forEach((b,i)=>{
+    b.classList.toggle('active',i===stateG.index);
+    b.setAttribute('aria-pressed',i===stateG.index?'true':'false');
+   });
+  }
+ }
+ function set(i){
+  stateG.index=(i+photos.length)%photos.length;
+  sync();
+ }
+ function openLightbox(){
+  if(lightbox)return;
+  const lb=el('div','notr');lb.id='ew-lighthouse-lightbox';lb.lang=l;
+  lb.setAttribute('translate','no');lb.setAttribute('role','dialog');lb.setAttribute('aria-modal','true');lb.setAttribute('aria-label',name);
+  lb._return=im;
+  const top=el('div','ewlb-top');
+  top.appendChild(el('div','ewlb-title',name));
+  const x=el('button','ewlb-close','×');x.type='button';x.setAttribute('aria-label',t.close);
+  x.addEventListener('click',e=>{e.stopPropagation();closeLightbox();});
+  top.appendChild(x);
+  const view=el('div','ewlb-stage');
+  fullImage=el('img','ewlb-photo');fullImage.draggable=false;
+  view.appendChild(fullImage);
+  const bottom=el('div','ewlb-bottom');
+  if(pair){
+   arrows(view);
+   fullSwitch=makeSwitch();bottom.appendChild(fullSwitch);
+   swipe(view,d=>set(stateG.index+d));
+  }else if(photos[0].era==='historical'){
+   bottom.appendChild(el('div','ewlb-note',photoLabel(photos[0],l)));
+  }
+  lb.append(top,view,bottom);
+  lb.addEventListener('click',e=>{
+   let backdrop=e.target===lb||e.target===view||e.target===bottom||e.target===top;
+   if(e.target===fullImage&&fullImage.naturalWidth&&fullImage.naturalHeight){
+    const b=fullImage.getBoundingClientRect();
+    const scale=Math.min(b.width/fullImage.naturalWidth,b.height/fullImage.naturalHeight);
+    const w=fullImage.naturalWidth*scale,h=fullImage.naturalHeight*scale;
+    const left=b.left+(b.width-w)/2,topY=b.top+(b.height-h)/2;
+    backdrop=e.clientX<left||e.clientX>left+w||e.clientY<topY||e.clientY>topY+h;
+   }
+   if(backdrop)closeLightbox();
+  });
+  for(const type of ['click','dblclick','pointerdown','pointerup','pointermove','touchstart','touchmove','touchend','wheel']){
+   lb.addEventListener(type,e=>e.stopPropagation(),{passive:true});
+  }
+  lightbox=lb;document.body.appendChild(lb);sync();
+  try{x.focus({preventScroll:true});}catch(e){}
+ }
+ if(pair){
+  arrows(stage);
+  swipe(stage,d=>set(stateG.index+d));
+  const bar=el('div','ewlh-switchbar');cardSwitch=makeSwitch();bar.appendChild(cardSwitch);fig.appendChild(bar);
+ }else if(photos[0].era==='historical'){
+  const bar=el('div','ewlh-switchbar');
+  const sw=el('div','ewlh-switch');sw.appendChild(el('span','ewlh-pill active',photoLabel(photos[0],l)));
+  bar.appendChild(sw);fig.appendChild(bar);
+ }
+ im.addEventListener('click',openLightbox);
+ expand.addEventListener('click',openLightbox);
+ im.addEventListener('keydown',e=>{
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();openLightbox();}
+  else if(pair&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();set(stateG.index+(e.key==='ArrowRight'?1:-1));}
+ });
+ im.addEventListener('error',()=>{
+  if(!pair)fig.remove();
+ });
+ lbKeys=e=>{
+  if(!lightbox)return;
+  if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();closeLightbox();}
+  else if(pair&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();e.stopImmediatePropagation();set(stateG.index+(e.key==='ArrowRight'?1:-1));}
+  else if(e.key==='Tab'){
+   const fs=[...lightbox.querySelectorAll('button')];
+   if(!fs.length)return;
+   const first=fs[0],last=fs[fs.length-1];
+   if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+   else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+  }
+ };
+ sync();
+ if(pair)photos.forEach(p=>{const pre=new Image();pre.src=url(p.photo);});
+ return fig;
+}
+
 function close(){
+ closeLightbox();
+ gallery=null;
  seq++;
  if(card)card.remove();
  card=null;selected=null;record=null;state='';
@@ -2123,6 +2304,7 @@ function close(){
 function num(v,l){return Number(v).toLocaleString(l==='en'?'en-US':l==='uk'?'uk-UA':'ru-RU',{maximumFractionDigits:1});}
 function render(){
  if(!selected)return;
+ closeLightbox();
  const l=lang(),t=UI[l];
  renderedLang=l;css();
  const scroll=card?card.scrollTop:0;
@@ -2156,14 +2338,7 @@ function render(){
  const r=record;
  if(!r){card.appendChild(body);return;}
  card.dataset.lighthouse=r.id;
- if(r.photo){
-  const fig=el('figure'),im=el('img','ewlh-photo');
-  im.alt=name;im.decoding='async';im.width=r.photo.width;im.height=r.photo.height;
-  im.src=url(r.photo.photo);
-  im.addEventListener('error',()=>fig.remove());
-  fig.appendChild(im);
-  card.appendChild(fig);
- }
+ if(r.photo)card.appendChild(buildGallery(r,name,l,t));
  const dl=el('dl');
  function row(k,v){
   if(v===undefined||v===null||v==='')return;
@@ -2270,7 +2445,7 @@ function attach(){
  }
  if(card&&lang()!==renderedLang)render();
 }
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&card)close();});
+document.addEventListener('keydown',e=>{if(lightbox){if(lbKeys)lbKeys(e);return;}if(e.key==='Escape'&&card)close();},true);
 setInterval(attach,500);
 attach();
 })();
@@ -2279,6 +2454,7 @@ attach();
 ;(()=>{
 const SRC='ew-maritime-black-azov',CASING='ew-maritime-black-azov-casing',LINE='ew-maritime-black-azov-line';
 let data=null,pending=false,failedAt=0,attached=null,timer=0;
+let oblastData=null,oblastPending=false,oblastFailed=0;
 function schedule(){if(!timer)timer=setTimeout(()=>{timer=0;sync();},150);}
 function sync(){
  const m=window.__map;if(!m)return;
@@ -2293,7 +2469,7 @@ function sync(){
   if(!data){
    if(pending||Date.now()-failedAt<15000)return;
    pending=true;
-   fetch(new URL('a/maritime-black-azov.json?v=t1125u',document.baseURI).href)
+   fetch(new URL('a/maritime-black-azov.json?v=t1130u',document.baseURI).href)
     .then(r=>{if(!r.ok)throw new Error('Maritime boundaries HTTP '+r.status);return r.json();})
     .then(d=>{data=d;pending=false;schedule();})
     .catch(()=>{pending=false;failedAt=Date.now();});
@@ -2307,14 +2483,34 @@ function sync(){
   if(!m.getLayer(CASING)){
    m.addLayer({id:CASING,type:'line',source:SRC,minzoom:4,
     layout:{'line-cap':'round','line-join':'round'},
-    paint:{'line-color':'rgba(0, 18, 38, 0.45)','line-width':['interpolate',['linear'],['zoom'],4,2.4,7,2.8,10,3.4]}},before);
+    paint:{'line-color':'rgba(0, 12, 28, 0.65)','line-width':['interpolate',['linear'],['zoom'],4.5,3.1,7,3.8,10,4.4]}},before);
   }
   if(!m.getLayer(LINE)){
    const ls=m.getStyle().layers,ci=ls.findIndex(l=>l.id===CASING);
    const next=ls[ci+1];
    m.addLayer({id:LINE,type:'line',source:SRC,minzoom:4,
     layout:{'line-cap':'butt','line-join':'round'},
-    paint:{'line-color':'rgba(110, 200, 255, 0.58)','line-dasharray':[5,4],'line-width':['interpolate',['linear'],['zoom'],4,1.0,7,1.4,10,1.8]}},next?next.id:undefined);
+    paint:{'line-color':'rgba(135, 215, 255, 0.78)','line-dasharray':[5,4],'line-width':['interpolate',['linear'],['zoom'],4.5,1.3,7,1.8,10,2.2]}},next?next.id:undefined);
+  }
+
+  const OS='ew-maritime-oblasts';
+  if(!oblastData){
+   if(!oblastPending&&Date.now()-oblastFailed>15000){
+    oblastPending=true;
+    fetch(new URL('a/maritime-oblasts.json?v=t1130u',document.baseURI).href)
+     .then(r=>{if(!r.ok)throw new Error('Maritime oblast boundaries HTTP '+r.status);return r.json();})
+     .then(d=>{oblastData=d;oblastPending=false;schedule();})
+     .catch(()=>{oblastPending=false;oblastFailed=Date.now();});
+   }
+  }else{
+   if(!m.getSource(OS))m.addSource(OS,{type:'geojson',data:oblastData,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'});
+   const beforeO=(m.getStyle().layers.find(l=>l.id==='ew-focus-dim')||m.getStyle().layers.find(l=>l.type==='symbol')||{}).id;
+   if(!m.getLayer(OS+'-casing'))m.addLayer({id:OS+'-casing',type:'line',source:OS,minzoom:6,
+    layout:{'line-cap':'butt','line-join':'round'},
+    paint:{'line-color':'rgba(0, 12, 28, 0.65)','line-width':['interpolate',['linear'],['zoom'],6,3.2,10,4.2],'line-dasharray':[2.2,1.65]}},beforeO);
+   if(!m.getLayer(OS+'-line'))m.addLayer({id:OS+'-line',type:'line',source:OS,minzoom:6,
+    layout:{'line-cap':'butt','line-join':'round'},
+    paint:{'line-color':'rgba(170, 220, 255, 0.72)','line-width':['interpolate',['linear'],['zoom'],6,1.6,10,2.2],'line-dasharray':[4,3]}},beforeO);
   }
  }catch(e){
   // Style changes can temporarily remove sources; retry on the next style event.
@@ -2322,4 +2518,231 @@ function sync(){
 }
 setInterval(sync,1500);
 schedule();
+})();
+
+
+;(()=>{
+const SRC='ew-odesa-lighthouse-beams-src';
+const BEAM='ew-odesa-lighthouse-beams',BEAM2='ew-odesa-lighthouse-beams-alt';
+const GLOW='ew-odesa-lighthouse-lantern',GLOW2='ew-odesa-lighthouse-lantern-alt';
+let attached=null,data=null,loading=false,failedAt=0,raf=0,last=0,visible=false,images=null;
+let hiddenState=null;
+
+function makeImages(){
+ if(images)return images;
+ const c=document.createElement('canvas');c.width=110;c.height=110;
+ const x=c.getContext('2d');
+ const img=x.createImageData(110,110);
+ for(let py=0;py<110;py++)for(let px=0;px<110;px++){
+  const dx=px+.5-55,dy=py+.5-55;
+  const r=Math.hypot(dx,dy)/54;
+  let a=0;
+  if(r<1){
+   // Twin opposing rays, with soft angular and radial falloff.
+   const along=Math.abs(dx)/54;
+   const width=2.2+along*15;
+   const across=Math.exp(-.5*(dy/width)*(dy/width));
+   const radial=Math.pow(1-r,1.35);
+   const strength=dx>=0?1:.72;
+   a=Math.min(1,across*radial*strength*.78);
+   const core=Math.exp(-(dx*dx+dy*dy)/18);
+   a=Math.max(a,core*.9);
+  }
+  const k=(py*110+px)*4;
+  const t=Math.min(1,r*2.2);
+  img.data[k]=255;
+  img.data[k+1]=Math.round(246-16*t);
+  img.data[k+2]=Math.round(208-58*t);
+  img.data[k+3]=Math.round(a*255);
+ }
+ x.putImageData(img,0,0);
+
+ const g=document.createElement('canvas');g.width=64;g.height=64;
+ const y=g.getContext('2d');
+ const grad=y.createRadialGradient(32,32,0,32,32,32);
+ grad.addColorStop(0,'rgba(255,248,220,0.95)');
+ grad.addColorStop(.16,'rgba(255,248,220,0.65)');
+ grad.addColorStop(.4,'rgba(255,238,175,0.25)');
+ grad.addColorStop(1,'rgba(255,238,175,0)');
+ y.fillStyle=grad;y.fillRect(0,0,64,64);
+ images={beam:x.getImageData(0,0,110,110),glow:y.getImageData(0,0,64,64)};
+ return images;
+}
+function space(){
+ return !!window.__astroOn||!!(window.__spaceMode&&window.__spaceMode!=='map');
+}
+function photoReady(m,slug){return !!slug&&m.hasImage('lh-'+slug);}
+function updateData(m){
+ if(!data||!m.getSource(SRC))return;
+ const ready=data.items.filter(x=>x.active&&x.sticker&&photoReady(m,x.sticker)).map(x=>x.sticker).join(',');
+ const z=m.getZoom()>=11;
+ const key=ready+'|'+z;
+ if(m.__ewBeamKey===key&&m.getSource(SRC)===m.__ewBeamSource)return;
+ m.__ewBeamKey=key;m.__ewBeamSource=m.getSource(SRC);
+ // Split filters below are based on the actual photo layer, so no source rewrite is needed.
+ const list=ready?ready.split(','):[];
+ const base=["any",["==",["get","tier"],"iconic"],[">=",["zoom"],11]];
+ const isPhoto=["in",["coalesce",["get","lh"],""],["literal",list]];
+ for(const [id,photo,group] of [[BEAM,false,0],[BEAM2,true,0]]){
+  // Each orientation group is divided again by cadence below.
+ }
+ const defs=m.__ewBeamDefs||[];
+ for(const d of defs){
+  if(m.getLayer(d.id))m.setFilter(d.id,["all",base,d.photo?isPhoto:["!",isPhoto]]);
+ }
+}
+function install(m){
+ if(!m.getLayer('ew-odesa-lighthouses')||!m.getLayer('ew-odesa-lighthouse-photos'))return false;
+ const ims=makeImages();
+ if(!m.hasImage('lh-beam'))m.addImage('lh-beam',ims.beam,{pixelRatio:2});
+ if(!m.hasImage('lh-beam-alt'))m.addImage('lh-beam-alt',ims.beam,{pixelRatio:2});
+ if(!m.hasImage('lh-lantern-glow'))m.addImage('lh-lantern-glow',ims.glow,{pixelRatio:2});
+ if(!m.getSource(SRC)){
+  const features=data.items.filter(x=>x.active).map(x=>({
+   type:'Feature',geometry:{type:'Point',coordinates:x.coords},
+   properties:{osm:x.id,tier:x.tier,lh:x.sticker||'',phase:x.phase,cadence:x.cadence,active:true}
+  }));
+  m.addSource(SRC,{type:'geojson',data:{type:'FeatureCollection',features}});
+ }
+ const defs=[
+  {id:BEAM,photo:false,cadence:0,glow:false},
+  {id:BEAM2,photo:true,cadence:0,glow:false},
+  {id:GLOW,photo:false,cadence:0,glow:true},
+  {id:GLOW2,photo:true,cadence:0,glow:true}
+ ];
+ m.__ewBeamDefs=defs;
+ for(const d of defs){
+  if(m.getLayer(d.id))continue;
+  const before=m.getLayer('ew-odesa-lighthouse-photos')?'ew-odesa-lighthouse-photos':'ew-odesa-lighthouses';
+  const layout={
+   'icon-image':d.glow?'lh-lantern-glow':['case',['==',['get','cadence'],1],'lh-beam-alt','lh-beam'],
+   'icon-size':d.glow?['interpolate',['linear'],['zoom'],9.5,.48,12,.68,15,.82]:['interpolate',['linear'],['zoom'],9.5,.85,12,1.25,15,1.55],
+   'icon-allow-overlap':true,'icon-ignore-placement':true,
+   'icon-rotation-alignment':'map','icon-pitch-alignment':'viewport',
+   'icon-rotate':d.glow?0:['get','phase']
+  };
+  const paint={'icon-opacity':d.glow?.7:.8};
+  if(d.photo){
+   paint['icon-translate']=['interpolate',['linear'],['zoom'],9.5,['literal',[0,-29]],12,['literal',[0,-41]],15,['literal',[0,-51]]];
+   paint['icon-translate-anchor']='viewport';
+  }
+  m.addLayer({id:d.id,type:'symbol',source:SRC,minzoom:9.5,filter:['==',['get','osm'],''],layout,paint},before);
+  m.__ewBeamKey=null;
+ }
+ updateData(m);
+ return true;
+}
+function inView(m){
+ if(!data)return false;
+ const b=m.getBounds(),z=m.getZoom();
+ const w=b.getWest(),e=b.getEast(),s=b.getSouth(),n=b.getNorth();
+ return data.items.some(x=>{
+  if(!x.active||(z<11&&x.tier!=='iconic'))return false;
+  const lon=x.coords[0],lat=x.coords[1];
+  if(lat<s-.03||lat>n+.03)return false;
+  for(const shift of [-360,0,360]){if(lon+shift>=w-.04&&lon+shift<=e+.04)return true;}
+  return false;
+ });
+}
+function setHidden(m,hide){
+ if(!m||!m.__ewBeamDefs)return;
+ for(const d of m.__ewBeamDefs){
+  try{
+   if(m.getLayer(d.id)){
+    const want=hide?'none':'visible';
+    if(m.getLayoutProperty(d.id,'visibility')!==want)m.setLayoutProperty(d.id,'visibility',want);
+   }
+  }catch(e){}
+ }
+}
+function stop(){if(raf)cancelAnimationFrame(raf);raf=0;}
+function allowed(m){
+ return !!m&&!!data&&!document.hidden&&m.getZoom()>=9.5&&!space()&&visible&&
+  !!m.getLayer('ew-odesa-lighthouses')&&m.getLayoutProperty('ew-odesa-lighthouses','visibility')!=='none';
+}
+let rotationCanvas=null,rotationCtx=null,baseBeam=null,beamAngle=0;
+function rotateBeam(m,sec){
+ if(!rotationCanvas){
+  baseBeam=document.createElement('canvas');baseBeam.width=110;baseBeam.height=110;
+  baseBeam.getContext('2d').putImageData(makeImages().beam,0,0);
+  rotationCanvas=document.createElement('canvas');rotationCanvas.width=110;rotationCanvas.height=110;
+  rotationCtx=rotationCanvas.getContext('2d',{willReadFrequently:true});
+ }
+ // Rotate the image itself. Changing symbol layout properties every frame can
+ // invalidate MapLibre's feature lookup while the lighthouse is still visible.
+ for(const [id,speed] of [['lh-beam',36],['lh-beam-alt',43]]){
+  if(!m.hasImage(id))continue;
+  const deg=(sec*speed)%360;
+  rotationCtx.setTransform(1,0,0,1,0,0);
+  rotationCtx.clearRect(0,0,110,110);
+  rotationCtx.translate(55,55);
+  rotationCtx.rotate(deg*Math.PI/180);
+  rotationCtx.drawImage(baseBeam,-55,-55);
+  m.updateImage(id,rotationCtx.getImageData(0,0,110,110));
+ }
+ beamAngle=(sec*36)%360;
+}
+function frame(now){
+ raf=0;
+ const m=attached;
+ try{
+  if(!allowed(m)){if(m&&space())setHidden(m,true);return;}
+  // Limit updates for mobile battery use.
+  if(now-last>=40){
+   last=now;
+   const sec=now/1000;
+   rotateBeam(m,sec);
+   for(const d of m.__ewBeamDefs||[]){
+    if(d.glow&&m.getLayer(d.id)){
+     const pulse=.62+.2*Math.sin(sec*1.45);
+     m.setPaintProperty(d.id,'icon-opacity',pulse);
+    }
+   }
+   m.triggerRepaint();
+  }
+  raf=requestAnimationFrame(frame);
+ }catch(e){stop();}
+}
+function check(){
+ const m=window.__map;
+ if(!m)return;
+ try{
+  if(attached!==m){
+   stop();attached=m;
+   for(const ev of ['moveend','zoomend','styledata','idle'])m.on(ev,check);
+  }
+  if(!data){
+   if(!loading&&Date.now()-failedAt>15000&&m.getZoom()>=9.5){
+    loading=true;
+    fetch(new URL('a/lh-data.json?v=t1130u',document.baseURI).href).then(r=>{
+     if(!r.ok)throw new Error('Lighthouse data HTTP '+r.status);
+     return r.json();
+    }).then(d=>{
+     const src=m.getSource('ew-odesa-lighthouses');
+     let features=[];
+     try{features=src&&(src._data||src.serialize?.().data)?.features||[];}catch(e){}
+     const byId=new Map(features.map(f=>[f.properties.osm,f.properties]));
+     data={items:d.items.map((x,i)=>{
+      const p=byId.get(x.id)||{};
+      return {id:x.id,coords:x.coords,active:x.active===true,tier:x.tier||p.tier||'iconic',sticker:x.sticker||p.lh||'',phase:(i*137.508)%360,cadence:i%2};
+     })};
+     loading=false;check();
+    }).catch(()=>{loading=false;failedAt=Date.now();});
+   }
+   return;
+  }
+  if(m.getZoom()<9.5){visible=false;stop();return;}
+  if(!install(m))return;
+  const sp=space();
+  const lhHidden=m.getLayoutProperty('ew-odesa-lighthouses','visibility')==='none';
+  setHidden(m,sp||lhHidden);
+  visible=inView(m);
+  if(allowed(m)){if(!raf)raf=requestAnimationFrame(frame);}
+  else stop();
+ }catch(e){stop();}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else check();});
+setInterval(check,700);
+window.__ewLighthouseBeams={isRunning:()=>!!raf,check,getAngle:()=>beamAngle};
+check();
 })();
