@@ -6,7 +6,7 @@
  * Unversioned files cached before the current version was activated are revalidated (cheap 304) on first use,
  * so in-place replaced files still show up right after a deploy. Range requests (video/audio streaming) go to the network.
  * Nothing is precached beyond the shell (a/voice/** clips are cached lazily on first use only). */
-const CACHE = 'eklektik-world-v23-t1160u';
+const CACHE = 'eklektik-world-v23-t1163u';
 const RT = 'eklektik-world-rt';
 const TILES = 'eklektik-world-tiles-v1';
 const META = './__ew_meta';
@@ -23,7 +23,8 @@ const SHELL = [
   './a/liberty.js',
   './a/limb.js',
   './a/tr.js?v=t969u',
-  './a/app.js?v=t1160u',
+  './a/app.js?v=t1163u',
+  './a/splash-earth-hd.webp?v=t1163u',
   './a/perf23.js?v=t749u',
   './a/quick1042.js?v=t1042u',
   './a/addr700.js?v=t1042u',
@@ -43,8 +44,8 @@ const SHELL = [
   './a/lights_ua.json?v=t999u',
   './a/cams_ua.json?v=t1027u',
   './a/nfs-arrow23.js?v=t1009u',
-  './a/ny23.js?v=t1125u',
-  './a/ny_hat.webp?v=t1125u',
+  './a/ny23.js?v=t1163u',
+  './a/ny_hat.webp?v=t1163u',
   './a/data/odesa_places.json?v=t695u',
   './a/poleN.webp',
   './a/poleS.webp',
