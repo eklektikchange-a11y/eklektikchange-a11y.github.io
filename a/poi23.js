@@ -25,7 +25,6 @@
     { id: "ukrnafta", c: "#c8102e", g: "#ff6b7d", n: ["УКРНАФТА", "УКРНАФТА", "UKRNAFTA"], u: "fs" },
     { id: "okko", c: "#0f8a43", g: "#ffd23f", n: ["OKKO", "OKKO", "OKKO"], u: "fs" },
     { id: "wog", c: "#00a651", g: "#8ef0b6", n: ["WOG", "WOG", "WOG"], u: "fs" },
-    { id: "market", c: "#f08a24", g: "#ffc078", n: ["Базары и рынки", "Базари та ринки", "Bazaars & markets"], u: "mk", poly: 1 },
     { id: "pharmacy", c: "#16a34a", g: "#5ee08d", n: ["Аптеки", "Аптеки", "Pharmacies"], u: "ph" },
     { id: "pet", c: "#d97706", g: "#fbbf5a", n: ["Зоомагазины", "Зоомагазини", "Pet shops"], u: "st" },
     { id: "hotel", c: "#7c5cf0", g: "#b7a4ff", n: ["Гостиницы", "Готелі", "Hotels"], u: "ht" },
