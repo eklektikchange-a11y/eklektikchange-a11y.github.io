@@ -251,6 +251,19 @@
       }
     }
     function onEnd(e) {
+      var map = opts.getMap && opts.getMap();
+      var mapMode = (!window.__spaceMode || window.__spaceMode === "map") && !window.__astroOn && !document.body.classList.contains("astro-on");
+      if (map && mapMode && e.target === map.getCanvas()) {
+        lastTap = 0;
+        if (e.touches && e.touches.length >= 2) {
+          twoFinger = true;
+          twoUntil = performance.now() + 400;
+        } else {
+          if (twoFinger) twoUntil = performance.now() + 280;
+          twoFinger = false;
+        }
+        return;
+      }
       if (e.touches && e.touches.length >= 2) {
         twoFinger = true;
         twoUntil = performance.now() + 400;
@@ -285,6 +298,8 @@
     el.addEventListener("touchend", onEnd, { capture: true, passive: false });
     el.addEventListener("touchcancel", function () { twoFinger = false; }, { capture: true, passive: true });
     el.addEventListener("dblclick", function (e) {
+      var map = opts.getMap && opts.getMap();
+      if (map && e.target === map.getCanvas() && (!window.__spaceMode || window.__spaceMode === "map") && !window.__astroOn && !document.body.classList.contains("astro-on")) return;
       if (isChromeTarget(e.target, e.clientX, e.clientY)) return;
       e.preventDefault();
       e.stopPropagation();
