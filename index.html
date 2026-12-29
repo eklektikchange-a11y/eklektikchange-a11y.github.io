@@ -15,7 +15,15 @@
 <meta name="apple-mobile-web-app-title" content="Eklektik World">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
-<script>/* t749u: global error guard: log (window.__ewErrLog, sessionStorage ew_errlog), never let one module's error/rejection break the app */(function(){var L=window.__ewErrLog=window.__ewErrLog||[];function add(m){try{L.push({t:Date.now(),m:String(m).slice(0,300)});if(L.length>60)L.shift();sessionStorage.setItem("ew_errlog",JSON.stringify(L.slice(-20)))}catch(e){}}window.addEventListener("error",function(e){if(e&&e.message)add(e.message+" @"+String(e.filename||"").split("/").pop()+":"+(e.lineno||0))});window.addEventListener("unhandledrejection",function(e){var r=e&&e.reason;add("rej: "+(r&&(r.message||r.name)||r));try{e.preventDefault()}catch(x){}})})();</script>
+<script>/* global error guard: log window.__ewErrLog + sessionStorage ew_errlog; never cancel console reporting; one failure must not take down the rest of the app */
+(function(){
+var L=window.__ewErrLog=window.__ewErrLog||[],KEY="ew_errlog",ok=1;
+try{var p=JSON.parse(sessionStorage.getItem(KEY)||"[]");if(p&&p.length){for(var i=0;i<p.length;i++)L.push(p[i]);if(L.length>60)L.splice(0,L.length-60)}}catch(e){ok=0}
+function clip(s){s=String(s==null?"":s);return s.length>300?s.slice(0,300):s}
+function add(m){try{L.push({t:Date.now(),m:clip(m)});if(L.length>60)L.shift();if(ok)try{sessionStorage.setItem(KEY,JSON.stringify(L.slice(-20)))}catch(x){ok=0}}catch(e){}}
+window.addEventListener("error",function(e){try{var t=e&&e.target;if(t&&t!==window&&(t.src||t.href||t.currentSrc)){add("resource "+(t.tagName||"?")+" "+clip(t.currentSrc||t.src||t.href));return}var msg=(e&&e.message)||(e&&e.error&&(e.error.message||e.error.name))||"error";var f=e&&e.filename?String(e.filename).split("/").pop():"";add(msg+(f?" @"+f+":"+(e.lineno||0):""))}catch(x){}},true);
+window.addEventListener("unhandledrejection",function(e){try{var r=e&&e.reason;add("rej: "+clip(r&&typeof r==="object"?(r.message||r.name||r):r))}catch(x){}});
+})();</script>
 <script src="a/perf23.js?v=t749u" async></script>
 <script>if(/[?&]debug=mem\b/.test(location.search))document.write('<script src="a/memdbg.js?v=t628u"><\/script>')</script>
 <link rel="preload" href="a/dseg7.woff2" as="font" type="font/woff2" crossorigin>
