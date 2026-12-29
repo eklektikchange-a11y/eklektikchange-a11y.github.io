@@ -356,6 +356,9 @@ button.trip-head:active{background:transparent}
 .trip-ring svg{display:block;width:100%;height:100%}
 .trip-ring-seg{fill:none;stroke:rgba(232,238,249,.18);stroke-width:6.5;stroke-linecap:butt}
 .trip-ring-seg.on{stroke:#7ee8ff}
+.trip-ring-live .trip-ring-seg.on{animation:tripSegPulse 1.8s ease-in-out infinite;animation-delay:calc(var(--seg-i,0) * 28ms)}
+@keyframes tripSegPulse{0%,100%{opacity:.75}50%{opacity:1;filter:drop-shadow(0 0 1.5px rgba(255,255,255,.45))}}
+@media (prefers-reduced-motion:reduce){.trip-ring-live .trip-ring-seg.on{animation:none;opacity:1;filter:none}}
 .trip-head-v{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;min-height:0}
 .trip-head-num{display:flex;align-items:baseline;justify-content:center;gap:2px;white-space:nowrap}
 .trip-head-v .trip-led,.trip-head-pct{font-size:48px;line-height:1;letter-spacing:1px;color:#b6fbff;text-shadow:0 0 1px rgba(182,251,255,.55)}
@@ -365,6 +368,13 @@ button.trip-head:active{background:transparent}
 .trip-k{color:#c5d0e4;font-size:12px;line-height:1.25;text-align:center}
 .trip-tile .trip-led{font-size:22px}
 .trip-sub{margin-top:2px;color:#d5deee;font-size:12px;line-height:1.25;text-align:center}
+.ew-trips[data-scope="world"] .trip-k,.ew-trips[data-scope="ua"] .trip-k{color:#f4f7ff;font-size:14px;font-weight:700;line-height:1.2;text-align:left}
+.ew-trips[data-scope="world"] .trip-val,.ew-trips[data-scope="ua"] .trip-val{justify-content:flex-start;align-items:center;gap:8px;margin-top:4px}
+.ew-trips[data-scope="world"] .trip-tile .trip-led,.ew-trips[data-scope="ua"] .trip-tile .trip-led{font-size:30px;line-height:1;letter-spacing:1px;color:#b6fbff;text-shadow:0 0 1px rgba(182,251,255,.55)}
+.ew-trips[data-scope="world"] .trip-tile .trip-led-time,.ew-trips[data-scope="ua"] .trip-tile .trip-led-time{color:#7dffb0;text-shadow:0 0 1px rgba(125,255,176,.55)}
+.ew-trips[data-scope="world"] .trip-sub,.ew-trips[data-scope="ua"] .trip-sub{margin-top:3px;color:#e7eefc;font-size:13px;line-height:1.2;text-align:left}
+.trip-mini{width:40px;height:40px;flex:0 0 40px;display:block}
+.trip-mini .trip-ring-seg{stroke-width:10}
 .trip-grid .trip-tile:nth-child(odd){border-right:1px solid rgba(255,255,255,.08)}
 .trip-led{font-family:"DSEG7 Classic",ui-monospace,monospace;font-weight:700;font-style:normal;font-size:24px;line-height:1.1;letter-spacing:.04em;font-variant-ligatures:none;white-space:nowrap;color:#4fe6ef;text-shadow:0 0 1px #b9fbff,0 0 4px #4fe6ef,0 0 10px rgba(79,230,239,.75),0 0 18px rgba(79,230,239,.35)}
 .trip-led.trip-led-time,.lt23-v .trip-led{color:#3ef08a;text-shadow:0 0 1px #c8ffd9,0 0 4px #3ef08a,0 0 10px rgba(62,240,138,.75),0 0 18px rgba(62,240,138,.35)}
@@ -445,7 +455,7 @@ window.addEventListener("pointerdown",ciDone,{once:true,passive:true});
 setTimeout(ciDone,9000)}
 var TRL=0;window.__loadTR=function(){if(TRL)return;TRL=1;var e=document.createElement("script");e.src="a/tr.js?v=t1232c";e.async=true;document.body.appendChild(e)};
 var lg="ru";try{lg=localStorage.getItem("ew_lang")||"ru"}catch(e){}
-var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).concat(["ewpins.js","ewcompass.js","app.js","quick1042.js","addr700.js","nav23.js","nfs-arrow23.js"]);if(lg!="ru")TRL=1;L.forEach(function(f,i){var e=document.createElement("script");e.src="a/"+f+(f==="app.js"?"?v=t1245u":f==="addr700.js"?"?v=t1042u":f==="quick1042.js"?"?v=t1042u":(f==="ewpins.js"?"?v=t980u":(f==="tr.js"?"?v=t1232c":(f==="ewcompass.js"?"?v=t1080u":(f==="iss23.js"?"?v=t977u":(f==="baikonur23.js"?"?v=t558u":(f==="gas23.js"?"?v=t1073ub":(f==="places23.js"?"?v=t1073ub":(f==="ports23.js"?"?v=t1232c":(f==="nav23.js"?"?v=t1239u":(f==="nfs-arrow23.js"?"?v=t1009u":"")))))))))));e.async=false;if(i==L.length-1)e.onload=e.onerror=after;document.body.appendChild(e)});})();</script><script>window.__ewAstroTap=function(){
+var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).concat(["ewpins.js","ewcompass.js","app.js","quick1042.js","addr700.js","nav23.js","nfs-arrow23.js"]);if(lg!="ru")TRL=1;L.forEach(function(f,i){var e=document.createElement("script");e.src="a/"+f+(f==="app.js"?"?v=t1246u":f==="addr700.js"?"?v=t1042u":f==="quick1042.js"?"?v=t1042u":(f==="ewpins.js"?"?v=t980u":(f==="tr.js"?"?v=t1232c":(f==="ewcompass.js"?"?v=t1080u":(f==="iss23.js"?"?v=t977u":(f==="baikonur23.js"?"?v=t558u":(f==="gas23.js"?"?v=t1073ub":(f==="places23.js"?"?v=t1073ub":(f==="ports23.js"?"?v=t1232c":(f==="nav23.js"?"?v=t1239u":(f==="nfs-arrow23.js"?"?v=t1009u":"")))))))))));e.async=false;if(i==L.length-1)e.onload=e.onerror=after;document.body.appendChild(e)});})();</script><script>window.__ewAstroTap=function(){
   try{if(window.J&&J.unlock)J.unlock()}catch(e){}
   var go=function(){window.__astro23&&window.__astro23.onHelmet()};
   if(window.__astro23){go();return}
@@ -457,7 +467,7 @@ var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).conca
   s.onerror=function(){window.__astroLd=null};
   document.head.appendChild(s);
 };
-window.__ewBuild='t1245u';
+window.__ewBuild='t1246u';
 /* GoatCounter site code only, the subdomain from the dashboard. Empty means analytics stays off.
    Example: if the site is https://eklektik.goatcounter.com, set this to "eklektik". */
 window.__EW_GOATCOUNTER='';
