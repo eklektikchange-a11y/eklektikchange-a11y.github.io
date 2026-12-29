@@ -60,32 +60,19 @@
 
   function dockHeart() {
     var heart = document.getElementById("ew-support-heart");
-    var rail = document.querySelector(".rail");
     var src = document.querySelector(".rail-src");
-    if (!heart || !rail || !src) return;
-    var hidden = getComputedStyle(rail).opacity === "0" || getComputedStyle(rail).pointerEvents === "none";
-    heart.style.visibility = hidden ? "hidden" : "visible";
-    if (hidden) {
-      document.documentElement.style.setProperty("--ew-heart-lift", "0px");
-      return;
-    }
-    var gap = parseFloat(getComputedStyle(rail).getPropertyValue("--ew-rail-gap")) || 5;
-    var size = Math.round(src.getBoundingClientRect().width) || 38;
-    var lift = size + gap;
-    var prev = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--ew-heart-lift")) || 0;
-    if (Math.abs(prev - lift) > 0.5) {
-      document.documentElement.style.setProperty("--ew-heart-lift", lift + "px");
-      window.clearTimeout(dockHeart.tm);
-      dockHeart.tm = window.setTimeout(dockHeart, 420);
-    }
-    var box = src.getBoundingClientRect();
-    heart.style.boxSizing = "border-box";
-    heart.style.left = Math.round(box.left) + "px";
-    heart.style.top = Math.round(box.bottom + gap) + "px";
-    heart.style.width = size + "px";
-    heart.style.height = size + "px";
-    heart.style.right = "auto";
-    heart.style.bottom = "auto";
+    var stack = src && src.parentElement;
+    if (!heart || !stack) return;
+    if (heart.parentElement !== stack || src.nextElementSibling !== heart) stack.insertBefore(heart, src.nextSibling);
+    heart.style.position = "";
+    heart.style.left = "";
+    heart.style.top = "";
+    heart.style.right = "";
+    heart.style.bottom = "";
+    heart.style.width = "";
+    heart.style.height = "";
+    heart.style.visibility = "";
+    heart.style.boxSizing = "";
   }
 
   function ensureHeart() {
@@ -100,7 +87,9 @@
       a.rel = "noopener noreferrer";
       a.innerHTML = heartSvg();
       a.addEventListener("click", openJar);
-      document.body.appendChild(a);
+      var src = document.querySelector(".rail-src");
+      if (src && src.parentElement) src.parentElement.insertBefore(a, src.nextSibling);
+      else document.body.appendChild(a);
       paint();
     }
     dockHeart();
@@ -157,7 +146,7 @@
   var css = document.createElement("style");
   css.id = "ew-support-css";
   css.textContent =
-    ".ew-support-heart{position:fixed;z-index:40;left:0;top:0;width:var(--ew-rail-size,38px);height:var(--ew-rail-size,38px);border-radius:12px;display:flex;align-items:center;justify-content:center;color:#ff2d2d;background:rgba(8,12,20,.26);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 18px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.10);text-decoration:none;-webkit-tap-highlight-color:transparent}" +
+    ".ew-support-heart{position:relative;z-index:auto;flex:0 0 var(--ew-rail-size,38px);box-sizing:border-box;width:var(--ew-rail-size,38px);height:var(--ew-rail-size,38px);border-radius:12px;display:flex;align-items:center;justify-content:center;color:#ff2d2d;background:rgba(8,12,20,.26);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 18px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.10);text-decoration:none;-webkit-tap-highlight-color:transparent}" +
     ".ew-support-heart:active{transform:scale(.96)}" +
     ".ew-support-card{margin:0 0 14px;padding:12px 14px;border-radius:12px;border:1px solid rgba(251,113,133,.28);background:rgba(251,113,133,.08)}" +
     ".ew-support-title{font-size:15px;font-weight:700;color:#ffe4e6;margin:0 0 4px}" +
@@ -178,7 +167,6 @@
     var heart = document.getElementById("ew-support-heart");
     if (heart && document.querySelector(".sp-root")) {
       heart.remove();
-      document.documentElement.style.setProperty("--ew-heart-lift", "0px");
     } else scan();
   }, 800);
 })();
