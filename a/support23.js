@@ -58,19 +58,51 @@
     return '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 20.4S3.6 15.2 3.6 9.6A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 8.4 2.4c0 5.6-8.4 10.8-8.4 10.8z"/></svg>';
   }
 
+  function dockHeart() {
+    var heart = document.getElementById("ew-support-heart");
+    var rail = document.querySelector(".rail");
+    var src = document.querySelector(".rail-src");
+    if (!heart || !rail || !src) return;
+    var hidden = getComputedStyle(rail).opacity === "0" || getComputedStyle(rail).pointerEvents === "none";
+    heart.style.visibility = hidden ? "hidden" : "visible";
+    if (hidden) {
+      document.documentElement.style.setProperty("--ew-heart-lift", "0px");
+      return;
+    }
+    var gap = parseFloat(getComputedStyle(rail).getPropertyValue("--ew-rail-gap")) || 5;
+    var size = Math.round(src.getBoundingClientRect().width) || 38;
+    var lift = size + gap;
+    var prev = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--ew-heart-lift")) || 0;
+    if (Math.abs(prev - lift) > 0.5) {
+      document.documentElement.style.setProperty("--ew-heart-lift", lift + "px");
+      window.requestAnimationFrame(dockHeart);
+      return;
+    }
+    var box = src.getBoundingClientRect();
+    heart.style.left = Math.round(box.left) + "px";
+    heart.style.top = Math.round(box.bottom + gap) + "px";
+    heart.style.width = size + "px";
+    heart.style.height = size + "px";
+    heart.style.right = "auto";
+    heart.style.bottom = "auto";
+  }
+
   function ensureHeart() {
-    if (document.getElementById("ew-support-heart")) return;
     if (document.querySelector(".sp-root")) return;
-    var a = document.createElement("a");
-    a.id = "ew-support-heart";
-    a.className = "ew-support-heart notr";
-    a.href = JAR;
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-    a.innerHTML = heartSvg();
-    a.addEventListener("click", openJar);
-    document.body.appendChild(a);
-    paint();
+    var a = document.getElementById("ew-support-heart");
+    if (!a) {
+      a = document.createElement("a");
+      a.id = "ew-support-heart";
+      a.className = "ew-support-heart notr";
+      a.href = JAR;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.innerHTML = heartSvg();
+      a.addEventListener("click", openJar);
+      document.body.appendChild(a);
+      paint();
+    }
+    dockHeart();
   }
 
   function paint() {
@@ -124,7 +156,7 @@
   var css = document.createElement("style");
   css.id = "ew-support-css";
   css.textContent =
-    ".ew-support-heart{position:fixed;z-index:40;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(46px + env(safe-area-inset-bottom,0px));width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#ff2d2d;background:rgba(12,18,30,.72);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 2px 6px rgba(0,0,0,.32);text-decoration:none;-webkit-tap-highlight-color:transparent}" +
+    ".ew-support-heart{position:fixed;z-index:40;left:0;top:0;width:var(--ew-rail-size,38px);height:var(--ew-rail-size,38px);border-radius:12px;display:flex;align-items:center;justify-content:center;color:#ff2d2d;background:rgba(8,12,20,.26);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 18px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.10);text-decoration:none;-webkit-tap-highlight-color:transparent}" +
     ".ew-support-heart:active{transform:scale(.96)}" +
     ".ew-support-card{margin:0 0 14px;padding:12px 14px;border-radius:12px;border:1px solid rgba(251,113,133,.28);background:rgba(251,113,133,.08)}" +
     ".ew-support-title{font-size:15px;font-weight:700;color:#ffe4e6;margin:0 0 4px}" +
@@ -139,9 +171,13 @@
   var mo = new MutationObserver(scan);
   mo.observe(document.documentElement, { childList: true, subtree: true });
   window.addEventListener("ew-lang", paint);
+  window.addEventListener("resize", dockHeart);
+  window.addEventListener("scroll", dockHeart, true);
   setInterval(function () {
     var heart = document.getElementById("ew-support-heart");
-    if (heart && document.querySelector(".sp-root")) heart.remove();
-    else scan();
+    if (heart && document.querySelector(".sp-root")) {
+      heart.remove();
+      document.documentElement.style.setProperty("--ew-heart-lift", "0px");
+    } else scan();
   }, 800);
 })();

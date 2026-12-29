@@ -3551,14 +3551,16 @@
     var r = rail.getBoundingClientRect(), rt = r.top;
     var isLand = window.innerWidth > window.innerHeight && vh <= 560;
     var barOverlaps = tr.right > r.left - 6;
-    var bottom = barOverlaps
+    var lift = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--ew-heart-lift")) || 0;
+    var bottom = (barOverlaps
       ? Math.max(parseFloat(rail.style.bottom) || 0, Math.round(vh - tr.top + 8))
-      : (isLand ? 8 : (parseFloat(rail.style.bottom) || 8));
+      : (isLand ? 8 : (parseFloat(rail.style.bottom) || 8))) + lift;
     var bs = rail.querySelectorAll('button');
     for (var i = 0; i < bs.length; i++) { var br = bs[i].getBoundingClientRect(); if (br.height && br.top < rt) rt = br.top; }
     var h = (r.bottom - rt) / cs;
     var msz = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ew-rail-size')) || 38;
     if (ui.me && ui.me.style.display !== 'none' && !rail.contains(ui.me)) h += msz + 5; /* only if outside rail */
+    if (lift) h += lift;
     var top = 8;
     if (ui.panel && ui.panel.style.display !== 'none') { var pr = ui.panel.getBoundingClientRect(); if (pr.right > r.left - 6) top = Math.max(top, pr.bottom + 8); }
     if (ui.speedo && ui.speedo.style.display !== 'none') { var sp = ui.speedo.getBoundingClientRect(); if (sp.right > r.left - 4) top = Math.max(top, sp.bottom + 8); }
