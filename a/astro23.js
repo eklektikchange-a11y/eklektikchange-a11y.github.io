@@ -1,7 +1,7 @@
 /*! Eklektik World T-664u astronaut mode — exit uses the same t661u enter hiss (no breath); visor/map transition mirrors entry; hands still removed. Lazy-loaded on enter. */
 (function () {
-  if (window.__astro23 && window.__astro23._v === "t664u") return;
-  var VER = "t664u";
+  if (window.__astro23 && window.__astro23._v === "t1248u") return;
+  var VER = "t1248u";
   var on = false, visorOn = true, sunOn = false, sunBusy = false, enteredFromMap = false, root = null, backEl = null, visorEl = null, btn = null, sunBtn = null, sunEl = null;
   var thrustEl = null, dust = null, dctx = null, hands = null, hctx = null, dustRaf = 0, parts = [], cloudParts = [];
   var ctx = null, audioQueued = false;
@@ -422,13 +422,17 @@
     applySun(true);
   }
 
+  function snd() {
+    try { return window.__SND || window.J || null; } catch (e) { return null; }
+  }
   function isMuted() {
-    try { return !!(window.J && J.muted); } catch (e) { return false; }
+    try { var s = snd(); return !!(s && s.muted); } catch (e) { return false; }
   }
   function unlockAudio() {
-    try { if (window.J && J.unlock) J.unlock(true); } catch (e) {}
+    try { var s0 = snd(); if (s0 && s0.unlock) s0.unlock(true); } catch (e) {}
     try {
-      if (window.J && J.ctx) ctx = J.ctx;
+      var s1 = snd();
+      if (s1 && s1.ctx) ctx = s1.ctx;
       else if (window.__ewAC) ctx = window.__ewAC;
       var AC = window.AudioContext || window.webkitAudioContext;
       if (AC && !ctx) {
@@ -596,10 +600,13 @@
     lp.type = "lowpass";
     var g = ctx.createGain();
     if (reverse) {
-      lp.frequency.setValueAtTime(2800, t);
-      lp.frequency.exponentialRampToValueAtTime(900, t + dur);
+      /* Time-reverse of the enter hiss: sweep and envelope run backward. */
+      lp.frequency.setValueAtTime(800, t);
+      lp.frequency.exponentialRampToValueAtTime(1700, t + dur * 0.65);
+      lp.frequency.exponentialRampToValueAtTime(600, t + dur);
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.16, t + 0.04);
+      g.gain.exponentialRampToValueAtTime(0.20, t + Math.max(0.05, dur - 0.50));
+      g.gain.exponentialRampToValueAtTime(0.24, t + Math.max(0.08, dur - 0.15));
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     } else {
       /* t661u: one octave below the t658u band (halved corner freqs),
@@ -622,8 +629,9 @@
     try {
       if (ctx.state === "suspended") ctx.resume();
       var t0 = ctx.currentTime;
-      /* t664u: put-on and take-off both use the t661u enter hiss. */
-      hissAt(t0 + 0.00, 1.8, false);
+      /* Take-off plays the enter hiss reversed. If that fails, use the enter hiss. */
+      try { hissAt(t0, 1.8, !puttingOn); }
+      catch (eRev) { hissAt(t0, 1.8, false); }
     } catch (e) {}
   }
 
