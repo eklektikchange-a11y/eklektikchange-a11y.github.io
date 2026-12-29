@@ -124,7 +124,7 @@
   var css = document.createElement("style");
   css.id = "ew-support-css";
   css.textContent =
-    ".ew-support-heart{position:fixed;z-index:40;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(46px + env(safe-area-inset-bottom,0px));width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fecdd3;background:rgba(12,18,30,.72);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 2px 6px rgba(0,0,0,.32);text-decoration:none;-webkit-tap-highlight-color:transparent}" +
+    ".ew-support-heart{position:fixed;z-index:40;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(46px + env(safe-area-inset-bottom,0px));width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#ff2d2d;background:rgba(12,18,30,.72);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 2px 6px rgba(0,0,0,.32);text-decoration:none;-webkit-tap-highlight-color:transparent}" +
     ".ew-support-heart:active{transform:scale(.96)}" +
     ".ew-support-card{margin:0 0 14px;padding:12px 14px;border-radius:12px;border:1px solid rgba(251,113,133,.28);background:rgba(251,113,133,.08)}" +
     ".ew-support-title{font-size:15px;font-weight:700;color:#ffe4e6;margin:0 0 4px}" +
