@@ -442,7 +442,7 @@
   function loadSound(kind) {
     if (!ctx) return Promise.resolve();
     if (decs[kind]) return decs[kind];
-    var urls = ["a/astro_" + kind + ".m4a?v=" + VER, "a/astro_" + kind + ".mp3?v=" + VER];
+    var urls = ["a/astro_" + kind + ".m4a?v=" + VER];
     var p = (function next(i) {
       if (i >= urls.length) return Promise.resolve();
       return fetch(urls[i]).then(function (r) {
