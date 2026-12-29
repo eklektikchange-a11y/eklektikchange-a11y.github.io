@@ -5309,9 +5309,18 @@
     return null;
   }
 
+  function tripsSheet(sheet) {
+    return !!(sheet && sheet.querySelector('.ew-trips, .menu-totals, .world-vis, .uav-panel'));
+  }
+
   function injectSheet() {
     var sheet = document.querySelector('.sheet23') || sheetEl();
     if (!sheet) return;
+    if (tripsSheet(sheet)) {
+      var stray = sheet.querySelector('.ewnav-route');
+      if (stray) stray.remove();
+      return;
+    }
     var title = sheetTitle(sheet);
     var d = null;
     var pin = selectedPinLL();
