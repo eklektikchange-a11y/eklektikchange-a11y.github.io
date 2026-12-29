@@ -344,6 +344,16 @@ div:has(>.rt-ico)>div:last-child{flex:0 1 auto;min-width:0}
 /* t620u: DSEG7 Classic Bold, SIL OFL 1.1 (keshikan). Counts cyan, time green. */
 @font-face{font-family:"DSEG7 Classic";src:url("a/dseg7.woff2") format("woff2");font-weight:700;font-style:normal;font-display:block}
 .trip-val{margin-top:4px;line-height:1.15;display:flex;align-items:baseline;flex-wrap:wrap}
+.trip-cov .trip-led{font-size:15px;letter-spacing:0}
+.trip-cov .trip-led-unit{font-size:12px}
+.trip-heads{display:flex;flex-direction:column;gap:8px;margin:8px 0 4px}
+.trip-head{padding:10px 12px 8px;border-radius:12px;border:1px solid rgba(79,230,239,.28);background:rgba(79,230,239,.06)}
+.trip-head-k{color:#a3b3cf;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:650}
+.trip-head-v{display:flex;align-items:baseline;gap:2px;margin-top:2px}
+.trip-head-v .trip-led{font-size:clamp(36px,12vw,48px);line-height:1}
+.trip-head-pct{font-family:"DSEG7 Classic",ui-monospace,monospace;font-weight:700;font-size:clamp(22px,7vw,30px);color:#4fe6ef;line-height:1}
+.trip-head-of{color:#e8eef9;font-size:16px;font-weight:700;margin-top:2px}
+.trip-head-n{color:#7a8bab;font-size:12px;margin-top:2px}
 .trip-led{font-family:"DSEG7 Classic",ui-monospace,monospace;font-weight:700;font-style:normal;font-size:24px;line-height:1.1;letter-spacing:.04em;font-variant-ligatures:none;white-space:nowrap;color:#4fe6ef;text-shadow:0 0 1px #b9fbff,0 0 4px #4fe6ef,0 0 10px rgba(79,230,239,.75),0 0 18px rgba(79,230,239,.35)}
 .trip-led.trip-led-time,.lt23-v .trip-led{color:#3ef08a;text-shadow:0 0 1px #c8ffd9,0 0 4px #3ef08a,0 0 10px rgba(62,240,138,.75),0 0 18px rgba(62,240,138,.35)}
 .lt23-v{justify-content:flex-start;text-align:left;padding-left:0;margin-left:0}.lt23-v .trip-led{font-size:clamp(40px,12.8vw,52px);line-height:1}.lt23-v .trip-led-one{display:inline-block;margin-left:-0.44em}.lt23-v .trip-led-one:first-child{margin-left:-0.56em}
@@ -423,7 +433,7 @@ window.addEventListener("pointerdown",ciDone,{once:true,passive:true});
 setTimeout(ciDone,9000)}
 var TRL=0;window.__loadTR=function(){if(TRL)return;TRL=1;var e=document.createElement("script");e.src="a/tr.js?v=t1232c";e.async=true;document.body.appendChild(e)};
 var lg="ru";try{lg=localStorage.getItem("ew_lang")||"ru"}catch(e){}
-var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).concat(["ewpins.js","ewcompass.js","app.js","quick1042.js","addr700.js","nav23.js","nfs-arrow23.js"]);if(lg!="ru")TRL=1;L.forEach(function(f,i){var e=document.createElement("script");e.src="a/"+f+(f==="app.js"?"?v=t1232c":f==="addr700.js"?"?v=t1042u":f==="quick1042.js"?"?v=t1042u":(f==="ewpins.js"?"?v=t980u":(f==="tr.js"?"?v=t1232c":(f==="ewcompass.js"?"?v=t1080u":(f==="iss23.js"?"?v=t977u":(f==="baikonur23.js"?"?v=t558u":(f==="gas23.js"?"?v=t1073ub":(f==="places23.js"?"?v=t1073ub":(f==="ports23.js"?"?v=t1232c":(f==="nav23.js"?"?v=t1204u":(f==="nfs-arrow23.js"?"?v=t1009u":"")))))))))));e.async=false;if(i==L.length-1)e.onload=e.onerror=after;document.body.appendChild(e)});})();</script><script>window.__ewAstroTap=function(){
+var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).concat(["ewpins.js","ewcompass.js","app.js","quick1042.js","addr700.js","nav23.js","nfs-arrow23.js"]);if(lg!="ru")TRL=1;L.forEach(function(f,i){var e=document.createElement("script");e.src="a/"+f+(f==="app.js"?"?v=t1233u":f==="addr700.js"?"?v=t1042u":f==="quick1042.js"?"?v=t1042u":(f==="ewpins.js"?"?v=t980u":(f==="tr.js"?"?v=t1232c":(f==="ewcompass.js"?"?v=t1080u":(f==="iss23.js"?"?v=t977u":(f==="baikonur23.js"?"?v=t558u":(f==="gas23.js"?"?v=t1073ub":(f==="places23.js"?"?v=t1073ub":(f==="ports23.js"?"?v=t1232c":(f==="nav23.js"?"?v=t1204u":(f==="nfs-arrow23.js"?"?v=t1009u":"")))))))))));e.async=false;if(i==L.length-1)e.onload=e.onerror=after;document.body.appendChild(e)});})();</script><script>window.__ewAstroTap=function(){
   try{if(window.J&&J.unlock)J.unlock()}catch(e){}
   var go=function(){window.__astro23&&window.__astro23.onHelmet()};
   if(window.__astro23){go();return}
@@ -435,7 +445,7 @@ var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).conca
   s.onerror=function(){window.__astroLd=null};
   document.head.appendChild(s);
 };
-window.__ewBuild='t1232c';
+window.__ewBuild='t1233u';
 /* GoatCounter site code only, the subdomain from the dashboard. Empty means analytics stays off.
    Example: if the site is https://eklektik.goatcounter.com, set this to "eklektik". */
 window.__EW_GOATCOUNTER='';
@@ -460,5 +470,5 @@ if('serviceWorker' in navigator){
 </script>
 <script defer src="a/ny23.js?v=t1204u"></script>
 <script defer src="a/support23.js?v=t1230u"></script>
-<script defer src="a/visited23.js?v=t1231u"></script></body>
+<script defer src="a/visited23.js?v=t1233u"></script></body>
 </html>
