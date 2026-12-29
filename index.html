@@ -167,6 +167,8 @@ button{-webkit-appearance:none;appearance:none}
 @keyframes spin{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:none}}
 @keyframes sptap{0%,100%{opacity:.35}50%{opacity:.95}}
 #pre-splash .sp-title{opacity:0!important}.sp-depart .sp-title,.sp-depart .sp-tap,.sp-depart .pre-load{opacity:0!important;transition:opacity .45s ease;pointer-events:none;animation:none!important}.sp-depart{background:transparent!important}.sp-depart .sp-pbox{mix-blend-mode:normal!important;border-radius:50%;overflow:hidden;-webkit-clip-path:circle(49.5% at 50% 50%);clip-path:circle(49.5% at 50% 50%);-webkit-mask-image:radial-gradient(circle closest-side at 50% 50%,#000 97%,transparent 100%);mask-image:radial-gradient(circle closest-side at 50% 50%,#000 97%,transparent 100%)}.sp-depart .sp-occ,.sp-depart .sp-gl{opacity:0!important;pointer-events:none!important;visibility:hidden}
+.sp-intro .sp-title,.sp-intro .sp-tap,.sp-intro .pre-load{opacity:0!important;pointer-events:none!important;animation:none!important}
+.sp-intro-out{pointer-events:none!important}
 @media (prefers-reduced-motion:reduce){.sp-title,.sp-tap{animation:none!important}}
 @media (min-width:760px){.sp-title{font-size:40px}}
 @media (orientation:landscape) and (max-height:520px){.sp-root{--S:min(360px,calc((100vh - 76px) * 0.64));--S:min(360px,calc((100svh - 76px) * 0.64));--cy:calc(50% + var(--S) * 0.15)}.sp-title{font-size:24px}.sp-tap{bottom:calc(4px + env(safe-area-inset-bottom, 0px))}}
@@ -455,19 +457,19 @@ window.addEventListener("pointerdown",ciDone,{once:true,passive:true});
 setTimeout(ciDone,9000)}
 var TRL=0;window.__loadTR=function(){if(TRL)return;TRL=1;var e=document.createElement("script");e.src="a/tr.js?v=t1232c";e.async=true;document.body.appendChild(e)};
 var lg="ru";try{lg=localStorage.getItem("ew_lang")||"ru"}catch(e){}
-var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).concat(["ewpins.js","ewcompass.js","app.js","quick1042.js","addr700.js","nav23.js","nfs-arrow23.js"]);if(lg!="ru")TRL=1;L.forEach(function(f,i){var e=document.createElement("script");e.src="a/"+f+(f==="app.js"?"?v=t1248u":f==="addr700.js"?"?v=t1042u":f==="quick1042.js"?"?v=t1042u":(f==="ewpins.js"?"?v=t980u":(f==="tr.js"?"?v=t1232c":(f==="ewcompass.js"?"?v=t1080u":(f==="iss23.js"?"?v=t977u":(f==="baikonur23.js"?"?v=t558u":(f==="gas23.js"?"?v=t1073ub":(f==="places23.js"?"?v=t1073ub":(f==="ports23.js"?"?v=t1232c":(f==="nav23.js"?"?v=t1239u":(f==="nfs-arrow23.js"?"?v=t1009u":"")))))))))));e.async=false;if(i==L.length-1)e.onload=e.onerror=after;document.body.appendChild(e)});})();</script><script>window.__ewAstroTap=function(){
+var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).concat(["ewpins.js","ewcompass.js","app.js","quick1042.js","addr700.js","nav23.js","nfs-arrow23.js"]);if(lg!="ru")TRL=1;L.forEach(function(f,i){var e=document.createElement("script");e.src="a/"+f+(f==="app.js"?"?v=t1249u":f==="addr700.js"?"?v=t1042u":f==="quick1042.js"?"?v=t1042u":(f==="ewpins.js"?"?v=t980u":(f==="tr.js"?"?v=t1232c":(f==="ewcompass.js"?"?v=t1080u":(f==="iss23.js"?"?v=t977u":(f==="baikonur23.js"?"?v=t558u":(f==="gas23.js"?"?v=t1073ub":(f==="places23.js"?"?v=t1073ub":(f==="ports23.js"?"?v=t1232c":(f==="nav23.js"?"?v=t1239u":(f==="nfs-arrow23.js"?"?v=t1009u":"")))))))))));e.async=false;if(i==L.length-1)e.onload=e.onerror=after;document.body.appendChild(e)});})();</script><script>window.__ewAstroTap=function(){
   try{if(window.J&&J.unlock)J.unlock()}catch(e){}
   var go=function(){window.__astro23&&window.__astro23.onHelmet()};
   if(window.__astro23){go();return}
   if(window.__astroLd){window.__astroLd.push(go);return}
   window.__astroLd=[go];
   var s=document.createElement("script");
-  s.src="a/astro23.js?v=t1248u";  s.async=true;
+  s.src="a/astro23.js?v=t1249u";  s.async=true;
   s.onload=function(){(window.__astroLd||[]).forEach(function(f){f&&f()});window.__astroLd=null};
   s.onerror=function(){window.__astroLd=null};
   document.head.appendChild(s);
 };
-window.__ewBuild='t1248u';
+window.__ewBuild='t1249u';
 /* GoatCounter site code only, the subdomain from the dashboard. Empty means analytics stays off.
    Example: if the site is https://eklektik.goatcounter.com, set this to "eklektik". */
 window.__EW_GOATCOUNTER='';
