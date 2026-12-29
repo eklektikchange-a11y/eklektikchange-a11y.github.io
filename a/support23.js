@@ -75,10 +75,11 @@
     var prev = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--ew-heart-lift")) || 0;
     if (Math.abs(prev - lift) > 0.5) {
       document.documentElement.style.setProperty("--ew-heart-lift", lift + "px");
-      window.requestAnimationFrame(dockHeart);
-      return;
+      window.clearTimeout(dockHeart.tm);
+      dockHeart.tm = window.setTimeout(dockHeart, 420);
     }
     var box = src.getBoundingClientRect();
+    heart.style.boxSizing = "border-box";
     heart.style.left = Math.round(box.left) + "px";
     heart.style.top = Math.round(box.bottom + gap) + "px";
     heart.style.width = size + "px";
