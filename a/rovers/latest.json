@@ -1,5 +1,5 @@
 {
-  "t": "2026-12-31T15:41:38Z",
+  "t": "2027-01-01T00:56:04Z",
   "src": "NASA Mars official raw-image API (mars.nasa.gov)",
   "curiosity": {
     "sol": 5118,
@@ -237,10 +237,10 @@
         "cam": "NAVCAM_RIGHT"
       },
       {
-        "id": "NRF_2083_0851867832_284ECM_N0940424NCAM02083_01_195J",
-        "src": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02083/ids/edr/browse/ncam/NRF_2083_0851867832_284ECM_N0940424NCAM02083_01_195J01.png",
-        "thumb": "a/rovers/thumbs/perseverance/NRF_2083_0851867832_284ECM_N0940424NCAM02083_01_195J.webp",
-        "thumbRemote": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02083/ids/edr/browse/ncam/NRF_2083_0851867832_284ECM_N0940424NCAM02083_01_195J01_800.jpg",
+        "id": "NRF_2083_0851867832_284ECM_N0940424NCAM02083_07_195J",
+        "src": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02083/ids/edr/browse/ncam/NRF_2083_0851867832_284ECM_N0940424NCAM02083_07_195J01.png",
+        "thumb": "a/rovers/thumbs/perseverance/NRF_2083_0851867832_284ECM_N0940424NCAM02083_07_195J.webp",
+        "thumbRemote": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02083/ids/edr/browse/ncam/NRF_2083_0851867832_284ECM_N0940424NCAM02083_07_195J01_800.jpg",
         "date": "2026-12-30T02:23:10.146",
         "sol": 2083,
         "cam": "NAVCAM_RIGHT"
@@ -255,10 +255,10 @@
         "cam": "NAVCAM_RIGHT"
       },
       {
-        "id": "NRF_2083_0851867832_284ECM_N0940424NCAM02083_07_195J",
-        "src": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02083/ids/edr/browse/ncam/NRF_2083_0851867832_284ECM_N0940424NCAM02083_07_195J01.png",
-        "thumb": "a/rovers/thumbs/perseverance/NRF_2083_0851867832_284ECM_N0940424NCAM02083_07_195J.webp",
-        "thumbRemote": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02083/ids/edr/browse/ncam/NRF_2083_0851867832_284ECM_N0940424NCAM02083_07_195J01_800.jpg",
+        "id": "NRF_2083_0851867832_284ECM_N0940424NCAM02083_01_195J",
+        "src": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02083/ids/edr/browse/ncam/NRF_2083_0851867832_284ECM_N0940424NCAM02083_01_195J01.png",
+        "thumb": "a/rovers/thumbs/perseverance/NRF_2083_0851867832_284ECM_N0940424NCAM02083_01_195J.webp",
+        "thumbRemote": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/02083/ids/edr/browse/ncam/NRF_2083_0851867832_284ECM_N0940424NCAM02083_01_195J01_800.jpg",
         "date": "2026-12-30T02:23:10.146",
         "sol": 2083,
         "cam": "NAVCAM_RIGHT"
