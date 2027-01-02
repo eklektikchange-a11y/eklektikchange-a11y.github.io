@@ -1,0 +1,910 @@
+/* Eklektik World — Deep Space & Galaxies Multi-Scale Renderer (a/galaxy23.js)
+ * Extends Space Mode zoom-out beyond the Solar System:
+ *   1. Interstellar neighborhood (nearby stars, 4–65 ly)
+ *   2. Milky Way galaxy (3D barred spiral + volumetric bulge + "You are here" Orion Arm marker)
+ *   3. Local Group (LMC, SMC, Andromeda M31, Triangulum M33)
+ *   4. Distant galaxies & Virgo Cluster (Centaurus A, M51, M104, M87 + 3D cosmic deep field)
+ */
+(() => {
+  "use strict";
+
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const smoothstep = (e0, e1, x) => {
+    const t = clamp((x - e0) / (e1 - e0), 0, 1);
+    return t * t * (3 - 2 * t);
+  };
+  const logSmooth = (x, a, b) => smoothstep(Math.log(a), Math.log(b), Math.log(Math.max(1e-6, x)));
+
+  // Language helper matching app.js & sky23.js
+  function getLang() {
+    let l = "";
+    try { l = window.__ewLang ? window.__ewLang() : (window.__lang || localStorage.getItem("ew_lang") || "ru"); } catch {}
+    return l === "uk" || l === "en" ? l : "ru";
+  }
+
+  // Deterministic PRNG for reproducible 3D star & galaxy fields
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // Convert Right Ascension (hours), Declination (deg), Distance (ly) to 3D Cartesian (ly)
+  function radecToXYZ(raH, decDeg, dist) {
+    const ra = (raH * 15) * Math.PI / 180;
+    const dec = decDeg * Math.PI / 180;
+    const cd = Math.cos(dec);
+    return [dist * cd * Math.cos(ra), dist * Math.sin(dec), -dist * cd * Math.sin(ra)];
+  }
+
+  // Real nearby stars (accurate RA/Dec/ly + realistic spectral RGB colors)
+  const NEARBY_STARS = [
+    { id: "sun", pos: [0, 0, 0], ly: 0, sz: 18, col: [1.0, 0.90, 0.62], pri: 100,
+      n: { ru: "Солнечная система", uk: "Сонячна система", en: "Solar System" },
+      d: { ru: "0 св. лет", uk: "0 св. років", en: "0 ly" } },
+    { id: "prox", pos: radecToXYZ(14.495, -62.68, 4.24), ly: 4.24, sz: 10, col: [1.0, 0.56, 0.36], pri: 85,
+      n: { ru: "Проксима Центавра", uk: "Проксима Центавра", en: "Proxima Centauri" },
+      d: { ru: "4,24 св. года", uk: "4,24 св. року", en: "4.24 ly" } },
+    { id: "acen", pos: radecToXYZ(14.660, -60.83, 4.37), ly: 4.37, sz: 17, col: [1.0, 0.92, 0.72], pri: 95,
+      n: { ru: "Альфа Центавра", uk: "Альфа Центавра", en: "Alpha Centauri" },
+      d: { ru: "4,37 св. года", uk: "4,37 св. року", en: "4.37 ly" } },
+    { id: "barn", pos: radecToXYZ(17.963, 4.69, 5.96), ly: 5.96, sz: 10, col: [1.0, 0.52, 0.34], pri: 78,
+      n: { ru: "Звезда Барнарда", uk: "Зоря Барнарда", en: "Barnard's Star" },
+      d: { ru: "5,96 св. года", uk: "5,96 св. року", en: "5.96 ly" } },
+    { id: "sirius", pos: radecToXYZ(6.752, -16.72, 8.60), ly: 8.60, sz: 22, col: [0.78, 0.88, 1.0], pri: 96,
+      n: { ru: "Сириус", uk: "Сіріус", en: "Sirius" },
+      d: { ru: "8,6 св. года", uk: "8,6 св. року", en: "8.6 ly" } },
+    { id: "epseri", pos: radecToXYZ(3.549, -9.46, 10.5), ly: 10.5, sz: 12, col: [1.0, 0.76, 0.50], pri: 68,
+      n: { ru: "Эпсилон Эридана", uk: "Епсилон Ерідана", en: "Epsilon Eridani" },
+      d: { ru: "10,5 св. года", uk: "10,5 св. року", en: "10.5 ly" } },
+    { id: "procyon", pos: radecToXYZ(7.655, 5.22, 11.46), ly: 11.46, sz: 16, col: [0.98, 0.96, 0.88], pri: 82,
+      n: { ru: "Процион", uk: "Проціон", en: "Procyon" },
+      d: { ru: "11,5 св. года", uk: "11,5 св. року", en: "11.5 ly" } },
+    { id: "tauceti", pos: radecToXYZ(1.735, -15.94, 11.9), ly: 11.9, sz: 12, col: [1.0, 0.88, 0.65], pri: 70,
+      n: { ru: "Тау Кита", uk: "Тау Кита", en: "Tau Ceti" },
+      d: { ru: "11,9 св. года", uk: "11,9 св. року", en: "11.9 ly" } },
+    { id: "altair", pos: radecToXYZ(19.846, 8.87, 16.73), ly: 16.73, sz: 17, col: [0.85, 0.92, 1.0], pri: 84,
+      n: { ru: "Альтаир", uk: "Альтаїр", en: "Altair" },
+      d: { ru: "16,7 св. года", uk: "16,7 св. року", en: "16.7 ly" } },
+    { id: "vega", pos: radecToXYZ(18.616, 38.78, 25.04), ly: 25.04, sz: 20, col: [0.76, 0.87, 1.0], pri: 90,
+      n: { ru: "Вега", uk: "Вега", en: "Vega" },
+      d: { ru: "25,0 св. лет", uk: "25,0 св. років", en: "25.0 ly" } },
+    { id: "fom", pos: radecToXYZ(22.961, -29.62, 25.13), ly: 25.13, sz: 15, col: [0.84, 0.91, 1.0], pri: 65,
+      n: { ru: "Фомальгаут", uk: "Фомальгаут", en: "Fomalhaut" },
+      d: { ru: "25,1 св. года", uk: "25,1 св. року", en: "25.1 ly" } },
+    { id: "arcturus", pos: radecToXYZ(14.261, 19.18, 36.7), ly: 36.7, sz: 21, col: [1.0, 0.72, 0.42], pri: 88,
+      n: { ru: "Арктур", uk: "Арктур", en: "Arcturus" },
+      d: { ru: "36,7 св. года", uk: "36,7 св. року", en: "36.7 ly" } },
+    { id: "capella", pos: radecToXYZ(5.278, 45.99, 42.9), ly: 42.9, sz: 17, col: [1.0, 0.90, 0.62], pri: 75,
+      n: { ru: "Капелла", uk: "Капелла", en: "Capella" },
+      d: { ru: "42,9 св. года", uk: "42,9 св. року", en: "42.9 ly" } },
+    { id: "aldebaran", pos: radecToXYZ(4.599, 16.51, 65.3), ly: 65.3, sz: 19, col: [1.0, 0.64, 0.36], pri: 76,
+      n: { ru: "Альдебаран", uk: "Альдебаран", en: "Aldebaran" },
+      d: { ru: "65 св. лет", uk: "65 св. років", en: "65 ly" } },
+  ];
+
+  // Unified Galactic & Extragalactic 3D catalog (coordinates in kly = 1,000 ly)
+  // Milky Way center at [0, 0, 0], Sun in Orion Spur at [0, 0, 26] kly.
+  const SUN_KLY = [0, 0, 26];
+  const GALAXIES = [
+    {
+      id: "mw", tex: "mw", disk: true, pos: [0, 0, 0], rad: 56, pri: 100,
+      minF: 120000, maxF: 16000000, tint: [1.0, 1.0, 1.0],
+      n: { ru: "Млечный Путь", uk: "Чумацький Шлях", en: "Milky Way" },
+      d: { ru: "Ø 105 700 св. лет", uk: "Ø 105 700 св. років", en: "Ø 105,700 ly" }
+    },
+    {
+      id: "lmc", tex: "lmc", disk: false, pos: [-92, -110, 74], rad: 28, pri: 78,
+      minF: 450000, maxF: 6500000, tint: [1.0, 0.98, 1.0],
+      n: { ru: "Большое Магелланово Облако", uk: "Велика Магелланова Хмара", en: "Large Magellanic Cloud" },
+      d: { ru: "163 000 св. лет", uk: "163 000 св. років", en: "163,000 ly" }
+    },
+    {
+      id: "smc", tex: "smc", disk: false, pos: [-138, -142, 48], rad: 19, pri: 72,
+      minF: 520000, maxF: 5500000, tint: [0.96, 0.98, 1.0],
+      n: { ru: "Малое Магелланово Облако", uk: "Мала Магелланова Хмара", en: "Small Magellanic Cloud" },
+      d: { ru: "200 000 св. лет", uk: "200 000 св. років", en: "200,000 ly" }
+    },
+    {
+      id: "m31", tex: "m31", disk: false, pos: [1650, 700, -1780], rad: 220, pri: 98,
+      minF: 1200000, maxF: 28000000, tint: [1.04, 1.0, 0.96],
+      n: { ru: "Галактика Андромеды (M31)", uk: "Галактика Андромеди (M31)", en: "Andromeda Galaxy (M31)" },
+      d: { ru: "2,54 млн св. лет", uk: "2,54 млн св. років", en: "2.54 Mly" }
+    },
+    {
+      id: "m33", tex: "m33", disk: false, pos: [2180, 360, -1580], rad: 85, pri: 84,
+      minF: 1600000, maxF: 15000000, tint: [0.95, 1.0, 1.04],
+      n: { ru: "Галактика Треугольника (M33)", uk: "Галактика Трикутника (M33)", en: "Triangulum Galaxy (M33)" },
+      d: { ru: "2,73 млн св. лет", uk: "2,73 млн св. років", en: "2.73 Mly" }
+    },
+    {
+      id: "cena", tex: "m104", disk: false, pos: [-7800, 3400, 8400], rad: 950, pri: 76,
+      minF: 5500000, maxF: 28000000, tint: [1.08, 0.94, 0.80],
+      n: { ru: "Центавр A", uk: "Центавр A", en: "Centaurus A" },
+      d: { ru: "12 млн св. лет", uk: "12 млн св. років", en: "12 Mly" }
+    },
+    {
+      id: "m104", tex: "m104", disk: false, pos: [19500, -10500, 21500], rad: 1850, pri: 82,
+      minF: 9000000, maxF: 28000000, tint: [1.04, 0.98, 0.92],
+      n: { ru: "Галактика Сомбреро (M104)", uk: "Галактика Сомбреро (M104)", en: "Sombrero Galaxy (M104)" },
+      d: { ru: "31 млн св. лет", uk: "31 млн св. років", en: "31 Mly" }
+    },
+    {
+      id: "m51", tex: "mw", disk: false, pos: [-16500, 13500, -18000], rad: 1150, pri: 80,
+      minF: 9000000, maxF: 28000000, tint: [0.88, 0.96, 1.12],
+      n: { ru: "Галактика Водоворот (M51)", uk: "Галактика Вир (M51)", en: "Whirlpool Galaxy (M51)" },
+      d: { ru: "31 млн св. лет", uk: "31 млн св. років", en: "31 Mly" }
+    },
+    {
+      id: "m87", tex: "glow", disk: false, pos: [-18000, 15500, 22000], rad: 3800, pri: 94,
+      minF: 10000000, maxF: 28000000, tint: [1.0, 0.88, 0.68],
+      n: { ru: "Скопление Девы (M87)", uk: "Скупчення Діви (M87)", en: "Virgo Cluster (M87)" },
+      d: { ru: "54 млн св. лет", uk: "54 млн св. років", en: "54 Mly" }
+    },
+  ];
+
+  // Shaders
+  const PREC = [
+    "#ifdef GL_FRAGMENT_PRECISION_HIGH",
+    "precision highp float;",
+    "#else",
+    "precision mediump float;",
+    "#endif",
+    ""
+  ].join("\n");
+
+  // Photoreal star / distant galaxy point-sprite shader (airy core + soft exponential halo + subtle diffraction glint)
+  const STAR_VS = [
+    "attribute vec3 aPos;",
+    "attribute vec3 aCol;",
+    "attribute float aSz;",
+    "uniform mat4 uVP;",
+    "uniform float uDpr;",
+    "uniform float uScale;",
+    "uniform float uAlpha;",
+    "varying vec3 vCol;",
+    "varying float vSz;",
+    "varying float vAl;",
+    "void main() {",
+    "  vec4 p = uVP * vec4(aPos, 1.0);",
+    "  gl_Position = p;",
+    "  float dist = max(0.05, p.w);",
+    "  float ps = clamp(aSz * uScale * uDpr / dist, 1.2 * uDpr, 48.0 * uDpr);",
+    "  gl_PointSize = ps;",
+    "  vCol = aCol;",
+    "  vSz = ps;",
+    "  vAl = uAlpha;",
+    "}"
+  ].join("\n");
+
+  const STAR_FS = PREC + [
+    "varying vec3 vCol;",
+    "varying float vSz;",
+    "varying float vAl;",
+    "void main() {",
+    "  vec2 q = gl_PointCoord * 2.0 - 1.0;",
+    "  float r2 = dot(q, q);",
+    "  if (r2 > 1.0) discard;",
+    "  float r = sqrt(r2);",
+    "  float core = exp(-r2 * 18.0);",
+    "  float halo = exp(-r * 3.8) * 0.55;",
+    "  float glint = 0.0;",
+    "  if (vSz > 12.0) {",
+    "    float ax = exp(-abs(q.y) * 16.0) * exp(-abs(q.x) * 3.2);",
+    "    float ay = exp(-abs(q.x) * 16.0) * exp(-abs(q.y) * 3.2);",
+    "    glint = (ax + ay) * 0.24 * smoothstep(12.0, 26.0, vSz);",
+    "  }",
+    "  float lum = (core + halo + glint) * (1.0 - smoothstep(0.75, 1.0, r));",
+    "  vec3 c = mix(vCol, vec3(1.0, 0.99, 0.97), clamp(core * 0.78, 0.0, 1.0));",
+    "  gl_FragColor = vec4(c * lum * vAl, lum * vAl);",
+    "}"
+  ].join("\n");
+
+  // Textured 3D quad / billboard shader for photoreal galaxies
+  const QUAD_VS = [
+    "attribute vec2 aUv;",
+    "uniform mat4 uVP;",
+    "uniform vec3 uCenter;",
+    "uniform vec3 uRight;",
+    "uniform vec3 uUp;",
+    "uniform float uRad;",
+    "varying vec2 vUv;",
+    "void main() {",
+    "  vec2 d = aUv * 2.0 - 1.0;",
+    "  vec3 wp = uCenter + (uRight * d.x + uUp * d.y) * uRad;",
+    "  gl_Position = uVP * vec4(wp, 1.0);",
+    "  vUv = aUv;",
+    "}"
+  ].join("\n");
+
+  const QUAD_FS = PREC + [
+    "uniform sampler2D uTex;",
+    "uniform vec3 uTint;",
+    "uniform float uAlpha;",
+    "uniform float uMode;",
+    "varying vec2 vUv;",
+    "void main() {",
+    "  vec2 d = vUv * 2.0 - 1.0;",
+    "  float r = length(d);",
+    "  if (r > 1.0) discard;",
+    "  if (uMode > 0.5) {",
+    "    float core = exp(-r * r * 14.0);",
+    "    float bulge = exp(-r * 3.4) * 0.65;",
+    "    float outer = exp(-r * 1.9) * 0.22 * (1.0 - smoothstep(0.55, 1.0, r));",
+    "    float lum = (core + bulge + outer) * uAlpha;",
+    "    vec3 c = mix(uTint, vec3(1.0, 0.98, 0.93), clamp(core * 0.7, 0.0, 1.0));",
+    "    gl_FragColor = vec4(c * lum, lum);",
+    "    return;",
+    "  }",
+    "  vec3 tex = texture2D(uTex, vUv).rgb;",
+    "  float edge = 1.0 - smoothstep(0.84, 1.0, r);",
+    "  vec3 c = tex * uTint * edge * uAlpha;",
+    "  gl_FragColor = vec4(c, max(c.r, max(c.g, c.b)));",
+    "}"
+  ].join("\n");
+
+  // Matrix helpers (column-major Float32Array(16) matching app.js)
+  function matMul(a, b) {
+    const o = new Float32Array(16);
+    for (let i = 0; i < 4; i++) {
+      for (let j = 0; j < 4; j++) {
+        o[i * 4 + j] = a[j] * b[i * 4] + a[4 + j] * b[i * 4 + 1] + a[8 + j] * b[i * 4 + 2] + a[12 + j] * b[i * 4 + 3];
+      }
+    }
+    return o;
+  }
+  function perspective(fov, aspect, near, far) {
+    const f = 1 / Math.tan(fov * 0.5);
+    const o = new Float32Array(16);
+    o[0] = f / Math.max(0.01, aspect);
+    o[5] = f;
+    o[10] = (far + near) / (near - far);
+    o[11] = -1;
+    o[14] = (2 * far * near) / (near - far);
+    return o;
+  }
+  function lookAt(eye, target, up) {
+    let zx = eye[0] - target[0], zy = eye[1] - target[1], zz = eye[2] - target[2];
+    let zl = Math.hypot(zx, zy, zz) || 1; zx /= zl; zy /= zl; zz /= zl;
+    let xx = up[1] * zz - up[2] * zy, xy = up[2] * zx - up[0] * zz, xz = up[0] * zy - up[1] * zx;
+    let xl = Math.hypot(xx, xy, xz) || 1; xx /= xl; xy /= xl; xz /= xl;
+    const yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx;
+    const o = new Float32Array(16);
+    o[0] = xx; o[4] = xy; o[8] = xz; o[12] = -(xx * eye[0] + xy * eye[1] + xz * eye[2]);
+    o[1] = yx; o[5] = yy; o[9] = yz; o[13] = -(yx * eye[0] + yy * eye[1] + yz * eye[2]);
+    o[2] = zx; o[6] = zy; o[10] = zz; o[14] = -(zx * eye[0] + zy * eye[1] + zz * eye[2]);
+    o[15] = 1;
+    return o;
+  }
+  function project(vp, p, W, H) {
+    const x = vp[0] * p[0] + vp[4] * p[1] + vp[8] * p[2] + vp[12];
+    const y = vp[1] * p[0] + vp[5] * p[1] + vp[9] * p[2] + vp[13];
+    const w = vp[3] * p[0] + vp[7] * p[1] + vp[11] * p[2] + vp[15];
+    if (w <= 1e-4) return null;
+    const sx = (x / w * 0.5 + 0.5) * W;
+    const sy = (1 - (y / w * 0.5 + 0.5)) * H;
+    return [sx, sy, w];
+  }
+
+  function compileProg(gl, vsSrc, fsSrc) {
+    const prog = gl.createProgram();
+    for (const [type, src] of [[gl.VERTEX_SHADER, vsSrc], [gl.FRAGMENT_SHADER, fsSrc]]) {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+        try { console.warn("galaxy23 shader:", gl.getShaderInfoLog(sh)); } catch {}
+        return null;
+      }
+      gl.attachShader(prog, sh);
+    }
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      try { console.warn("galaxy23 link:", gl.getProgramInfoLog(prog)); } catch {}
+      return null;
+    }
+    return prog;
+  }
+
+  // Runtime state
+  let glRef = null;
+  let ready = false;
+  let failed = false;
+  let starProg = null, quadProg = null;
+  let starLoc = {}, quadLoc = {};
+  let quadBuf = null;
+  let nearStarBuf = null, nearStarCount = 0;
+  let mwHaloBuf = null, mwHaloCount = 0;
+  let deepFieldBuf = null, deepFieldCount = 0;
+  let bgSkyBuf = null, bgSkyCount = 0;
+  const textures = {};
+  let texRequested = false;
+
+  // DOM overlay for labels + "You are here" marker
+  let labRoot = null;
+  const labMap = new Map();
+  let sunMarkerEl = null;
+  let lastLang = "";
+
+  function loadTextures(gl) {
+    if (texRequested) return;
+    texRequested = true;
+    const names = ["mw", "m31", "m33", "lmc", "smc", "m104"];
+    for (const k of names) {
+      const img = new Image();
+      img.decoding = "async";
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        if (glRef !== gl) return;
+        const tex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        textures[k] = tex;
+        try { window.__spaceRedraw && window.__spaceRedraw(); } catch {}
+      };
+      img.src = "a/tx/gal/" + k + ".webp?v=t1206u";
+    }
+  }
+
+  function buildPointBuffer(gl, arr) {
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
+    return buf;
+  }
+
+  function initGL(gl) {
+    glRef = gl;
+    starProg = compileProg(gl, STAR_VS, STAR_FS);
+    quadProg = compileProg(gl, QUAD_VS, QUAD_FS);
+    if (!starProg || !quadProg) { failed = true; return; }
+
+    starLoc = {
+      aPos: gl.getAttribLocation(starProg, "aPos"),
+      aCol: gl.getAttribLocation(starProg, "aCol"),
+      aSz: gl.getAttribLocation(starProg, "aSz"),
+      uVP: gl.getUniformLocation(starProg, "uVP"),
+      uDpr: gl.getUniformLocation(starProg, "uDpr"),
+      uScale: gl.getUniformLocation(starProg, "uScale"),
+      uAlpha: gl.getUniformLocation(starProg, "uAlpha"),
+    };
+    quadLoc = {
+      aUv: gl.getAttribLocation(quadProg, "aUv"),
+      uVP: gl.getUniformLocation(quadProg, "uVP"),
+      uCenter: gl.getUniformLocation(quadProg, "uCenter"),
+      uRight: gl.getUniformLocation(quadProg, "uRight"),
+      uUp: gl.getUniformLocation(quadProg, "uUp"),
+      uRad: gl.getUniformLocation(quadProg, "uRad"),
+      uTex: gl.getUniformLocation(quadProg, "uTex"),
+      uTint: gl.getUniformLocation(quadProg, "uTint"),
+      uAlpha: gl.getUniformLocation(quadProg, "uAlpha"),
+      uMode: gl.getUniformLocation(quadProg, "uMode"),
+    };
+
+    quadBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0, 1]), gl.STATIC_DRAW);
+
+    // 1. Nearby stars buffer (pos in ly, rgb, size)
+    const ns = [];
+    for (const s of NEARBY_STARS) {
+      ns.push(s.pos[0], s.pos[1], s.pos[2], s.col[0], s.col[1], s.col[2], s.sz);
+    }
+    const rnd1 = mulberry32(20270102);
+    const specCols = [
+      [0.74, 0.86, 1.0], [0.88, 0.93, 1.0], [1.0, 0.97, 0.90],
+      [1.0, 0.88, 0.66], [1.0, 0.72, 0.46], [1.0, 0.56, 0.36]
+    ];
+    for (let i = 0; i < 420; i++) {
+      const u = rnd1() * 2 - 1;
+      const th = rnd1() * Math.PI * 2;
+      const r = 6 + Math.pow(rnd1(), 0.55) * 145;
+      const s = Math.sqrt(1 - u * u);
+      const c = specCols[Math.floor(rnd1() * specCols.length)];
+      const sz = 2.8 + Math.pow(rnd1(), 2.2) * 8.5;
+      ns.push(r * s * Math.cos(th), r * u * 0.72, r * s * Math.sin(th), c[0], c[1], c[2], sz);
+    }
+    nearStarCount = ns.length / 7;
+    nearStarBuf = buildPointBuffer(gl, ns);
+
+    // 2. Milky Way 3D halo / globular cluster & spiral thickness specks (in kly)
+    const mh = [];
+    const rnd2 = mulberry32(991173);
+    for (let i = 0; i < 280; i++) {
+      const th = rnd2() * Math.PI * 2;
+      const r = Math.pow(rnd2(), 0.75) * 52;
+      const y = (rnd2() - 0.5) * 2 * (3.2 + 8.5 * Math.exp(-r / 16));
+      const warm = Math.exp(-r / 22);
+      const cr = 0.75 + 0.25 * warm;
+      const cg = 0.82 + 0.12 * warm;
+      const cb = 0.96 - 0.22 * warm;
+      mh.push(r * Math.cos(th), y, r * Math.sin(th), cr, cg, cb, 3.0 + rnd2() * 5.0);
+    }
+    mwHaloCount = mh.length / 7;
+    mwHaloBuf = buildPointBuffer(gl, mh);
+
+    // 3. Distant galaxies & Virgo Cluster 3D deep field (in kly)
+    const df = [];
+    const rnd3 = mulberry32(441087);
+    const galCols = [
+      [1.0, 0.92, 0.78], [0.96, 0.94, 0.90], [0.80, 0.88, 1.0],
+      [1.0, 0.82, 0.64], [0.88, 0.92, 1.0]
+    ];
+    // Dense Virgo Cluster swarm around M87 [-32000, 20000, 38000]
+    for (let i = 0; i < 160; i++) {
+      const u = rnd3() * 2 - 1, th = rnd3() * Math.PI * 2;
+      const s = Math.sqrt(1 - u * u);
+      const r = Math.pow(rnd3(), 0.7) * 14000;
+      const c = galCols[Math.floor(rnd3() * galCols.length)];
+      df.push(-18000 + r * s * Math.cos(th), 15500 + r * u * 0.8, 22000 + r * s * Math.sin(th),
+        c[0], c[1], c[2], 5.5 + Math.pow(rnd3(), 1.8) * 14.0);
+    }
+    // Local Group dwarf companions around Milky Way & Andromeda
+    const dwarfs = [
+      [1580, 740, -1730], [1710, 650, -1820], [1400, 520, -1550],
+      [380, -240, 260], [-420, 190, -310], [820, 290, -910], [1120, -320, -1240]
+    ];
+    for (const p of dwarfs) {
+      df.push(p[0], p[1], p[2], 0.95, 0.92, 0.85, 8.0);
+    }
+    // Cosmic web filaments & deep field galaxies (12 Mly to 180 Mly)
+    const hubs = [
+      [0, 0, 0], [-18000, 15500, 22000], [19500, -10500, 21500],
+      [-18500, 14500, -20000], [42000, 18000, -36000], [-48000, -24000, 12000],
+      [12000, 38000, 28000], [-14000, -36000, -32000]
+    ];
+    for (let i = 0; i < 820; i++) {
+      let x, y, z;
+      if (rnd3() < 0.65) {
+        // Filament between two hubs
+        const h1 = hubs[Math.floor(rnd3() * hubs.length)];
+        const h2 = hubs[Math.floor(rnd3() * hubs.length)];
+        const t = rnd3();
+        const spread = 14000 + rnd3() * 18000;
+        x = h1[0] + (h2[0] - h1[0]) * t + (rnd3() - 0.5) * spread;
+        y = h1[1] + (h2[1] - h1[1]) * t + (rnd3() - 0.5) * spread;
+        z = h1[2] + (h2[2] - h1[2]) * t + (rnd3() - 0.5) * spread;
+      } else {
+        // Broad deep-field sphere
+        const u = rnd3() * 2 - 1, th = rnd3() * Math.PI * 2;
+        const s = Math.sqrt(1 - u * u);
+        const r = 18000 + Math.pow(rnd3(), 0.65) * 145000;
+        x = r * s * Math.cos(th); y = r * u; z = r * s * Math.sin(th);
+      }
+      if (Math.hypot(x, y, z) < 4200) continue;
+      const c = galCols[Math.floor(rnd3() * galCols.length)];
+      const sz = 4.0 + Math.pow(rnd3(), 2.2) * 14.5;
+      df.push(x, y, z, c[0], c[1], c[2], sz);
+    }
+    deepFieldCount = df.length / 7;
+    deepFieldBuf = buildPointBuffer(gl, df);
+
+    // 4. Ultra-distant subtle cosmic background starfield (unit sphere r = 80)
+    const bg = [];
+    const rnd4 = mulberry32(771234);
+    for (let i = 0; i < 650; i++) {
+      const u = rnd4() * 2 - 1, th = rnd4() * Math.PI * 2;
+      const s = Math.sqrt(1 - u * u);
+      const c = specCols[Math.floor(rnd4() * specCols.length)];
+      const br = 0.25 + rnd4() * 0.45;
+      bg.push(80 * s * Math.cos(th), 80 * u, 80 * s * Math.sin(th), c[0] * br, c[1] * br, c[2] * br, 1.4 + rnd4() * 1.8);
+    }
+    bgSkyCount = bg.length / 7;
+    bgSkyBuf = buildPointBuffer(gl, bg);
+
+    // Create DOM label container next to canvas
+    if (!labRoot && gl.canvas && gl.canvas.parentElement) {
+      if (!document.getElementById("gal23-css")) {
+        const st = document.createElement("style");
+        st.id = "gal23-css";
+        st.textContent =
+          ".gal23-labs{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}" +
+          ".gal23-lab{position:absolute;left:0;top:0;white-space:nowrap;text-align:center;opacity:0;will-change:transform,opacity;transition:none}" +
+          ".gal23-n{font:italic 600 11.5px/13px 'Noto Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#e6efff;text-shadow:0 0 4px #000,0 1px 6px rgba(0,0,0,.95);letter-spacing:.01em}" +
+          ".gal23-d{font:500 9.5px/11px 'Noto Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:rgba(182,204,238,.86);text-shadow:0 0 4px #000,0 1px 5px rgba(0,0,0,.95);margin-top:1px}" +
+          ".gal23-here{position:absolute;left:0;top:0;opacity:0;will-change:transform,opacity;pointer-events:none}" +
+          ".gal23-dot{width:7px;height:7px;border-radius:50%;background:#ffe28a;box-shadow:0 0 8px #ffc84a,0 0 16px rgba(255,200,74,.65);transform:translate(-50%,-50%)}" +
+          ".gal23-ring{position:absolute;left:0;top:0;width:18px;height:18px;border-radius:50%;border:1px solid rgba(255,224,130,.75);transform:translate(-50%,-50%);animation:gal23p 2.8s ease-out infinite}" +
+          "@keyframes gal23p{0%{transform:translate(-50%,-50%) scale(.55);opacity:.9}100%{transform:translate(-50%,-50%) scale(1.75);opacity:0}}";
+        document.head.appendChild(st);
+      }
+      labRoot = document.createElement("div");
+      labRoot.className = "gal23-labs notr";
+      labRoot.setAttribute("data-gal", "1");
+      gl.canvas.parentElement.insertBefore(labRoot, gl.canvas.nextSibling);
+
+      sunMarkerEl = document.createElement("div");
+      sunMarkerEl.className = "gal23-here";
+      sunMarkerEl.innerHTML = '<div class="gal23-ring"></div><div class="gal23-dot"></div>';
+      labRoot.appendChild(sunMarkerEl);
+    }
+
+    ready = true;
+    loadTextures(gl);
+  }
+
+  function ensureLabel(id) {
+    let rec = labMap.get(id);
+    if (!rec && labRoot) {
+      const el = document.createElement("div");
+      el.className = "gal23-lab";
+      el.setAttribute("data-gk", id);
+      const nEl = document.createElement("div");
+      nEl.className = "gal23-n";
+      const dEl = document.createElement("div");
+      dEl.className = "gal23-d";
+      el.appendChild(nEl);
+      el.appendChild(dEl);
+      labRoot.appendChild(el);
+      rec = { el, nEl, dEl, vis: false, txt: "" };
+      labMap.set(id, rec);
+    }
+    return rec;
+  }
+
+  function hideAllLabels() {
+    if (labRoot && labRoot.style.display !== "none") {
+      labRoot.style.display = "none";
+    }
+    if (sunMarkerEl) sunMarkerEl.style.opacity = "0";
+    for (const rec of labMap.values()) {
+      rec.el.style.opacity = "0";
+      rec.vis = false;
+    }
+  }
+
+  function drawPoints(gl, buf, count, vp, dpr, scale, alpha) {
+    if (!buf || count <= 0 || alpha <= 0.004) return;
+    gl.useProgram(starProg);
+    gl.uniformMatrix4fv(starLoc.uVP, false, vp);
+    gl.uniform1f(starLoc.uDpr, dpr);
+    gl.uniform1f(starLoc.uScale, scale);
+    gl.uniform1f(starLoc.uAlpha, alpha);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.enableVertexAttribArray(starLoc.aPos);
+    gl.vertexAttribPointer(starLoc.aPos, 3, gl.FLOAT, false, 28, 0);
+    gl.enableVertexAttribArray(starLoc.aCol);
+    gl.vertexAttribPointer(starLoc.aCol, 3, gl.FLOAT, false, 28, 12);
+    gl.enableVertexAttribArray(starLoc.aSz);
+    gl.vertexAttribPointer(starLoc.aSz, 1, gl.FLOAT, false, 28, 24);
+    gl.drawArrays(gl.POINTS, 0, count);
+    gl.disableVertexAttribArray(starLoc.aPos);
+    gl.disableVertexAttribArray(starLoc.aCol);
+    gl.disableVertexAttribArray(starLoc.aSz);
+  }
+
+  function drawQuad(gl, vp, center, right, up, rad, tex, tint, alpha, mode) {
+    if (alpha <= 0.004 || rad <= 1e-6) return;
+    gl.useProgram(quadProg);
+    gl.uniformMatrix4fv(quadLoc.uVP, false, vp);
+    gl.uniform3fv(quadLoc.uCenter, center);
+    gl.uniform3fv(quadLoc.uRight, right);
+    gl.uniform3fv(quadLoc.uUp, up);
+    gl.uniform1f(quadLoc.uRad, rad);
+    gl.uniform3fv(quadLoc.uTint, tint);
+    gl.uniform1f(quadLoc.uAlpha, alpha);
+    gl.uniform1f(quadLoc.uMode, mode);
+    if (mode < 0.5 && tex) {
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.uniform1i(quadLoc.uTex, 0);
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+    gl.enableVertexAttribArray(quadLoc.aUv);
+    gl.vertexAttribPointer(quadLoc.aUv, 2, gl.FLOAT, false, 8, 0);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+    gl.disableVertexAttribArray(quadLoc.aUv);
+  }
+
+  // Main per-frame draw called from app.js s0()
+  function draw(gl, st) {
+    if (failed) return;
+    const F1 = st.F1 || 0;
+    if (st.mode !== "space" || F1 < 2300) {
+      hideAllLabels();
+      return;
+    }
+    if (!ready || glRef !== gl) {
+      initGL(gl);
+      if (failed || !ready) return;
+    }
+    loadTextures(gl);
+
+    const W = st.W || 1, H = st.H || 1, dpr = st.dpr || 1, fov = st.fov || 0.7;
+    const yaw = st.yaw || 0;
+    // Smoothly keep pitch in an awesome cosmic viewing range
+    const pitch = clamp(st.pitch || 0.85, -1.42, 1.42);
+    const aspect = W / Math.max(1, H);
+    const dir = [Math.cos(pitch) * Math.sin(yaw), Math.sin(pitch), Math.cos(pitch) * Math.cos(yaw)];
+
+    gl.disable(gl.DEPTH_TEST);
+    gl.depthMask(false);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE);
+
+    const proj = perspective(fov, aspect, 0.01, 240);
+    const lang = getLang();
+    const candidates = [];
+
+    // ------------------------------------------------------------------
+    // 0. Subtle deep-space background stars (replaces Earth sky23 cleanly)
+    // ------------------------------------------------------------------
+    const bgAl = logSmooth(F1, 3500, 18000);
+    if (bgAl > 0.01) {
+      const Vbg = lookAt([0, 0, 0], [-dir[0], -dir[1], -dir[2]], [0, 1, 0]);
+      drawPoints(gl, bgSkyBuf, bgSkyCount, matMul(proj, Vbg), dpr, 75, bgAl * 0.62);
+    }
+
+    // ------------------------------------------------------------------
+    // 1. STAGE 1: Interstellar Neighborhood (Nearby Stars, 4–65 ly)
+    // ------------------------------------------------------------------
+    const nearIn = logSmooth(F1, 2400, 5200);
+    const nearOut = 1 - logSmooth(F1, 95000, 320000);
+    const nearAl = nearIn * nearOut;
+    if (nearAl > 0.01) {
+      const aspK = aspect < 1 ? 1 / Math.max(0.45, aspect) : 1;
+      const dLy = (F1 / 750) * aspK; // portrait-aware camera distance in light-years
+      const inv = 1 / Math.max(0.5, dLy);
+      const eye = [dir[0], dir[1], dir[2]]; // normalized distance = 1.0
+      const Vn = lookAt(eye, [0, 0, 0], [0, 1, 0]);
+      const VPn = matMul(proj, Vn);
+      // Scale matrix to divide star ly-coords by dLy
+      const VPnScaled = new Float32Array(VPn);
+      for (let c = 0; c < 3; c++) {
+        for (let r = 0; r < 4; r++) VPnScaled[c * 4 + r] *= inv;
+      }
+      drawPoints(gl, nearStarBuf, nearStarCount, VPnScaled, dpr, 1.38, nearAl);
+
+      // Warm golden Solar System pinpoint glow at origin [0,0,0]
+      const solGlowAl = nearAl * logSmooth(F1, 2600, 7500);
+      if (solGlowAl > 0.01) {
+        const right = [Vn[0], Vn[4], Vn[8]];
+        const up = [Vn[1], Vn[5], Vn[9]];
+        drawQuad(gl, VPn, [0, 0, 0], right, up, 0.042, null, [1.0, 0.82, 0.42], solGlowAl * 0.9, 1.0);
+      }
+
+      // Collect nearby star labels
+      if (nearAl > 0.12) {
+        for (const s of NEARBY_STARS) {
+          if (s.id === "sun" && F1 < 5500) continue; // Planet labels still visible below 5500
+          if (s.ly > 0 && dLy < s.ly * 0.72) continue; // Wait until star is comfortably inside view
+          const p = [s.pos[0] * inv, s.pos[1] * inv, s.pos[2] * inv];
+          const sp = project(VPn, p, W, H);
+          if (!sp) continue;
+          if (sp[0] < 16 || sp[0] > W - 20 || sp[1] < 48 || sp[1] > H - 56) continue;
+          const distFade = s.id === "sun"
+            ? logSmooth(F1, 4500, 9500) * (1 - logSmooth(F1, 55000, 130000))
+            : smoothstep(s.ly * 0.72, s.ly * 1.45, dLy);
+          const al = nearAl * distFade;
+          if (al < 0.08) continue;
+          candidates.push({
+            id: "st_" + s.id,
+            x: sp[0],
+            y: sp[1] + 10,
+            pri: s.pri,
+            al,
+            name: s.n[lang],
+            dist: s.id === "sun" ? "" : s.d[lang],
+            color: s.id === "sun" ? "#ffe6a6" : "#e2ecff",
+          });
+        }
+      }
+    }
+
+    // ------------------------------------------------------------------
+    // 2–4. UNIFIED GALACTIC → LOCAL GROUP → VIRGO / DEEP FIELD (in kly)
+    // ------------------------------------------------------------------
+    const galIn = logSmooth(F1, 55000, 175000);
+    if (galIn > 0.008) {
+      // Smooth continuous distance curve in kly:
+      // F1=1e5 -> 30 kly, 4e5 -> 218 kly, 1e6 -> 808 kly, 3.5e6 -> 4,840 kly, 2.5e7 -> 80,600 kly
+      const aspK = aspect < 1 ? 1 / Math.max(0.45, aspect) : 1;
+      const dKly = 28 * Math.pow(F1 / 100000, 1.46) * aspK;
+      const inv = 1 / Math.max(1, dKly);
+
+      // Smoothly glide camera focus:
+      // Sun on Orion Arm [0,0,26] -> Galactic Center [0,0,0] -> Local Group barycenter [825,350,-890] -> Supercluster [-3800, 2200, 4200]
+      const kCenter = logSmooth(F1, 95000, 320000);
+      const kLG = logSmooth(F1, 1400000, 3800000);
+      const kVirgo = logSmooth(F1, 9000000, 24000000);
+
+      let tx = SUN_KLY[0] * (1 - kCenter);
+      let ty = SUN_KLY[1] * (1 - kCenter);
+      let tz = SUN_KLY[2] * (1 - kCenter);
+      tx += (825 - tx) * kLG;
+      ty += (350 - ty) * kLG;
+      tz += (-890 - tz) * kLG;
+      tx += (-4200 - tx) * kVirgo;
+      ty += (2600 - ty) * kVirgo;
+      tz += (4600 - tz) * kVirgo;
+
+      const eye = [dir[0], dir[1], dir[2]]; // Camera at distance 1.0 around shifted origin (tx,ty,tz)
+      const Vg = lookAt(eye, [0, 0, 0], [0, 1, 0]);
+      const VPg = matMul(proj, Vg);
+      const camRight = [Vg[0], Vg[4], Vg[8]];
+      const camUp = [Vg[1], Vg[5], Vg[9]];
+
+      // Build scaled+translated VP for point buffers in kly: p_norm = (p_kly - target) * inv
+      function makeKlyVP() {
+        const m = new Float32Array(16);
+        m[0] = inv; m[5] = inv; m[10] = inv; m[15] = 1;
+        m[12] = -tx * inv; m[13] = -ty * inv; m[14] = -tz * inv;
+        return matMul(VPg, m);
+      }
+      const VPkly = makeKlyVP();
+
+      // Distant galaxies & Virgo Cluster 3D deep field
+      const deepAl = logSmooth(F1, 2200000, 9500000);
+      if (deepAl > 0.01) {
+        drawPoints(gl, deepFieldBuf, deepFieldCount, VPkly, dpr, 0.66, deepAl * 0.86);
+      }
+
+      // Milky Way 3D halo specks (gives 3D thickness when orbiting Milky Way)
+      const mwHaloAl = galIn * (1 - logSmooth(F1, 1800000, 5500000));
+      if (mwHaloAl > 0.01) {
+        drawPoints(gl, mwHaloBuf, mwHaloCount, VPkly, dpr, 0.85, mwHaloAl * 0.55);
+      }
+
+      // Draw each major galaxy
+      for (const g of GALAXIES) {
+        const c = [(g.pos[0] - tx) * inv, (g.pos[1] - ty) * inv, (g.pos[2] - tz) * inv];
+        const lgBoost = g.id === "mw" ? 1.35 + 3.2 * logSmooth(F1, 1200000, 4800000)
+          : g.id === "m31" ? 2.1 + 1.4 * logSmooth(F1, 1800000, 7000000)
+          : g.id === "m33" ? 2.2
+          : (g.id === "lmc" || g.id === "smc") ? 1.65 : 1;
+        const rNorm = g.rad * lgBoost * inv;
+        // Fade distant galaxies in smoothly
+        let al = galIn;
+        if (g.id !== "mw") {
+          al *= logSmooth(F1, g.minF * 0.45, g.minF * 1.15);
+        }
+        if (al <= 0.01) continue;
+
+        const tex = g.tex !== "glow" ? textures[g.tex] : null;
+        if (g.disk) {
+          // Milky Way: true 3D galactic plane (y = 0) + volumetric golden core bulge!
+          if (tex) {
+            drawQuad(gl, VPg, c, [1, 0, 0], [0, 0, 1], rNorm, tex, g.tint, al * 0.98, 0.0);
+          }
+          // Subtle 3D volumetric golden core bulge billboard (shines when tilted edge-on!)
+          const edgeBoost = 0.55 + 0.45 * (1 - Math.abs(Math.sin(pitch)));
+          drawQuad(gl, VPg, c, camRight, camUp, rNorm * 0.34, null, [1.0, 0.88, 0.66], al * 0.72 * edgeBoost, 1.0);
+        } else if (g.tex === "glow") {
+          // Virgo Cluster M87 giant elliptical golden core glow
+          drawQuad(gl, VPg, c, camRight, camUp, rNorm, null, g.tint, al * 0.88, 1.0);
+        } else if (tex) {
+          // Photoreal galaxy billboard (M31, M33, LMC, SMC, M104, M51)
+          // Ensure distant galaxies stay gracefully visible as glowing spirals even at max zoom
+          const rDraw = Math.max(rNorm, g.id === "m31" ? 0.022 : 0.014);
+          drawQuad(gl, VPg, c, camRight, camUp, rDraw, tex, g.tint, al * 0.96, 0.0);
+          if (g.id === "m31") {
+            drawQuad(gl, VPg, c, camRight, camUp, rDraw * 0.30, null, [1.0, 0.90, 0.72], al * 0.38, 1.0);
+          }
+        } else {
+          // Fallback soft glow while webp texture is still loading
+          drawQuad(gl, VPg, c, camRight, camUp, Math.max(rNorm * 0.6, 0.02), null, g.tint, al * 0.7, 1.0);
+        }
+
+        // Collect galaxy label
+        const lblAl = al * logSmooth(F1, g.minF, g.minF * 1.6) * (1 - logSmooth(F1, g.maxF * 0.85, g.maxF * 1.3));
+        if (lblAl > 0.08) {
+          const sp = project(VPg, c, W, H);
+          if (sp && sp[0] > 32 && sp[0] < W - 32 && sp[1] > 48 && sp[1] < H - 56) {
+            // Estimate screen radius so label sits cleanly below the galaxy
+            const pxR = clamp((rNorm / Math.max(0.1, sp[2])) * (H * 0.5 / Math.tan(fov * 0.5)), 8, 96);
+            candidates.push({
+              id: "gal_" + g.id,
+              x: sp[0],
+              y: g.id === "mw" && F1 < 1200000 ? sp[1] - Math.min(pxR * 0.85, 115) - 24 : sp[1] + Math.min(pxR * 0.72, 46) + 8,
+              pri: g.pri,
+              al: lblAl,
+              name: g.n[lang],
+              dist: g.d[lang],
+              color: g.id === "mw" ? "#fff0c8" : "#e6efff",
+            });
+          }
+        }
+      }
+
+      // "You are here" marker at Sun's position on the Milky Way's Orion Arm
+      const hereAl = logSmooth(F1, 130000, 260000) * (1 - logSmooth(F1, 1100000, 2400000));
+      if (sunMarkerEl) {
+        if (hereAl > 0.05) {
+          const sunNorm = [(SUN_KLY[0] - tx) * inv, (SUN_KLY[1] - ty) * inv, (SUN_KLY[2] - tz) * inv];
+          const sp = project(VPg, sunNorm, W, H);
+          if (sp && sp[0] > 16 && sp[0] < W - 16 && sp[1] > 36 && sp[1] < H - 36) {
+            sunMarkerEl.style.transform = "translate(" + Math.round(sp[0]) + "px," + Math.round(sp[1]) + "px)";
+            sunMarkerEl.style.opacity = hereAl.toFixed(2);
+            candidates.push({
+              id: "sun_here",
+              x: sp[0],
+              y: sp[1] + 13,
+              pri: 105, // Highest priority when viewing Milky Way!
+              al: hereAl,
+              name: lang === "uk" ? "Ви тут" : lang === "en" ? "You are here" : "Вы здесь",
+              dist: lang === "uk" ? "26 000 св. років" : lang === "en" ? "26,000 ly" : "26 000 св. лет",
+              color: "#ffe49e",
+            });
+          } else {
+            sunMarkerEl.style.opacity = "0";
+          }
+        } else {
+          sunMarkerEl.style.opacity = "0";
+        }
+      }
+    } else if (sunMarkerEl) {
+      sunMarkerEl.style.opacity = "0";
+    }
+
+    // Restore WebGL state cleanly for app.js
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.depthMask(true);
+
+    // ------------------------------------------------------------------
+    // Zero-overlap priority-sorted DOM label layout
+    // ------------------------------------------------------------------
+    if (labRoot) {
+      if (labRoot.style.display === "none") labRoot.style.display = "";
+      candidates.sort((a, b) => b.pri - a.pri);
+      // Reserve top-left back button area & bottom toolbar area
+      const boxes = [[0, 0, 125, 52], [W - 60, 110, W, H]];
+      const shown = new Set();
+
+      for (const c of candidates) {
+        const rec = ensureLabel(c.id);
+        if (!rec) continue;
+        const keyTxt = c.name + "|" + c.dist;
+        if (rec.txt !== keyTxt || lastLang !== lang) {
+          rec.nEl.textContent = c.name;
+          rec.dEl.textContent = c.dist;
+          rec.dEl.style.display = c.dist ? "" : "none";
+          rec.txt = keyTxt;
+        }
+        const estW = Math.max(c.name.length * 6.8, c.dist.length * 5.6) + 18;
+        const estH = c.dist ? 30 : 18;
+        const cx = clamp(c.x, estW * 0.5 + 10, W - 64 - estW * 0.5);
+        if (Math.abs(cx - c.x) > 130) continue;
+        const x0 = cx - estW * 0.5, x1 = cx + estW * 0.5;
+        const y0 = c.y - 2, y1 = c.y + estH;
+        // Keep inside safe viewport margins (away from top/bottom and right toolbar)
+        if (x0 < 8 || x1 > W - 62 || y0 < 14 || y1 > H - 26) continue;
+        // Strict AABB non-overlap check
+        let hit = false;
+        for (let i = 0; i < boxes.length; i++) {
+          const b = boxes[i];
+          if (x0 < b[2] + 6 && x1 > b[0] - 6 && y0 < b[3] + 4 && y1 > b[1] - 4) { hit = true; break; }
+        }
+        if (hit) continue;
+        boxes.push([x0, y0, x1, y1]);
+        shown.add(c.id);
+        rec.nEl.style.color = c.color;
+        rec.el.style.transform = "translate(" + Math.round(cx) + "px," + Math.round(c.y) + "px) translateX(-50%)";
+        rec.el.style.opacity = clamp(c.al, 0, 0.96).toFixed(2);
+        rec.vis = true;
+      }
+
+      for (const [id, rec] of labMap.entries()) {
+        if (!shown.has(id) && rec.vis) {
+          rec.el.style.opacity = "0";
+          rec.vis = false;
+        }
+      }
+      lastLang = lang;
+    }
+  }
+
+  window.__galaxy23 = {
+    draw,
+    hide: hideAllLabels,
+    stage: (F1) => F1 < 3500 ? "solar" : F1 < 110000 ? "stars" : F1 < 1500000 ? "milkyway" : F1 < 9500000 ? "localgroup" : "deepfield",
+  };
+})();
