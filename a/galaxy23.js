@@ -6,6 +6,7 @@
  *   4. Distant galaxies & Virgo Cluster (Centaurus A, M51, M104, M87 + 3D cosmic deep field)
  */
 (() => {
+window.__ewGalaxyData={"mw":{"name":["Млечный Путь","Чумацький Шлях","Milky Way"],"type":["Спиральная галактика с перемычкой","Спіральна галактика з перемичкою","Barred spiral galaxy"],"dist":["26 000 св. лет до центра","26 000 св. років до центру","26,000 ly to the centre"],"diam":["≈ 105 700 св. лет","≈ 105 700 св. років","≈ 105,700 ly"],"stars":["100–400 млрд","100–400 млрд","100–400 billion"],"mass":["≈ 1–1,5 трлн масс Солнца","≈ 1–1,5 трлн мас Сонця","≈ 1–1.5 trillion solar masses"],"facts":[["Галилео Галилей в 1610 году впервые разглядел в телескоп, что светлая полоса Млечного Пути состоит из множества отдельных звёзд.","Галілео Галілей у 1610 році вперше побачив у телескоп, що світла смуга Чумацького Шляху складається з безлічі окремих зір.","In 1610, Galileo Galilei first used a telescope to show that the Milky Way's band of light consists of countless individual stars."],["В центре находится сверхмассивная чёрная дыра Стрелец A* массой около 4 миллионов Солнц.","У центрі розташована надмасивна чорна діра Стрілець A* масою близько 4 мільйонів Сонць.","At its centre lies Sagittarius A*, a supermassive black hole with about 4 million times the Sun's mass."],["Солнце находится в рукаве Ориона и совершает один оборот вокруг центра примерно за 230 миллионов лет.","Сонце розташоване в рукаві Оріона й робить один оберт навколо центру приблизно за 230 мільйонів років.","The Sun lies in the Orion Arm and takes roughly 230 million years to orbit the centre."]],"vis":["Да, на тёмном небе, вдали от городской засветки.","Так, на темному небі, далеко від міського освітлення.","Yes, under dark skies away from city lights."]},"m31":{"name":["Галактика Андромеды (M31)","Галактика Андромеди (M31)","Andromeda Galaxy (M31)"],"type":["Спиральная галактика с перемычкой","Спіральна галактика з перемичкою","Barred spiral galaxy"],"dist":["2,54 млн св. лет","2,54 млн св. років","2.54 million ly"],"diam":["≈ 152 000 св. лет","≈ 152 000 св. років","≈ 152,000 ly"],"stars":["≈ 1 трлн","≈ 1 трлн","≈ 1 trillion"],"mass":["≈ 1 трлн масс Солнца","≈ 1 трлн мас Сонця","≈ 1 trillion solar masses"],"facts":[["Персидский астроном ас-Суфи описал её ещё в 964 году как небольшое облако.","Перський астроном ас-Суфі описав її ще у 964 році як невелику хмару.","The Persian astronomer al-Sufi described it in 964 as a small cloud."],["В 1920-х годах Эдвин Хаббл доказал, что Андромеда находится далеко за пределами Млечного Пути.","У 1920-х роках Едвін Габбл довів, що Андромеда розташована далеко за межами Чумацького Шляху.","In the 1920s, Edwin Hubble showed that Andromeda lies far beyond the Milky Way."],["Андромеда приближается к Млечному Пути со скоростью около 110 км/с.","Андромеда наближається до Чумацького Шляху зі швидкістю близько 110 км/с.","Andromeda is approaching the Milky Way at about 110 km/s."]],"vis":["Да, на тёмном небе в созвездии Андромеды.","Так, на темному небі в сузір'ї Андромеди.","Yes, under dark skies in the constellation Andromeda."]},"m33":{"name":["Галактика Треугольника (M33)","Галактика Трикутника (M33)","Triangulum Galaxy (M33)"],"type":["Спиральная галактика","Спіральна галактика","Spiral galaxy"],"dist":["2,73 млн св. лет","2,73 млн св. років","2.73 million ly"],"diam":["≈ 61 000 св. лет","≈ 61 000 св. років","≈ 61,000 ly"],"stars":["≈ 40 млрд","≈ 40 млрд","≈ 40 billion"],"mass":["≈ 50 млрд масс Солнца","≈ 50 млрд мас Сонця","≈ 50 billion solar masses"],"facts":[["Вероятно, её наблюдал Джованни Баттиста Годиерна до 1654 года; Шарль Мессье внёс её в каталог в 1764 году.","Ймовірно, її спостерігав Джованні Баттіста Годієрна до 1654 року; Шарль Мессьє заніс її до каталогу в 1764 році.","Giovanni Battista Hodierna probably observed it before 1654; Charles Messier catalogued it in 1764."],["Это третья по величине галактика Местной группы после Андромеды и Млечного Пути.","Це третя за розміром галактика Місцевої групи після Андромеди та Чумацького Шляху.","It is the third-largest galaxy in the Local Group, after Andromeda and the Milky Way."],["В одном из её рукавов находится NGC 604 — огромная область рождения молодых звёзд.","В одному з її рукавів розташована NGC 604 — величезна область народження молодих зір.","One of its arms contains NGC 604, a huge region where young stars are born."]],"vis":["Только на очень тёмном небе; лучше наблюдать в бинокль.","Лише на дуже темному небі; краще спостерігати в бінокль.","Only under very dark skies; binoculars make it easier to see."]},"lmc":{"name":["Большое Магелланово Облако","Велика Магелланова Хмара","Large Magellanic Cloud"],"type":["Карликовая спиральная галактика с перемычкой","Карликова спіральна галактика з перемичкою","Dwarf barred spiral galaxy"],"dist":["163 000 св. лет","163 000 св. років","163,000 ly"],"diam":["≈ 32 200 св. лет","≈ 32 200 св. років","≈ 32,200 ly"],"stars":["≈ 20–30 млрд","≈ 20–30 млрд","≈ 20–30 billion"],"mass":["≈ 100 млрд масс Солнца","≈ 100 млрд мас Сонця","≈ 100 billion solar masses"],"facts":[["Европейское название связано с кругосветной экспедицией Фернана Магеллана в начале XVI века.","Європейська назва пов'язана з навколосвітньою експедицією Фернана Магеллана на початку XVI століття.","Its European name comes from Ferdinand Magellan's expedition around the world in the early 16th century."],["Здесь находится туманность Тарантул — одна из самых активных областей звездообразования в Местной группе.","Тут розташована туманність Тарантул — одна з найактивніших областей зореутворення в Місцевій групі.","It contains the Tarantula Nebula, one of the most active star-forming regions in the Local Group."],["В 1987 году в этой галактике вспыхнула сверхновая SN 1987A, видимая невооружённым глазом.","У 1987 році в цій галактиці спалахнула наднова SN 1987A, видима неозброєним оком.","Supernova SN 1987A exploded here in 1987 and was visible to the naked eye."]],"vis":["Да, в Южном полушарии и низких северных широтах.","Так, у Південній півкулі та низьких північних широтах.","Yes, from the Southern Hemisphere and low northern latitudes."]},"smc":{"name":["Малое Магелланово Облако","Мала Магелланова Хмара","Small Magellanic Cloud"],"type":["Карликовая неправильная галактика","Карликова неправильна галактика","Dwarf irregular galaxy"],"dist":["200 000 св. лет","200 000 св. років","200,000 ly"],"diam":["≈ 18 900 св. лет","≈ 18 900 св. років","≈ 18,900 ly"],"stars":["Несколько сотен миллионов","Кілька сотень мільйонів","Several hundred million"],"mass":["≈ 7 млрд масс Солнца","≈ 7 млрд мас Сонця","≈ 7 billion solar masses"],"facts":[["Народы Южного полушария знали эту галактику задолго до экспедиции Магеллана.","Народи Південної півкулі знали цю галактику задовго до експедиції Магеллана.","Peoples of the Southern Hemisphere knew this galaxy long before Magellan's expedition."],["Тяготение Млечного Пути и Большого Магелланова Облака исказило её форму.","Гравітація Чумацького Шляху та Великої Магелланової Хмари спотворила її форму.","Gravity from the Milky Way and the Large Magellanic Cloud has distorted its shape."],["В её звёздах и газе меньше элементов тяжелее водорода и гелия, чем в Млечном Пути.","У її зорях і газі менше елементів, важчих за водень і гелій, ніж у Чумацькому Шляху.","Its stars and gas contain fewer elements heavier than hydrogen and helium than the Milky Way does."]],"vis":["Да, преимущественно из Южного полушария, в тёмные ночи.","Так, переважно з Південної півкулі, у темні ночі.","Yes, mainly from the Southern Hemisphere on dark nights."]},"m87":{"name":["M87 (Скопление Девы)","M87 (Скупчення Діви)","M87 (Virgo Cluster)"],"type":["Гигантская эллиптическая галактика","Гігантська еліптична галактика","Giant elliptical galaxy"],"dist":["54 млн св. лет","54 млн св. років","54 million ly"],"diam":["≈ 120 000 св. лет","≈ 120 000 св. років","≈ 120,000 ly"],"stars":["Несколько триллионов","Кілька трильйонів","Several trillion"],"mass":["≈ 2,4 трлн масс Солнца","≈ 2,4 трлн мас Сонця","≈ 2.4 trillion solar masses"],"facts":[["Шарль Мессье открыл её 18 марта 1781 года и записал в свой каталог как туманность.","Шарль Мессьє відкрив її 18 березня 1781 року й записав до свого каталогу як туманність.","Charles Messier discovered it on 18 March 1781 and recorded it in his catalogue as a nebula."],["В 2019 году учёные показали первое изображение тени чёрной дыры — именно той, что находится в центре M87.","У 2019 році вчені показали перше зображення тіні чорної діри — саме тієї, що розташована в центрі M87.","In 2019, scientists released the first image of a black hole's shadow, showing the one at the centre of M87."],["Из её ядра выходит струя плазмы длиной не менее 4 900 световых лет.","З її ядра виходить струмінь плазми завдовжки щонайменше 4 900 світлових років.","A plasma jet at least 4,900 light-years long extends from its core."]],"vis":["Нет; видна в бинокль или небольшой телескоп.","Ні; видно в бінокль або невеликий телескоп.","No; visible with binoculars or a small telescope."]},"m104":{"name":["Галактика Сомбреро (M104)","Галактика Сомбреро (M104)","Sombrero Galaxy (M104)"],"type":["Пекулярная спиральная галактика","Пекулярна спіральна галактика","Peculiar spiral galaxy"],"dist":["31 млн св. лет","31 млн св. років","31 million ly"],"diam":["≈ 100 000 св. лет","≈ 100 000 св. років","≈ 100,000 ly"],"stars":["Сотни миллиардов","Сотні мільярдів","Hundreds of billions"],"mass":["≈ 800 млрд масс Солнца","≈ 800 млрд мас Сонця","≈ 800 billion solar masses"],"facts":[["Пьер Мешен открыл её в 1781 году.","П'єр Мешен відкрив її у 1781 році.","Pierre Méchain discovered it in 1781."],["Выпуклый центр и тёмная полоса пыли делают её похожей на широкополюю шляпу.","Опуклий центр і темна смуга пилу роблять її схожою на широкополий капелюх.","Its bulging centre and dark dust lane give it the appearance of a wide-brimmed hat."],["Вокруг неё обращается около 2 000 шаровых звёздных скоплений.","Навколо неї обертається близько 2 000 кулястих скупчень.","About 2,000 globular clusters orbit around it."]],"vis":["Нет; видна в небольшой любительский телескоп.","Ні; видно в невеликий аматорський телескоп.","No; visible with a small amateur telescope."]},"m51":{"name":["Галактика Водоворот (M51)","Галактика Вир (M51)","Whirlpool Galaxy (M51)"],"type":["Спиральная галактика","Спіральна галактика","Spiral galaxy"],"dist":["31 млн св. лет","31 млн св. років","31 million ly"],"diam":["≈ 76 900 св. лет","≈ 76 900 св. років","≈ 76,900 ly"],"stars":["≈ 100 млрд","≈ 100 млрд","≈ 100 billion"],"mass":["≈ 160 млрд масс Солнца","≈ 160 млрд мас Сонця","≈ 160 billion solar masses"],"facts":[["Шарль Мессье открыл её в 1773 году.","Шарль Мессьє відкрив її у 1773 році.","Charles Messier discovered it in 1773."],["В 1845 году лорд Росс впервые различил её спиральную структуру — первый такой случай среди галактик.","У 1845 році лорд Росс уперше розгледів її спіральну структуру — перший такий випадок серед галактик.","In 1845, Lord Rosse first distinguished its spiral structure, the first time this structure was seen in a galaxy."],["Её чёткие спиральные рукава усиливаются гравитационным взаимодействием с соседней галактикой NGC 5195.","Її чіткі спіральні рукави посилюються гравітаційною взаємодією із сусідньою галактикою NGC 5195.","Its prominent spiral arms are enhanced by gravitational interaction with the neighbouring galaxy NGC 5195."]],"vis":["Нет; видна в бинокль на тёмном небе.","Ні; видно в бінокль на темному небі.","No; visible with binoculars under dark skies."]},"cena":{"name":["Центавр A","Центавр A","Centaurus A"],"type":["Пекулярная эллиптическая или линзовидная галактика","Пекулярна еліптична або лінзоподібна галактика","Peculiar elliptical or lenticular galaxy"],"dist":["12 млн св. лет","12 млн св. років","12 million ly"],"diam":["≈ 60 000 св. лет","≈ 60 000 св. років","≈ 60,000 ly"],"stars":["Сотни миллиардов","Сотні мільярдів","Hundreds of billions"],"mass":["≈ 1 трлн масс Солнца","≈ 1 трлн мас Сонця","≈ 1 trillion solar masses"],"facts":[["Шотландский астроном Джеймс Данлоп открыл её в 1826 году, наблюдая небо из Австралии.","Шотландський астроном Джеймс Данлоп відкрив її у 1826 році, спостерігаючи небо з Австралії.","Scottish astronomer James Dunlop discovered it in 1826 while observing from Australia."],["Это ближайшая к Земле радиогалактика; её центр пересекает широкая тёмная полоса пыли.","Це найближча до Землі радіогалактика; її центр перетинає широка темна смуга пилу.","It is the closest radio galaxy to Earth, and a broad dark dust band crosses its centre."],["Необычный облик, вероятно, возник после столкновения с меньшей галактикой.","Незвичайний вигляд, імовірно, виник після зіткнення з меншою галактикою.","Its unusual appearance probably resulted from a collision with a smaller galaxy."]],"vis":["Почти нет; в очень тёмную ночь на юге едва заметна, хорошо видна в бинокль.","Майже ні; дуже темної ночі на півдні ледь помітна, добре видно в бінокль.","Barely; only glimpsed under very dark southern skies, but easily seen with binoculars."]}};
   "use strict";
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -328,6 +329,7 @@
   let labRoot = null;
   const labMap = new Map();
   let sunMarkerEl = null;
+  let galaxyHits = [];
   let lastLang = "";
 
   function loadTextures(gl) {
@@ -558,6 +560,8 @@
   }
 
   function hideAllLabels() {
+    galaxyHits = [];
+    closeGalaxyCard();
     if (labRoot && labRoot.style.display !== "none") {
       labRoot.style.display = "none";
     }
@@ -640,6 +644,8 @@
     const proj = perspective(fov, aspect, 0.01, 240);
     const lang = getLang();
     const candidates = [];
+    galaxyHits = [];
+    if (F1 <= 55000) closeGalaxyCard();
     let hereGal = null;
 
     // ------------------------------------------------------------------
@@ -799,6 +805,15 @@
         } else {
           // Fallback soft glow while webp texture is still loading
           drawQuad(gl, VPg, c, camRight, camUp, Math.max(rNorm * 0.6, 0.02), null, g.tint, al * 0.7, 1.0);
+        }
+
+        if (al > 0.18) {
+          const hitP = project(VPg, c, W, H);
+          if (hitP) {
+            const drawnR = g.disk || g.tex === "glow" ? rNorm : tex ? Math.max(rNorm, g.id === "m31" ? 0.022 : 0.014) : Math.max(rNorm * 0.6, 0.02);
+            const hitR = drawnR / Math.max(0.1, hitP[2]) * (H * 0.5 / Math.tan(fov * 0.5));
+            galaxyHits.push({id:g.id, x:hitP[0], y:hitP[1], r:Math.max(28, Math.min(g.disk ? 260 : 100, hitR * 0.78))});
+          }
         }
 
         // Collect galaxy label
@@ -967,7 +982,44 @@
     }
   }
 
+  function closeGalaxyCard() {
+    try {
+      const sel = window.__selNow && window.__selNow();
+      if (sel && sel.kind === "galaxy" && window.__deselect) window.__deselect();
+    } catch (e) {}
+  }
+
+  function tapGalaxy(x, y) {
+    let best = null, bestScore = Infinity;
+    for (const h of galaxyHits) {
+      const rec = labMap.get("gal_" + h.id);
+      if (rec && rec.vis && labRoot && labRoot.style.display !== "none") {
+        const a = rec.el.getBoundingClientRect(), b = labRoot.getBoundingClientRect();
+        if (x >= a.left - b.left - 6 && x <= a.right - b.left + 6 && y >= a.top - b.top - 6 && y <= a.bottom - b.top + 6) {
+          best = h.id;
+          bestScore = -1;
+          break;
+        }
+      }
+    }
+    if (!best) {
+      for (const h of galaxyHits) {
+        const d = Math.hypot(x - h.x, y - h.y);
+        if (d > h.r) continue;
+        // Prefer a smaller galaxy when it overlaps a large galactic disk.
+        const score = d / h.r + (h.id === "mw" && h.r > 100 ? 0.55 : 0);
+        if (score < bestScore) { best = h.id; bestScore = score; }
+      }
+    }
+    if (!best || !window.__choose) return false;
+    window.__choose({kind:"galaxy", id:best});
+    return true;
+  }
+
   window.__galaxy23 = {
+    tap: tapGalaxy,
+    targets: () => galaxyHits.map(h => ({...h})),
+
     draw,
     hide: hideAllLabels,
     stage: (F1) => F1 < 3500 ? "solar" : F1 < 110000 ? "stars" : F1 < 1500000 ? "milkyway" : F1 < 9500000 ? "localgroup" : "deepfield",
