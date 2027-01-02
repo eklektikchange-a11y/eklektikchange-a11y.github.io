@@ -470,7 +470,6 @@
     unlockAudio();
     loadSound("open");
     loadSound("close");
-    loadSound("breath");
   }
 
   function playBuf(buf, gain, loop) {
@@ -635,6 +634,189 @@
     } catch (e) {}
   }
 
+  /* t1212u: astronaut background music replaces the suit-breathing loop. */
+  var music = { active: false, ctx: null, buf: null, loading: null, src: null,
+    gain: null, mix: null, out: null, timer: 0, watch: 0,
+    from: 0, to: 0, began: 0, dur: 0, offset: 0, startAt: 0,
+    seq: 0, owner: null, info: 1 };
+  var musicStart = 0.1, musicEnd = 40.09986394557823;
+  var musicLength = musicEnd - musicStart;
+
+  function musicLevel() {
+    if (!music.ctx) return 0;
+    if (!music.dur) return music.to;
+    var p = Math.min(1, Math.max(0, (music.ctx.currentTime - music.began) / music.dur));
+    return music.from + (music.to - music.from) * p;
+  }
+  function musicPosition() {
+    if (!music.src || !music.ctx) return 0;
+    return (music.offset + Math.max(0, music.ctx.currentTime - music.startAt)) % musicLength;
+  }
+  function musicRamp(param, value, duration) {
+    var c = music.ctx, t = c.currentTime;
+    var cur = param.value;
+    if (param._astroFade) {
+      var f = param._astroFade;
+      var p = f.dur ? Math.min(1, Math.max(0, (t - f.began) / f.dur)) : 1;
+      cur = f.from + (f.to - f.from) * p;
+    }
+    param.cancelScheduledValues(t);
+    param.setValueAtTime(cur, t);
+    if (duration > 0) param.linearRampToValueAtTime(value, t + duration);
+    else param.setValueAtTime(value, t);
+    param._astroFade = { from: cur, to: value, began: t, dur: duration };
+  }
+  function musicFade(value, duration) {
+    if (!music.ctx || !music.gain) return;
+    var t = music.ctx.currentTime, cur = musicLevel();
+    music.from = cur; music.to = value; music.began = t; music.dur = duration;
+    music.gain.gain.cancelScheduledValues(t);
+    music.gain.gain.setValueAtTime(cur, t);
+    if (duration > 0) music.gain.gain.linearRampToValueAtTime(value, t + duration);
+    else music.gain.gain.setValueAtTime(value, t);
+    var s = music.owner || snd();
+    if (s && s.ctx === music.ctx) {
+      [s.astroDuck, s.astroPad, s.astroEarth].forEach(function (n) {
+        if (n) musicRamp(n.gain, 1 - value, duration);
+      });
+    }
+  }
+  function finishMusic() {
+    clearTimeout(music.timer); music.timer = 0;
+    clearInterval(music.watch); music.watch = 0;
+    if (music.src) {
+      try { music.src.stop(); } catch (e) {}
+      try { music.src.disconnect(); } catch (e) {}
+    }
+    if (music.gain) { try { music.gain.disconnect(); } catch (e) {} }
+    music.src = null; music.gain = null;
+    music.from = music.to = music.dur = music.offset = 0;
+    var s = music.owner || snd();
+    if (s && music.ctx && s.ctx === music.ctx) {
+      [s.astroDuck, s.astroPad, s.astroEarth].forEach(function (n) {
+        if (n) musicRamp(n.gain, 1, 0);
+      });
+    }
+    if (!on) { music.buf = null; music.loading = null; }
+  }
+  function musicWanted() {
+    return on && !isMuted();
+  }
+  function playMusicBuffer() {
+    if (!music.active || !musicWanted() || !music.buf || !music.ctx || music.src) return;
+    try {
+      var c = music.ctx;
+      if (!music.out || music.out.context !== c) {
+        music.mix = c.createGain();
+        music.out = c.createGain();
+        music.mix.connect(music.out);
+        music.out.connect(c.destination);
+      }
+      var src = c.createBufferSource();
+      var g = c.createGain();
+      g.gain.value = 0;
+      src.buffer = music.buf;
+      src.loop = true;
+      src.loopStart = musicStart;
+      src.loopEnd = Math.min(musicEnd, music.buf.duration);
+      src.connect(g);
+      g.connect(music.mix);
+      src._gain = g;
+      music.src = src; music.gain = g;
+      music.from = music.to = music.dur = music.offset = 0;
+      music.startAt = c.currentTime;
+      src.start(0, musicStart);
+      musicFade(1, 1);
+      clearInterval(music.watch);
+      music.watch = setInterval(function () {
+        if (!on) return;
+        if (isMuted()) { stopMusic(true); return; }
+        var owner = music.owner;
+        if (music.active && owner && owner.astroEarth && !owner.astroEarth.gain._astroFade) {
+          musicRamp(owner.astroEarth.gain, 0, 0.3);
+        }
+        var info = window.__ewInfoMusic;
+        var level = info ? Math.max(0, Math.min(1, 1 - (info.level || 0))) : 1;
+        if (Math.abs(level - music.info) > 0.001) {
+          music.info = level;
+          music.mix.gain.setTargetAtTime(level, c.currentTime, 0.025);
+        }
+      }, 100);
+    } catch (e) {
+      finishMusic();
+    }
+  }
+  function watchMusicMute() {
+    var s = snd();
+    if (s && s.listeners && music.owner !== s) {
+      music.owner = s;
+      s.listeners.push(function (muted) {
+        if (muted) stopMusic(true);
+        else if (on) startMusic();
+      });
+    }
+  }
+  function startMusic() {
+    if (!musicWanted()) return;
+    unlockAudio();
+    if (!ctx) return;
+    if (music.ctx && music.ctx !== ctx && music.src) finishMusic();
+    music.ctx = ctx;
+    clearTimeout(music.timer); music.timer = 0;
+    music.active = true;
+    if (music.src) finishMusic();
+    if (music.buf) { playMusicBuffer(); return; }
+    if (music.loading) return;
+    var c = ctx, token = ++music.seq;
+    music.loading = fetch("a/astro_music.m4a?v=t1212u").then(function (r) {
+      if (!r.ok) throw new Error("music");
+      return r.arrayBuffer();
+    }).then(function (ab) {
+      return new Promise(function (resolve, reject) {
+        var p = c.decodeAudioData(ab, resolve, reject);
+        if (p && p.catch) p.catch(reject);
+      });
+    }).then(function (buf) {
+      if (token !== music.seq) return;
+      music.loading = null;
+      /* Remove small codec differences between the two ends of the loop
+         using the continuous audio encoded just after the loop. */
+      var sr = buf.sampleRate;
+      var begin = Math.round(musicStart * sr), end = Math.round(musicEnd * sr);
+      var count = Math.min(Math.round(0.04 * sr), buf.length - end);
+      if (count > 1) {
+        for (var ch = 0; ch < buf.numberOfChannels; ch++) {
+          var data = buf.getChannelData(ch);
+          for (var i = 0; i < count; i++) {
+            var q = 0.5 - 0.5 * Math.cos(Math.PI * i / (count - 1));
+            data[begin + i] = data[end + i] * (1 - q) + data[begin + i] * q;
+          }
+        }
+      }
+      music.buf = buf;
+      playMusicBuffer();
+    }).catch(function () {
+      if (token === music.seq) music.loading = null;
+    });
+  }
+  function stopMusic(immediate) {
+    music.active = false;
+    if (music.loading) { ++music.seq; music.loading = null; }
+    if (!music.src) {
+      if (!on) music.buf = null;
+      return;
+    }
+    clearTimeout(music.timer);
+    if (immediate) { musicFade(0, 0); finishMusic(); return; }
+    if (music.to === 0 && music.dur > 0 && music.timer) return;
+    var duration = 0.8 * Math.max(0.01, musicLevel());
+    musicFade(0, duration);
+    try { music.src.stop(music.ctx.currentTime + duration); } catch (e) {}
+    music.timer = setTimeout(function () {
+      music.timer = 0;
+      if (!music.active) finishMusic();
+    }, duration * 1000);
+  }
   function clearFly() {
     window.__astroThr = 0;
     window.__astroImp = 0;
@@ -669,12 +851,14 @@
     preloadAudio();
     loadHeavy();
     if (!dustRaf) dustRaf = requestAnimationFrame(tickFx);
-    startBreath(850);
+    watchMusicMute();
+    startMusic();
   }
 
   function teardown() {
     stopBreath();
     on = false;
+    stopMusic(false);
     visorOn = true;
     sunOn = false;
     sunBusy = false;
@@ -746,6 +930,20 @@
     exit: exit,
     teardown: teardown,
     isOn: function () { return on; },
+    backgroundNodes: function () { return music.out ? [music.out] : []; },
+    musicState: function () {
+      return {
+        playing: !!music.src && !!music.ctx && music.ctx.state === "running",
+        paused: !music.src || !music.ctx || music.ctx.state !== "running",
+        currentTime: musicPosition(),
+        volume: music.src ? musicLevel() : 0,
+        gain: music.gain ? music.gain.gain.value : 0,
+        loop: !!(music.src && music.src.loop),
+        loopStart: musicStart, loopEnd: musicEnd,
+        duration: music.buf ? music.buf.duration : 0,
+        background: music.owner && music.owner.astroDuck ? music.owner.astroDuck.gain.value : 1
+      };
+    },
     visorOn: function () { return visorOn; },
     sunOn: function () { return sunOn; }
   };
