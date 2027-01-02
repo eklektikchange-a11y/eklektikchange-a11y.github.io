@@ -511,11 +511,17 @@
           ".gal23-lab{position:absolute;left:0;top:0;white-space:nowrap;text-align:center;opacity:0;will-change:transform,opacity;transition:none}" +
           ".gal23-n{font:italic 600 11.5px/13px 'Noto Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#e6efff;text-shadow:0 0 4px #000,0 1px 6px rgba(0,0,0,.95);letter-spacing:.01em}" +
           ".gal23-d{font:500 9.5px/11px 'Noto Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:rgba(182,204,238,.86);text-shadow:0 0 4px #000,0 1px 5px rgba(0,0,0,.95);margin-top:1px}" +
-          ".gal23-here{position:absolute;left:0;top:0;opacity:0;will-change:transform,opacity;pointer-events:none}" +
-          ".gal23-dot{width:7px;height:7px;border-radius:50%;background:#ffe28a;box-shadow:0 0 8px #ffc84a,0 0 16px rgba(255,200,74,.65);transform:translate(-50%,-50%)}" +
-          ".gal23-ring{position:absolute;left:0;top:0;width:18px;height:18px;border-radius:50%;border:1px solid rgba(255,224,130,.75);transform:translate(-50%,-50%);animation:gal23p 2.8s ease-out infinite}" +
-          "@keyframes gal23p{0%{transform:translate(-50%,-50%) scale(.55);opacity:.9}100%{transform:translate(-50%,-50%) scale(1.75);opacity:0}}";
-        document.head.appendChild(st);
+          ".gal23-here{position:absolute;left:0;top:0;width:0;height:0;z-index:2;opacity:0;will-change:transform,opacity;pointer-events:none}" +
+          ".gal23-halo{position:absolute;left:0;top:0;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle,rgba(3,6,14,.68) 0%,rgba(3,6,14,.52) 30%,rgba(3,6,14,.24) 50%,rgba(3,6,14,0) 71%);transform:translate(-50%,-50%)}" +
+          ".gal23-dot{position:absolute;left:0;top:0;box-sizing:border-box;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 40% 34%,#fffef4 0%,#fff0b5 32%,#ffd15f 72%,#f8bb3e 100%);box-shadow:0 0 0 1.5px rgba(6,9,19,.9),0 0 6px 2px rgba(255,207,100,.8);transform:translate(-50%,-50%)}" +
+          ".gal23-ring0{position:absolute;left:0;top:0;box-sizing:border-box;width:23px;height:23px;border-radius:50%;border:1.4px solid #ffe5a0;box-shadow:0 0 0 1px rgba(5,8,18,.72),inset 0 0 0 1px rgba(5,8,18,.65),0 0 4px rgba(255,207,100,.45);transform:translate(-50%,-50%)}" +
+          ".gal23-ring{position:absolute;left:0;top:0;box-sizing:border-box;width:30px;height:30px;border-radius:50%;border:1.25px solid rgba(255,226,145,.95);box-shadow:0 0 0 1px rgba(5,8,18,.55),inset 0 0 0 .75px rgba(5,8,18,.45);transform:translate(-50%,-50%);animation:gal23p 2.8s ease-out infinite}" +
+          ".gal23-lab[data-gk=sun_here]{z-index:3}" +
+          ".gal23-lab[data-gk=sun_here] .gal23-n{font-size:12.5px;line-height:15px;font-weight:700;color:#fff3c4;text-shadow:0 0 2px #000,0 0 4px #000,0 1px 3px #000,0 0 8px rgba(2,4,10,.95),0 0 12px rgba(2,4,10,.8)}" +
+          ".gal23-lab[data-gk=sun_here] .gal23-d{font-size:10.5px;line-height:13px;font-weight:600;color:#fffdf4;text-shadow:0 0 2px #000,0 0 4px #000,0 1px 3px #000,0 0 8px rgba(2,4,10,.95),0 0 12px rgba(2,4,10,.8)}" +
+          "@keyframes gal23p{0%{transform:translate(-50%,-50%) scale(.8);opacity:.92}70%{opacity:.3}100%{transform:translate(-50%,-50%) scale(1.4);opacity:0}}" +
+          "@media (prefers-reduced-motion:reduce){.gal23-ring{animation:none;opacity:.55}}";
+      document.head.appendChild(st);
       }
       labRoot = document.createElement("div");
       labRoot.className = "gal23-labs notr";
@@ -524,7 +530,7 @@
 
       sunMarkerEl = document.createElement("div");
       sunMarkerEl.className = "gal23-here";
-      sunMarkerEl.innerHTML = '<div class="gal23-ring"></div><div class="gal23-dot"></div>';
+      sunMarkerEl.innerHTML = '<div class="gal23-halo"></div><div class="gal23-ring"></div><div class="gal23-ring0"></div><div class="gal23-dot"></div>';
       labRoot.appendChild(sunMarkerEl);
     }
 
@@ -634,6 +640,7 @@
     const proj = perspective(fov, aspect, 0.01, 240);
     const lang = getLang();
     const candidates = [];
+    let hereGal = null;
 
     // ------------------------------------------------------------------
     // 0. Subtle deep-space background stars (replaces Earth sky23 cleanly)
@@ -815,34 +822,60 @@
         }
       }
 
-      // "You are here" marker at Sun's position on the Milky Way's Orion Arm
-      const hereAl = logSmooth(F1, 130000, 260000) * (1 - logSmooth(F1, 1100000, 2400000));
-      if (sunMarkerEl) {
-        if (hereAl > 0.05) {
-          const sunNorm = [(SUN_KLY[0] - tx) * inv, (SUN_KLY[1] - ty) * inv, (SUN_KLY[2] - tz) * inv];
-          const sp = project(VPg, sunNorm, W, H);
-          if (sp && sp[0] > 16 && sp[0] < W - 16 && sp[1] > 36 && sp[1] < H - 36) {
-            sunMarkerEl.style.transform = "translate(" + Math.round(sp[0]) + "px," + Math.round(sp[1]) + "px)";
-            sunMarkerEl.style.opacity = hereAl.toFixed(2);
-            candidates.push({
-              id: "sun_here",
-              x: sp[0],
-              y: sp[1] + 13,
-              pri: 105, // Highest priority when viewing Milky Way!
-              al: hereAl,
-              name: lang === "uk" ? "Ви тут" : lang === "en" ? "You are here" : "Вы здесь",
-              dist: lang === "uk" ? "26 000 св. років" : lang === "en" ? "26,000 ly" : "26 000 св. лет",
-              color: "#ffe49e",
-            });
-          } else {
-            sunMarkerEl.style.opacity = "0";
-          }
-        } else {
-          sunMarkerEl.style.opacity = "0";
-        }
+
+      // Project the Sun for the persistent marker rendered below.
+      const sunNorm = [(SUN_KLY[0] - tx) * inv, (SUN_KLY[1] - ty) * inv, (SUN_KLY[2] - tz) * inv];
+      const hx = VPg[0] * sunNorm[0] + VPg[4] * sunNorm[1] + VPg[8] * sunNorm[2] + VPg[12];
+      const hy = VPg[1] * sunNorm[0] + VPg[5] * sunNorm[1] + VPg[9] * sunNorm[2] + VPg[13];
+      const hw = VPg[3] * sunNorm[0] + VPg[7] * sunNorm[1] + VPg[11] * sunNorm[2] + VPg[15];
+      if (hw > 1e-4) hereGal = [(hx / hw * .5 + .5) * W, (1 - (hy / hw * .5 + .5)) * H];
+      else {
+        const dx = hx || 0, dy = -hy || 0;
+        const dl = Math.hypot(dx, dy) || 1;
+        hereGal = [W / 2 + dx / dl * (W + H), H / 2 + dy / dl * (W + H)];
       }
-    } else if (sunMarkerEl) {
-      sunMarkerEl.style.opacity = "0";
+    }
+
+    // Persistent "You are here" marker: nearby stars through the deep field.
+    let hereBox = null;
+    if (sunMarkerEl) {
+      const hereAl = logSmooth(F1, 4200, 6200);
+      if (hereAl > 0.01) {
+        let mx = W / 2, my = H / 2;
+        if (hereGal) {
+          const k = logSmooth(F1, 55000, 95000);
+          mx += (hereGal[0] - mx) * k;
+          my += (hereGal[1] - my) * k;
+        }
+        // If rotation moves the Sun off screen, keep its indicator at the corresponding edge.
+        my = clamp(my, 72, H - 74);
+        const right = my > 92 ? W - 76 : W - 24;
+        mx = clamp(mx, 24, Math.max(24, right));
+        sunMarkerEl.style.transform = "translate(" + Math.round(mx) + "px," + Math.round(my) + "px)";
+        sunMarkerEl.style.opacity = hereAl.toFixed(3);
+        hereBox = [mx - 15, my - 15, mx + 15, my + 15];
+        const dist = F1 < 130000
+          ? (lang === "uk" ? "Сонячна система" : lang === "en" ? "Solar System" : "Солнечная система")
+          : F1 < 1600000
+            ? (lang === "uk" ? "26 000 св. років" : lang === "en" ? "26,000 ly" : "26 000 св. лет")
+            : "";
+        candidates.push({
+          id: "sun_here",
+          x: mx,
+          y: F1 >= 1600000 ? my - 40 : my + 21,
+          my,
+          pri: 200,
+          al: hereAl,
+          name: lang === "uk" ? "Ви тут" : lang === "en" ? "You are here" : "Вы здесь",
+          dist,
+          color: "#fff3c4",
+        });
+        // The persistent marker carries the Solar System name during the nearby-star stage.
+        const si = candidates.findIndex(c => c.id === "st_sun");
+        if (si >= 0) candidates.splice(si, 1);
+      } else {
+        sunMarkerEl.style.opacity = "0";
+      }
     }
 
     // Restore WebGL state cleanly for app.js
@@ -868,6 +901,38 @@
           rec.dEl.textContent = c.dist;
           rec.dEl.style.display = c.dist ? "" : "none";
           rec.txt = keyTxt;
+        }
+        if (c.id === "sun_here") {
+          if (!rec.mw || rec.mkey !== keyTxt) {
+            rec.mw = Math.ceil(Math.max(rec.nEl.offsetWidth, rec.dEl.offsetWidth, c.name.length * 7.4, c.dist.length * 6.2)) + 8;
+            rec.mkey = keyTxt;
+          }
+          const ew = rec.mw, eh = c.dist ? 34 : 20;
+          const cx0 = clamp(c.x, ew * .5 + 10, Math.max(ew * .5 + 10, W - 66 - ew * .5));
+          const options = [
+            [cx0, c.y],
+            [cx0, c.my - (c.dist ? 54 : 40)],
+            [cx0, c.my + 21],
+            [c.x + 22 + ew / 2, c.my - 17],
+            [c.x - 22 - ew / 2, c.my - 17],
+          ];
+          let chosen = null;
+          for (const o of options) {
+            const b = [o[0] - ew / 2, o[1] - 2, o[0] + ew / 2, o[1] + eh];
+            if (b[0] < 8 || b[2] > W - 8 || b[1] < 14 || b[3] > H - 26) continue;
+            if (boxes.some(q => b[0] < q[2] + 2 && b[2] > q[0] - 2 && b[1] < q[3] + 2 && b[3] > q[1] - 2)) continue;
+            chosen = o;
+            break;
+          }
+          if (!chosen) chosen = [cx0, clamp(c.y, 16, H - 62)];
+          boxes.push([chosen[0] - ew / 2, chosen[1] - 2, chosen[0] + ew / 2, chosen[1] + eh]);
+          if (hereBox) boxes.push(hereBox);
+          shown.add(c.id);
+          rec.nEl.style.color = c.color;
+          rec.el.style.transform = "translate(" + Math.round(chosen[0]) + "px," + Math.round(chosen[1]) + "px) translateX(-50%)";
+          rec.el.style.opacity = clamp(c.al, 0, 1).toFixed(3);
+          rec.vis = true;
+          continue;
         }
         const estW = Math.max(c.name.length * 6.8, c.dist.length * 5.6) + 18;
         const estH = c.dist ? 30 : 18;
