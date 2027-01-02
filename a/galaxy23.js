@@ -351,7 +351,7 @@
         textures[k] = tex;
         try { window.__spaceRedraw && window.__spaceRedraw(); } catch {}
       };
-      img.src = "a/tx/gal/" + k + ".webp?v=t1206u";
+      img.src = "a/tx/gal/" + k + ".webp?v=t1207u";
     }
   }
 
@@ -856,7 +856,7 @@
       if (labRoot.style.display === "none") labRoot.style.display = "";
       candidates.sort((a, b) => b.pri - a.pri);
       // Reserve top-left back button area & bottom toolbar area
-      const boxes = [[0, 0, 125, 52], [W - 60, 110, W, H]];
+      const boxes = [[0, 0, 125, 52], [W - 56, 110, W, H]];
       const shown = new Set();
 
       for (const c of candidates) {
@@ -871,12 +871,12 @@
         }
         const estW = Math.max(c.name.length * 6.8, c.dist.length * 5.6) + 18;
         const estH = c.dist ? 30 : 18;
-        const cx = clamp(c.x, estW * 0.5 + 10, W - 64 - estW * 0.5);
+        const cx = clamp(c.x, estW * 0.5 + 10, W - 66 - estW * 0.5);
         if (Math.abs(cx - c.x) > 130) continue;
         const x0 = cx - estW * 0.5, x1 = cx + estW * 0.5;
         const y0 = c.y - 2, y1 = c.y + estH;
         // Keep inside safe viewport margins (away from top/bottom and right toolbar)
-        if (x0 < 8 || x1 > W - 62 || y0 < 14 || y1 > H - 26) continue;
+        if (x0 < 8 || x1 > W - 64 || y0 < 14 || y1 > H - 26) continue;
         // Strict AABB non-overlap check
         let hit = false;
         for (let i = 0; i < boxes.length; i++) {
