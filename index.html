@@ -419,6 +419,41 @@ div.sp-root:not(#pre-splash):not(.sp-depart)>.sp-pbox{-webkit-mask-image:none;ma
 <style id="ew-clear-splash-t1153u">
 #pre-splash .sp-pbox{visibility:visible}/* t1198u: droplet first */
 </style>
+<style id="ew-handoff-t1215u">
+/* t1215u: smooth splash -> globe handoff (see a/handoff23.js) */
+.sp-root.sp-depart{background:#07080c!important;transition:none!important;pointer-events:none!important}
+body .sp-root.sp-depart .sp-gl{opacity:1!important;visibility:visible!important}
+body .sp-root.sp-depart .sp-occ{opacity:0!important;visibility:hidden!important}
+.sp-root.sp-depart .sp-pbox{opacity:1!important;transition:none!important;will-change:transform}
+html.ew-ho .sp-root.sp-depart .sp-pbox{transform:var(--ew-ho-tf)!important}
+html.ew-ho .sp-root.sp-depart{opacity:var(--ew-ho-op,1)!important}
+html.ew-ho #ew-ny-splash{opacity:var(--ew-ho-ny,1)!important}
+@keyframes ewHoMove{
+  0%{transform:var(--ew-ho-tf0)}
+  55%{transform:var(--ew-ho-tf1)}
+  100%{transform:var(--ew-ho-tf1)}
+}
+@keyframes ewHoFade{
+  0%{opacity:1}
+  18%{opacity:1}
+  55%{opacity:.62}
+  82%{opacity:.16}
+  100%{opacity:0}
+}
+@keyframes ewHoNy{
+  0%{opacity:1}
+  45%{opacity:0}
+  100%{opacity:0}
+}
+.rail.ew-rail-wait{opacity:0!important;transform:translateX(14px);transition:none!important;pointer-events:none!important}
+.rail.ew-rail-in{animation:ewRailIn .75s cubic-bezier(.22,.7,.3,1) both}
+@keyframes ewRailIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  html.ew-ho .sp-root.sp-depart .sp-pbox{animation-duration:.6s!important}
+  html.ew-ho .sp-root.sp-depart{animation-duration:.6s!important}
+  .rail.ew-rail-in{animation-duration:.3s}
+}
+</style>
 </head>
 <body>
 <div id="pre-splash" class="sp-root" style="position:fixed;inset:0;z-index:99;background:#07080c;overflow:hidden">
@@ -481,7 +516,7 @@ var L=["maplibre.js","liberty.js","limb.js"].concat(lg!="ru"?["tr.js"]:[]).conca
   s.onerror=function(){window.__astroLd=null};
   document.head.appendChild(s);
 };
-window.__ewBuild='t1214u';
+window.__ewBuild='t1215u';
 /* GoatCounter site code only, the subdomain from the dashboard. Empty means analytics stays off.
    Example: if the site is https://eklektik.goatcounter.com, set this to "eklektik". */
 window.__EW_GOATCOUNTER='';
@@ -505,6 +540,7 @@ if('serviceWorker' in navigator){
 }
 </script>
 <script defer src="a/ny23.js?v=t1204u"></script>
+<script defer src="a/handoff23.js?v=t1215u"></script>
 <script defer src="a/support23.js?v=t1239u"></script>
 <script defer src="a/visited23.js?v=t1235u"></script></body>
 </html>
